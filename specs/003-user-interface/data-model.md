@@ -1,0 +1,104 @@
+# Data Model: User Interface
+
+Types of features 001 and 002 are used unchanged unless [workspace-api.md](contracts/workspace-api.md) says otherwise.
+
+## Entities
+
+| Entity | Fields | Rules |
+|--------|--------|-------|
+| Workspace | open file, chosen version, offline edits, connection, online values, display, comparison | changed only on the thread of the window; tells what has changed |
+| OpenFile | archive, chosen version number | the last version is chosen after opening and after saving |
+| OfflineEdits | item → new raw value | only valid values; a value equal to that of the version is no edit; belongs to one version |
+| OnlineValues | item → value or reason, time read, isOld; items changed in the device | emptied when another device is connected; old after a lost connection |
+| Source | version of the open file, version of the second file, device | has a name for the user |
+| Row | kind (Group, Parameter, Subparameter, Unknown), key, level, isOpen, hasChildren | a parameter with subparameters has no value |
+| RowValue | text, state, marks (edited, dangerous, read-only), second value, result | see below |
+| Operation | kind, progress, cancellation, report | one at a time |
+| ProgramSettings | language, window, columns, folder, connection | every field optional |
+
+## State of a value
+
+| State | When | Shown as |
+|-------|------|----------|
+| Normal | value known and displayable | value in the format of the description |
+| RawOnly | not an option, or scale unknown | raw value with a sign and the reason |
+| Waiting | row is visible and not read yet | "…" |
+| NotRead | not visible yet, or the version has no entry | empty with a sign |
+| Unread | the version or the device gives a reason | text of the reason |
+| Old | read before the connection was lost | value with a sign |
+| Masked | secret | "•••", the raw value is not shown either |
+| NoValue | group, or parameter with subparameters | empty |
+
+Signs are characters or pictures with a tooltip; colour is only an addition (FR-009).
+
+## Rows
+
+- Level 0: groups in the order of `groups`, then "Other" for parameters without a group. Without groups in the description
+  parameters are on level 0. Level 1: parameters in file order. Level 2: subparameters.
+- Items of the version that the description does not have come last, in "Unknown parameters", with their raw values.
+- Hidden is an item whose visibility condition is false for the values shown; an unknown condition does not hide. A
+  parameter is hidden when all its items are, a group when all its parameters are.
+- A search keeps rows whose number, name or description contains the text without regard to case, and their parents,
+  which are shown opened. Clearing it restores what was open before.
+- With two values in a row the visibility follows the first source.
+
+## Comparison result of a row
+
+| First | Second | Result |
+|-------|--------|--------|
+| value | equal value | Equal |
+| value | other value | Different |
+| value | no entry | OnlyFirst |
+| no entry | value | OnlySecond |
+| anything | with a reason, or not read yet | NotComparable |
+| with a reason, or not read yet | anything | NotComparable |
+| no entry | no entry | none |
+
+- Volatile items are shown without a result. The number of differences counts Different, OnlyFirst and OnlySecond.
+- A closed row shows the number of differences below it. "Only differences" keeps these three and their parents, and shows how
+  many rows were not comparable, so that an empty list is not taken for "everything is equal".
+- Equality is that of `VersionComparer`; a test compares both.
+
+## States of the connection
+
+```text
+Offline ──connect──> Connecting ──ok──> Online ──disconnect──> (question) ──> Offline
+   ^                     │                 │  ^
+   └──failed, cancelled──┘                 │  └──connect again──┐
+                                           └──no answer, port──> Lost ──disconnect──> (question) ──> Offline
+```
+
+- Online → operation (loading, changing a value, comparison) → Online or Lost. Visible rows are read between operations.
+- Lost: the port is released; values are old; entries are not possible.
+- After "connect again" the device is compared with the earlier one; if it differs, the online values are emptied.
+- The question is asked if values were changed singly in the device and not loaded since: load now (Online only) or save what is
+  known as an incomplete version (Lost only), go on without it, or stay.
+- After communication settings were changed, `Reconnection.Now` in the report of feature 002 means Lost, with the new settings
+  proposed for "connect again"; `Later` keeps Online and shows a hint.
+
+## Saving
+
+| Situation | Offered |
+|-----------|---------|
+| edits of the last version | new version (preselected), update the last one, new file |
+| edits of an older version | new version, new file |
+| values loaded from the device, file open | new version (preselected), update the last one, new file |
+| values loaded from the device, no file open | the new or existing file chosen before |
+
+- "Update" needs a confirmation. The text depends on what is lost: a version edited by hand, read from a device, or the
+  copy made before a restore.
+- After a successful save the edits, or the list of values changed in the device, are empty. After a failure nothing
+  is lost.
+- Secrets are left out unless the user agrees in the dialog; the choice is not remembered.
+
+## Where the rules are tested
+
+| Requirement | Test in `Configurator.Core.Tests/Workspaces` |
+|-------------|------|
+| FR-003, FR-004 | saving interrupted at every step; last version replaced; changed meanwhile by another program |
+| FR-006, FR-037, FR-038 | every way of leaving a state with unsaved or online changes asks |
+| FR-016, FR-017 | order of requests of the simulated device after scrolling |
+| FR-018 | no write request in any test without a confirmation |
+| FR-026, FR-028 | all three kinds of comparison; agreement with `VersionComparer` |
+| FR-030, FR-031, FR-036 | availability of commands; every needed decision left out once |
+| FR-040 | in `Configurator.App.Tests`: the window reacts while the device does not answer |

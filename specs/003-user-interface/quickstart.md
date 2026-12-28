@@ -1,0 +1,43 @@
+# Quickstart: Checking the Feature
+
+Prerequisites: Windows, .NET SDK 11 as in `global.json`. The automatic part needs no serial port and no device.
+
+```powershell
+dotnet build Configurator.slnx -c Release
+dotnet test tests/Configurator.Core.Tests -c Release
+dotnet test tests/Configurator.App.Tests -c Release
+src/Configurator.App/bin/Release/net48/Configurator.exe
+```
+
+Expected: no warnings; all tests pass; only tests that need the private capture are skipped.
+
+## Automatic
+
+| Scenario | Expected | Spec |
+|----------|----------|------|
+| File with 2,000 parameters and 50 versions | shown within 3 s; scrolling under 0.1 s | US1, SC-001 |
+| Connect to the simulated device, scroll, open rows | visible rows first; first value within 1 s and 30 rows within 5 s of virtual time | US2, SC-002 |
+| Connect, show, compare, load from the device | no write request | SC-003 |
+| The three kinds of comparison with known differences | exactly these; unread rows never equal | US4, SC-005 |
+| Every needed decision left out in turn | no confirmation, no write request | US5, SC-006 |
+| Saving interrupted at every step, new version and update | old or new state; other versions unchanged | US6, SC-007 |
+| Every way of leaving with changed values | a question is asked | SC-008 |
+| Device does not answer | the window reacts within 0.2 s | SC-009 |
+| Every window in six languages, normal and double font size | no cut text | SC-010 |
+| Only the executable in an empty folder | starts and shows a file; writes nothing except the settings | FR-042 |
+
+## By hand, before the first release
+
+To be done on Windows 7 SP1, 8.1, 10 and 11 (SC-011); steps 3 to 8 on at least one real converter (SC-012), with the
+**motor disconnected** or the equipment made safe.
+
+1. Copy only `Configurator.exe` to a stick, start it from there without administrator rights, open a file.
+2. Change the language; look through all windows at 100% and 200%.
+3. Connect; compare ten values with the display of the device.
+4. Load from the device into a new file; note the time.
+5. Change one harmless value online; check it on the device; go offline and answer the question with "load".
+6. Compare the two versions: exactly this value differs.
+7. Load the first version into the device; check the list before confirming; read the report.
+8. Unplug the cable while rows are read and, separately, while a version is loaded from the device.
+
+Record the results here and in the release notes. **Not done yet.**

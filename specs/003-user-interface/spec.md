@@ -27,6 +27,13 @@ This feature is the window of the program. It uses the descriptions, versions an
 "File" below means an archive: one device description and the versions of the values. "Row" means one parameter or
 subparameter in the table.
 
+## Clarifications
+
+### Session 2026-12-28
+
+- Q: Which decimal separators are accepted in entered numbers, and which one is shown? → A: Both the comma and the point
+  are accepted, whatever the regional settings are; numbers are shown by the regional settings.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Look at a parameter file (Priority: P1)
@@ -177,17 +184,19 @@ device and check its registers, the file before and after going offline, and the
    refused with the limits or the nearest valid values, and never rounded.
 2. **Given** a read-only parameter, **When** the technician tries to change it, **Then** no entry is possible, and
    the reason is shown.
-3. **Given** the offline mode, **When** values are changed, **Then** the rows are marked as changed, the file stays as
+3. **Given** regional settings with a decimal comma, **When** "5.5" or "5,5" is entered, **Then** both give the same value,
+   shown as "5,5"; "1.234,5" is refused.
+4. **Given** the offline mode, **When** values are changed, **Then** the rows are marked as changed, the file stays as
    it was, and each change can be taken back until it is saved.
-4. **Given** changes of the last version, **When** save is pressed, **Then** the technician chooses between a new
+5. **Given** changes of the last version, **When** save is pressed, **Then** the technician chooses between a new
    version (preselected) and updating the last one.
-5. **Given** that updating is chosen and the last version was read from a device, **When** it is about to be replaced,
+6. **Given** that updating is chosen and the last version was read from a device, **When** it is about to be replaced,
    **Then** the program warns that this backup will be lost and asks for confirmation.
-6. **Given** the online mode, **When** a new value is entered, **Then** the device, the parameter, the present and the
+7. **Given** the online mode, **When** a new value is entered, **Then** the device, the parameter, the present and the
    new value are shown, and after the confirmation the value is written, read back and shown with its result.
-7. **Given** a confirmation that is declined, or a refusal by the device, **When** the entry ends, **Then** the row
+8. **Given** a confirmation that is declined, or a refusal by the device, **When** the entry ends, **Then** the row
    shows the value that is in the device.
-8. **Given** values changed in the device and not saved in the file, **When** the technician goes offline, **Then** the
+9. **Given** values changed in the device and not saved in the file, **When** the technician goes offline, **Then** the
    program asks whether to load the values from the device into the file first, to go offline without that, or to stay
    online.
 
@@ -210,6 +219,8 @@ device and check its registers, the file before and after going offline, and the
 - The connection is lost after values were changed in the device: they can no longer be read completely.
 - A changed value is the scale or the limit of others: their display and validity change too, also while the change is
   not saved.
+- "1.234" is entered by somebody who means one thousand two hundred and thirty-four: it is 1.234. The value is shown in the
+  regional format in the row, and online also in the confirmation, before it has any effect.
 - Values are changed offline, and then the technician goes online.
 - The version that is changed is not the last one, so updating the last one would replace something else.
 - A secret value or a password must not appear on the screen by accident.
@@ -328,7 +339,10 @@ device and check its registers, the file before and after going offline, and the
 - **FR-038**: If the connection is lost before that, the user MUST be told which values were changed in the device, and
   MUST be offered to connect again, or to save what was read as an incomplete version.
 - **FR-039**: Every entered value MUST be checked by the rules of the description at once. An invalid one MUST be
-  refused with the reason, never corrected. Numbers are entered in the number format of the user.
+  refused with the reason, never corrected. In entered numbers the
+  comma and the point both separate the decimal places, whatever the regional settings are. A number with more than one
+  separator, or with separators of thousands, MUST be refused. Numbers MUST be shown by the regional settings, without
+  separators of thousands.
 
 **General**
 
