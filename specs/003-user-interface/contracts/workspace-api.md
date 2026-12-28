@@ -7,10 +7,10 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 
 | Member | Responsibility |
 |--------|----------------|
-| `Workspace.Open(path)` | opens a file; returns the problems and keeps the old state on failure |
+| `Workspace.Open(path)` | opens a file, reading it outside the thread of the window; tells whether the connection can be kept (FR-021); returns the problems and keeps the old state on failure |
 | `Workspace.SelectVersion(number)` | version to show |
-| `Workspace.Save(target, comment, includeSecrets, now)` | target: new version, update the last, new file; saves edits or loaded values |
-| `Workspace.PendingLoss` | what would be lost by leaving the present state: nothing, offline edits, values changed in the device |
+| `Workspace.Save(target, comment, includeSecrets, now)` | outside the thread of the window; target: new version, update the last, new file; saves edits or loaded values |
+| `Workspace.PendingLoss` | set of what would be lost by leaving the present state: offline edits, loaded values, values changed in the device |
 | `Workspace.CanDo(command)` | available or the missing step; the only place with these rules |
 | `Workspace.Show(display)` | values, file and device, comparison of two sources |
 | `Workspace.SetValue(row, text)` | offline: checks and keeps the edit, or gives the reason; online: gives the change to be planned; never writes |
@@ -18,11 +18,11 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `ShowHidden`, `OnlyDifferences` | flat list for the grid |
 | `RowValues.Get(row)` | text, state, marks, second value and result for display |
 | `ValueInput.Parse(item, text, values)` | number with a comma or a point, option, special name or text → `InputResult` |
-| `DeviceWorker.Connect(request)`, `Disconnect()` | session on the thread of the device |
+| `DeviceWorker.Connect(request)`, `Disconnect()` | session on the thread of the device; the request is one attempt or a search, with timeout and repetitions |
 | `DeviceWorker.SetVisible(items)`, `SetNeeded(items)` | replaces the lists of rows to read |
 | `DeviceWorker.ReadAll`, `PlanChange`, `PlanRestore`, `Execute(confirmation, archive)`, `Cancel` | operations; progress and result come back on the thread of the window |
 | `DeviceWorker.RunNext()` | internal: one step, for the thread and the tests |
-| `DescriptionCatalog.GetAll(folder, embedded)` | descriptions with place, revision and problems |
+| `DescriptionCatalog.GetAll(folder, embedded)` | descriptions with place, revision, problems and their bytes, which a new file needs |
 | `ProgramSettings.Load(path)`, `Save()` | never throws because of the file |
 
 - `DeviceWorker` calls the operations of feature 002 and adds no way to write. `Execute` takes only a `Confirmation`.
@@ -35,6 +35,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 |--------|--------|
 | `ParameterArchive.ReplaceLast(expectedNumber, version, includeSecrets)` | adds the version with the next number and leaves out the last one, in one save; refused if the last number in the file is another one. New `SaveFailure` with texts in six languages |
 | `ParameterArchive.DescriptionBytes` | the description as stored, for "Save as" and for creating a file |
+| `ChangePlanner.WithIncluded(plan, include)` | a new restore plan from the present values of an existing one, without reading; nothing else differs from `PlanRestore`. The executor checks identity and the planned items again before the first write, as always |
 | `ItemDependencies` | also the items of a visibility condition; stays internal |
 | `TextTables` | can read tables of another assembly; public |
 

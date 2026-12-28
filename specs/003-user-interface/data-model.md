@@ -7,7 +7,7 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | Entity | Fields | Rules |
 |--------|--------|-------|
 | Workspace | open file, chosen version, offline edits, connection, online values, display, comparison | changed only on the thread of the window; tells what has changed |
-| OpenFile | archive, chosen version number | the last version is chosen after opening and after saving |
+| OpenFile | archive, chosen version number | the last version is chosen after opening and after the user has saved; loading into the device keeps the chosen one, although it adds a copy |
 | OfflineEdits | item → new raw value | only valid values; a value equal to that of the version is no edit; belongs to one version |
 | OnlineValues | item → value or reason, time read, isOld; items changed in the device | emptied when another device is connected; old after a lost connection |
 | Source | version of the open file, version of the second file, device | has a name for the user |
@@ -26,7 +26,7 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | NotRead | not visible yet, or the version has no entry | empty with a sign |
 | Unread | the version or the device gives a reason | text of the reason |
 | Old | read before the connection was lost | value with a sign |
-| Masked | secret | "•••", the raw value is not shown either |
+| Masked | secret | "•••"; also in details, lists, reports and entry |
 | NoValue | group, or parameter with subparameters | empty |
 
 Signs are characters or pictures with a tooltip; colour is only an addition (FR-009).
@@ -55,9 +55,19 @@ Signs are characters or pictures with a tooltip; colour is only an addition (FR-
 | no entry | no entry | none |
 
 - Volatile items are shown without a result. The number of differences counts Different, OnlyFirst and OnlySecond.
-- A closed row shows the number of differences below it. "Only differences" keeps these three and their parents, and shows how
-  many rows were not comparable, so that an empty list is not taken for "everything is equal".
+- A closed row shows the number of differences below it. "Only differences" keeps these three and their parents, and
+  shows how many rows were not comparable, so that an empty list is not taken for "everything is equal".
 - Equality is that of `VersionComparer`; a test compares both.
+
+## Leaving a state
+
+`PendingLoss` is a set, because several may apply together:
+
+| Kind | When | Asked before |
+|------|------|--------------|
+| OfflineEdits | edits not saved | closing, other file, other version, loading from the device |
+| LoadedValues | loaded from the device, but not saved | the same, and loading again |
+| ChangedInDevice | single values changed and not loaded since | closing, other file, going offline |
 
 ## States of the connection
 
@@ -69,12 +79,15 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 ```
 
 - Online → operation (loading, changing a value, comparison) → Online or Lost. Visible rows are read between operations.
+- Disconnecting is possible in every state. A running operation is cancelled first; the report of a writing is shown before.
+- The connection is bound to the bytes of its description (FR-021). Another file with the same bytes keeps it; with
+  others the question is followed by Offline.
 - Lost: the port is released; values are old; entries are not possible.
 - After "connect again" the device is compared with the earlier one; if it differs, the online values are emptied.
-- The question is asked if values were changed singly in the device and not loaded since: load now (Online only) or save what is
-  known as an incomplete version (Lost only), go on without it, or stay.
-- After communication settings were changed, `Reconnection.Now` in the report of feature 002 means Lost, with the new settings
-  proposed for "connect again"; `Later` keeps Online and shows a hint.
+- The question is asked if values were changed singly in the device and not loaded since: load now (Online only) or
+  save what is known as an incomplete version (Lost only), go on without it, or stay.
+- After communication settings were changed, `Reconnection.Now` in the report of feature 002 means Lost, with the new
+  settings proposed for "connect again"; `Later` keeps Online and shows a hint.
 
 ## Saving
 
@@ -89,16 +102,18 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
   copy made before a restore.
 - After a successful save the edits, or the list of values changed in the device, are empty. After a failure nothing
   is lost.
-- Secrets are left out unless the user agrees in the dialog; the choice is not remembered.
+- Secrets are left out unless the user agrees in the dialog; the choice is not remembered. "Update" without this
+  consent names the secrets that the last version holds as lost.
 
 ## Where the rules are tested
 
 | Requirement | Test in `Configurator.Core.Tests/Workspaces` |
 |-------------|------|
 | FR-003, FR-004 | saving interrupted at every step; last version replaced; changed meanwhile by another program |
-| FR-006, FR-037, FR-038 | every way of leaving a state with unsaved or online changes asks |
+| FR-006, FR-038, FR-039 | every way of leaving a state with unsaved or online changes asks |
+| FR-021 | other file while online: same bytes, other revision, other device |
 | FR-016, FR-017 | order of requests of the simulated device after scrolling |
 | FR-018 | no write request in any test without a confirmation |
-| FR-026, FR-028 | all three kinds of comparison; agreement with `VersionComparer` |
-| FR-030, FR-031, FR-036 | availability of commands; every needed decision left out once |
-| FR-040 | in `Configurator.App.Tests`: the window reacts while the device does not answer |
+| FR-027, FR-029 | all three kinds of comparison; agreement with `VersionComparer` |
+| FR-031, FR-032, FR-037 | availability of commands; every needed decision left out once |
+| FR-041 | in `Configurator.App.Tests`: the window reacts while the device does not answer, and while a large file is opened |

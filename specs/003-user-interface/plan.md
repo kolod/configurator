@@ -31,7 +31,7 @@ device within 1 s, a screen of 30 rows within 5 s; reaction of the window within
 **Constraints**: one file under 5 MB without installation, administrator rights, registry or network; no write without
 a confirmation; six languages without cut texts at 100% and 200%
 
-**Scale/Scope**: 44 functional requirements; one main window and about fifteen dialogs; up to 20,000 items; one file, one
+**Scale/Scope**: 45 functional requirements; one main window and about fifteen dialogs; up to 20,000 items; one file, one
 second file for comparison and one device at a time
 
 ## Constitution Check
@@ -40,7 +40,7 @@ second file for comparison and one device at a time
 
 | Principle | Before | After design |
 |-----------|--------|--------------|
-| I. Equipment Safety First | Pass: every entry in the device keeps its confirmation (FR-036) | Pass: the executable has no access to internal members of the library, so the only way to a write is `ChangePlan.Confirm` and `ChangeExecutor`; the visible rows are read through a class that cannot write |
+| I. Equipment Safety First | Pass: every entry in the device keeps its confirmation (FR-037) | Pass: the executable has no access to internal members of the library, so the only way to a write is `ChangePlan.Confirm` and `ChangeExecutor`; the visible rows are read through a class that cannot write |
 | II. Faithful, Versioned Archives | Pass: "update the last version" is a confirmed deletion together with a new version (FR-003, FR-004) | Pass: one atomic save; the new version gets the next number, so a number never means two contents ([workspace-api.md](contracts/workspace-api.md)) |
 | III. Universal by Description | Pass | Pass: rows, editors and checks come from the description; no device is named in code |
 | IV. Portable & Compact | Pass | Pass: libraries embedded in the executable, 0.66 MB in a trial (R-3); only an optional settings file is written |
@@ -80,8 +80,10 @@ src/Configurator.Core/
 │   ├── OnlineValues.cs        # values read from the device, their age, what was changed there
 │   ├── DeviceWorker.cs        # one thread for the device: commands first, then visible rows
 │   ├── DescriptionCatalog.cs  # shipped descriptions and those in the folder
-│   └── ProgramSettings.cs     # Configurator.ini
+│   ├── ProgramSettings.cs     # Configurator.ini
+│   └── (Comparison.cs: result of a row and of two sources)
 ├── Archives/ParameterArchive.cs       # + ReplaceLast, DescriptionBytes
+├── Communication/ChangePlanner.cs     # + WithIncluded
 ├── Communication/ItemDependencies.cs  # + what a visibility condition needs
 └── Resources/TextTables.cs            # + tables of another assembly
 src/Configurator.App/          # new: Configurator.exe

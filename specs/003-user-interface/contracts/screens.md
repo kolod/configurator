@@ -32,12 +32,13 @@ Texts are given in English; the program takes them from resource tables.
 | Save | Ctrl+S | offline edits, or loaded values that are not saved yet | nothing to save |
 | Save as | Ctrl+Shift+S | a version is shown | open a file first |
 | Undo entry / all entries | Ctrl+Z / — | offline edits | — |
-| Connect / Disconnect | F9 | no operation | — |
+| Connect | F9 | offline or lost, no operation | — |
+| Disconnect | F9 | connecting or online | — |
 | Read again | F5 | online, no operation | connect first |
 | Load from device | Ctrl+D | online, no operation | connect first |
 | Load into device | Ctrl+U | online, file open, no operation | open a file first / connect first |
 | File and device | Ctrl+B | online and file open | what is missing |
-| Compare | Ctrl+K | a file is open | open a file first |
+| Compare | Ctrl+K | a file is open, no operation | open a file first |
 | Next / previous difference | F8 / Shift+F8 | comparison or both values shown | — |
 | Search | Ctrl+F | a description is known | — |
 | Open / close row, all rows | Right / Left, Ctrl+Plus / Ctrl+Minus | a table is shown | — |
@@ -45,7 +46,7 @@ Texts are given in English; the program takes them from resource tables.
 | Exchanged frames | F12 | there was a connection | — |
 | Cancel | Esc | an operation is running | — |
 
-A command that is not available is disabled, and its tooltip names the missing step (FR-030).
+A command that is not available is disabled, and its tooltip names the missing step (FR-031).
 
 ## Dialogs
 
@@ -53,15 +54,16 @@ A command that is not available is disabled, and its tooltip names the missing s
 |--------|---------|-------|
 | Problems of a file | position, message; "Copy" | the file open before stays |
 | Choose a description | name, manufacturer, revision, verified or not, place; "Other file…" | only without an open file |
-| Connection | saved connection / entered settings / search | the saved one is preselected if there is one; the search shows the attempt and can be cancelled |
+| Connection | saved connection / entered settings / search | the saved one is preselected if its adapter is recognised; otherwise its settings are filled in for entry by hand. Entered settings include timeout and repetitions. The list of ports follows adapters that are plugged in and out. The search shows the attempt and can be cancelled |
 | Device found | what was compared with the description and the file, with results | shown if something differs or is unknown; otherwise the status line suffices |
-| Save | new version / update the last / new file; comment; "save secret values" if there are any | new version preselected; secrets not ticked |
+| Save | new version / update the last / new file; comment; "save secret values" if there are any | new version preselected; secrets not ticked, with a warning when updating would lose them |
 | Update the last version | what is lost | "Cancel" preselected |
 | Incomplete reading | missing parameters with reasons | save / do not save |
-| Change a value | device, port, address; parameter; present → new value; warnings and decisions | short if there are no decisions; "Cancel" preselected |
-| Load into the device | device; version; changes; excluded with reasons and boxes to include marked ones; unlocking and commit steps; decisions; passwords | changing a box makes a new plan; "Write" is disabled until all decisions are made; "Cancel" preselected |
-| Report of writing | result of every parameter, saved copy, last comparison, restart; "Copy" | shown also after a cancellation or failure; a single written value needs no dialog, only its result in the row |
+| Change a value | device, port, address; parameter; present → new value (secrets masked); marks, warnings and decisions | short if there are no decisions; "Cancel" preselected |
+| Load into the device | device; version; changes; excluded with reasons and boxes to include marked ones; unlocking and commit steps; decisions; "do not save the present values first", not ticked; passwords | changing a box makes a new list from the values already read; "Write" is disabled until all decisions are made; "Cancel" preselected |
+| Report of writing | result of every parameter, saved copy or why it could not be saved, last comparison, restart; "Copy" | shown also after a cancellation or failure; a single written value needs no dialog, only its result in the row |
 | Going offline | which values were changed in the device; load / save incomplete / without / stay | "Stay online" preselected |
+| Other description | the file does not fit the connected device description; disconnect and open / cancel | "Cancel" preselected |
 | Unsaved values | save / discard / cancel | "Cancel" preselected |
 | Choose the other side | version of this file / second file and version / device | |
 | Exchanged frames | time, direction, bytes, hidden bytes as `**`; "Copy" | does not block the main window |

@@ -103,14 +103,16 @@ version with the registers.
 
 **Acceptance Scenarios**:
 
-1. **Given** an online device and an open file, **When** loading from the device ends, **Then** the file has one
-   more version with all values, and the earlier versions are unchanged.
+1. **Given** an online device and an open file, **When** loading from the device ends, **Then** the technician chooses
+   a new version (preselected) or updating the last one, and the file holds all values; the other versions are
+   unchanged.
 2. **Given** an online device and no open file, **When** loading from the device is started, **Then** the technician
    first chooses a new or an existing file; if they cancel, nothing is read or saved.
 3. **Given** loading in progress, **When** it is cancelled or some parameters are refused, **Then** the technician
    sees what is missing and decides whether to save an incomplete version.
-4. **Given** an existing file of another device type, **When** it is chosen, **Then** saving into it is refused with
-   the reason, and the values that were read are not lost.
+4. **Given** no open file, **When** an existing file of another device type is chosen, **Then** it is refused with the
+   reason before anything is read.
+5. **Given** values that were read, **When** saving them fails, **Then** they are not lost and can be saved elsewhere.
 
 ---
 
@@ -221,6 +223,8 @@ device and check its registers, the file before and after going offline, and the
   not saved.
 - "1.234" is entered by somebody who means one thousand two hundred and thirty-four: it is 1.234. The value is shown in the
   regional format in the row, and online also in the confirmation, before it has any effect.
+- A file with another revision of the description is opened while online: the same numbers may mean something else.
+- The copy before loading into the device cannot be saved, because the disk is full or write-protected.
 - Values are changed offline, and then the technician goes online.
 - The version that is changed is not the last one, so updating the last one would replace something else.
 - A secret value or a password must not appear on the screen by accident.
@@ -254,9 +258,10 @@ device and check its registers, the file before and after going offline, and the
 - **FR-007**: Parameters MUST be shown as a tree with columns: number, name, value, unit, description. Groups of the
   description and parameters with subparameters can be opened and closed, each alone or all together.
 - **FR-008**: Values MUST be shown as the description defines: conversion, decimal places, option texts, special
-  names. The raw value and the full description of the chosen row MUST be available to the user.
+  names. The raw value, except that of a secret, and the full description of the chosen row MUST be available to the user.
 - **FR-009**: A missing, unknown, undetermined or hidden (secret) value MUST be distinguishable from a normal one by
-  text or a sign, not only by colour. Secret values MUST be masked.
+  text or a sign, not only by colour. Secret values MUST be masked in the table, the
+  details, the lists of changes, the reports and while they are entered; there they are named only as "changed".
 - **FR-010**: The user MUST be able to find rows by a part of the number, name or description, and to reach every
   function by the keyboard.
 - **FR-011**: Parameters whose visibility condition is false MUST be hidden, with the possibility to show them.
@@ -265,12 +270,15 @@ device and check its registers, the file before and after going offline, and the
 - **FR-013**: In offline mode the table MUST show the values of the chosen version with the changes not yet saved; in
   online mode the present values of the device. In online mode with an open file the user MUST be able to switch on
   both: the value of the file and the value of the device side by side, with the differing rows marked. This display
-  reads only visible rows, as FR-016 says; a complete comparison is made by FR-029.
+  reads only visible rows, as FR-016 says; a complete comparison is made by FR-030.
 
 **Connection**
 
 - **FR-014**: The user MUST be able to connect using the saved connection of the file, settings entered by hand, or
-  the search, with the settings and rules of feature 002. Only Modbus RTU is offered.
+  the search, with the settings and rules of feature 002, including timeout and number of repetitions. If the saved
+  adapter cannot be recognised with certainty, e.g. because it has no serial number, the saved settings MUST be filled
+  in for entry by hand, and the user chooses the port. Only Modbus RTU is offered; if the description has no such
+  interface, the user MUST be told.
 - **FR-015**: Without an open file, the user MUST choose a description from the shipped ones, those in the folder of
   the program, or a description file.
 - **FR-016**: After connecting, the program MUST read the visible rows at once and show each value as soon as it is
@@ -281,64 +289,76 @@ device and check its registers, the file before and after going offline, and the
   repeated reading is not offered.
 - **FR-018**: The result of comparing the device with the description and with the file MUST be shown after
   connecting. Going online MUST NOT write anything to the device.
-- **FR-019**: The user MUST be able to disconnect at any time. After a lost connection the program MUST offer to
+- **FR-019**: The user MUST be able to disconnect at any time. A running operation is cancelled first; if it was writing, its
+  report is shown. After a lost connection the program MUST offer to
   connect again, and MUST mark the values read before as old.
 - **FR-020**: The user MUST be able to open the record of exchanged frames, and to copy it.
 
+- **FR-021**: The connection belongs to the description that was used for connecting. If a file is opened while
+  online, the connection MUST be kept only if the description in the file is identical byte for byte; otherwise the
+  user MUST be asked, and going on disconnects the device first. FR-038 applies to this as well.
+
 **From the device to the PC**
 
-- **FR-021**: Loading from the device MUST read all parameters, also those not visible, show the progress, be
+- **FR-022**: Loading from the device MUST read all parameters, also those not visible, show the progress, be
   cancellable, and end with saving in the open file as FR-003 says.
-- **FR-022**: If no file is open, the user MUST choose a new or an existing file before reading starts. The file
-  chosen becomes the open file.
-- **FR-023**: Before an incomplete version is saved, the missing parameters MUST be shown with their reasons, and the
+- **FR-023**: If no file is open, the user MUST choose a new or an existing file before reading starts. The file
+  chosen becomes the open file, if FR-021 allows it.
+- **FR-024**: Before an incomplete version is saved, the missing parameters MUST be shown with their reasons, and the
   user MUST decide. A version MUST NOT be saved into a file of another device type.
-- **FR-024**: Secret values MUST be saved only with the consent of the user for this saving.
+- **FR-025**: Secret values MUST be saved only with the consent of the user for this saving. If the last version holds secret
+  values and is updated without this consent, the user MUST be told that they will be lost.
 
 **Comparison**
 
-- **FR-025**: The user MUST be able to compare: two versions of the open file; a version of the open file and one of a
+- **FR-026**: The user MUST be able to compare: two versions of the open file; a version of the open file and one of a
   second file; a version of either file and the connected device.
-- **FR-026**: The comparison MUST show both values side by side in the same tree, name both sources, mark every row as
+- **FR-027**: The comparison MUST show both values side by side in the same tree, name both sources, mark every row, except
+  measured values that are not part of a backup, as
   equal, different, present on one side only or not comparable, and show the number of differences. Closed parameters
   and groups MUST show that they contain differences.
-- **FR-027**: The user MUST be able to show only the differences, and to go to the next and the previous one.
-- **FR-028**: Values MUST be compared by device value, as feature 001 defines. The second file MUST NOT be changed.
+- **FR-028**: The user MUST be able to show only the differences, and to go to the next and the previous one.
+- **FR-029**: Values MUST be compared by device value, as feature 001 defines. The second file MUST NOT be changed.
   Only files of the same device type can be compared.
-- **FR-029**: Comparison with the device MUST read all compared parameters with progress; the visible rows come first.
+- **FR-030**: Comparison with the device MUST read all compared parameters with progress; the visible rows come first.
 
 **From the PC to the device**
 
-- **FR-030**: Loading into the device MUST be possible only with an open file and a connected device. The chosen
+- **FR-031**: Loading into the device MUST be possible only with an open file and a connected device. The chosen
   version is loaded; changes that are not saved MUST be saved first, so that the file shows what was loaded. If the
   command is not available, the missing step MUST be named.
-- **FR-031**: Before writing, the program MUST show everything that feature 002 requires to be presented: the device,
+- **FR-032**: Before writing, the program MUST show everything that feature 002 requires to be presented: the device,
   the changes with present and new values, the exclusions with reasons, the additional steps and the required
-  decisions. Marked parameters can be included only one by one or by a separate choice for each kind of mark.
-- **FR-032**: Writing MUST start only by a confirmation given for exactly the list shown. The confirmation MUST NOT be
+  decisions. Marked parameters can be included only one by one or by a separate choice for each kind of mark; the list
+  MUST then be made again without reading the whole device again. The user MUST be able to decline the copy of the
+  present values explicitly; this is never preselected.
+- **FR-033**: Writing MUST start only by a confirmation given for exactly the list shown. The confirmation MUST NOT be
   the preselected button, and no required decision may be made in advance by the program.
-- **FR-033**: During writing the progress MUST be visible and cancellation possible. Closing the window MUST NOT end the
+- **FR-034**: During writing the progress MUST be visible and cancellation possible. Closing the window MUST NOT end the
   program before the present request is finished and the report is shown.
-- **FR-034**: After writing, the report MUST show the result of every parameter, the version saved before writing, the
-  differences found by the last reading and whether the device has to be restarted, and MUST be copyable as text. The
-  table MUST then show the values read back.
+- **FR-035**: After writing, the report MUST show the result of every parameter, the version saved before writing, the
+  differences found by the last reading and whether the device has to be restarted, and MUST be copyable as text. If
+  the copy could not be saved, the report MUST give the cause and say that nothing was written. The chosen version
+  MUST stay chosen, although the copy is now the last one. The table MUST then show values read from the device after
+  writing.
 
 **Changing values**
 
-- **FR-035**: In offline mode the user MUST be able to change values of the chosen version in memory. Changed rows MUST
+- **FR-036**: In offline mode the user MUST be able to change values of the chosen version in memory. Changed rows MUST
   be marked, and each change and all changes together MUST be revocable until they are saved. The file MUST NOT change
   before saving. The saved version MUST have the origin "edited by hand". Changes MUST be kept when going online.
-- **FR-036**: In online mode a value entered in the table MUST be meant for the device. Before it is written, the
-  program MUST show the device, the parameter, the present and the new value, and all warnings and decisions of feature
-  002, and MUST require a confirmation for each entry. This display SHOULD be short, so that a change without special
-  decisions needs only one more action. The result MUST be shown in the row, and the row MUST show the value read back.
-- **FR-037**: Changes in the device MUST NOT change the file by themselves. The file is updated by loading from the
-  device (FR-021). When the user goes offline, closes the program or opens another file after changing single values
+- **FR-037**: In online mode a value entered in the table MUST be meant for the device. Before it is written, the
+  program MUST show the device, the parameter, the present and the new value, all warnings and decisions of feature
+  002, and whether the parameter is marked as dangerous, as a communication setting or as device-specific, and MUST
+  require a confirmation for each entry. This display SHOULD be short, so that a change without special decisions
+  needs only one more action. The result MUST be shown in the row, and the row MUST show the value read back.
+- **FR-038**: Changes in the device MUST NOT change the file by themselves. The file is updated by loading from the
+  device (FR-022). When the user goes offline, closes the program or opens another file after changing single values
   in the device that were not loaded into the file, the program MUST ask whether to load them first, to go on without
   that, or to stay online.
-- **FR-038**: If the connection is lost before that, the user MUST be told which values were changed in the device, and
+- **FR-039**: If the connection is lost before that, the user MUST be told which values were changed in the device, and
   MUST be offered to connect again, or to save what was read as an incomplete version.
-- **FR-039**: Every entered value MUST be checked by the rules of the description at once. An invalid one MUST be
+- **FR-040**: Every entered value MUST be checked by the rules of the description at once. An invalid one MUST be
   refused with the reason, never corrected. In entered numbers the
   comma and the point both separate the decimal places, whatever the regional settings are. A number with more than one
   separator, or with separators of thousands, MUST be refused. Numbers MUST be shown by the regional settings, without
@@ -346,16 +366,17 @@ device and check its registers, the file before and after going offline, and the
 
 **General**
 
-- **FR-040**: The window MUST stay usable during every reading, writing and search. Commands that are not possible at
-  the time MUST be disabled.
-- **FR-041**: All texts MUST be available in English, Ukrainian, German, French, Spanish and Japanese, follow the
-  language of the system, and be switchable without a restart. No text may be cut off in any of them.
-- **FR-042**: The program MUST be one file that runs without installation or administrator rights. It MUST remember the
+- **FR-041**: The window MUST stay usable during every reading, writing and search, and while files are opened and
+  saved. Commands that are not possible at the time MUST be disabled.
+- **FR-042**: All texts MUST be available in English, Ukrainian, German, French, Spanish and Japanese, follow the
+  language of the system, or be English if it is another one, and be switchable without a restart. No text may be cut
+  off in any of them.
+- **FR-043**: The program MUST be one file that runs without installation or administrator rights. It MUST remember the
   language, the window layout and the last connection only in a file next to itself; without write access it MUST work
   without remembering them.
-- **FR-043**: An unexpected error MUST be shown with a text that can be copied, and MUST NOT lose values that are not
+- **FR-044**: An unexpected error MUST be shown with a text that can be copied, and MUST NOT lose values that are not
   saved where this can be avoided.
-- **FR-044**: The behaviour described here (modes, order of reading, availability of commands, protection of values not
+- **FR-045**: The behaviour described here (modes, order of reading, availability of commands, protection of values not
   saved) MUST be testable automatically with the simulated device, without a window.
 
 ### Key Entities

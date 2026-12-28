@@ -9,7 +9,7 @@ description: "Task list for the user interface"
 
 **Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md)
 
-**Tests**: Included, because FR-044 and Principle VII of the constitution require them. Tests are written before the
+**Tests**: Included, because FR-045 and Principle VII of the constitution require them. Tests are written before the
 code of their phase and must fail first.
 
 **Organization**: Tasks are grouped by user story.
@@ -20,13 +20,13 @@ code of their phase and must fail first.
 - **[Story]**: the user story of [spec.md](spec.md)
 - `Core/` below means `src/Configurator.Core/`, `App/` means `src/Configurator.App/`, `Tests/` means
   `tests/Configurator.Core.Tests/`, `AppTests/` means `tests/Configurator.App.Tests/`
-- Every task that adds a visible text adds it in all six languages to `App/Resources/App*.resx` (FR-041)
+- Every task that adds a visible text adds it in all six languages to `App/Resources/App*.resx` (FR-042)
 
 ---
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `App/Configurator.App.csproj` (`WinExe`, `Configurator.exe`, AnyCPU without prefer 32-bit), `App/app.manifest` (`asInvoker`, Windows 7 to 11, DPI awareness "system", common controls 6) and a minimal `App/Program.cs`; add it to `Configurator.slnx`. The project is not named in `InternalsVisibleTo` of `Core/Configurator.Core.csproj` (FR-042, research R-9)
+- [ ] T001 Create `App/Configurator.App.csproj` (`WinExe`, `Configurator.exe`, AnyCPU without prefer 32-bit), `App/app.manifest` (`asInvoker`, Windows 7 to 11, DPI awareness "system", common controls 6) and a minimal `App/Program.cs`; add it to `Configurator.slnx`. The project is not named in `InternalsVisibleTo` of `Core/Configurator.Core.csproj` (FR-043, research R-9)
 - [ ] T002 Embed `Configurator.Core.dll`, `YamlDotNet.dll` and `THIRD-PARTY-NOTICES.md` in the executable, and load the libraries by `AssemblyResolve` in `App/EmbeddedLibraries.cs` before any method that uses them (research R-3) (depends on T001)
 - [ ] T003 Create `AppTests/Configurator.App.Tests.csproj` with a runner for tests on an STA thread in `AppTests/WindowThread.cs` that skips with a reason where no windows can be created; make the simulated device of `Tests/Communication/` usable there; add the project to `Configurator.slnx` and to `.github/workflows/ci.yml` (research R-14) (depends on T001)
 - [ ] T004 [P] Create the fixture maker `Tests/Workspaces/WorkspaceFixtures.cs`: archives with groups, parameters with and without subparameters, several versions, unread, unknown and secret items, a visibility condition, and a large file of 2,000 parameters with 50 versions
@@ -42,8 +42,8 @@ code of their phase and must fail first.
 ### Tests
 
 - [ ] T005 [P] Tests of the rows in `Tests/Workspaces/RowTreeTests.cs`: every rule of "Rows" in [data-model.md](data-model.md): order, levels, "Other" and "Unknown parameters", opening one and all, search with parents and restoring, hidden rows and unknown conditions (FR-007, FR-010, FR-011)
-- [ ] T006 [P] Tests of shown values in `Tests/Workspaces/RowValuesTests.cs`: every row of "State of a value" in [data-model.md](data-model.md); decimal comma and point by regional settings, no separators of thousands; a secret value appears in no text (FR-008, FR-009, FR-039)
-- [ ] T007 [P] Tests of the settings in `Tests/Workspaces/ProgramSettingsTests.cs`: missing, damaged, unwritable file; unusable values give defaults; nothing is written without a change (FR-042, research R-12)
+- [ ] T006 [P] Tests of shown values in `Tests/Workspaces/RowValuesTests.cs`: every row of "State of a value" in [data-model.md](data-model.md); decimal comma and point by regional settings, no separators of thousands; a secret value appears in no text, details included (FR-008, FR-009, FR-040)
+- [ ] T007 [P] Tests of the settings in `Tests/Workspaces/ProgramSettingsTests.cs`: missing, damaged, unwritable file; unusable values give defaults; nothing is written without a change (FR-043, research R-12)
 
 ### Implementation
 
@@ -51,9 +51,9 @@ code of their phase and must fail first.
 - [ ] T009 Implement `Core/Workspaces/RowTree.cs` per [data-model.md](data-model.md) `Row.kind` and `Row.hasChildren` (depends on T004)
 - [ ] T010 Implement `Core/Workspaces/RowValues.cs` per [data-model.md](data-model.md) `RowValue.state` and `RowValue.marks` (depends on T009)
 - [ ] T011 [P] Implement `Core/Workspaces/ProgramSettings.cs` per [data-model.md](data-model.md) `ProgramSettings`
-- [ ] T012 Implement languages and fonts in `App/Localization/AppText.cs` and `App/Localization/UiFont.cs` with the tables `App/Resources/App[.uk|.de|.fr|.es|.ja].resx`, change at runtime, and the base class `App/Forms/LocalizedForm.cs`; test in `AppTests/AppTextTests.cs` that all languages have the same keys and places for details, and that no text stands in the code of `App/Forms/` and `App/Controls/` (FR-041, research R-9) (depends on T003, T008)
+- [ ] T012 Implement languages and fonts in `App/Localization/AppText.cs` and `App/Localization/UiFont.cs` with the tables `App/Resources/App[.uk|.de|.fr|.es|.ja].resx`, English for a system language that is not supported, change at runtime, and the base class `App/Forms/LocalizedForm.cs`; test in `AppTests/AppTextTests.cs` that all languages have the same keys and places for details, and that no text stands in the code of `App/Forms/` and `App/Controls/` (FR-042, research R-9) (depends on T003, T008)
 - [ ] T013 Implement the table in `App/Controls/ParameterGrid.cs` and `App/Controls/TreeCell.cs`: virtual mode, [+] and [-] by mouse and keyboard, signs with tooltips, position kept when rows are opened and closed (research R-1); test in `AppTests/ParameterGridTests.cs` with 2,000 parameters: scrolling under 0.1 s, opening and closing all (SC-001) (depends on T009, T010)
-- [ ] T014 Implement `App/Forms/MainForm.cs` with menus, tool bar, details of the chosen row and status line per [contracts/screens.md](contracts/screens.md), `App/Forms/AboutDialog.cs`, and the handling of unexpected errors with a text that can be copied in `App/Forms/ErrorDialog.cs` and `App/Program.cs` (FR-043) (depends on T002, T011, T012, T013)
+- [ ] T014 Implement `App/Forms/MainForm.cs` with menus, tool bar, details of the chosen row and status line per [contracts/screens.md](contracts/screens.md), `App/Forms/AboutDialog.cs`, and the handling of unexpected errors with a text that can be copied in `App/Forms/ErrorDialog.cs` and `App/Program.cs` (FR-044) (depends on T002, T011, T012, T013)
 - [ ] T015 Test in `AppTests/LayoutTests.cs` that opens every window in six languages at normal and double font size and finds cut texts; every later dialog is added to its list (SC-010) (depends on T014)
 
 **Checkpoint**: the main window opens in six languages with an empty table.
@@ -68,15 +68,15 @@ code of their phase and must fail first.
 
 ### Tests for User Story 1
 
-- [ ] T016 [P] [US1] Tests in `Tests/Workspaces/WorkspaceFileTests.cs`: the last version is chosen, another can be chosen, a damaged or newer file keeps the open one and gives all problems, items unknown to the description, large file within 3 s (acceptance scenarios 1 to 5, FR-001, FR-002, FR-005, SC-001)
-- [ ] T017 [P] [US1] Tests in `AppTests/OpenFileTests.cs`: opening by argument, by dropping and by dialog service; more than one file refused; versions listed with time, origin, comment, device and completeness; the source of the values and "not verified" are always visible (FR-001, FR-005, FR-012)
+- [ ] T016 [P] [US1] Tests in `Tests/Workspaces/WorkspaceFileTests.cs`: the last version is chosen, another can be chosen, a damaged or newer file keeps the open one and gives all problems, items unknown to the description, large file within 3 s, read outside the calling thread (acceptance scenarios 1 to 5, FR-001, FR-002, FR-005, SC-001)
+- [ ] T017 [P] [US1] Tests in `AppTests/OpenFileTests.cs`: opening by argument, by dropping and by dialog service; more than one file refused; versions listed with time, origin, comment, device and completeness; the source of the values and "not verified" are always visible (FR-001, FR-005, FR-012); the window reacts within 0.2 s while the large file is opened (FR-041, SC-009)
 
 ### Implementation for User Story 1
 
-- [ ] T018 [US1] Implement `Core/Workspaces/Workspace.cs` with `Open`, `SelectVersion`, `Changed` and `CanDo` for the commands of this story, per [data-model.md](data-model.md) `Workspace` and `OpenFile.chosen version number`
+- [ ] T018 [US1] Implement `Core/Workspaces/Workspace.cs` with `Open` (reading outside the thread of the window), `SelectVersion`, `Changed` and `CanDo` for the commands of this story, per [data-model.md](data-model.md) `Workspace` and `OpenFile.chosen version number`
 - [ ] T019 [US1] Connect the main window: open, drop, argument, version list, search, opening and closing rows, hidden rows, details, in `App/Forms/MainForm.cs` and `App/Program.cs` (depends on T018)
 - [ ] T020 [P] [US1] Implement `App/Forms/ProblemsDialog.cs` with positions and copying as text (FR-002)
-- [ ] T021 [US1] Test in `AppTests/SingleFileTests.cs`: only the executable in an empty folder starts with a file, shows it, ends, and has written nothing except the settings (FR-042) (depends on T019)
+- [ ] T021 [US1] Test in `AppTests/SingleFileTests.cs`: only the executable in an empty folder starts with a file, shows it, ends, and has written nothing except the settings (FR-043) (depends on T019)
 
 **Checkpoint**: the program is useful as a viewer and can be shown to the user.
 
@@ -91,19 +91,19 @@ were asked for, only function 03 was received
 
 ### Tests for User Story 2
 
-- [ ] T022 [P] [US2] Tests in `Tests/Workspaces/DeviceWorkerTests.cs`: order of requests after scrolling and opening, a row that left the view is not read, at most four rows for each step, scale and visibility read with the row, each row once, "read again", silent and refusing devices, joint requests ignored, commands before rows, first value within 1 s and 30 rows within 5 s of virtual time (FR-016, FR-017, SC-002, research R-4, R-5)
-- [ ] T023 [P] [US2] Tests in `Tests/Workspaces/ConnectionTests.cs`: every transition of "States of the connection" in [data-model.md](data-model.md); old values after a loss; another device after "connect again"; differences from the description and the file; no write request ever (FR-014, FR-018, FR-019, SC-003)
-- [ ] T024 [P] [US2] Tests in `Tests/Workspaces/DescriptionCatalogTests.cs`: shipped, folder and single file; damaged descriptions listed with problems; the shipped list equals `devices/*.yaml` known to git, without subfolders (FR-015, research R-11)
-- [ ] T025 [P] [US2] Tests in `AppTests/OnlineTests.cs`: values appear while reading; the window reacts within 0.2 s while the simulated device is silent; both values side by side with marked differences (FR-013, FR-040, SC-009)
+- [ ] T022 [P] [US2] Tests in `Tests/Workspaces/DeviceWorkerTests.cs`: order of requests after scrolling and opening, a row that left the view is not read, at most four rows for each step, scale and visibility read with the row, each row once, "read again", silent and refusing devices, joint requests ignored, commands before rows, first value within 1 s and 30 rows within 5 s of virtual time (FR-016, FR-017, SC-002, research R-4, R-5); one operation at a time
+- [ ] T023 [P] [US2] Tests in `Tests/Workspaces/ConnectionTests.cs`: every transition of "States of the connection" in [data-model.md](data-model.md); old values after a loss; another device after "connect again"; differences from the description and the file; another file while online with the same bytes, another revision and another device type; disconnecting during every operation; a saved adapter without serial number; timeout and repetitions passed on; no write request ever (FR-014, FR-018, FR-019, FR-021, SC-003). In `Tests/Workspaces/ComparisonTests.cs`: every row of "Comparison result of a row" in [data-model.md](data-model.md), and agreement with `VersionComparer`
+- [ ] T024 [P] [US2] Tests in `Tests/Workspaces/DescriptionCatalogTests.cs`: shipped, folder and single file; no description at all; damaged descriptions listed with problems; the shipped list equals `devices/*.yaml` known to git, without subfolders (FR-015, research R-11)
+- [ ] T025 [P] [US2] Tests in `AppTests/OnlineTests.cs`: values appear while reading; the window reacts within 0.2 s while the simulated device is silent; both values side by side with marked differences (FR-013, FR-041, SC-009)
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] Implement `Core/Workspaces/OnlineValues.cs` per [data-model.md](data-model.md) `OnlineValues.isOld`
-- [ ] T027 [US2] Implement `Core/Workspaces/DeviceWorker.cs`: `Connect`, `Disconnect`, `SetVisible`, `RunNext`, the thread around it, handing over of results, exceptions of the thread (research R-4, R-6, R-13) (depends on T008, T026)
+- [ ] T026 [US2] Implement `Core/Workspaces/OnlineValues.cs` per [data-model.md](data-model.md) `OnlineValues.isOld`, and the comparison of the two values of a row in `Core/Workspaces/Comparison.cs` per [data-model.md](data-model.md) `RowValue.result`, used by `Core/Workspaces/RowValues.cs`
+- [ ] T027 [US2] Implement `Core/Workspaces/DeviceWorker.cs`: `Connect` with one attempt or a search, `Disconnect`, `SetVisible`, `RunNext`, the thread around it, handing over of results, exceptions of the thread, one operation at a time per [data-model.md](data-model.md) `Operation.kind` and `Operation.cancellation` (research R-4, R-6, R-13) (depends on T008, T026)
 - [ ] T028 [P] [US2] Implement `Core/Workspaces/DescriptionCatalog.cs` and embed `devices/*.yaml` without subfolders in `App/Configurator.App.csproj`
-- [ ] T029 [US2] Add the connection, the online mode and the display "File and device" to `Core/Workspaces/Workspace.cs`, with the commands of this story in `CanDo` (depends on T027)
-- [ ] T030 [P] [US2] Implement `App/Forms/ConnectionDialog.cs` (saved, entered, search with attempt and cancellation; the last connection comes from the settings) and `App/Forms/ChooseDescriptionDialog.cs` (FR-014, FR-015)
-- [ ] T031 [P] [US2] Implement `App/Forms/DeviceFoundDialog.cs` and `App/Forms/FramesWindow.cs` with copying as text (FR-018, FR-020)
+- [ ] T029 [US2] Add the connection, its binding to the bytes of the description (FR-021, research R-16), the online mode and the display "File and device" to `Core/Workspaces/Workspace.cs`, with the commands of this story in `CanDo` (depends on T027)
+- [ ] T030 [P] [US2] Implement `App/Forms/ConnectionDialog.cs` (saved, entered with timeout and repetitions, search with attempt and cancellation; the last connection comes from the settings; saved settings filled in when the adapter is not recognised; ports plugged in and out while the dialog is open) and `App/Forms/ChooseDescriptionDialog.cs`, also when there is no description, with tests in `AppTests/ConnectionDialogTests.cs` (FR-014, FR-015)
+- [ ] T031 [P] [US2] Implement `App/Forms/DeviceFoundDialog.cs`, `App/Forms/OtherDescriptionDialog.cs` and `App/Forms/FramesWindow.cs` with copying as text (FR-018, FR-020)
 - [ ] T032 [US2] Connect the main window: visible rows reported to the worker after scrolling, opening, searching and resizing; second value column; state of the connection; loss and "connect again"; closing the program during reading, in `App/Forms/MainForm.cs` and `App/Controls/ParameterGrid.cs` (depends on T029, T030, T031)
 
 **Checkpoint**: first trial with a real converter is possible, reading only. The user connects it and names the port.
@@ -119,14 +119,14 @@ were asked for, only function 03 was received
 ### Tests for User Story 3
 
 - [ ] T033 [P] [US3] Tests of `ReplaceLast` in `Tests/Archives/ReplaceLastTests.cs`: next number, other versions unchanged byte for byte, archive with one version, changed meanwhile by another program, interrupted at every step, the result opens as an ordinary archive (FR-003, SC-007, research R-7)
-- [ ] T034 [P] [US3] Tests in `Tests/Workspaces/LoadFromDeviceTests.cs`: acceptance scenarios 1 to 4 of story 3; every row of "Saving" in [data-model.md](data-model.md) that concerns loaded values; secrets only with consent; a failed save keeps the values; visible rows continue afterwards (FR-004, FR-006, FR-021 to FR-024)
+- [ ] T034 [P] [US3] Tests in `Tests/Workspaces/LoadFromDeviceTests.cs`: acceptance scenarios 1 to 5 of story 3; every row of "Saving" in [data-model.md](data-model.md) that concerns loaded values; secrets only with consent, and named when updating loses them; a failed save keeps the values; a question before every way of losing loaded values; visible rows continue afterwards (FR-004, FR-006, FR-022 to FR-025)
 
 ### Implementation for User Story 3
 
 - [ ] T035 [US3] Add `ReplaceLast`, `DescriptionBytes` and the new `SaveFailure` to `Core/Archives/ParameterArchive.cs` and `Core/Archives/ArchiveSaveException.cs`, its texts to `Core/Resources/Device*.resx`, and update `specs/001-device-file-format/contracts/archive.md`
-- [ ] T036 [US3] Add `ReadAll` with progress and cancellation to `Core/Workspaces/DeviceWorker.cs`, and loading and `Save` with its three targets to `Core/Workspaces/Workspace.cs` (depends on T035)
-- [ ] T037 [P] [US3] Implement `App/Forms/SaveDialog.cs`, `App/Forms/UpdateLastDialog.cs` and `App/Forms/IncompleteReadingDialog.cs` with the preselected buttons of [contracts/screens.md](contracts/screens.md); test in `AppTests/SaveDialogTests.cs` that "new version" and "Cancel" are preselected and that the warning names what is lost (FR-004)
-- [ ] T038 [US3] Connect the main window: choice of the file before reading, progress, cancellation, saving, in `App/Forms/MainForm.cs` (depends on T036, T037)
+- [ ] T036 [US3] Add `ReadAll` with progress and cancellation to `Core/Workspaces/DeviceWorker.cs`, and loading, `Save` with its three targets outside the thread of the window, and `PendingLoss` with the kind LoadedValues per "Leaving a state" in [data-model.md](data-model.md), to `Core/Workspaces/Workspace.cs` (depends on T035)
+- [ ] T037 [P] [US3] Implement `App/Forms/SaveDialog.cs`, `App/Forms/UpdateLastDialog.cs`, `App/Forms/UnsavedDialog.cs` and `App/Forms/IncompleteReadingDialog.cs` with the preselected buttons of [contracts/screens.md](contracts/screens.md); test in `AppTests/SaveDialogTests.cs` that "new version" and "Cancel" are preselected and that the warning names what is lost (FR-004)
+- [ ] T038 [US3] Connect the main window: choice of the file before reading, progress, cancellation, saving, the question about unsaved values, in `App/Forms/MainForm.cs` (depends on T036, T037)
 
 **Checkpoint**: the program makes backups; it still cannot write to a device.
 
@@ -140,11 +140,11 @@ were asked for, only function 03 was received
 
 ### Tests for User Story 4
 
-- [ ] T039 [P] [US4] Tests in `Tests/Workspaces/ComparisonTests.cs`: every row of "Comparison result of a row" in [data-model.md](data-model.md); agreement with `VersionComparer`; closed rows show their number of differences; "only differences" with the number of rows not comparable; next and previous; other device type refused; second file unchanged; with the device all items are read, visible ones first (FR-025 to FR-029, SC-005)
+- [ ] T039 [US4] Tests in `Tests/Workspaces/ComparisonTests.cs`: extend the file with whole sources: closed rows show their number of differences; "only differences" with the number of rows not comparable; next and previous; other device type refused; second file unchanged; with the device all items are read, visible ones first (FR-026 to FR-030, SC-005)
 
 ### Implementation for User Story 4
 
-- [ ] T040 [US4] Implement the comparison in `Core/Workspaces/Comparison.cs` per [data-model.md](data-model.md) `RowValue.result` and `Source`, and use it in `Core/Workspaces/RowValues.cs` and `Core/Workspaces/RowTree.cs`; the display "File and device" uses the same rules
+- [ ] T040 [US4] Extend the comparison of T026 to whole sources and the number of differences in `Core/Workspaces/Comparison.cs` per [data-model.md](data-model.md) `Source`, and use it in `Core/Workspaces/RowValues.cs` and `Core/Workspaces/RowTree.cs`
 - [ ] T041 [US4] Add `SetNeeded` with progress to `Core/Workspaces/DeviceWorker.cs`, and the choice of both sources to `Core/Workspaces/Workspace.cs` (depends on T040)
 - [ ] T042 [US4] Implement `App/Forms/CompareDialog.cs` and connect comparison, "only differences", next and previous in `App/Forms/MainForm.cs`; test in `AppTests/CompareTests.cs` that both columns name their source (depends on T041)
 
@@ -160,15 +160,15 @@ were asked for, only function 03 was received
 
 ### Tests for User Story 5
 
-- [ ] T043 [P] [US5] Tests in `Tests/Workspaces/LoadIntoDeviceTests.cs`: not available without file or connection, with the missing step; nothing written before the confirmation; every needed decision left out in turn; including a marked item makes a new plan; cancellation and loss give a report; table shows the values read back; `Reconnection.Now` and `Later` (acceptance scenarios 1 to 5, FR-030 to FR-034, SC-006)
-- [ ] T044 [P] [US5] Tests in `AppTests/WriteDialogTests.cs`: "Write" is disabled until every decision is made; "Cancel" is preselected; everything of the plan is shown: device, version, changes, exclusions with reasons, steps; no decision is made in advance; passwords are masked and not kept; Enter and Esc write nothing (FR-031, FR-032)
+- [ ] T043 [P] [US5] Tests in `Tests/Workspaces/LoadIntoDeviceTests.cs`: not available without file or connection, with the missing step; nothing written before the confirmation; every needed decision left out in turn; including a marked item makes a new plan without any request to the device, equal to that of `PlanRestore`; the copy declined, and the copy that cannot be saved; the loaded version stays chosen; cancellation and loss give a report; the table is read again after writing; `Reconnection.Now` and `Later` (acceptance scenarios 1 to 5, FR-031 to FR-035, SC-006)
+- [ ] T044 [P] [US5] Tests in `AppTests/WriteDialogTests.cs`: "Write" is disabled until every decision is made; "Cancel" is preselected; everything of the plan is shown: device, version, changes, exclusions with reasons, steps; no decision is made in advance, and declining the copy is not ticked; secret values are masked; passwords are masked and not kept; Enter and Esc write nothing (FR-032, FR-033)
 
 ### Implementation for User Story 5
 
-- [ ] T045 [US5] Add `PlanRestore` and `Execute` to `Core/Workspaces/DeviceWorker.cs`, which takes only a `Confirmation`, and the state of the operation with its report to `Core/Workspaces/Workspace.cs`
-- [ ] T046 [P] [US5] Implement `App/Forms/WritePlanDialog.cs` (changes, exclusions with boxes, steps, decisions, passwords)
-- [ ] T047 [P] [US5] Implement `App/Forms/WriteReportDialog.cs` with copying as text (FR-034)
-- [ ] T048 [US5] Connect the main window: progress, cancellation, report; closing during writing waits for the present request and shows the report first, in `App/Forms/MainForm.cs` (FR-033, research R-13) (depends on T045, T046, T047)
+- [ ] T045 [US5] Add `ChangePlanner.WithIncluded` to `Core/Communication/ChangePlanner.cs` (research R-15), `PlanRestore` and `Execute` to `Core/Workspaces/DeviceWorker.cs`, which takes only a `Confirmation`, and the state of the operation with its report to `Core/Workspaces/Workspace.cs`, one at a time per [data-model.md](data-model.md) `Operation.kind` and `Operation.report`
+- [ ] T046 [P] [US5] Implement `App/Forms/WritePlanDialog.cs` (changes, exclusions with boxes, steps, decisions, declining the copy, passwords)
+- [ ] T047 [P] [US5] Implement `App/Forms/WriteReportDialog.cs` with copying as text (FR-035), and with the cause when the copy could not be saved
+- [ ] T048 [US5] Connect the main window: progress, cancellation, report; closing during writing waits for the present request and shows the report first, in `App/Forms/MainForm.cs` (FR-034, research R-13) (depends on T045, T046, T047)
 
 **Checkpoint**: backup and restore work completely with the simulated device.
 
@@ -183,19 +183,19 @@ device and check its registers and the file
 
 ### Tests for User Story 6
 
-- [ ] T049 [P] [US6] Tests in `Tests/Workspaces/ValueInputTests.cs`: comma and point give the same value under several regional settings, two separators and separators of thousands refused, sign, options, special values, texts, limits and steps with the nearest values, never rounded (FR-039, research R-10)
-- [ ] T050 [P] [US6] Tests in `Tests/Workspaces/OfflineEditTests.cs`: file unchanged before saving, undo of one and all, an edit back to the old value is none, scale and limits of other rows follow, origin "manual", every row of "Saving" in [data-model.md](data-model.md) that concerns edits, edits kept when going online, a question before every way of losing them (FR-003, FR-004, FR-006, FR-035)
-- [ ] T051 [P] [US6] Tests in `Tests/Workspaces/OnlineEditTests.cs`: no write request without a confirmation, one confirmation for each entry, value read back, refusal and decline show the value of the device, dependent rows read again, file unchanged, question on every way of leaving, incomplete version after a loss (FR-017, FR-036 to FR-038, SC-006, SC-008)
-- [ ] T052 [P] [US6] Tests in `AppTests/EditingTests.cs`: first entry in a row with options and in one without, read-only and secret rows, an invalid entry keeps the editor open with the reason, Esc restores (research R-2)
+- [ ] T049 [P] [US6] Tests in `Tests/Workspaces/ValueInputTests.cs`: comma and point give the same value under several regional settings, two separators and separators of thousands refused, sign, options, special values, texts, limits and steps with the nearest values, never rounded (FR-040, research R-10)
+- [ ] T050 [P] [US6] Tests in `Tests/Workspaces/OfflineEditTests.cs`: file unchanged before saving, undo of one and all, an edit back to the old value is none, scale and limits of other rows follow, origin "manual", every row of "Saving" in [data-model.md](data-model.md) that concerns edits, edits kept when going online, a question before every way of losing them (FR-003, FR-004, FR-006, FR-036)
+- [ ] T051 [P] [US6] Tests in `Tests/Workspaces/OnlineEditTests.cs`: no write request without a confirmation, one confirmation for each entry, value read back, refusal and decline show the value of the device, dependent rows read again, file unchanged, question on every way of leaving, incomplete version after a loss, a secret value masked (FR-017, FR-037 to FR-039, SC-006, SC-008)
+- [ ] T052 [P] [US6] Tests in `AppTests/EditingTests.cs`: first entry in a row with options and in one without, read-only rows, secret rows that are masked while they are entered, an invalid entry keeps the editor open with the reason, Esc restores (research R-2)
 
 ### Implementation for User Story 6
 
 - [ ] T053 [P] [US6] Implement `Core/Workspaces/ValueInput.cs`
 - [ ] T054 [P] [US6] Implement `Core/Workspaces/OfflineEdits.cs` per [data-model.md](data-model.md) `OfflineEdits`
-- [ ] T055 [US6] Add `SetValue`, undo, saving of edits, "Save as" and `PendingLoss` to `Core/Workspaces/Workspace.cs`; loading into the device requires saved edits (FR-030) (depends on T053, T054)
-- [ ] T056 [US6] Add `PlanChange` to `Core/Workspaces/DeviceWorker.cs`, and the list of values changed in the device to `Core/Workspaces/OnlineValues.cs` per [data-model.md](data-model.md) `OnlineValues.items changed in the device` (depends on T055)
+- [ ] T055 [US6] Add `SetValue`, undo, saving of edits, "Save as" and the kind OfflineEdits of `PendingLoss` to `Core/Workspaces/Workspace.cs`; loading into the device requires saved edits (FR-031) (depends on T053, T054)
+- [ ] T056 [US6] Add `PlanChange` to `Core/Workspaces/DeviceWorker.cs`, and the list of values changed in the device to `Core/Workspaces/OnlineValues.cs` per [data-model.md](data-model.md) `OnlineValues.items changed in the device` (depends on T055), with the kind ChangedInDevice of `PendingLoss` in `Core/Workspaces/Workspace.cs`
 - [ ] T057 [US6] Implement editing in `App/Controls/ValueCell.cs`, `App/Controls/OptionEditor.cs` and `App/Controls/ParameterGrid.cs` (research R-2) (depends on T055)
-- [ ] T058 [P] [US6] Implement `App/Forms/ChangeValueDialog.cs`, `App/Forms/GoingOfflineDialog.cs` and `App/Forms/UnsavedDialog.cs` with the preselected buttons of [contracts/screens.md](contracts/screens.md)
+- [ ] T058 [P] [US6] Implement `App/Forms/ChangeValueDialog.cs` (marks of the parameter, masked secrets) and `App/Forms/GoingOfflineDialog.cs` with the preselected buttons of [contracts/screens.md](contracts/screens.md)
 - [ ] T059 [US6] Connect the main window: editing offline and online, save, save as, undo, all questions when leaving, in `App/Forms/MainForm.cs` (depends on T056, T057, T058)
 
 **Checkpoint**: all six stories work with the simulated device.
@@ -204,7 +204,7 @@ device and check its registers and the file
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T060 [P] Compare the commands, keys and dialogs of the program with [contracts/screens.md](contracts/screens.md) and reach every function by the keyboard, with a test in `AppTests/CommandTests.cs` for availability and tooltips (FR-010, FR-030, FR-040)
+- [ ] T060 [P] Compare the commands, keys and dialogs of the program with [contracts/screens.md](contracts/screens.md) and reach every function by the keyboard, with a test in `AppTests/CommandTests.cs` for availability and tooltips (FR-010, FR-031, FR-041)
 - [ ] T061 [P] Compare [contracts/workspace-api.md](contracts/workspace-api.md) and `specs/001-device-file-format/contracts/core-api.md` with the public members, and update `README.md`: how to start the program, pictures, what has not been checked
 - [ ] T062 [P] Test in `AppTests/ReferenceTests.cs` that the executable uses no internal members and no registry, network or other forbidden classes, and that its size is under 5 MB (Principles I and IV)
 - [ ] T063 Break the rules for writing, saving and asking in a temporary copy of `Core/Workspaces/` and `App/Forms/` and confirm that a test fails for each row of "Where the rules are tested" in [data-model.md](data-model.md)
@@ -224,12 +224,12 @@ Setup ─> Foundational ─> US1 ─> US2 ─> US3 ─┬─> US4 ─┐
 
 - US3 needs the connection of US2. US4 needs the online values of US2, for its two offline comparisons only US1.
 - US5 and US6 need US3, because saving and its dialogs are made there. The offline half of US6 (T049, T050, T053 to
-  T055) needs only US1 and T035 to T037. The order in the list is the recommended one: first everything that only reads.
+  T055) needs only US1 and T035 to T038. The order in the list is the recommended one: first everything that only reads.
 - T066 needs the user, other computers and a real device, and ends the feature before a release, not before a merge.
 
 Tasks that share files are not parallel: `MainForm.cs` (T014, T019, T032, T038, T042, T048, T059), `Workspace.cs` (T018,
-T029, T036, T041, T045, T055), `DeviceWorker.cs` (T027, T036, T041, T045, T056), `ParameterGrid.cs` (T013, T032, T057),
-`RowTree.cs` and `RowValues.cs` (T009, T010, T040), `App*.resx` (every task with texts), `LayoutTests.cs` (every dialog).
+T029, T036, T041, T045, T055, T056), `DeviceWorker.cs` (T027, T036, T041, T045, T056), `ParameterGrid.cs` (T013, T032, T057),
+`RowTree.cs` and `RowValues.cs` (T009, T010, T026, T040), `Comparison.cs` and `ComparisonTests.cs` (T023, T026, T039, T040), `App*.resx` (every task with texts), `LayoutTests.cs` (every dialog).
 
 ## Parallel Examples
 

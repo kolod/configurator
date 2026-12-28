@@ -24,7 +24,7 @@ Expected: no warnings; all tests pass; only tests that need the private capture 
 | Every way of leaving with changed values | a question is asked | SC-008 |
 | Device does not answer | the window reacts within 0.2 s | SC-009 |
 | Every window in six languages, normal and double font size | no cut text | SC-010 |
-| Only the executable in an empty folder | starts and shows a file; writes nothing except the settings | FR-042 |
+| Only the executable in an empty folder | starts and shows a file; writes nothing except the settings | FR-043 |
 
 ## By hand, before the first release
 

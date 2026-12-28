@@ -22,8 +22,8 @@ the repository. Windows Forms documentation was read through Context7.
   `ComboBox` with `IDataGridViewEditingControl`), every other one the standard text editor. Special values are offered in the
   drop-down as well, where text entry stays possible. The entry is checked when it ends; an invalid one keeps the editor open
   with the reason, and Esc restores the old value.
-- **Rationale**: tried out: both editors work in one column in virtual mode. The built-in combo box cell would need an own cell
-  object in each row, which gives up virtual mode.
+- **Rationale**: tried out: both editors work in one column in virtual mode. The built-in combo box cell would need an
+  own cell object in each row, which gives up virtual mode.
 - **Found in the trial**: `InitializeEditingControl` of the base class must be called first, because it creates the
   editing panel; without it the first entry crashes with a `NullReferenceException`.
 
@@ -40,10 +40,10 @@ the repository. Windows Forms documentation was read through Context7.
 
 ## R-4 Reading the visible rows
 
-- **Decision**: one background thread owns the session (`DeviceWorker`). It takes the next work in this order: a command
-  of the user, visible rows without a value, further rows that a comparison needs. The window only replaces the list of
-  visible rows; a row that has left the view before its request is no longer in the list. One step reads at most four rows and
-  the items that they need, then the values are handed to the window.
+- **Decision**: one background thread owns the session (`DeviceWorker`). It takes the next work in this order: a
+  command of the user, visible rows without a value, further rows that a comparison needs. The window only replaces
+  the list of visible rows; a row that has left the view before its request is no longer in the list. One step reads
+  at most four rows and the items that they need, then the values are handed to the window.
 - **Rationale**: `DeviceSession` allows one operation at a time and blocks. `ItemReading` of feature 002 can already be
   continued in steps; it counts silent requests and remembers over all steps that a device ignores joint
   requests. With 0.11 s per request the first values appear in under 1 s and 30 rows in under 4 s.
@@ -92,20 +92,21 @@ the repository. Windows Forms documentation was read through Context7.
 
 ## R-10 Numbers
 
-- **Decision** (of the user, 2026-12-28): the comma and the point are both accepted as the decimal separator, independent of
-  the regional settings and of the language of the program. Numbers are shown with the separator of the regional settings of Windows.
-  Separators of thousands are neither shown nor accepted; a text with two or more separators is refused.
-- **Rationale**: the key of the numeric pad and the habit differ from the regional settings. "1.234" always means 1.234; a
-  user who meant 1234 sees the value in the row, and online also in the confirmation, before it is written. Limits and steps refuse most
-  such mistakes as well.
+- **Decision** (of the user, 2026-12-28): the comma and the point are both accepted as the decimal separator,
+  independent of the regional settings and of the language of the program. Numbers are shown with the separator of the
+  regional settings of Windows. Separators of thousands are neither shown nor accepted; a text with two or more
+  separators is refused.
+- **Rationale**: the key of the numeric pad and the habit differ from the regional settings. "1.234" always means
+  1.234; a user who meant 1234 sees the value in the row, and online also in the confirmation, before it is written.
+  Limits and steps refuse most such mistakes as well.
 
 ## R-11 Descriptions
 
 - **Decision**: shipped are the files `devices/*.yaml` directly in this folder; subfolders are **not** embedded. The
   program also offers `devices\*.yaml` next to the executable, and any file by a dialog. If both have the same
   identifier, both are listed with revision and place.
-- **Rationale**: `devices/GMTCNT/` on the computer of the user is private; a pattern with subfolders would silently put it into every
-  local build. A test checks the embedded list against the files that git knows.
+- **Rationale**: `devices/GMTCNT/` on the computer of the user is private; a pattern with subfolders would silently
+  put it into every local build. A test checks the embedded list against the files that git knows.
 
 ## R-12 Settings
 
@@ -126,4 +127,19 @@ the repository. Windows Forms documentation was read through Context7.
 - **Decision**: xUnit tests that create the windows on an own STA thread; no tool for remote control of windows. One
   test copies only the executable into an empty folder, starts it with a file and closes it.
 - **Rationale**: enough for texts, availability of commands and the path from entry to confirmation. Creating windows
-  on the build server has not been tried; if it is not possible there, these tests must be reported as skipped, not as passed.
+  on the build server has not been tried; if it is not possible there, these tests must be reported as skipped, not as
+  passed.
+
+## R-15 Including marked parameters
+
+- **Decision**: `ChangePlanner.WithIncluded` makes the new plan from the values that the first plan has read.
+- **Rationale**: `PlanRestore` reads the whole device, about 40 s for a real converter, which is not acceptable for
+  every box. It is safe: the plan already holds the present values of all parameters and of everything they depend on,
+  and `ChangeExecutor` reads the planned items again before the first write.
+
+## R-16 Connection and description
+
+- **Decision**: a connection is kept for another file only if the bytes of the description are the same.
+- **Rationale**: the session converts and writes by its own description. With another revision the same number may
+  have another address or scale, and a plan would show something else than it writes. Comparing bytes needs no rules
+  about which differences are harmless.
