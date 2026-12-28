@@ -6,6 +6,7 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 | Member | Responsibility |
 |--------|----------------|
 | `SerialAdapters.GetPresent()` | present ports as `AdapterInfo` |
+| `ConnectionAttempt.Manual(definition, settings, adapter)` | public way to make an attempt from settings entered by the user; the constructor stays internal |
 | `DeviceSession.Open(description, attempt, options)` | opens the port and reads the identification items; a failure is a result with its code, not an exception |
 | `session.Identity`, `session.Compare(savedIdentity)` | what the device tells; `IdentityResult` of feature 001 |
 | `session.Frames` | frame record and an event for new frames |
@@ -21,7 +22,10 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 
 - Errors of the device, line and port are results. Exceptions are for wrong use: a disposed session, a second call at the same time, a used
   confirmation.
+- `ConnectionAttempt.Manual` refuses settings of another interface type, address 0 and addresses above 247. Values outside the search
+  ranges of the description are allowed, because the user may know better.
 - `ChangeReport` is returned also after a cancellation, a lost device and a failed copy.
 - The writing method of the master is internal and called only by `ChangeExecutor`.
-- The copy is saved with the origin `before-restore`. If the present values were read incompletely, this is a needed decision.
+- The copy is saved with the origin `before-restore`. If the present values were read incompletely, "incomplete copy accepted" is a needed
+  decision. `archive` may hold versions of the device that was replaced.
 - Passwords are passed in `Decisions` and are not kept after `Execute`.

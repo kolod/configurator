@@ -39,13 +39,15 @@ Reference frames:
 | nothing | NoAnswer |
 | anything else | InvalidAnswer, bytes kept |
 
+Function 06 is not sent until an exchange with function 03 has shown whether the adapter returns an echo.
+
 Leading bytes that cannot begin an answer are skipped, because switching the line direction often creates one.
 
 ## Repetition
 
 | | Read | Write |
 |---|------|-------|
-| NoAnswer, InvalidAnswer | repeated, default 2 times | never |
+| NoAnswer, InvalidAnswer | repeated, default 2 times; not during the search | never |
 | Refused | no | no |
 | PortError | no | no |
 

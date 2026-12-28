@@ -13,22 +13,34 @@ Types of feature 001 are used unchanged unless [format-additions.md](contracts/f
 | FrameRecord | time, direction, bytes, hidden | data **and CRC** of secret items and passwords are hidden, because the CRC reveals the data; newest 10,000 frames |
 | ReadOutcome | version (draft), end (Finished, Cancelled, DeviceLost, PortError), number unsupported | draft of `ValueVersion`, origin `device` |
 | ChangePlan | kind (Change, Restore), device, identity result, steps, exclusions, unlock and commit steps, needed decisions, blocking reasons | immutable; belongs to one session |
-| PlannedWrite | item, present value, new value, condition state | present ≠ new |
+| PlannedWrite | item, present value, new value, condition state | present ≠ new; condition state: None, True, Unknown, or FalseUntilWritten (see below) |
 | Exclusion | item, reason | see below |
-| Decisions | model confirmed, unknown conditions accepted, copy declined, passwords | |
+| Decisions | model confirmed, other device accepted, unknown conditions accepted, incomplete copy accepted, copy declined, passwords | each is needed only if the plan asks for it; unknown conditions are accepted for the items the plan names |
 | Confirmation | plan, decisions | made only by `ChangePlan.Confirm`; usable once |
-| ChangeReport | end, result per item, commit state, number of the saved copy, differences of the final comparison, reconnect needed, restart needed | complete after every kind of end |
+| ChangeReport | end, result per item, commit state, number of the saved copy, differences of the final comparison, reconnect needed, restart needed | complete after every kind of end; `end` tells the cause of a stop, including a condition that became false or unknown |
 
 **Exclusion reasons**: ReadOnly, Volatile, Dangerous, Communication, DeviceSpecific, NoValueInVersion, PresentValueUnknown,
-NotWritableByFunction06, InvalidValue, UndeterminedValue, UnknownItem, Secret. Equal values are counted, not listed as exclusions.
+NotWritableByFunction06, InvalidValue, UndeterminedValue, ConditionNotMet (with the condition), UnknownItem, Secret. Equal values are counted, not listed as exclusions.
 Dangerous, Communication and DeviceSpecific can be chosen explicitly.
 
-**Blocking reasons** (no confirmation possible): IdentityMismatch, NothingToWrite, UnlockNotPossible, OtherDescription.
+**Blocking reasons** (no confirmation possible): IdentityMismatch, NothingToWrite, UnlockNotPossible, OtherDescription,
+EchoModeUnknown.
+
+**Identity**: decided from the single checks of `IdentityResult`, not from its overall state.
+
+| Check | Known difference | Cannot be determined |
+|-------|------------------|----------------------|
+| `Rule`, `FirmwareRange` (description) | IdentityMismatch | decision "model confirmed" |
+| `Model` (restored version) | IdentityMismatch | decision "model confirmed" |
+| `Firmware`, `Serial` (restored version) | decision "other device accepted" | shown only |
 
 - Restored items without a present value are excluded: a difference could not be shown to the user.
   Write-only items are an exception: they are planned with "not readable" as the present value.
 - OtherDescription: the version has another description identifier. Another revision is allowed, because raw values keep
   their meaning by item; items unknown to the description are listed as UnknownItem.
+- ConditionNotMet: the condition is false with the present values and also with the planned values laid over them. If only the
+  planned values make it true, the item is planned as FalseUntilWritten and checked like the others just before its write.
+- EchoModeUnknown: no request of this session has had a valid answer or a refusal yet (R-4).
 
 ## Item access by function 06
 
@@ -55,14 +67,17 @@ plan ──Confirm──> confirmation ──Execute──> recheck ──> copy
 - Before the first item is written, every stop leaves the parameters unchanged; an unlocking step may have been sent, and the
   report says so.
 - A stop while writing items: the commit step is **not** sent, and the report says so.
-- A cancellation takes effect between two items; the read back of a written item is always done.
+- A cancellation takes effect before the next request, whichever it is. A request that was sent is finished first. If the read back
+  of an item is cancelled, its result is `unknown`, except after a refusal, which needs no read back.
 
 ## Reading
 
 1. Identification items, then all items except volatile, write-only and unsupported ones, in blocks (R-6).
-2. A block without an answer after all repetitions counts as one step in a row; its items are recorded as `timeout`. After 3 in a
-   row the reading ends as DeviceLost, and the rest is `timeout`. Any valid answer or refusal starts the count again.
-3. An invalid answer after all repetitions: `invalid-response`. A port error ends the reading; the rest is `timeout`.
+2. Every request without an answer after all repetitions counts. After 3 in a row the reading ends as DeviceLost, and the rest is
+   `timeout`. Any valid answer or refusal starts the count again.
+3. After a joint request without an answer its first item is read alone. If that is answered, the other items are read alone too, and
+   no more joint requests are made in this reading. If not, all items of the block are `timeout`.
+4. An invalid answer after all repetitions: `invalid-response`. A port error ends the reading; the rest is `timeout`.
 
 ## Safety rules and their tests
 
@@ -70,8 +85,10 @@ plan ──Confirm──> confirmation ──Execute──> recheck ──> copy
 |------|----------------|------|
 | Reading never writes | `DeviceReader`, `DeviceFinder` have no access to the write method | simulated device counts writes |
 | No write without confirmation | `ChangeExecutor.Execute(Confirmation)` | no other public path to a write (reflection test) |
-| Identity mismatch blocks | plan and recheck | device exchanged between plan and execution |
-| Condition before each write | executor | equipment starts after the third write |
+| Identity mismatch blocks | plan and recheck | device exchanged between plan and execution; other model than the version |
+| Other serial number or firmware needs a decision | plan | replacement device without the decision |
+| No write while the echo mode is unknown | plan and master | write as the first request of a session |
+| Condition before each write | plan and executor | equipment runs at planning; starts, or its state becomes unreadable, after the third write |
 | Values never corrected | planner | out of range, between steps |
 | Read-only and marked items excluded | planner | every flag |
 | Copy before a restore | executor | archive that cannot be written |

@@ -10,11 +10,14 @@
 03 and 06"
 
 Decisions of the user (2026-12-28): restoring a whole version is part of this feature; the feature is
-delivered as a library, without a window or a command line tool.
+delivered as a library, without a window or a command line tool. Restoring to a
+replacement device of the same model is allowed after a separate confirmation, and its versions continue the same
+archive.
 
 Function 03 reads holding registers; function 06 writes one holding register. The descriptions, value
-versions and archives of [feature 001](../001-device-file-format/spec.md) are used as they are; the
-one addition to the description format is in FR-022.
+versions and archives of [feature 001](../001-device-file-format/spec.md) are used as they are, with
+two additions to the formats: how a device reports a refusal (FR-022) and a further reason for a missing value
+(FR-012).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,6 +105,9 @@ restorable values are equal to the version, and the archive holds the values fro
    more, and any that differ from the version are listed, even if they were right just after writing.
 6. **Given** a device that needs unlocking and a command to keep the values, **When** the restore runs, **Then** the
    password is asked from the user, both steps are shown before confirmation, and the password is stored nowhere.
+7. **Given** a replacement device of the same model with another serial number or firmware that the description
+   allows, **When** a restore is prepared, **Then** the difference is shown, and the restore is possible only after a
+   separate confirmation that this is another device.
 
 ---
 
@@ -124,7 +130,7 @@ in the defined order and only the declared read requests.
 3. **Given** a search in progress, **When** it runs, **Then** the current attempt and progress are visible
    and it can be cancelled at any time.
 4. **Given** a device that answers but differs from the description or from the saved identity, **When**
-   it is found, **Then** the difference is reported and writing is blocked.
+   it is found, **Then** the difference is reported and FR-017 decides whether writing is possible.
 
 ### Edge Cases
 
@@ -147,6 +153,8 @@ in the defined order and only the declared read requests.
 - An intermediate state is refused although the final one is valid, e.g. a frequency above the present maximum
   that the restore is going to raise.
 - The equipment is started from its terminals while a restore is running.
+- The state of the equipment can be read when a change is prepared, but not any more while it is written.
+- A device does not refuse a joint request, but stays silent.
 - The description has parameters that functions 03 and 06 cannot reach (input registers, coils).
 
 ## Requirements *(mandatory)*
@@ -171,20 +179,21 @@ in the defined order and only the declared read requests.
   request. An echo of the request MUST be recognised and skipped.
 - **FR-006**: The results MUST be told apart: success, refusal by the device (with its code), no answer,
   invalid answer, port error, cancelled.
-- **FR-007**: A read without a valid answer MUST be repeated, by default twice. A refusal MUST NOT be
-  repeated. A write MUST NOT be repeated automatically.
+- **FR-007**: A read without a valid answer MUST be repeated, by default twice, except during the search
+  (FR-035), which makes one request per attempt. A refusal MUST NOT be repeated. A write MUST NOT be repeated automatically.
 - **FR-008**: Only functions 03 and 06 MUST be used. Broadcast (address 0) MUST NOT be used.
 
 **Reading**
 
 - **FR-009**: Reading MUST NOT send any write request.
 - **FR-010**: Neighbouring parameters SHOULD be read together to save time, without reading registers that
-  no parameter describes. If a joint request fails with a refusal, its parameters MUST be read separately.
+  no parameter describes. If a joint request is refused, or stays unanswered while one
+  of its parameters alone is answered, its parameters MUST be read separately.
 - **FR-011**: All registers of one value MUST be read in one request.
 - **FR-012**: Every parameter without a value MUST be recorded with one of the reasons defined by feature
-  001. Write-only parameters MUST NOT be read.
-- **FR-013**: If the device stops answering altogether, reading MUST end after 3 parameters in a row without
-  an answer; the remaining ones are recorded as not answered.
+  001, or as not supported if functions 03 and 06 cannot reach it. Write-only parameters MUST NOT be read.
+- **FR-013**: If the device stops answering altogether, reading MUST end after 3 read requests in a row
+  that stay without an answer after their repetitions; the remaining ones are recorded as not answered.
 - **FR-014**: Progress (done and total) MUST be available during reading, and cancellation MUST be possible
   between any two requests.
 - **FR-015**: The result MUST be a version as defined by feature 001, with the identity and the connection
@@ -194,22 +203,28 @@ in the defined order and only the declared read requests.
 
 - **FR-016**: Before writing, the program MUST present the device (model, interface, address) and every
   change (parameter, current value, new value), and MUST require confirmation.
-- **FR-017**: Writing MUST be blocked if the identity of the device does not match. If it cannot be
-  determined, the user MUST confirm the model.
+- **FR-017**: Writing MUST be blocked if the device does not match the description, or if its model is known to
+  differ from the model of the version to restore. If the match cannot be determined, the user MUST confirm the
+  model. If only the serial number or the firmware differs from that version, the user MUST be shown the
+  difference and MUST confirm separately that the values are meant for this device.
 - **FR-018**: Every value MUST be checked against the description (type, limits, step, options), using the
   values of referenced parameters just read from the device. An invalid value MUST be refused, never
   corrected.
 - **FR-019**: Read-only parameters MUST NOT be written. The write condition MUST be evaluated from values
   read immediately before each write; if it cannot be evaluated, the user MUST be warned and decide.
+  A parameter whose condition is known to be false when the change is prepared MUST be left out, with the
+  text of the condition. If a condition becomes false during writing, or cannot be evaluated any more and the
+  user has not accepted this for that parameter, writing MUST stop before that parameter.
 - **FR-020**: Changes MUST be written one at a time in the order and with the pauses of the description. A
   write counts as accepted only if the answer repeats the address and value sent.
 - **FR-021**: Every written value MUST be read back and compared. The result is: written, refused, differs
   after reading back, or unknown. A write-only parameter is reported as accepted but not verified.
-- **FR-022**: A description MUST be able to state how its device reports a refused write in a
-  non-standard form: the address used in the answer and the texts of the codes. Without it, such an answer
+- **FR-022**: A description MUST be able to state how its device reports a refused request (read or
+  write) in a non-standard form: the address used in the answer and the texts of the codes. Without it, such an answer
   is reported as unexpected, with its content.
 - **FR-023**: A failure or an unknown result MUST stop the remaining writes. The report MUST list written,
-  failed and not attempted parameters; a cancellation gives the same report.
+  failed and not attempted parameters; a cancellation gives the same report. Cancellation MUST be possible
+  between any two requests, also before a value is read back; the result of that parameter is then unknown.
 - **FR-024**: Parameters that need more than one write request (32-bit values, texts) or share a register
   with other data (single bits, 8-bit halves) MUST be refused for writing with a clear reason, because
   function 06 cannot change them safely.
@@ -224,16 +239,18 @@ in the defined order and only the declared read requests.
 - **FR-028**: Before confirmation, the present values MUST be read, and the restore MUST be prepared as a list of the
   parameters that differ. Equal parameters MUST NOT be written, which also spares the memory of the device.
 - **FR-029**: Dangerous, communication and device-specific parameters MUST be excluded unless the user chooses them
-  explicitly. Read-only, volatile, not writable (FR-024) and missing values are excluded always. Every
+  explicitly. Read-only, volatile, secret, not writable (FR-024) and missing values are excluded always. Every
   exclusion MUST be listed with its reason.
 - **FR-030**: Before the first write, the present values MUST be saved as a new version with the origin "before
   restore", unless the user explicitly declines. If saving fails or the reading was incomplete, the user MUST
-  be told; without a saved copy or an explicit decision nothing is written.
+  be told; without a saved copy or an explicit decision nothing is written. The copy of a replacement device is saved
+  in the same archive, with the identity of that device.
 - **FR-031**: Values MUST be checked against limits as they will be after the restore, so that a consistent
   version is not refused because of the present values. The order of writing MUST be that of the description, and file
   order where it states none.
-- **FR-032**: Unlocking and commit steps of the description MUST be shown before confirmation and carried out
-  before the first and after the last write. If unlocking fails, nothing else is written. If the restore stops
+- **FR-032**: Unlocking and commit steps of the description MUST be shown before confirmation and carried out:
+  unlocking before the first write, commit after the last one. If communication settings are restored too, commit is
+  carried out before them, and again after them if the device still answers. If unlocking fails, nothing else is written. If the restore stops
   early, the user MUST be told whether the commit step was carried out. Passwords MUST be asked each time and
   MUST NOT be saved or shown in the record of frames.
 - **FR-033**: After the last write, all restored parameters MUST be read once more and compared with the version;
@@ -300,6 +317,8 @@ in the defined order and only the declared read requests.
 
 - The program is the only master on the line; sharing it with a working controller is not supported.
 - One device is connected at a time.
+- The program recognises a start, stop, output control or reset command only by the marks of the description. A
+  parameter with such an effect has to be marked as dangerous there; it is then written only by explicit choice.
 - Functions other than 03 and 06, Modbus TCP and other protocols are separate features. Parameters that
   only other functions reach are recorded as not read, and the user is told how many there are.
 - The adapter controls the direction of the RS-485 line itself.

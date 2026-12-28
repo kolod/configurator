@@ -45,8 +45,8 @@ one parameter could be taken for the value of the next.
 
 ## R-4 Echo of the request
 
-**Decision**: whether the adapter returns the request is found out by the first valid exchange with function 03, which
-always precedes a write, and is kept for the session. In echo mode the bytes of the request must come first and
+**Decision**: whether the adapter returns the request is found out by the first exchange with function 03 that has a
+valid answer or a refusal, and is kept for the session. Until then the master refuses to write, and a plan is blocked. In echo mode the bytes of the request must come first and
 are removed.
 
 **Rationale**: the correct answer to function 06 is identical to the request. Without knowing the mode, an echo would
@@ -64,7 +64,8 @@ address 8001. The behaviour is data of the device, so it belongs in the descript
 
 **Decision**: items without gaps between their registers are joined up to `maxRegisters`; a value is never split; items on the
 same register share it; a secret item is read alone. After a refusal of a joint request its items are read one by one, and
-the following blocks stay joined.
+the following blocks stay joined. After silence the first item is tried alone: if it is answered, the device ignores joint requests,
+and the rest of the reading is done one by one; if not, the silence counts towards a lost device.
 
 **Rationale**: the capture shows single reads of parameters and one joint read of 8 monitoring registers, so joint reading
 of parameters is probable but not proven; the fallback covers it. Each request costs about 60 to 110 ms in the capture,
@@ -79,7 +80,7 @@ mostly pauses.
 ## R-8 Confirmation
 
 **Decision**: `ChangePlanner` creates an immutable plan; `plan.Confirm(decisions)` gives a one-time `Confirmation`; the executor
-accepts nothing else. Decisions that the plan demands (unknown identity, unknown condition, no copy, passwords) are
+accepts nothing else. Decisions that the plan demands (unknown identity, other device than the saved one, unknown condition, incomplete or no copy, passwords) are
 explicit; if one is missing, `Confirm` fails and names it.
 
 **Rationale**: the safety rule cannot be forgotten by a later screen.
@@ -88,7 +89,7 @@ explicit; if one is missing, `Confirm` fails and names it.
 
 **Decision**: (1) read identity and the present values of the planned items again; any change since the plan stops before
 writing; (2) save the copy; (3) unlock; (4) write items by `order`, then file order, each with its condition read just before
-and its value read back after; (5) commit; (6) read all restorable items of the version and compare; (7) communication settings,
+and its value read back after; a condition that is false, or unknown without an accepted decision for that item, stops before the write; (5) commit; (6) read all restorable items of the version and compare; (7) communication settings,
 if chosen, and commit again if the device still answers.
 
 **Rationale**: the user may look at the plan for minutes. The check is made once at the beginning, because writing one parameter
@@ -100,7 +101,8 @@ what changed.
 
 ## R-10 Limits during a restore
 
-**Decision**: values are checked against the present values overlaid with all planned values. A value that is invalid or cannot be
+**Decision**: values are checked against the present values overlaid with all planned values. An item whose write condition is
+false both with the present and with the overlaid values is excluded as ConditionNotMet. A value that is invalid or cannot be
 decided is excluded and listed. An intermediate state that the device refuses stops the restore; the order in the description
 is the means to avoid it (the capture shows seven limiting parameters written first).
 
@@ -118,7 +120,7 @@ is the means to avoid it (the capture shows seven limiting parameters written fi
 | none | no value | unknown |
 | anything else | any | unknown, with the content of the answer and the value held |
 
-Everything except written and not verified stops the operation.
+"No value" includes a cancellation before the read back. Everything except written and not verified stops the operation.
 
 ## R-12 Communication settings
 
@@ -131,7 +133,8 @@ telling the user.
 ## R-13 Threads and time
 
 **Decision**: blocking methods with `CancellationToken` and `IProgress<T>`; the caller chooses the thread. A session is used by one thread
-at a time and refuses a second call. A write that was sent is always completed before a cancellation takes effect. Time comes from an
+at a time and refuses a second call. A request that was sent is finished (at most one timeout) before a cancellation takes effect;
+no further request follows, not even a read back, as Principle I requires cancellation between any two requests. Time comes from an
 internal clock interface, virtual in tests.
 
 ## R-14 List of adapters
@@ -149,3 +152,12 @@ the normal case for it.
 **Decision**: the repository contains a fictional converter with about 350 parameters, frames from the manual, and single captured
 frames without user data. A further test replays the private capture and values if `devices/GMT/` exists on the computer, and is
 shown as skipped otherwise.
+
+## R-16 Restoring to a replacement device
+
+**Decision**: a known difference of the description's rules, the firmware range or the saved model blocks; a different serial
+number or firmware needs its own decision. The copy goes to the same archive with the identity of the new device.
+
+**Rationale**: replacing a failed device is the main use of a backup, and the new one always has another serial number. The
+constitution blocks a mismatch with the description. A different model blocks too, because one description may cover several
+power ratings. A separate archive would split the history of one place in the installation.

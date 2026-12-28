@@ -81,7 +81,8 @@ src/Configurator.Core/
 │   └── (plan, confirmation, report, result codes and their texts)
 ├── Interfaces/ModbusRtuInterface.cs       # + errorAnswer
 ├── Archives/ValueVersion.cs, VersionReader.cs, VersionWriter.cs   # + reason "unsupported"
-└── Resources/Messages*.resx
+├── Interfaces/ConnectionAttempt.cs        # + public creation from entered settings
+└── Resources/Device*.resx, TextTables.cs  # texts of this feature
 tests/Configurator.Core.Tests/
 ├── Communication/             # tests and SimulatedDevice
 └── Fixtures/Devices/drive.yaml    # fictional converter with about 350 parameters
