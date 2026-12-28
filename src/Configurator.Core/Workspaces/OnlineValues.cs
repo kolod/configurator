@@ -30,6 +30,9 @@ namespace Configurator.Core.Workspaces
         public bool IsEdited(ItemKey key) => false;
         public bool IsUnread(ItemKey key) => !_values.ContainsKey(key) || IsWaiting(key);
 
+        /// <summary>It was read, with or without success, and not asked for again since.</summary>
+        public bool IsRead(ItemKey key) => _isRead.Contains(key);
+
         public void SetVisible(IReadOnlyList<ItemKey> keys)
         {
             Visible = keys;

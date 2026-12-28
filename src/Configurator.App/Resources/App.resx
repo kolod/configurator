@@ -619,4 +619,67 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Incomplete_DoNotSave" xml:space="preserve">
     <value>Not now</value>
   </data>
+  <data name="Menu_Compare" xml:space="preserve">
+    <value>Co&amp;mpare…</value>
+  </data>
+  <data name="Menu_OnlyDifferences" xml:space="preserve">
+    <value>&amp;Only differences</value>
+  </data>
+  <data name="Menu_NextDifference" xml:space="preserve">
+    <value>&amp;Next difference</value>
+  </data>
+  <data name="Menu_PreviousDifference" xml:space="preserve">
+    <value>&amp;Previous difference</value>
+  </data>
+  <data name="Keys_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
+    <value>Compare…</value>
+  </data>
+  <data name="MissingStep_Compare" xml:space="preserve">
+    <value>Start a comparison first.</value>
+  </data>
+  <data name="Header_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Row_Differences" xml:space="preserve">
+    <value>different: {0}</value>
+  </data>
+  <data name="Source_Comparison" xml:space="preserve">
+    <value>comparison: {0} – {1}</value>
+  </data>
+  <data name="Source_Differences" xml:space="preserve">
+    <value>different: {0}, not comparable: {1}</value>
+  </data>
+  <data name="Status_Comparison" xml:space="preserve">
+    <value>Reading for the comparison…</value>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>Compare</value>
+  </data>
+  <data name="Compare_First" xml:space="preserve">
+    <value>&amp;First source:</value>
+  </data>
+  <data name="Compare_Second" xml:space="preserve">
+    <value>&amp;Second source:</value>
+  </data>
+  <data name="Compare_File" xml:space="preserve">
+    <value>S&amp;econd file…</value>
+  </data>
+  <data name="Compare_Accept" xml:space="preserve">
+    <value>&amp;Compare</value>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>Choose two different sources.</value>
+  </data>
+  <data name="Compare_OtherDescription" xml:space="preserve">
+    <value>The second file has another description of the device. All values are shown by the description of the open file, so a parameter whose meaning has changed may mislead.</value>
+  </data>
+  <data name="Compare_OtherDevice" xml:space="preserve">
+    <value>The file “{0}” belongs to another type of device and cannot be compared.</value>
+  </data>
+  <data name="Compare_NoDifference" xml:space="preserve">
+    <value>No difference was found among the rows compared so far.</value>
+  </data>
 </root>

@@ -49,6 +49,12 @@ namespace Configurator.Core.Workspaces
         /// <summary>The visibility condition is false; such a row is in the list only on request.</summary>
         public bool IsHidden { get; internal set; }
 
+        /// <summary>How many values differ in this row and below it; 0 without a second source.</summary>
+        public int Differences { get; internal set; }
+
+        /// <summary>How many values in this row and below it could not be compared, because one is not known.</summary>
+        public int NotComparable { get; internal set; }
+
         /// <summary>As the manufacturer writes it; empty for a group.</summary>
         public string Number => Key?.ToString() ?? Parameter?.Number ?? "";
 
@@ -74,6 +80,7 @@ namespace Configurator.Core.Workspaces
         private string _search = "";
         private string _language = "en";
         private bool _showHidden;
+        private bool _onlyDifferences;
         private HashSet<Row> _openBeforeSearch;
 
         public RowTree(DeviceDescription description)
@@ -129,6 +136,54 @@ namespace Configurator.Core.Workspaces
             }
         }
 
+        /// <summary>Only rows whose two values differ, with their parents, which are opened (FR-028).</summary>
+        public bool OnlyDifferences
+        {
+            get => _onlyDifferences;
+            set
+            {
+                if (_onlyDifferences == value)
+                    return;
+                _onlyDifferences = value;
+                foreach (var row in AllRows.Where(r => value && r.Differences > 0))
+                    row.IsOpen = true;
+                Update();
+            }
+        }
+
+        public int Differences => _roots.Sum(r => r.Differences);
+
+        public int NotComparable => _roots.Sum(r => r.NotComparable);
+
+        /// <summary>
+        /// The next or previous row that differs, also in closed rows, which are opened then. After the last one comes
+        /// the first one. Rows that a search leaves out do not count. Null if there is none.
+        /// </summary>
+        /// <param name="from">Null for the beginning.</param>
+        public Row FindDifference(Row from, bool forward)
+        {
+            var all = new List<Row>();
+            foreach (var root in _roots)
+                Collect(root, _search.Length == 0, all, true);
+            var start = all.IndexOf(from);
+            var found = Enumerable.Range(0, all.Count).Where(i => all[i].Key != null && all[i].Differences > 0).ToList();
+            if (found.Count == 0)
+                return null;
+            var row = all[forward
+                ? found.Where(i => i > start).DefaultIfEmpty(found[0]).First()
+                : found.Where(i => i < start).DefaultIfEmpty(found[found.Count - 1]).Last()];
+            var isChanged = false;
+            for (var parent = row.Parent; parent != null; parent = parent.Parent)
+            {
+                isChanged |= !parent.IsOpen;
+                parent.IsOpen = true;
+            }
+
+            if (isChanged)
+                Update();
+            return row;
+        }
+
         public string SearchText => _search;
 
         /// <summary>
@@ -171,7 +226,8 @@ namespace Configurator.Core.Workspaces
         /// unless one of both changes.
         /// </summary>
         /// <param name="keys">All items about which something is known.</param>
-        public void SetValues(IValueLookup values, IEnumerable<ItemKey> keys)
+        /// <param name="compare">The result of a row with a value; null without a second source.</param>
+        public void SetValues(IValueLookup values, IEnumerable<ItemKey> keys, Func<Row, RowResult> compare = null)
         {
             var unknown = keys.Where(k => _description.Find(k) == null).OrderBy(k => k.ToString(), StringComparer.Ordinal).ToList();
             var isChanged = !unknown.SequenceEqual(_unknown.Children.Select(r => r.Key));
@@ -182,22 +238,39 @@ namespace Configurator.Core.Workspaces
             }
 
             foreach (var root in _roots)
-                SetHidden(root, values, ref isChanged);
+                SetHidden(root, values, compare, ref isChanged);
             if (isChanged)
                 Update();
         }
 
         private IEnumerable<Row> AllRows => _roots.SelectMany(r => r.SelfAndDescendants);
 
-        private bool SetHidden(Row row, IValueLookup values, ref bool isChanged)
+        private bool SetHidden(Row row, IValueLookup values, Func<Row, RowResult> compare, ref bool isChanged)
         {
             var hidden = 0;
+            var result = compare == null || row.Key == null ? RowResult.None : compare(row);
+            var differences = Comparison.IsDifference(result) ? 1 : 0;
+            var notComparable = result == RowResult.NotComparable ? 1 : 0;
             foreach (var child in row.Children)
-                hidden += SetHidden(child, values, ref isChanged) ? 1 : 0;
+            {
+                hidden += SetHidden(child, values, compare, ref isChanged) ? 1 : 0;
+                differences += child.Differences;
+                notComparable += child.NotComparable;
+            }
+
             var isHidden = row.HasChildren
                 ? hidden == row.Children.Count
-                : row.Item?.VisibleIf != null && _evaluator.Evaluate(row.Item.VisibleIf, values, row.Item).State == ConditionState.False;
+                // A difference must not disappear silently.
+                : differences == 0 && row.Item?.VisibleIf != null && _evaluator.Evaluate(row.Item.VisibleIf, values, row.Item).State == ConditionState.False;
             isChanged |= isHidden != row.IsHidden;
+            if (_onlyDifferences && differences > 0 != row.Differences > 0)
+            {
+                isChanged = true;
+                row.IsOpen |= differences > 0;
+            }
+
+            row.Differences = differences;
+            row.NotComparable = notComparable;
             return row.IsHidden = isHidden;
         }
 
@@ -254,8 +327,9 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <param name="isWanted">No search, or something above the row was found.</param>
+        /// <param name="isAll">Also what is below closed rows.</param>
         /// <returns>Whether the row is shown.</returns>
-        private bool Collect(Row row, bool isWanted, List<Row> rows)
+        private bool Collect(Row row, bool isWanted, List<Row> rows, bool isAll = false)
         {
             if (row.IsHidden && !_showHidden)
                 return false;
@@ -264,9 +338,9 @@ namespace Configurator.Core.Workspaces
             rows.Add(row);
             var hasRowsBelow = false;
             foreach (var child in row.Children)
-                hasRowsBelow |= Collect(child, isWanted, rows);
-            var isShown = row.HasChildren ? hasRowsBelow : isWanted;
-            var keep = !isShown ? 0 : row.IsOpen ? rows.Count - start : 1;
+                hasRowsBelow |= Collect(child, isWanted, rows, isAll);
+            var isShown = row.HasChildren ? hasRowsBelow : isWanted && (!_onlyDifferences || row.Differences > 0);
+            var keep = !isShown ? 0 : row.IsOpen || isAll ? rows.Count - start : 1;
             rows.RemoveRange(start + keep, rows.Count - start - keep);
             return isShown;
         }

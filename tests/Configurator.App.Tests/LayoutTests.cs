@@ -40,6 +40,7 @@ namespace Configurator.App.Tests
             ["Save"] = folder => new SaveDialog(SaveDialogTests.CreateOffer(folder), null),
             ["UpdateLast"] = folder => new UpdateLastDialog(SaveDialogTests.CreateOffer(folder), false),
             ["IncompleteReading"] = folder => new IncompleteReadingDialog(SaveDialogTests.CreateOffer(folder), ReadEnd.DeviceLost),
+            ["Compare"] = folder => new CompareDialog(CompareTests.CreateOffer(folder), owner => null),
             ["Unsaved"] = folder => new UnsavedDialog(),
             ["FramesWindow"] = folder => new FramesWindow(() => null)
         };
@@ -142,6 +143,9 @@ namespace Configurator.App.Tests
                     Check(form);
                     await connecting;
                     form.Workspace.Show(WorkspaceDisplay.FileAndDevice);
+                    Check(form);
+                    var offer = form.Workspace.GetComparisonOffer();
+                    form.Workspace.Compare(offer.First, offer.Second);
                     Check(form);
                     form.Workspace.CheckAdapter(new AdapterInfo[0]);
                     for (var i = 0; i < 500 && form.Workspace.Connection != ConnectionState.Lost; i++)

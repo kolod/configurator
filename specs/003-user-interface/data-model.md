@@ -43,7 +43,8 @@ Signs are characters or pictures with a tooltip; colour is only an addition (FR-
   closed and can be opened, unless something below it was found by a text of its own. Clearing the search restores what
   was open before.
 - At first groups are open, and parameters with subparameters are closed.
-- With two values in a row the visibility follows the first source.
+- With two values in a row the visibility follows the first source. A row that differs is shown in any case, because a
+  difference must not disappear silently.
 
 ## Comparison result of a row
 
@@ -59,7 +60,13 @@ Signs are characters or pictures with a tooltip; colour is only an addition (FR-
 
 - Volatile items are shown without a result. The number of differences counts Different, OnlyFirst and OnlySecond.
 - A closed row shows the number of differences below it. "Only differences" keeps these three and their parents, and
-  shows how many rows were not comparable, so that an empty list is not taken for "everything is equal".
+  shows how many rows were not comparable, so that an empty list is not taken for "everything is equal". It is offered only
+  in a comparison: side by side with the device only visible rows are read, so rows would be missing without a reason.
+- Next and previous go through closed rows too, open them, and begin again at the other end.
+- Both sources are free: any version of the open or the second file, and the device. Values are shown by the description
+  of the open file; if the second file has another one, e.g. another revision, the dialog warns.
+- A comparison ends when another version is chosen, another file is opened, one of its versions is deleted by "Update", or
+  the device it needs is disconnected. After a loss it stays, and goes on reading after connecting again.
 - Equality is that of `VersionComparer`; a test compares both.
 
 ## Leaving a state
@@ -82,7 +89,8 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 ```
 
 - \* After a failure or cancellation the state is the one before, so Lost stays Lost and keeps the old values.
-- Online → operation (loading, changing a value, comparison) → Online or Lost. Visible rows are read between operations.
+- Online → operation (loading, changing a value) → Online or Lost. Visible rows are read between operations. The reading for a
+  comparison is no operation: it goes on beside everything else, whenever no visible row is waiting.
 - Disconnecting is possible in every state. A running operation is cancelled first; the report of a writing is shown before.
 - The connection is bound to the bytes of its description (FR-021). Another file with the same bytes keeps it; with
   others the question is followed by Offline.

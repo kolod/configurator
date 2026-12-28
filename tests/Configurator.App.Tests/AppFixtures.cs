@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
@@ -67,6 +69,12 @@ namespace Configurator.App.Tests
             Incomplete.Add(end);
             return SavesIncomplete;
         }
+
+        /// <summary>Null gives up.</summary>
+        public Func<ComparisonOffer, Func<Task<ParameterArchive>>, (ComparisonSource, ComparisonSource)?> OnCompare { get; set; } = (offer, open) => null;
+
+        public (ComparisonSource First, ComparisonSource Second)? AskComparison(IWin32Window owner, ComparisonOffer offer, Func<IWin32Window, Task<ParameterArchive>> openOther) =>
+            OnCompare(offer, () => openOther(owner));
 
         public DialogResult AskUnsaved(IWin32Window owner)
         {

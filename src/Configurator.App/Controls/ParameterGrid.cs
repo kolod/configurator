@@ -134,6 +134,14 @@ namespace Configurator.App.Controls
             CurrentTreeRowChanged?.Invoke(this, EventArgs.Empty);
         }
 
+        /// <summary>Chooses a row of the list and brings it into view.</summary>
+        public void Choose(Row row)
+        {
+            var index = IndexOf(row);
+            if (index >= 0)
+                CurrentCell = this[CurrentCell?.ColumnIndex ?? 0, index];
+        }
+
         /// <summary>The row at an index, or null.</summary>
         public Row GetRow(int index) => index >= 0 && index < _shown.Count ? _shown[index] : null;
 
@@ -250,11 +258,16 @@ namespace Configurator.App.Controls
             if (row == null || row.Key != null || row.Parameter != null)
                 return;
             var left = TreeCell.GetTextLeft(row, Font, e.RowBounds.Height);
-            var bounds = new Rectangle(e.RowBounds.Left + left - HorizontalScrollingOffset, e.RowBounds.Top, Columns.GetColumnsWidth(DataGridViewElementStates.Visible) - left, e.RowBounds.Height);
+            var bounds = new Rectangle(e.RowBounds.Left + left - HorizontalScrollingOffset, e.RowBounds.Top, GetNameWidth(row) - left, e.RowBounds.Height);
             TextRenderer.DrawText(e.Graphics, RowText.GetName(row), Font, bounds,
                 e.State.HasFlag(DataGridViewElementStates.Selected) ? DefaultCellStyle.SelectionForeColor : DefaultCellStyle.ForeColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
+
+        /// <summary>The number of differences needs its column.</summary>
+        private int GetNameWidth(Row row) => Columns[SecondColumn].Visible && GetText(row, SecondColumn).Length > 0
+            ? Columns[0].Width + Columns[1].Width + Columns[ValueColumn].Width
+            : Columns.GetColumnsWidth(DataGridViewElementStates.Visible);
 
         protected override void Dispose(bool disposing)
         {

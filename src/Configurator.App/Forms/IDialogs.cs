@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Localization;
 using Configurator.Core.Archives;
@@ -50,6 +51,10 @@ namespace Configurator.App.Forms
 
         /// <summary>Whether to save although values are missing.</summary>
         bool AskIncomplete(IWin32Window owner, SaveOffer offer, ReadEnd end);
+
+        /// <summary>What to compare, or null.</summary>
+        /// <param name="openOther">Lets the user choose a second file and gives it, or null.</param>
+        (ComparisonSource First, ComparisonSource Second)? AskComparison(IWin32Window owner, ComparisonOffer offer, Func<IWin32Window, Task<ParameterArchive>> openOther);
 
         /// <summary>Yes: save first; No: lose the values; Cancel: stay.</summary>
         DialogResult AskUnsaved(IWin32Window owner);
@@ -139,6 +144,12 @@ namespace Configurator.App.Forms
         {
             using (var dialog = new IncompleteReadingDialog(offer, end))
                 return dialog.ShowDialog(owner) == DialogResult.OK;
+        }
+
+        public (ComparisonSource First, ComparisonSource Second)? AskComparison(IWin32Window owner, ComparisonOffer offer, Func<IWin32Window, Task<ParameterArchive>> openOther)
+        {
+            using (var dialog = new CompareDialog(offer, openOther))
+                return dialog.ShowDialog(owner) == DialogResult.OK ? (dialog.First, dialog.Second) : ((ComparisonSource, ComparisonSource)?)null;
         }
 
         public DialogResult AskUnsaved(IWin32Window owner)

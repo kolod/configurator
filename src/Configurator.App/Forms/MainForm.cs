@@ -17,12 +17,10 @@ namespace Configurator.App.Forms
 {
     internal sealed class MainForm : LocalizedForm
     {
-        private const string Separator = " · ";
-
         /// <summary>Descriptions next to the program (research R-11).</summary>
         private const string DescriptionFolder = "devices";
 
-        private static readonly WorkspaceDisplay[] Displays = { WorkspaceDisplay.Values, WorkspaceDisplay.FileAndDevice };
+        private static readonly WorkspaceDisplay[] Displays = { WorkspaceDisplay.Values, WorkspaceDisplay.FileAndDevice, WorkspaceDisplay.Comparison };
 
         private readonly Workspace _workspace;
         private readonly ProgramSettings _settings;
@@ -36,6 +34,7 @@ namespace Configurator.App.Forms
         private readonly ToolStripMenuItem _connectItem;
         private readonly ToolStripMenuItem _disconnectItem;
         private readonly ToolStripMenuItem _fileAndDevice;
+        private readonly ToolStripMenuItem _onlyDifferences;
 
         private readonly FlowLayoutPanel _bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
         private readonly Button _open = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
@@ -62,6 +61,9 @@ namespace Configurator.App.Forms
         private readonly Button _cancel = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Right };
 
         private FramesWindow _frames;
+
+        /// <summary>Those that can be chosen now, in the order of the list.</summary>
+        private IReadOnlyList<WorkspaceDisplay> _displays = new WorkspaceDisplay[0];
         private bool _isFillingLists;
         private bool _isAsking;
         private bool _isAskingToClose;
@@ -87,11 +89,15 @@ namespace Configurator.App.Forms
                 AddItem("Menu_Load", Keys.Control | Keys.D, async () => await Load(), WorkspaceCommand.Load),
                 AddItem("Menu_Frames", Keys.F12, ShowFrames, WorkspaceCommand.ShowFrames));
             _fileAndDevice = AddItem("Menu_FileAndDevice", Keys.Control | Keys.B, ToggleDisplay, WorkspaceCommand.ShowFileAndDevice);
+            _onlyDifferences = AddItem("Menu_OnlyDifferences", Keys.None, ShowOnlyDifferences, WorkspaceCommand.OnlyDifferences);
             _showHidden = AddItem("Menu_ShowHidden", Keys.None, ShowHidden, WorkspaceCommand.ChangeRows);
             _languages = AddItem("Menu_Language", Keys.None, null);
             AddMenu("Menu_View", AddItem("Menu_OpenAll", Keys.Control | Keys.Add, () => _workspace.Rows.OpenAll(), WorkspaceCommand.ChangeRows),
                 AddItem("Menu_CloseAll", Keys.Control | Keys.Subtract, () => _workspace.Rows.CloseAll(), WorkspaceCommand.ChangeRows),
-                _showHidden, _fileAndDevice, AddItem("Menu_Search", Keys.Control | Keys.F, StartSearch, WorkspaceCommand.Search), _languages);
+                _showHidden, _fileAndDevice, AddItem("Menu_Compare", Keys.Control | Keys.K, () => Compare(), WorkspaceCommand.Compare), _onlyDifferences,
+                AddItem("Menu_NextDifference", Keys.F8, () => GoToDifference(true), WorkspaceCommand.GoToDifference),
+                AddItem("Menu_PreviousDifference", Keys.Shift | Keys.F8, () => GoToDifference(false), WorkspaceCommand.GoToDifference),
+                AddItem("Menu_Search", Keys.Control | Keys.F, StartSearch, WorkspaceCommand.Search), _languages);
             AddMenu("Menu_Help", AddItem("Menu_About", Keys.None, () => _dialogs.ShowAbout(this)));
             foreach (var language in AppText.Languages)
             {
@@ -536,15 +542,11 @@ namespace Configurator.App.Forms
             _showLabel.Text = AppText.Get("Bar_Show");
             _cancel.Text = AppText.Get("Button_Cancel");
             _hint.Text = AppText.Format("Hint_NoFile", GetKeyText(Keys.Control | Keys.O), GetKeyText(Keys.F9));
-            _isFillingLists = true;
-            _show.Items.Clear();
-            _show.Items.AddRange(Displays.Select(d => (object)AppText.Get(d)).ToArray());
-            _isFillingLists = false;
 
             // With its height, because otherwise the panel centres the list as if it had the height of the usual font.
             _version.Size = new Size(Em(24), _version.PreferredHeight);
             _search.Width = Em(12);
-            _show.Size = new Size(_show.Items.Cast<string>().Max(t => TextRenderer.MeasureText(t, Font).Width) + SystemInformation.VerticalScrollBarWidth + Em(0.5), _show.PreferredHeight);
+            _show.Size = new Size(Displays.Max(d => TextRenderer.MeasureText(AppText.Get(d), Font).Width) + SystemInformation.VerticalScrollBarWidth + Em(0.5), _show.PreferredHeight);
             _operation.MaximumSize = new Size(Em(16), 0);
             _progress.Size = new Size(Em(6), Em(0.8));
             _source.Padding = _operation.Padding = new Padding(Em(0.25));
@@ -564,7 +566,7 @@ namespace Configurator.App.Forms
                 return null;
             var key = keys & Keys.KeyCode;
             var name = key == Keys.Add ? "+" : key == Keys.Subtract ? "-" : key.ToString();
-            return keys.HasFlag(Keys.Control) ? AppText.Get("Keys_Control") + "+" + name : name;
+            return (keys.HasFlag(Keys.Control) ? AppText.Get("Keys_Control") + "+" : "") + (keys.HasFlag(Keys.Shift) ? AppText.Get("Keys_Shift") + "+" : "") + name;
         }
 
         /// <summary>A label that stays with its control when the bar has several lines.</summary>
@@ -634,6 +636,8 @@ namespace Configurator.App.Forms
 
             if ((e.Change & (WorkspaceChange.Version | WorkspaceChange.Connection | WorkspaceChange.Values)) != 0)
                 _grid.ShowValues();
+            if (e.Change.HasFlag(WorkspaceChange.Values) && _workspace.Display != WorkspaceDisplay.Values)
+                _source.Text = GetSourceText();
             ShowOperation();
             // Values and progress come often and change no command.
             if ((e.Change & ~(WorkspaceChange.Values | WorkspaceChange.Progress)) != 0)
@@ -644,8 +648,8 @@ namespace Configurator.App.Forms
         private void ShowFile()
         {
             var file = _workspace.File;
-            var isBoth = _workspace.Display == WorkspaceDisplay.FileAndDevice;
-            _grid.SetHeaders(isBoth ? AppText.Get("Source_File") : null, isBoth ? AppText.Get("Source_Device") : null);
+            var (first, second) = GetHeaders();
+            _grid.SetHeaders(first, second);
             _hint.Visible = _workspace.Rows == null;
             _grid.Visible = _workspace.Rows != null;
             var name = file != null ? Path.GetFileName(file.Path) : _workspace.Description == null ? null : GetDeviceName();
@@ -654,14 +658,18 @@ namespace Configurator.App.Forms
             _toolTip.SetToolTip(_source, file?.Path ?? "");
 
             _isFillingLists = true;
-            _show.SelectedIndex = Array.IndexOf(Displays, _workspace.Display);
+            _displays = Displays.Where(d => d == WorkspaceDisplay.Values || d == _workspace.Display ||
+                (d == WorkspaceDisplay.Comparison ? file != null : _workspace.CanDo(WorkspaceCommand.ShowFileAndDevice) == MissingStep.None)).ToList();
+            _show.Items.Clear();
+            _show.Items.AddRange(_displays.Select(d => (object)AppText.Get(d)).ToArray());
+            _show.SelectedIndex = _displays.ToList().IndexOf(_workspace.Display);
             _version.BeginUpdate();
             _version.Items.Clear();
             if (file != null)
             {
                 // The newest one is the most interesting.
                 var versions = file.Versions.Reverse().ToList();
-                var texts = versions.Select(Describe).ToArray<object>();
+                var texts = versions.Select(SourceNames.Describe).ToArray<object>();
                 _version.Items.AddRange(texts);
                 // Without a choice while other values are shown, so that every version can be chosen.
                 _version.SelectedIndex = _workspace.Loaded != null && _workspace.Connection == ConnectionState.Offline ? -1 : versions.IndexOf(_workspace.Version);
@@ -672,6 +680,20 @@ namespace Configurator.App.Forms
             _version.EndUpdate();
             _isFillingLists = false;
             ShowDetails();
+        }
+
+        /// <summary>The names of both sources; null for one column of values.</summary>
+        private (string First, string Second) GetHeaders()
+        {
+            switch (_workspace.Display)
+            {
+                case WorkspaceDisplay.FileAndDevice:
+                    return (AppText.Get("Source_File"), AppText.Get("Source_Device"));
+                case WorkspaceDisplay.Comparison:
+                    return (SourceNames.GetHeader(_workspace.FirstSource, _workspace.File), SourceNames.GetHeader(_workspace.SecondSource, _workspace.File));
+                default:
+                    return (null, null);
+            }
         }
 
         private string GetDeviceName()
@@ -699,27 +721,33 @@ namespace Configurator.App.Forms
                 parts.Add(AppText.Format("Source_Identity", AppText.Get(_workspace.CompareDevice().State)));
             }
 
-            if (_workspace.File != null)
+            if (_workspace.Display == WorkspaceDisplay.Comparison)
+                parts.Add(AppText.Format("Source_Comparison", SourceNames.GetName(_workspace.FirstSource), SourceNames.GetName(_workspace.SecondSource)));
+            else if (_workspace.File != null)
             {
                 parts.Add(Path.GetFileName(_workspace.File.Path));
                 // Together with a device there is no room for the details; the list of versions has them.
-                parts.Add(AppText.Format("Source_Version", _workspace.Connection == ConnectionState.Offline ? Describe(_workspace.Version) : _workspace.Version.Number.ToString()));
+                parts.Add(AppText.Format("Source_Version", _workspace.Connection == ConnectionState.Offline ? SourceNames.Describe(_workspace.Version) : _workspace.Version.Number.ToString()));
             }
 
+            // Side by side only the visible rows are read, so numbers would mislead.
+            if (_workspace.Display == WorkspaceDisplay.Comparison)
+                parts.Add(AppText.Format("Source_Differences", _workspace.Rows.Differences, _workspace.Rows.NotComparable));
             if (_workspace.Description != null)
                 parts.Add(AppText.Get(_workspace.Description.Device.IsVerified ? "Source_Verified" : "Source_NotVerified"));
-            return string.Join(Separator, parts);
+            return string.Join(SourceNames.Separator, parts);
         }
 
         /// <summary>What the program is doing, with the attempt of a search.</summary>
         private void ShowOperation()
         {
-            _operation.Visible = _progress.Visible = _workspace.IsBusy;
+            var comparison = _workspace.IsBusy ? null : _workspace.ComparisonProgress;
+            _operation.Visible = _progress.Visible = _workspace.IsBusy || comparison != null;
             _cancel.Visible = _workspace.Operation == WorkspaceOperation.Connecting || _workspace.Operation == WorkspaceOperation.Loading;
-            if (!_workspace.IsBusy)
+            if (!_workspace.IsBusy && comparison == null)
                 return;
-            var progress = _workspace.Progress;
-            var isCounted = _workspace.Operation == WorkspaceOperation.Loading && progress?.Total > 0;
+            var progress = comparison ?? _workspace.Progress;
+            var isCounted = (comparison != null || _workspace.Operation == WorkspaceOperation.Loading) && progress?.Total > 0;
             _progress.Style = isCounted ? ProgressBarStyle.Continuous : ProgressBarStyle.Marquee;
             if (isCounted)
             {
@@ -727,7 +755,7 @@ namespace Configurator.App.Forms
                 _progress.Value = Math.Min(progress.Done, progress.Total);
             }
 
-            var text = AppText.Get(_workspace.Operation);
+            var text = comparison != null ? AppText.Get("Status_Comparison") : AppText.Get(_workspace.Operation);
             if (progress?.Attempt?.Settings is ModbusRtuConnection settings)
                 text = AppText.Format("Status_Attempt", Math.Min(progress.Done + 1, progress.Total), progress.Total) + Environment.NewLine +
                        AppText.Format("Connection_Settings", progress.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address);
@@ -736,22 +764,10 @@ namespace Configurator.App.Forms
             _operation.Text = text;
         }
 
-        /// <summary>Number, time, origin, completeness, device and comment of a version.</summary>
-        private static string Describe(ValueVersion version)
-        {
-            var device = version.Device == null ? "" : string.Join(" ", new[] { version.Device.Model, version.Device.Firmware, version.Device.Serial }.Where(t => !string.IsNullOrWhiteSpace(t)));
-            return string.Join(Separator, new[]
-            {
-                version.Number.ToString(), version.Created.LocalDateTime.ToString("g"), AppText.Get(version.Origin),
-                AppText.Get(version.IsComplete ? "Version_Complete" : "Version_Incomplete"), device,
-                string.IsNullOrWhiteSpace(version.Comment) ? "" : "“" + RowText.ToOneLine(version.Comment) + "”"
-            }.Where(t => t.Length > 0));
-        }
-
         private void ShowDetails()
         {
             var row = _workspace.Rows == null ? null : _grid.CurrentTreeRow;
-            var text = row == null ? "" : RowText.GetDetails(row, _workspace.Values);
+            var text = row == null ? "" : RowText.GetDetails(row, _workspace.Values, GetHeaders().First, GetHeaders().Second);
             // Setting the same text would move the cursor and the scroll position.
             if (text != _details.Text)
                 _details.Text = text;
@@ -772,7 +788,9 @@ namespace Configurator.App.Forms
             Update(_version, _versionLabel, WorkspaceCommand.SelectVersion);
             Update(_search, _searchLabel, WorkspaceCommand.Search);
             _showHidden.Checked = _workspace.Rows?.ShowHidden == true;
-            Update(_show, _showLabel, WorkspaceCommand.ShowFileAndDevice);
+            _onlyDifferences.Checked = _workspace.Rows?.OnlyDifferences == true;
+            _show.Enabled = _displays.Count > 1;
+            _toolTip.SetToolTip(_showLabel, GetText(_workspace.CanDo(WorkspaceCommand.ShowFileAndDevice)));
             _fileAndDevice.Checked = _workspace.Display == WorkspaceDisplay.FileAndDevice;
             _cancel.Enabled = _workspace.CanDo(WorkspaceCommand.Cancel) == MissingStep.None;
             _connection.Text = AppText.Get(IsConnected ? "Bar_Disconnect" : _workspace.Connection == ConnectionState.Lost ? "Bar_ConnectAgain" : "Bar_Connect");
@@ -815,12 +833,69 @@ namespace Configurator.App.Forms
 
         private void SelectDisplay()
         {
-            if (!_isFillingLists && _show.SelectedIndex >= 0)
-                _workspace.Show(Displays[_show.SelectedIndex]);
+            if (_isFillingLists || _show.SelectedIndex < 0)
+                return;
+            var display = _displays[_show.SelectedIndex];
+            if (display != WorkspaceDisplay.Comparison)
+                _workspace.Show(display);
+            else if (!Compare())
+                ShowFile();
         }
 
         private void ToggleDisplay() =>
-            _workspace.Show(_workspace.Display == WorkspaceDisplay.Values ? WorkspaceDisplay.FileAndDevice : WorkspaceDisplay.Values);
+            _workspace.Show(_workspace.Display == WorkspaceDisplay.FileAndDevice ? WorkspaceDisplay.Values : WorkspaceDisplay.FileAndDevice);
+
+        /// <summary>Asks for the two sources. False if nothing was changed.</summary>
+        internal bool Compare()
+        {
+            if (_isAsking || !Check(WorkspaceCommand.Compare))
+                return false;
+            _isAsking = true;
+            try
+            {
+                var choice = _dialogs.AskComparison(this, _workspace.GetComparisonOffer(), OpenOther);
+                if (choice == null || !Check(WorkspaceCommand.Compare))
+                    return false;
+                _workspace.Compare(choice.Value.First, choice.Value.Second);
+                _grid.Focus();
+                return true;
+            }
+            finally
+            {
+                _isAsking = false;
+            }
+        }
+
+        /// <summary>A second file, only for comparing; null if there is none that can be compared.</summary>
+        private async Task<ParameterArchive> OpenOther(IWin32Window owner)
+        {
+            var path = _dialogs.ChooseFile(owner, _settings.Folder);
+            if (path == null || !Check(WorkspaceCommand.Compare))
+                return null;
+            var other = await _workspace.OpenOther(path);
+            if (IsDisposed)
+                return null;
+            if (other.IsOtherDevice)
+                _dialogs.ShowMessage(owner, AppText.Format("Compare_OtherDevice", Path.GetFileName(other.Result.Path)));
+            else if (!other.Result.Succeeded || other.Result.Problems.Count > 0)
+                _dialogs.ShowProblems(owner, other.Result, Path.GetFileName(_workspace.File.Path));
+            return other.File;
+        }
+
+        internal void ShowOnlyDifferences()
+        {
+            _workspace.Rows.OnlyDifferences = !_workspace.Rows.OnlyDifferences;
+            UpdateCommands();
+        }
+
+        internal void GoToDifference(bool forward)
+        {
+            var row = _workspace.Rows.FindDifference(_grid.CurrentTreeRow, forward);
+            if (row == null)
+                _dialogs.ShowMessage(this, AppText.Get("Compare_NoDifference"));
+            else
+                _grid.Choose(row);
+        }
 
         private void ShowFrames()
         {

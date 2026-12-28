@@ -619,4 +619,67 @@
   <data name="Incomplete_DoNotSave" xml:space="preserve">
     <value>Не зараз</value>
   </data>
+  <data name="Menu_Compare" xml:space="preserve">
+    <value>Пор&amp;івняти…</value>
+  </data>
+  <data name="Menu_OnlyDifferences" xml:space="preserve">
+    <value>&amp;Лише відмінності</value>
+  </data>
+  <data name="Menu_NextDifference" xml:space="preserve">
+    <value>&amp;Наступна відмінність</value>
+  </data>
+  <data name="Menu_PreviousDifference" xml:space="preserve">
+    <value>Попе&amp;редня відмінність</value>
+  </data>
+  <data name="Keys_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
+    <value>Порівняння…</value>
+  </data>
+  <data name="MissingStep_Compare" xml:space="preserve">
+    <value>Спершу почніть порівняння.</value>
+  </data>
+  <data name="Header_Version" xml:space="preserve">
+    <value>Версія {0}</value>
+  </data>
+  <data name="Row_Differences" xml:space="preserve">
+    <value>відмінностей: {0}</value>
+  </data>
+  <data name="Source_Comparison" xml:space="preserve">
+    <value>порівняння: {0} – {1}</value>
+  </data>
+  <data name="Source_Differences" xml:space="preserve">
+    <value>відмінностей: {0}, не порівняно: {1}</value>
+  </data>
+  <data name="Status_Comparison" xml:space="preserve">
+    <value>Читання для порівняння…</value>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>Порівняння</value>
+  </data>
+  <data name="Compare_First" xml:space="preserve">
+    <value>&amp;Перше джерело:</value>
+  </data>
+  <data name="Compare_Second" xml:space="preserve">
+    <value>&amp;Друге джерело:</value>
+  </data>
+  <data name="Compare_File" xml:space="preserve">
+    <value>Другий &amp;файл…</value>
+  </data>
+  <data name="Compare_Accept" xml:space="preserve">
+    <value>По&amp;рівняти</value>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>Виберіть два різні джерела.</value>
+  </data>
+  <data name="Compare_OtherDescription" xml:space="preserve">
+    <value>Другий файл має інший опис пристрою. Усі значення показано за описом відкритого файлу, тому параметр, зміст якого змінився, може ввести в оману.</value>
+  </data>
+  <data name="Compare_OtherDevice" xml:space="preserve">
+    <value>Файл «{0}» належить пристрою іншого типу, його не можна порівняти.</value>
+  </data>
+  <data name="Compare_NoDifference" xml:space="preserve">
+    <value>Серед уже порівняних рядків відмінностей не знайдено.</value>
+  </data>
 </root>

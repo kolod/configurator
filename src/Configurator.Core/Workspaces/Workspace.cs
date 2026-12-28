@@ -35,11 +35,20 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>The values of the file and of the device side by side.</summary>
         ShowFileAndDevice,
+
+        /// <summary>Two sources of the user's choice, completely.</summary>
+        Compare,
+
+        /// <summary>Leaving out the rows that do not differ.</summary>
+        OnlyDifferences,
+
+        /// <summary>The next or the previous row that differs.</summary>
+        GoToDifference,
         ShowFrames
     }
 
     /// <summary>What has to be done before a command is available.</summary>
-    public enum MissingStep { None, WaitForOperation, OpenFile, Connect, Disconnect, NothingToSave }
+    public enum MissingStep { None, WaitForOperation, OpenFile, Connect, Disconnect, NothingToSave, Compare }
 
     /// <summary>See "States of the connection" in data-model.md.</summary>
     public enum ConnectionState { Offline, Connecting, Online, Lost }
@@ -51,7 +60,12 @@ namespace Configurator.Core.Workspaces
     {
         /// <summary>Offline those of the version, otherwise those of the device.</summary>
         Values,
-        FileAndDevice
+
+        /// <summary>Only the visible rows of the device are read.</summary>
+        FileAndDevice,
+
+        /// <summary><see cref="Workspace.FirstSource"/> and <see cref="Workspace.SecondSource"/>.</summary>
+        Comparison
     }
 
     [Flags]
@@ -137,6 +151,12 @@ namespace Configurator.Core.Workspaces
         /// <summary>The description by which <see cref="Loaded"/> was read.</summary>
         private DescriptionEntry _loadedBy;
 
+        /// <summary>The second file that was used last for a comparison.</summary>
+        private ParameterArchive _other;
+
+        /// <summary>What a comparison with the device reads.</summary>
+        private IReadOnlyList<ItemKey> _needed = new ItemKey[0];
+
         public Workspace() : this(DeviceAccess.Default)
         {
         }
@@ -200,6 +220,25 @@ namespace Configurator.Core.Workspaces
 
         public WorkspaceDisplay Display { get; private set; }
 
+        /// <summary>Null without a comparison.</summary>
+        public ComparisonSource FirstSource { get; private set; }
+
+        /// <summary>Null without a comparison.</summary>
+        public ComparisonSource SecondSource { get; private set; }
+
+        /// <summary>
+        /// How much of the device a comparison has read; null when nothing more will come. This is no operation:
+        /// everything else stays possible.
+        /// </summary>
+        public OperationProgress ComparisonProgress
+        {
+            get
+            {
+                var done = Connection == ConnectionState.Online ? _needed.Count(_online.IsRead) : _needed.Count;
+                return done == _needed.Count ? null : new OperationProgress(done, _needed.Count, null);
+            }
+        }
+
         internal DeviceWorker Worker => _worker;
 
         public string Language
@@ -235,6 +274,12 @@ namespace Configurator.Core.Workspaces
                     return IsBusy ? MissingStep.WaitForOperation : Loaded == null ? MissingStep.NothingToSave : MissingStep.None;
                 case WorkspaceCommand.ShowFileAndDevice:
                     return File == null ? MissingStep.OpenFile : _online == null ? MissingStep.Connect : MissingStep.None;
+                case WorkspaceCommand.Compare:
+                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
+                case WorkspaceCommand.OnlyDifferences:
+                    return Display != WorkspaceDisplay.Comparison ? MissingStep.Compare : MissingStep.None;
+                case WorkspaceCommand.GoToDifference:
+                    return Display == WorkspaceDisplay.Values ? MissingStep.Compare : MissingStep.None;
                 case WorkspaceCommand.ShowFrames:
                     return Frames == null ? MissingStep.Connect : MissingStep.None;
                 default:
@@ -259,24 +304,16 @@ namespace Configurator.Core.Workspaces
                 RowValues values = null;
                 var result = await Task.Run(() =>
                 {
-                    try
+                    var read = Read(path);
+                    if (read.File != null)
                     {
-                        path = Path.GetFullPath(path);
-                        var read = ParameterArchive.Open(path);
-                        if (read.Value != null)
-                        {
-                            // The rows of a large description are also made outside the thread of the window.
-                            rows = new RowTree(read.Value.Description);
-                            values = new RowValues(read.Value.Description);
-                            ApplyLanguage(rows, values);
-                        }
+                        // The rows of a large description are also made outside the thread of the window.
+                        rows = new RowTree(read.File.Description);
+                        values = new RowValues(read.File.Description);
+                        ApplyLanguage(rows, values);
+                    }
 
-                        return new { File = read.Value, Result = new OpenResult(path, read.Value != null, read.Problems, null) };
-                    }
-                    catch (Exception e) when (IsFileError(e))
-                    {
-                        return new { File = (ParameterArchive)null, Result = new OpenResult(path, false, new Problem[0], e) };
-                    }
+                    return read;
                 });
                 if (result.File == null)
                     return result.Result;
@@ -288,6 +325,9 @@ namespace Configurator.Core.Workspaces
                     await Disconnect();
                 }
 
+                EndComparison();
+                if (_other?.Description.Device.Id != result.File.Description.Device.Id)
+                    _other = null;
                 Loaded = null;
                 rows.ShowHidden = showHidden;
                 File = result.File;
@@ -312,9 +352,11 @@ namespace Configurator.Core.Workspaces
             if (version == Version && Loaded == null)
                 return;
             // Then there is nothing to save any more.
-            var change = Loaded == null ? WorkspaceChange.Version : WorkspaceChange.Version | WorkspaceChange.State;
+            var change = Loaded == null && Display != WorkspaceDisplay.Comparison ? WorkspaceChange.Version : WorkspaceChange.Version | WorkspaceChange.State | WorkspaceChange.Connection;
             Loaded = null;
             Version = version;
+            // The user wants to see this one.
+            EndComparison();
             ShowValues();
             OnChanged(change);
         }
@@ -446,6 +488,7 @@ namespace Configurator.Core.Workspaces
                 Loaded = null;
                 File = saved;
                 Version = saved.Versions.Last();
+                FollowSaved();
                 ShowValues();
                 OnChanged(WorkspaceChange.Version);
                 return result;
@@ -497,16 +540,81 @@ namespace Configurator.Core.Workspaces
             Require(WorkspaceCommand.ReadAgain);
             _online.ReadAgain();
             _worker.ReadAgain(_online.Visible);
+            // They must be read also if they leave the view before.
+            SendNeeded();
             OnChanged(WorkspaceChange.Values);
         }
 
+        /// <summary>Another display than a comparison, which ends.</summary>
         public void Show(WorkspaceDisplay display)
         {
+            if (display == WorkspaceDisplay.Comparison)
+                throw new ArgumentException("A comparison needs its sources.", nameof(display));
             if (display == Display)
                 return;
             if (display == WorkspaceDisplay.FileAndDevice)
                 Require(WorkspaceCommand.ShowFileAndDevice);
+            EndComparison();
             Display = display;
+            ShowValues();
+            OnChanged(WorkspaceChange.Connection | WorkspaceChange.State);
+        }
+
+        /// <summary>The possible sources, with the present or the most likely ones chosen.</summary>
+        public ComparisonOffer GetComparisonOffer()
+        {
+            Require(WorkspaceCommand.Compare);
+            var index = File.Versions.ToList().IndexOf(Version);
+            var second = _online != null ? ComparisonSource.Device :
+                File.Versions.Count > 1 ? new ComparisonSource(File, File.Versions[index > 0 ? index - 1 : 1]) :
+                _other != null ? new ComparisonSource(_other, _other.Versions.Last()) : null;
+            return new ComparisonOffer(File, _other, _online != null, FirstSource ?? new ComparisonSource(File, Version), SecondSource ?? second);
+        }
+
+        /// <summary>
+        /// Reads a second file for a comparison, outside the thread of the window. The open file stays open, and nothing
+        /// that is shown changes. The second file is never written.
+        /// </summary>
+        public async Task<OtherFile> OpenOther(string path)
+        {
+            Require(WorkspaceCommand.Compare);
+            SetOpening(true);
+            try
+            {
+                var read = await Task.Run(() => Read(path));
+                if (read.File == null)
+                    return new OtherFile(read.Result, null, false);
+                if (read.File.Description.Device.Id != File.Description.Device.Id)
+                    return new OtherFile(read.Result, null, true);
+                _other = string.Equals(read.File.Path, File.Path, StringComparison.OrdinalIgnoreCase) ? null : read.File;
+                return new OtherFile(read.Result, _other ?? File, false);
+            }
+            finally
+            {
+                SetOpening(false);
+            }
+        }
+
+        /// <summary>
+        /// Shows two sources side by side and compares them completely. From the device everything that belongs in a
+        /// backup is read for this, the visible rows first (FR-030).
+        /// </summary>
+        /// <param name="first">One of <see cref="GetComparisonOffer"/>.</param>
+        public void Compare(ComparisonSource first, ComparisonSource second)
+        {
+            Require(WorkspaceCommand.Compare);
+            if (first == null || second == null)
+                throw new ArgumentNullException(first == null ? nameof(first) : nameof(second));
+            if (first.IsSame(second))
+                throw new ArgumentException("Two different sources are needed.", nameof(second));
+            if ((first.IsDevice || second.IsDevice) && _online == null)
+                throw new InvalidOperationException("There is no device.");
+            if (new[] { first, second }.Any(s => !s.IsDevice && s.File.Description.Device.Id != File.Description.Device.Id))
+                throw new ArgumentException("The device types are different.");
+            FirstSource = first;
+            SecondSource = second;
+            Display = WorkspaceDisplay.Comparison;
+            SendNeeded();
             ShowValues();
             OnChanged(WorkspaceChange.Connection | WorkspaceChange.State);
         }
@@ -537,6 +645,21 @@ namespace Configurator.Core.Workspaces
         /// <summary>The description that is shown, or null.</summary>
         private DescriptionEntry GetEntry() => File != null ? CreateEntry(File) : _online != null ? _connected : Loaded != null ? _loadedBy : null;
 
+        /// <summary>Reads a file; can be called from any thread.</summary>
+        private static (ParameterArchive File, OpenResult Result) Read(string path)
+        {
+            try
+            {
+                path = Path.GetFullPath(path);
+                var read = ParameterArchive.Open(path);
+                return (read.Value, new OpenResult(path, read.Value != null, read.Problems, null));
+            }
+            catch (Exception e) when (IsFileError(e))
+            {
+                return (null, new OpenResult(path, false, new Problem[0], e));
+            }
+        }
+
         private static bool IsFileError(Exception e) =>
             e is IOException || e is UnauthorizedAccessException || e is SecurityException || e is ArgumentException || e is NotSupportedException;
 
@@ -558,22 +681,77 @@ namespace Configurator.Core.Workspaces
         {
             if (Rows == null)
                 return;
+            if (Display == WorkspaceDisplay.Comparison)
+            {
+                Values.Source = CreateSource(FirstSource);
+                Values.SecondSource = CreateSource(SecondSource);
+                Rows.SetValues(Values.Source, new[] { FirstSource.Version, SecondSource.Version }.Where(v => v != null)
+                    .SelectMany(v => v.Values.Keys.Concat(v.Unread.Keys)).Distinct(), Values.Compare);
+                return;
+            }
+
             var isBoth = Display == WorkspaceDisplay.FileAndDevice;
             // Values that are not saved must stay visible after going offline.
             var shown = isBoth || Loaded == null ? Version : Loaded;
             var version = shown == null ? null : new VersionSource(shown, shown != Loaded);
             Values.Source = _online == null || isBoth ? version : (IRowSource)_online;
             Values.SecondSource = isBoth ? _online : null;
-            Rows.SetValues(Values.Source, Values.Source == version ? shown.Values.Keys.Concat(shown.Unread.Keys) : new ItemKey[0]);
+            Rows.SetValues(Values.Source, Values.Source == version ? shown.Values.Keys.Concat(shown.Unread.Keys) : new ItemKey[0],
+                isBoth ? Values.Compare : (Func<Row, RowResult>)null);
+        }
+
+        private IRowSource CreateSource(ComparisonSource source) => source.IsDevice ? (IRowSource)_online : new VersionSource(source.Version);
+
+        /// <summary>To the display of one source. The values are given to the table by the caller.</summary>
+        private void EndComparison()
+        {
+            if (Display != WorkspaceDisplay.Comparison)
+                return;
+            Display = WorkspaceDisplay.Values;
+            FirstSource = SecondSource = null;
+            Rows.OnlyDifferences = false;
+            SendNeeded();
+        }
+
+        /// <summary>Tells the worker what a comparison still needs from the device, if anything.</summary>
+        private void SendNeeded()
+        {
+            var isNeeded = _online != null && (FirstSource?.IsDevice == true || SecondSource?.IsDevice == true);
+            _needed = isNeeded ? Description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)).Select(i => i.Key).ToList() : new List<ItemKey>();
+            _worker?.SetNeeded(_needed.Where(k => !_online.IsRead(k)).ToList());
+        }
+
+        /// <summary>The file has been saved: a comparison goes on with its versions, unless one was deleted.</summary>
+        private void FollowSaved()
+        {
+            if (Display != WorkspaceDisplay.Comparison)
+                return;
+            var (first, second) = (Follow(FirstSource), Follow(SecondSource));
+            if (first == null || second == null)
+                EndComparison();
+            else
+                (FirstSource, SecondSource) = (first, second);
+
+            ComparisonSource Follow(ComparisonSource source)
+            {
+                if (!source.IsIn(File))
+                    return source;
+                var version = File.Versions.FirstOrDefault(v => v.Number == source.Version.Number);
+                return version == null ? null : new ComparisonSource(File, version);
+            }
         }
 
         private void GoOffline()
         {
+            // A comparison without the device goes on.
+            if (FirstSource?.IsDevice == true || SecondSource?.IsDevice == true)
+                EndComparison();
+            if (Display == WorkspaceDisplay.FileAndDevice)
+                Display = WorkspaceDisplay.Values;
             _online = null;
             _session = null;
             _connected = null;
             LossReason = null;
-            Display = WorkspaceDisplay.Values;
             var change = WorkspaceChange.Connection | WorkspaceChange.State;
             if (File == null && Loaded == null)
             {
@@ -645,6 +823,7 @@ namespace Configurator.Core.Workspaces
                 _owner.ShowValues();
                 var task = _owner.EndConnecting();
                 _owner._worker.SetVisible(_owner._online.Visible);
+                _owner.SendNeeded();
                 _owner.OnChanged(change);
                 task.SetResult(result);
             }
@@ -665,8 +844,7 @@ namespace Configurator.Core.Workspaces
             public void OnRead(ItemValues read)
             {
                 _owner._online.Set(read);
-                if (_owner.Display == WorkspaceDisplay.Values)
-                    _owner.ShowValues();
+                _owner.ShowValues();
                 _owner.OnChanged(WorkspaceChange.Values);
             }
 
@@ -680,6 +858,8 @@ namespace Configurator.Core.Workspaces
                     _owner._online.Set(outcome.Version.Values, outcome.End == ReadEnd.Finished ? outcome.Version.Unread : new Dictionary<ItemKey, UnreadReason>());
                 }
 
+                // What was read for the backup need not be read again.
+                _owner.SendNeeded();
                 var task = _owner.EndLoading();
                 _owner.ShowValues();
                 _owner.OnChanged(WorkspaceChange.Values | WorkspaceChange.State | WorkspaceChange.Connection);

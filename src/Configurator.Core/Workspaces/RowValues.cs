@@ -134,8 +134,12 @@ namespace Configurator.Core.Workspaces
             return SecondSource == null || row.Key == null
                 ? first
                 : new RowValue(first.State, first.Text, first.Marks, first.Unit, first.Reason, Get(row, SecondSource),
-                    Source == null ? RowResult.None : Comparison.Compare(row.Key, row.Item, Source, SecondSource));
+                    Compare(row));
         }
+
+        /// <summary>The result of a row with a value; none without a second source.</summary>
+        public RowResult Compare(Row row) =>
+            Source == null || SecondSource == null ? RowResult.None : Comparison.Compare(row.Key, row.Item, Source, SecondSource);
 
         private RowValue Get(Row row, IRowSource source)
         {

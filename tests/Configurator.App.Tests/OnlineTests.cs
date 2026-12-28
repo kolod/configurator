@@ -159,7 +159,7 @@ namespace Configurator.App.Tests
             using (var form = Create())
             {
                 await form.OpenFile(ArchivePath);
-                Assert.False(form.DisplayList.Enabled);
+                Assert.Equal(new[] { "Values", "Compare…" }, form.DisplayList.Items.Cast<string>());
                 await form.Connect();
                 form.Workspace.Rows.OpenAll();
                 await Wait(() => IsRead(form));

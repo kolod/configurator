@@ -31,6 +31,9 @@ namespace Configurator.Core.Workspaces
     {
         private const int RowsPerStep = 4;
 
+        /// <summary>More at once, because neighbours need only one request, but few enough that visible rows do not wait long.</summary>
+        private const int NeededPerStep = 16;
+
         private readonly DeviceAccess _access;
         private readonly IWorkerEvents _events;
         private readonly SynchronizationContext _window;
@@ -40,6 +43,7 @@ namespace Configurator.Core.Workspaces
         private readonly object _lock = new object();
         private readonly Queue<Action> _commands = new Queue<Action>();
         private IReadOnlyList<ItemKey> _visible = new ItemKey[0];
+        private IReadOnlyList<ItemKey> _needed = new ItemKey[0];
         private bool _isAbandoned;
 
         /// <summary>Of the operation that is running or waiting; used only by the window.</summary>
@@ -70,6 +74,16 @@ namespace Configurator.Core.Workspaces
             lock (_lock)
             {
                 _visible = keys;
+                Monitor.Pulse(_lock);
+            }
+        }
+
+        /// <summary>Replaces the list of further rows to read, whenever no visible row is waiting.</summary>
+        public void SetNeeded(IReadOnlyList<ItemKey> keys)
+        {
+            lock (_lock)
+            {
+                _needed = keys;
                 Monitor.Pulse(_lock);
             }
         }
@@ -242,10 +256,20 @@ namespace Configurator.Core.Workspaces
             return true;
         }
 
-        /// <summary>The first visible rows without a value or a reason; none while there is no connection.</summary>
-        private IReadOnlyList<Item> FindUnread() => _reading == null || _reading.End != ReadEnd.Finished
-            ? new Item[0]
-            : (IReadOnlyList<Item>)_visible.Where(k => !_reading.IsKnown(k)).Select(_session.Description.Find).Where(i => i != null).Take(RowsPerStep).ToList();
+        /// <summary>
+        /// The first visible rows without a value or a reason, or else further rows that are needed; none while there
+        /// is no connection.
+        /// </summary>
+        private IReadOnlyList<Item> FindUnread()
+        {
+            if (_reading == null || _reading.End != ReadEnd.Finished)
+                return new Item[0];
+            var visible = Find(_visible, RowsPerStep);
+            return visible.Count > 0 ? visible : Find(_needed, NeededPerStep);
+
+            IReadOnlyList<Item> Find(IReadOnlyList<ItemKey> keys, int count) =>
+                keys.Where(k => !_reading.IsKnown(k)).Select(_session.Description.Find).Where(i => i != null).Take(count).ToList();
+        }
 
         /// <summary>The row and what is needed to show it (research R-5).</summary>
         private IEnumerable<Item> GetNeeded(Item item) =>

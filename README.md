@@ -23,7 +23,8 @@ not written.
 The program `Configurator.exe` makes backups, but **cannot change a device yet**: it opens archives (parameters as a tree
 with a table, all versions, search, six languages), connects to a device and reads the rows that are visible, also side
 by side with the file. "Load from device" reads all parameters and saves them as a new version, instead of the last one,
-or in a new file. It cannot edit values, compare versions or write to a device yet, and there is no download; after the build below it
+or in a new file. Two versions, two files, or a file and the device can be compared completely. It cannot edit values
+or write to a device yet, and there is no download; after the build below it
 is in `src/Configurator.App/bin/Release/net48`. It contains no descriptions of devices yet: open an archive, put a
 description into the folder `devices` next to the program, or choose its file when connecting.
 

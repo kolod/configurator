@@ -18,6 +18,10 @@ namespace Configurator.Core.Workspaces
 
     internal static class Comparison
     {
+        /// <summary>Counted as a difference and kept by "only differences".</summary>
+        public static bool IsDifference(RowResult result) =>
+            result == RowResult.Different || result == RowResult.OnlyFirst || result == RowResult.OnlySecond;
+
         /// <param name="item">Null when the description does not have it.</param>
         public static RowResult Compare(ItemKey key, Item item, IRowSource first, IRowSource second)
         {

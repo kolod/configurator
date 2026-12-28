@@ -140,13 +140,13 @@ were asked for, only function 03 was received
 
 ### Tests for User Story 4
 
-- [ ] T039 [US4] Tests in `Tests/Workspaces/ComparisonTests.cs`: extend the file with whole sources: closed rows show their number of differences; "only differences" with the number of rows not comparable; next and previous; other device type refused; second file unchanged; with the device all items are read, visible ones first (FR-026 to FR-030, SC-005)
+- [X] T039 [US4] Tests in `Tests/Workspaces/CompareSourcesTests.cs`, beside the rows in `ComparisonTests.cs`: whole sources: closed rows show their number of differences; "only differences" with the number of rows not comparable; next and previous; other device type refused; second file unchanged; with the device all items are read, visible ones first (FR-026 to FR-030, SC-005)
 
 ### Implementation for User Story 4
 
-- [ ] T040 [US4] Extend the comparison of T026 to whole sources and the number of differences in `Core/Workspaces/Comparison.cs` per [data-model.md](data-model.md) `Source`, and use it in `Core/Workspaces/RowValues.cs` and `Core/Workspaces/RowTree.cs`
-- [ ] T041 [US4] Add `SetNeeded` with progress to `Core/Workspaces/DeviceWorker.cs`, and the choice of both sources to `Core/Workspaces/Workspace.cs` (depends on T040)
-- [ ] T042 [US4] Implement `App/Forms/CompareDialog.cs` and connect comparison, "only differences", next and previous in `App/Forms/MainForm.cs`; test in `AppTests/CompareTests.cs` that both columns name their source (depends on T041)
+- [X] T040 [US4] Extend the comparison of T026 to whole sources and the number of differences in `Core/Workspaces/Comparison.cs` per [data-model.md](data-model.md) `Source`, and use it in `Core/Workspaces/RowValues.cs` and `Core/Workspaces/RowTree.cs`
+- [X] T041 [US4] Add `SetNeeded` with progress to `Core/Workspaces/DeviceWorker.cs`, and the choice of both sources to `Core/Workspaces/Workspace.cs` (depends on T040)
+- [X] T042 [US4] Implement `App/Forms/CompareDialog.cs` and connect comparison, "only differences", next and previous in `App/Forms/MainForm.cs`; test in `AppTests/CompareTests.cs` that both columns name their source (depends on T041)
 
 **Checkpoint**: everything that only reads is complete.
 

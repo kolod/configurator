@@ -21,7 +21,7 @@ Texts are given in English; the program takes them from resource tables.
 ```
 
 - Columns: number (with the tree), name, value, unit, description. The second value column appears between value and unit
-  only with two sources; both headers then name their source.
+  only with two sources; both headers then name their source. A closed row shows there how many values differ below it.
 - "Show": Values; File and device; Compare….
 
 ## Commands
@@ -39,7 +39,8 @@ Texts are given in English; the program takes them from resource tables.
 | Load into device | Ctrl+U | online, file open, no operation | open a file first / connect first |
 | File and device | Ctrl+B | online or lost, and file open | what is missing |
 | Compare | Ctrl+K | a file is open, no operation | open a file first |
-| Next / previous difference | F8 / Shift+F8 | comparison or both values shown | — |
+| Only differences | — | comparison | start a comparison first |
+| Next / previous difference | F8 / Shift+F8 | comparison or both values shown | start a comparison first |
 | Search | Ctrl+F | a description is known | — |
 | Open / close row, all rows | Right / Left, Ctrl+Plus / Ctrl+Minus | a table is shown | — |
 | Edit value | F2, Enter, typing | writable row; offline: file open; online: no operation | reason in the status line |
@@ -65,7 +66,7 @@ A command that is not available is disabled, and its tooltip names the missing s
 | Going offline | which values were changed in the device; load / save incomplete / without / stay | "Stay online" preselected |
 | Other description | the file does not fit the connected device description; disconnect and open / cancel | "Cancel" preselected |
 | Unsaved values | save / discard / cancel | "Cancel" preselected |
-| Choose the other side | version of this file / second file and version / device | |
+| Choose the other side | two lists, each with the device, the versions of the open file and those of a second one; "Second file…" | two different sources are needed; warns if the second file has another description; another device type is refused |
 | Exchanged frames | time, direction, bytes, hidden bytes as `**`; "Copy" | does not block the main window |
 | About | version, licence, third-party notices | |
 

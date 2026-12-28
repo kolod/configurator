@@ -36,7 +36,7 @@ namespace Configurator.App.Controls
         public static string GetSecond(Row row, RowValue value)
         {
             if (value.Second == null)
-                return "";
+                return row.Key == null && row.Differences > 0 && !row.IsOpen ? AppText.Format("Row_Differences", row.Differences) : "";
             var differs = value.Result == RowResult.Different || value.Result == RowResult.OnlyFirst || value.Result == RowResult.OnlySecond;
             return (differs ? "≠ " : "") + GetValue(row, value.Second);
         }
@@ -68,19 +68,23 @@ namespace Configurator.App.Controls
             (row.Key != null ? "" : AppText.Get(row.Kind == RowKind.Group ? "Row_Other" : "Row_Unknown"));
 
         /// <summary>Everything about a row, for reading and copying.</summary>
-        public static string GetDetails(Row row, RowValues values)
+        /// <param name="first">The name of the first source; null for the usual text.</param>
+        /// <param name="second">The name of the second source, if there is one.</param>
+        public static string GetDetails(Row row, RowValues values, string first = null, string second = null)
         {
             var value = values.Get(row);
             var lines = new List<string> { (row.Number + "  " + GetName(row)).Trim() };
             if (value.State != RowState.NoValue)
-                lines.Add(AppText.Format("Detail_Line", AppText.Get("Column_Value"), (GetValue(row, value) + " " + value.Unit).Trim()));
+                lines.Add(AppText.Format("Detail_Line", first ?? AppText.Get("Column_Value"), (GetValue(row, value) + " " + value.Unit).Trim()));
             lines.Add(Explain(row, value));
             if (value.Second != null)
             {
-                lines.Add(AppText.Format("Detail_Line", AppText.Get("Source_Device"), (GetValue(row, value.Second) + " " + value.Second.Unit).Trim()));
+                lines.Add(AppText.Format("Detail_Line", second ?? AppText.Get("Source_Device"), (GetValue(row, value.Second) + " " + value.Second.Unit).Trim()));
                 lines.Add(ExplainSecond(row, value));
             }
 
+            if (row.Key == null && row.Differences > 0)
+                lines.Add(AppText.Format("Row_Differences", row.Differences));
             if (value.Marks.HasFlag(RowMarks.Dangerous))
                 lines.Add(AppText.Get("Mark_Dangerous"));
             if (row.Item != null && value.Marks.HasFlag(RowMarks.ReadOnly))

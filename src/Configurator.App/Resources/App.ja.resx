@@ -619,4 +619,67 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Incomplete_DoNotSave" xml:space="preserve">
     <value>今は保存しない</value>
   </data>
+  <data name="Menu_Compare" xml:space="preserve">
+    <value>比較(&amp;M)…</value>
+  </data>
+  <data name="Menu_OnlyDifferences" xml:space="preserve">
+    <value>相違のみ(&amp;O)</value>
+  </data>
+  <data name="Menu_NextDifference" xml:space="preserve">
+    <value>次の相違(&amp;N)</value>
+  </data>
+  <data name="Menu_PreviousDifference" xml:space="preserve">
+    <value>前の相違(&amp;P)</value>
+  </data>
+  <data name="Keys_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
+    <value>比較…</value>
+  </data>
+  <data name="MissingStep_Compare" xml:space="preserve">
+    <value>先に比較を開始してください。</value>
+  </data>
+  <data name="Header_Version" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
+  <data name="Row_Differences" xml:space="preserve">
+    <value>相違: {0}</value>
+  </data>
+  <data name="Source_Comparison" xml:space="preserve">
+    <value>比較: {0} – {1}</value>
+  </data>
+  <data name="Source_Differences" xml:space="preserve">
+    <value>相違: {0}、比較不可: {1}</value>
+  </data>
+  <data name="Status_Comparison" xml:space="preserve">
+    <value>比較のために読み取っています…</value>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>比較</value>
+  </data>
+  <data name="Compare_First" xml:space="preserve">
+    <value>1 つ目の対象(&amp;F):</value>
+  </data>
+  <data name="Compare_Second" xml:space="preserve">
+    <value>2 つ目の対象(&amp;S):</value>
+  </data>
+  <data name="Compare_File" xml:space="preserve">
+    <value>2 つ目のファイル(&amp;E)…</value>
+  </data>
+  <data name="Compare_Accept" xml:space="preserve">
+    <value>比較(&amp;C)</value>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>異なる 2 つの対象を選択してください。</value>
+  </data>
+  <data name="Compare_OtherDescription" xml:space="preserve">
+    <value>2 つ目のファイルは機器の説明が異なります。すべての値は開いているファイルの説明に従って表示されるため、意味が変わったパラメーターは誤解を招くことがあります。</value>
+  </data>
+  <data name="Compare_OtherDevice" xml:space="preserve">
+    <value>ファイル「{0}」は別の種類の機器のものなので、比較できません。</value>
+  </data>
+  <data name="Compare_NoDifference" xml:space="preserve">
+    <value>これまでに比較した行に相違は見つかりませんでした。</value>
+  </data>
 </root>

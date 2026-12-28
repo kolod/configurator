@@ -619,4 +619,67 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Incomplete_DoNotSave" xml:space="preserve">
     <value>Pas maintenant</value>
   </data>
+  <data name="Menu_Compare" xml:space="preserve">
+    <value>&amp;Comparer…</value>
+  </data>
+  <data name="Menu_OnlyDifferences" xml:space="preserve">
+    <value>Différences &amp;seulement</value>
+  </data>
+  <data name="Menu_NextDifference" xml:space="preserve">
+    <value>Différence s&amp;uivante</value>
+  </data>
+  <data name="Menu_PreviousDifference" xml:space="preserve">
+    <value>Différence &amp;précédente</value>
+  </data>
+  <data name="Keys_Shift" xml:space="preserve">
+    <value>Maj</value>
+  </data>
+  <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
+    <value>Comparaison…</value>
+  </data>
+  <data name="MissingStep_Compare" xml:space="preserve">
+    <value>Commencez d’abord une comparaison.</value>
+  </data>
+  <data name="Header_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Row_Differences" xml:space="preserve">
+    <value>différences : {0}</value>
+  </data>
+  <data name="Source_Comparison" xml:space="preserve">
+    <value>comparaison : {0} – {1}</value>
+  </data>
+  <data name="Source_Differences" xml:space="preserve">
+    <value>différences : {0}, non comparables : {1}</value>
+  </data>
+  <data name="Status_Comparison" xml:space="preserve">
+    <value>Lecture pour la comparaison…</value>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>Comparer</value>
+  </data>
+  <data name="Compare_First" xml:space="preserve">
+    <value>&amp;Première source :</value>
+  </data>
+  <data name="Compare_Second" xml:space="preserve">
+    <value>&amp;Deuxième source :</value>
+  </data>
+  <data name="Compare_File" xml:space="preserve">
+    <value>Deuxième &amp;fichier…</value>
+  </data>
+  <data name="Compare_Accept" xml:space="preserve">
+    <value>&amp;Comparer</value>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>Choisissez deux sources différentes.</value>
+  </data>
+  <data name="Compare_OtherDescription" xml:space="preserve">
+    <value>Le deuxième fichier a une autre description de l’appareil. Toutes les valeurs sont affichées selon la description du fichier ouvert ; un paramètre dont le sens a changé peut donc induire en erreur.</value>
+  </data>
+  <data name="Compare_OtherDevice" xml:space="preserve">
+    <value>Le fichier « {0} » appartient à un autre type d’appareil et ne peut pas être comparé.</value>
+  </data>
+  <data name="Compare_NoDifference" xml:space="preserve">
+    <value>Aucune différence n’a été trouvée parmi les lignes comparées jusqu’ici.</value>
+  </data>
 </root>

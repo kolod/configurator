@@ -15,7 +15,11 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.Save(target, path, comment, includeSecrets)` → `SaveResult` | outside the thread of the window; target: new version, update the last, new file; saves edits or loaded values. Afterwards the file is the open one; after a failure everything stays as it was |
 | `Workspace.PendingLoss` | set of what would be lost by leaving the present state: offline edits, loaded values, values changed in the device. `Open`, `SelectVersion` and `Load` refuse to lose something without `discard`, which stands for the consent of the user |
 | `Workspace.CanDo(command)` | available or the missing step; the only place with these rules |
-| `Workspace.Show(display)` | values, file and device, comparison of two sources |
+| `Workspace.Show(display)` | values, or file and device; ends a comparison |
+| `Workspace.GetComparisonOffer()` → `ComparisonOffer` | the possible sources with the proposed ones, and whether a source has another description |
+| `Workspace.OpenOther(path)` → `OtherFile` | reads the second file outside the thread of the window, changes nothing that is shown, and refuses another device type |
+| `Workspace.Compare(first, second)` | shows two `ComparisonSource`; with the device everything that belongs in a backup is read, visible rows first |
+| `Workspace.ComparisonProgress` | how much of the device has been read for it, or null |
 | `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: settings of the last attempt, of the file, of the program or of the factory |
 | `Workspace.Connect(request)`, `Cancel()`, `Disconnect()` | the request is one attempt or a search, with timeout and repetitions; after a failure or cancellation the state is the one before |
 | `Workspace.LostRequest` | the request to connect again after a loss |
@@ -24,7 +28,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.GetAdapters()`, `CheckAdapter(adapters)` | ports of the computer; notices without a request that the adapter in use is gone |
 | `Workspace.SetValue(row, text)` | offline: checks and keeps the edit, or gives the reason; online: gives the change to be planned; never writes |
 | `Workspace.Changed` | what has changed: rows, values, state, progress |
-| `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `ShowHidden`, `OnlyDifferences` | flat list for the grid |
+| `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `ShowHidden`, `OnlyDifferences`, `FindDifference`, `Row.Differences`, `Row.NotComparable` | flat list for the grid |
 | `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
 | `ValueInput.Parse(item, text, values)` | number with a comma or a point, option, special name or text → `InputResult` |
 | `DeviceWorker` | internal, used only by `Workspace`: one for each connection, with a thread of its own from connecting to the end |
