@@ -7,10 +7,13 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 
 | Member | Responsibility |
 |--------|----------------|
-| `Workspace.Open(path, disconnect)` | opens a file, reading it outside the thread of the window; returns the problems and keeps the old state on failure. A file with another description than the connected device is not opened unless `disconnect` is set; `OpenResult.MustDisconnect` tells that (FR-021) |
-| `Workspace.SelectVersion(number)` | version to show |
-| `Workspace.Save(target, comment, includeSecrets, now)` | outside the thread of the window; target: new version, update the last, new file; saves edits or loaded values |
-| `Workspace.PendingLoss` | set of what would be lost by leaving the present state: offline edits, loaded values, values changed in the device |
+| `Workspace.Open(path, disconnect, discard)` | opens a file, reading it outside the thread of the window; returns the problems and keeps the old state on failure. A file with another description than the connected device is not opened unless `disconnect` is set; `OpenResult.MustDisconnect` tells that (FR-021) |
+| `Workspace.SelectVersion(number, discard)` | version to show |
+| `Workspace.Load(program, discard)` | reads everything that belongs in a backup, with progress; the result is then in `Loaded` until it is saved, also after a cancellation or loss. If nothing was read, everything stays as it was |
+| `Workspace.Loaded` | values from the device that are not saved; offline they stay visible, marked as not saved |
+| `Workspace.GetSaveOffer()` → `SaveOffer` | the possible targets (the first is preselected), the last version, whether there are secrets, `GetLostSecrets(includeSecrets)`, and the missing parameters with reasons |
+| `Workspace.Save(target, path, comment, includeSecrets)` → `SaveResult` | outside the thread of the window; target: new version, update the last, new file; saves edits or loaded values. Afterwards the file is the open one; after a failure everything stays as it was |
+| `Workspace.PendingLoss` | set of what would be lost by leaving the present state: offline edits, loaded values, values changed in the device. `Open`, `SelectVersion` and `Load` refuse to lose something without `discard`, which stands for the consent of the user |
 | `Workspace.CanDo(command)` | available or the missing step; the only place with these rules |
 | `Workspace.Show(display)` | values, file and device, comparison of two sources |
 | `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: settings of the last attempt, of the file, of the program or of the factory |
@@ -39,7 +42,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 
 | Member | Change |
 |--------|--------|
-| `ParameterArchive.ReplaceLast(expectedNumber, version, includeSecrets)` | adds the version with the next number and leaves out the last one, in one save; refused if the last number in the file is another one. New `SaveFailure` with texts in six languages |
+| `ParameterArchive.ReplaceLast(expected, version, includeSecrets)` | adds the version with the next number and leaves out the last one, in one save; refused if the last version in the file is not the expected one. New `SaveFailure` with texts in six languages |
 | `ParameterArchive.DescriptionBytes` | the description as stored, for "Save as" and for creating a file |
 | `ChangePlanner.WithIncluded(plan, include)` | a new restore plan from the present values of an existing one, without reading; nothing else differs from `PlanRestore`. The executor checks identity and the planned items again before the first write, as always |
 | `ItemDependencies` | also the items of a visibility condition; stays internal |

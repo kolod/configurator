@@ -54,6 +54,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>The file could not be accessed; null otherwise.</summary>
         public Exception Error { get; }
 
+        /// <summary>A copy, for a new file.</summary>
+        internal byte[] GetBytes() => (byte[])_bytes.Clone();
+
         internal bool HasSameBytes(DescriptionEntry other) => other == this || other._bytes.SequenceEqual(_bytes);
     }
 

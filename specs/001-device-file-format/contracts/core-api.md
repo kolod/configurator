@@ -17,6 +17,8 @@ responsibilities are binding.
 | `ParameterArchive.Create(path, descriptionBytes, version, includeSecrets = false)` | new archive; refuses an existing file |
 | `ParameterArchive.Open(path)` → `ReadResult<ParameterArchive>` | checked content; the object is the state of the file at that moment |
 | `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the new state of the archive, whose last version is the added one, or the problems; `includeSecrets` only with the user's consent. A failure of the file itself is an `ArchiveSaveException` or another I/O exception |
+| `ParameterArchive.ReplaceLast(expected, version, includeSecrets = false)` | the same, but deletes the last version in the same save; refused (`SaveFailure.LastVersionChanged`) if the last version in the file is no longer the expected one. Only after a confirmation by the user |
+| `ParameterArchive.DescriptionBytes` | the description as stored |
 | `VersionComparer.Compare(description, first, second)` | differences in display order, items unknown to the description last |
 | `ConnectionPlanner.GetCandidates(description, connection, adapters)` | ordered attempts: quick connection, then the search |
 | `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |

@@ -276,6 +276,9 @@
   <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
     <value>L'archive n'a pas pu être remplacée. La nouvelle se trouve dans le fichier {0}.</value>
   </data>
+  <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
+    <value>Un autre programme a modifié le fichier entre-temps. La dernière version n’est pas celle qui devait être remplacée ; rien n’a été enregistré.</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>Redémarrez l'appareil pour que toutes les modifications prennent effet.</value>
   </data>

@@ -39,6 +39,8 @@ namespace Configurator.App.Forms
 
         private readonly FlowLayoutPanel _bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
         private readonly Button _open = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
+        private readonly Button _save = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
+        private readonly Button _load = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
         private readonly Label _versionLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         private readonly ComboBox _version = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Left };
         private readonly Button _connection = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
@@ -62,7 +64,9 @@ namespace Configurator.App.Forms
         private FramesWindow _frames;
         private bool _isFillingLists;
         private bool _isAsking;
+        private bool _isAskingToClose;
         private bool _isClosing;
+        private bool _closesAfterSaving;
 
         /// <param name="startFile">A file to open at the start, or null.</param>
         /// <param name="workspace">Another one than usual, for tests.</param>
@@ -74,11 +78,13 @@ namespace Configurator.App.Forms
             _startFile = startFile;
 
             AddMenu("Menu_File", AddItem("Menu_Open", Keys.Control | Keys.O, async () => await ChooseAndOpen(), WorkspaceCommand.Open),
+                AddItem("Menu_Save", Keys.Control | Keys.S, async () => await Save(), WorkspaceCommand.Save),
                 AddItem("Menu_Exit", Keys.None, Close));
             _connectItem = AddItem("Menu_Connect", Keys.None, async () => await Connect(), WorkspaceCommand.Connect);
             _disconnectItem = AddItem("Menu_Disconnect", Keys.None, async () => await Disconnect(), WorkspaceCommand.Disconnect);
             AddMenu("Menu_Device", _connectItem, _disconnectItem,
                 AddItem("Menu_ReadAgain", Keys.F5, () => _workspace.ReadAgain(), WorkspaceCommand.ReadAgain),
+                AddItem("Menu_Load", Keys.Control | Keys.D, async () => await Load(), WorkspaceCommand.Load),
                 AddItem("Menu_Frames", Keys.F12, ShowFrames, WorkspaceCommand.ShowFrames));
             _fileAndDevice = AddItem("Menu_FileAndDevice", Keys.Control | Keys.B, ToggleDisplay, WorkspaceCommand.ShowFileAndDevice);
             _showHidden = AddItem("Menu_ShowHidden", Keys.None, ShowHidden, WorkspaceCommand.ChangeRows);
@@ -95,7 +101,7 @@ namespace Configurator.App.Forms
             }
 
             var version = Group(_versionLabel, _version);
-            _bar.Controls.AddRange(new Control[] { _open, version, _connection, Group(_showLabel, _show), Group(_searchLabel, _search) });
+            _bar.Controls.AddRange(new Control[] { _open, _save, version, _connection, _load, Group(_showLabel, _show), Group(_searchLabel, _search) });
             _bar.SetFlowBreak(version, true);
             _split.Panel1.Controls.AddRange(new Control[] { _grid, _hint });
             _split.Panel2.Controls.Add(_details);
@@ -112,7 +118,9 @@ namespace Configurator.App.Forms
             AllowDrop = true;
 
             _open.Click += async (sender, e) => await ChooseAndOpen();
-            _version.SelectedIndexChanged += (sender, e) => SelectVersion();
+            _version.SelectedIndexChanged += async (sender, e) => await SelectVersion();
+            _save.Click += async (sender, e) => await Save();
+            _load.Click += async (sender, e) => await Load();
             _connection.Click += async (sender, e) => await ToggleConnection();
             _cancel.Click += (sender, e) => _workspace.Cancel();
             _show.SelectedIndexChanged += (sender, e) => SelectDisplay();
@@ -134,6 +142,7 @@ namespace Configurator.App.Forms
         internal ComboBox VersionList => _version;
         internal TextBox SearchBox => _search;
         internal ComboBox DisplayList => _show;
+        internal Button SaveButton => _save;
         internal Button ConnectionButton => _connection;
         internal Button CancelOperation => _cancel;
         internal string OperationText => _operation.Visible ? _operation.Text : "";
@@ -146,15 +155,17 @@ namespace Configurator.App.Forms
         {
             if (!Check(WorkspaceCommand.Open))
                 return;
+            if (!await MayLoseValues())
+                return;
             var kept = _workspace.File == null ? null : Path.GetFileName(_workspace.File.Path);
-            var result = await _workspace.Open(path);
+            var result = await _workspace.Open(path, discard: true);
             if (IsDisposed || _isClosing)
                 return;
             if (result.MustDisconnect)
             {
                 if (!_dialogs.AskOtherDescription(this, Path.GetFileName(result.Path)))
                     return;
-                result = await _workspace.Open(path, true);
+                result = await _workspace.Open(path, true, true);
                 if (IsDisposed || _isClosing)
                     return;
             }
@@ -259,6 +270,128 @@ namespace Configurator.App.Forms
                 await _workspace.Disconnect();
         }
 
+        /// <summary>Reads everything from the device and saves it. Without an open file it is chosen first (FR-023).</summary>
+        internal new async Task Load()
+        {
+            if (_isAsking || !Check(WorkspaceCommand.Load))
+                return;
+            _isAsking = true;
+            try
+            {
+                if (!await MayLoseValues())
+                    return;
+                string newFile = null;
+                if (_workspace.File == null)
+                {
+                    var path = _dialogs.ChooseSaveFile(this, _settings.Folder, SuggestFileName(), true);
+                    if (path == null)
+                        return;
+                    if (!File.Exists(path))
+                        newFile = path;
+                    else if (!await OpenTarget(path))
+                        return;
+                }
+
+                // The connection may have been lost during the questions.
+                if (!Check(WorkspaceCommand.Load))
+                    return;
+                var outcome = await _workspace.Load(Application.ProductVersion, true);
+                if (_workspace.Operation == WorkspaceOperation.Disconnecting)
+                    await _workspace.Disconnect();
+                if (IsDisposed || _isClosing)
+                    return;
+                if (outcome == null || outcome.Version.Values.Count == 0)
+                {
+                    if (outcome?.End != ReadEnd.Cancelled)
+                        _dialogs.ShowMessage(this, DeviceText.Get(outcome?.End ?? ReadEnd.DeviceLost, AppText.Language));
+                    return;
+                }
+
+                if (!_workspace.Loaded.IsComplete && !_dialogs.AskIncomplete(this, _workspace.GetSaveOffer(), outcome.End))
+                    return;
+                await Save(newFile);
+            }
+            finally
+            {
+                _isAsking = false;
+            }
+        }
+
+        /// <summary>Asks where to save, again after a failure, until it succeeds or the user gives up. Then the values are kept.</summary>
+        /// <param name="newFile">Chosen before, or null.</param>
+        internal async Task<bool> Save(string newFile = null)
+        {
+            if (!Check(WorkspaceCommand.Save))
+                return false;
+            var choice = newFile == null ? null : new SaveChoice(SaveTarget.NewFile, newFile);
+            while (true)
+            {
+                var offer = _workspace.GetSaveOffer();
+                choice = _dialogs.AskSave(this, offer, choice);
+                if (choice == null)
+                    return false;
+                if (choice.Target == SaveTarget.UpdateLast && !_dialogs.AskUpdateLast(this, offer, choice.IncludesSecrets))
+                    continue;
+                if (choice.Target == SaveTarget.NewFile && choice.Path == null)
+                {
+                    var path = _dialogs.ChooseSaveFile(this, _settings.Folder, SuggestFileName(), false);
+                    if (path == null)
+                        continue;
+                    choice = new SaveChoice(choice.Target, path, choice.Comment, choice.IncludesSecrets);
+                }
+
+                // The connection may have changed the state during the questions.
+                if (!Check(WorkspaceCommand.Save))
+                    return false;
+                var result = await _workspace.Save(choice.Target, choice.Path, choice.Comment, choice.IncludesSecrets);
+                if (IsDisposed)
+                    return result.Succeeded;
+                var closes = _closesAfterSaving;
+                _closesAfterSaving = false;
+                if (result.Succeeded)
+                {
+                    _settings.Folder = Path.GetDirectoryName(result.Path);
+                    if (closes)
+                        Close();
+                    return true;
+                }
+
+                _dialogs.ShowMessage(this, result.GetText(AppText.Language));
+                // Another path has to be chosen.
+                choice = new SaveChoice(choice.Target, null, choice.Comment, choice.IncludesSecrets);
+            }
+        }
+
+        /// <summary>Asks before values that are not saved are lost (FR-006). False if they must be kept.</summary>
+        private async Task<bool> MayLoseValues()
+        {
+            if (_workspace.PendingLoss == PendingLoss.None)
+                return true;
+            var answer = _dialogs.AskUnsaved(this);
+            return answer == DialogResult.No || answer == DialogResult.Yes && await Save();
+        }
+
+        /// <summary>Opens an existing file for the values of the connected device.</summary>
+        private async Task<bool> OpenTarget(string path)
+        {
+            var result = await _workspace.Open(path, discard: true);
+            if (IsDisposed || _isClosing)
+                return false;
+            if (result.MustDisconnect)
+                _dialogs.ShowMessage(this, AppText.Format("Load_OtherDescription", Path.GetFileName(result.Path)));
+            else if (!result.Succeeded)
+                _dialogs.ShowProblems(this, result, null);
+            return result.Succeeded;
+        }
+
+        /// <summary>The type and the serial number of the device.</summary>
+        private string SuggestFileName()
+        {
+            var serial = (_workspace.Loaded?.Device ?? _workspace.Device)?.Serial;
+            var name = _workspace.Description.Device.Id + (string.IsNullOrWhiteSpace(serial) ? "" : "-" + serial.Trim());
+            return string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)) + ParameterArchive.FileExtension;
+        }
+
         internal void SelectLanguage(string language)
         {
             _settings.Language = language;
@@ -272,18 +405,44 @@ namespace Configurator.App.Forms
                 await OpenFile(_startFile);
         }
 
-        /// <summary>A connection is ended first: the present request is finished, and the port is released.</summary>
+        /// <summary>
+        /// First the question about values that are not saved; then a connection is ended: the present request is
+        /// finished, and the port is released.
+        /// </summary>
         protected override async void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
-            if (e.Cancel || e.CloseReason == CloseReason.WindowsShutDown || e.CloseReason == CloseReason.TaskManagerClosing ||
-                _workspace.Connection != ConnectionState.Connecting && _workspace.Connection != ConnectionState.Online)
+            if (e.Cancel || e.CloseReason == CloseReason.TaskManagerClosing)
+                return;
+            var isSaving = _workspace.Operation == WorkspaceOperation.Saving;
+            var mustAsk = !_isClosing && _workspace.PendingLoss != PendingLoss.None;
+            if (!isSaving && !mustAsk && (!IsConnected || e.CloseReason == CloseReason.WindowsShutDown))
                 return;
             e.Cancel = true;
-            if (_isClosing)
+            if (_isClosing || _isAskingToClose)
                 return;
+            if (isSaving)
+            {
+                _closesAfterSaving = true;
+                return;
+            }
+
+            // The window must not be closed again within this message.
+            _isAskingToClose = true;
+            await Task.Yield();
+            try
+            {
+                if (mustAsk && !await MayLoseValues())
+                    return;
+            }
+            finally
+            {
+                _isAskingToClose = false;
+            }
+
             _isClosing = true;
-            await _workspace.Disconnect();
+            if (IsConnected)
+                await _workspace.Disconnect();
             Close();
         }
 
@@ -370,6 +529,8 @@ namespace Configurator.App.Forms
             foreach (ToolStripMenuItem item in _languages.DropDownItems)
                 item.Checked = (string)item.Tag == AppText.Language;
             _open.Text = AppText.Get("Bar_Open");
+            _save.Text = AppText.Get("Bar_Save");
+            _load.Text = AppText.Get("Bar_Load");
             _versionLabel.Text = AppText.Get("Bar_Version");
             _searchLabel.Text = AppText.Get("Bar_Search");
             _showLabel.Text = AppText.Get("Bar_Show");
@@ -502,7 +663,8 @@ namespace Configurator.App.Forms
                 var versions = file.Versions.Reverse().ToList();
                 var texts = versions.Select(Describe).ToArray<object>();
                 _version.Items.AddRange(texts);
-                _version.SelectedIndex = versions.IndexOf(_workspace.Version);
+                // Without a choice while other values are shown, so that every version can be chosen.
+                _version.SelectedIndex = _workspace.Loaded != null && _workspace.Connection == ConnectionState.Offline ? -1 : versions.IndexOf(_workspace.Version);
                 _version.DropDownWidth = Math.Max(_version.Width, Math.Min(Screen.FromControl(this).WorkingArea.Width / 2,
                     texts.Max(t => TextRenderer.MeasureText((string)t, Font).Width) + SystemInformation.VerticalScrollBarWidth + Em(0.5)));
             }
@@ -526,6 +688,8 @@ namespace Configurator.App.Forms
             parts.Add(_workspace.LossReason == null ? state : AppText.Format("Detail_Line", state, DeviceText.Get(_workspace.LossReason, null, AppText.Language)));
             if (_workspace.Description != null)
                 parts.Add(GetDeviceName());
+            if (_workspace.Loaded != null)
+                parts.Add(AppText.Get("Source_NotSaved"));
             if (_workspace.Attempt != null)
             {
                 var device = _workspace.Device;
@@ -551,14 +715,24 @@ namespace Configurator.App.Forms
         private void ShowOperation()
         {
             _operation.Visible = _progress.Visible = _workspace.IsBusy;
-            _cancel.Visible = _workspace.Operation == WorkspaceOperation.Connecting;
+            _cancel.Visible = _workspace.Operation == WorkspaceOperation.Connecting || _workspace.Operation == WorkspaceOperation.Loading;
             if (!_workspace.IsBusy)
                 return;
             var progress = _workspace.Progress;
+            var isCounted = _workspace.Operation == WorkspaceOperation.Loading && progress?.Total > 0;
+            _progress.Style = isCounted ? ProgressBarStyle.Continuous : ProgressBarStyle.Marquee;
+            if (isCounted)
+            {
+                _progress.Maximum = progress.Total;
+                _progress.Value = Math.Min(progress.Done, progress.Total);
+            }
+
             var text = AppText.Get(_workspace.Operation);
             if (progress?.Attempt?.Settings is ModbusRtuConnection settings)
                 text = AppText.Format("Status_Attempt", Math.Min(progress.Done + 1, progress.Total), progress.Total) + Environment.NewLine +
                        AppText.Format("Connection_Settings", progress.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address);
+            if (isCounted)
+                text += Environment.NewLine + AppText.Format("Status_Progress", progress.Done, progress.Total);
             _operation.Text = text;
         }
 
@@ -593,6 +767,8 @@ namespace Configurator.App.Forms
             }
 
             _open.Enabled = _workspace.CanDo(WorkspaceCommand.Open) == MissingStep.None;
+            _save.Enabled = _workspace.CanDo(WorkspaceCommand.Save) == MissingStep.None;
+            _load.Enabled = _workspace.CanDo(WorkspaceCommand.Load) == MissingStep.None;
             Update(_version, _versionLabel, WorkspaceCommand.SelectVersion);
             Update(_search, _searchLabel, WorkspaceCommand.Search);
             _showHidden.Checked = _workspace.Rows?.ShowHidden == true;
@@ -622,11 +798,15 @@ namespace Configurator.App.Forms
             return missing == MissingStep.None;
         }
 
-        private void SelectVersion()
+        private async Task SelectVersion()
         {
             if (_isFillingLists || _version.SelectedIndex < 0)
                 return;
-            _workspace.SelectVersion(_workspace.File.Versions[_workspace.File.Versions.Count - 1 - _version.SelectedIndex].Number);
+            var number = _workspace.File.Versions[_workspace.File.Versions.Count - 1 - _version.SelectedIndex].Number;
+            if (!await MayLoseValues())
+                ShowFile();
+            else if (_workspace.File.Versions.Any(v => v.Number == number)) // saving may have replaced it
+                _workspace.SelectVersion(number, true);
         }
 
         private bool IsConnected => _workspace.Connection == ConnectionState.Online || _workspace.Connection == ConnectionState.Connecting;

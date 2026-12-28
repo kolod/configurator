@@ -84,8 +84,8 @@ namespace Configurator.Core.Communication
             return string.Join(" ", parts);
         }
 
-        /// <summary>Other errors of files are explained by Windows.</summary>
-        private static string Get(Exception error, string language) => error is ArchiveSaveException save
+        /// <summary>Why a file could not be saved. Errors that are not of this program are explained by Windows.</summary>
+        public static string Get(Exception error, string language) => error is ArchiveSaveException save
             ? Format(language, KeyOf(save.Failure), save.FilePath)
             : error.Message;
 

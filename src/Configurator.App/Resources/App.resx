@@ -511,4 +511,112 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="FileType_Descriptions" xml:space="preserve">
     <value>Device descriptions</value>
   </data>
+  <data name="Menu_Save" xml:space="preserve">
+    <value>&amp;Save…</value>
+  </data>
+  <data name="Menu_Load" xml:space="preserve">
+    <value>&amp;Load from device…</value>
+  </data>
+  <data name="Bar_Save" xml:space="preserve">
+    <value>S&amp;ave…</value>
+  </data>
+  <data name="Bar_Load" xml:space="preserve">
+    <value>&amp;Load from device…</value>
+  </data>
+  <data name="MissingStep_NothingToSave" xml:space="preserve">
+    <value>There is nothing to save.</value>
+  </data>
+  <data name="WorkspaceOperation_Loading" xml:space="preserve">
+    <value>Loading from the device…</value>
+  </data>
+  <data name="WorkspaceOperation_Saving" xml:space="preserve">
+    <value>Saving the file…</value>
+  </data>
+  <data name="Status_Progress" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Source_NotSaved" xml:space="preserve">
+    <value>loaded values not saved</value>
+  </data>
+  <data name="Load_OtherDescription" xml:space="preserve">
+    <value>The file “{0}” has another description than the connected device, so the values cannot be saved in it. Nothing was read.</value>
+  </data>
+  <data name="SaveFile_NewOrExisting" xml:space="preserve">
+    <value>New file, or existing file for a further version</value>
+  </data>
+  <data name="SaveFile_New" xml:space="preserve">
+    <value>New file</value>
+  </data>
+  <data name="Save_Title" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SaveTarget_NewVersion" xml:space="preserve">
+    <value>New version in the open file</value>
+  </data>
+  <data name="SaveTarget_UpdateLast" xml:space="preserve">
+    <value>Update the last version</value>
+  </data>
+  <data name="SaveTarget_NewFile" xml:space="preserve">
+    <value>New file…</value>
+  </data>
+  <data name="Save_File" xml:space="preserve">
+    <value>New file “{0}”</value>
+  </data>
+  <data name="Save_Comment" xml:space="preserve">
+    <value>Comment:</value>
+  </data>
+  <data name="Save_Secrets" xml:space="preserve">
+    <value>Also save secret values, readable by anyone who has the file</value>
+  </data>
+  <data name="Save_WithoutSecrets" xml:space="preserve">
+    <value>Secret values are left out.</value>
+  </data>
+  <data name="Save_SecretsLost" xml:space="preserve">
+    <value>The last version holds secret values that will be lost.</value>
+  </data>
+  <data name="UpdateLast_Title" xml:space="preserve">
+    <value>Update the last version</value>
+  </data>
+  <data name="UpdateLast_Question" xml:space="preserve">
+    <value>Version {0} of {1} will be deleted and replaced by the new values.</value>
+  </data>
+  <data name="UpdateLast_Loss_Device" xml:space="preserve">
+    <value>It was read from the device. This backup will be lost.</value>
+  </data>
+  <data name="UpdateLast_Loss_Manual" xml:space="preserve">
+    <value>It was edited by hand. These changes will be lost.</value>
+  </data>
+  <data name="UpdateLast_Loss_BeforeRestore" xml:space="preserve">
+    <value>It is the copy made before writing into the device. The state of the device before writing will be lost.</value>
+  </data>
+  <data name="UpdateLast_Secrets" xml:space="preserve">
+    <value>These secret values will be lost: {0}.</value>
+  </data>
+  <data name="UpdateLast_Accept" xml:space="preserve">
+    <value>Delete and replace</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>Values not saved</value>
+  </data>
+  <data name="Unsaved_Question" xml:space="preserve">
+    <value>The values loaded from the device are not saved and would be lost.</value>
+  </data>
+  <data name="Unsaved_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>Do not save</value>
+  </data>
+  <data name="Incomplete_Title" xml:space="preserve">
+    <value>Not everything was read</value>
+  </data>
+  <data name="Incomplete_Question" xml:space="preserve">
+    <value>{0} values are missing, {1} were read. Save an incomplete version?</value>
+  </data>
+  <data name="Incomplete_Save" xml:space="preserve">
+    <value>Save as incomplete</value>
+  </data>
+  <data name="Incomplete_DoNotSave" xml:space="preserve">
+    <value>Not now</value>
+  </data>
 </root>

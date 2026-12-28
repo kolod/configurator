@@ -276,6 +276,9 @@
   <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
     <value>Архів не вдалося замінити. Новий збережено у файлі {0}.</value>
   </data>
+  <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
+    <value>Інша програма тим часом змінила файл. Остання версія вже не та, яку треба було замінити; нічого не збережено.</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>Перезапустіть пристрій, щоб усі зміни почали діяти.</value>
   </data>

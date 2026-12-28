@@ -15,7 +15,10 @@ namespace Configurator.Core.Archives
         WrittenFileDiffers,
 
         /// <summary>The checked new archive could not get its final name and is left in the temporary file.</summary>
-        ReplaceFailed
+        ReplaceFailed,
+
+        /// <summary>The last version is not the one to be replaced: another program has saved meanwhile.</summary>
+        LastVersionChanged
     }
 
     /// <summary>Saving failed because of the file, not its content. The original archive is unchanged.</summary>

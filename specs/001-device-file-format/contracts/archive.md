@@ -47,3 +47,8 @@ time; then read the archive again from disk and check it. 2. Write the existing 
 content, then the new version. 3. Flush, reopen and check. 4. Replace the original. On an error the
 original is unchanged and the temporary file is removed, except when step 4 itself fails; then its path is
 reported. An existing `.tmp` file is reported and not overwritten.
+
+"Update the last version" (`ReplaceLast`) is the same save, with one difference in step 2: the entry of the last
+version is left out. The new version gets the next number, not the number of the deleted one, so a gap remains and one
+number never stands for two contents. All other entries stay the same byte for byte. In step 1 the last version on the
+disk must be the one that the user agreed to delete; if another program has changed it meanwhile, nothing is saved.

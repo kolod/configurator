@@ -26,10 +26,11 @@ namespace Configurator.App.Tests
             .Concat(new[] { typeof(ConnectionState), typeof(WorkspaceDisplay), typeof(IdentityProperty), typeof(IdentityState) }.SelectMany(t => Enum.GetValues(t).Cast<Enum>()))
             .Concat(Enum.GetValues(typeof(WorkspaceOperation)).Cast<Enum>().Where(o => !o.Equals(WorkspaceOperation.None)))
             .Concat(new Enum[] { DescriptionPlace.Shipped })
+            .Concat(Enum.GetValues(typeof(SaveTarget)).Cast<Enum>())
             .Concat(Enum.GetValues(typeof(RowState)).Cast<Enum>().Where(s => !s.Equals(RowState.Normal) && !s.Equals(RowState.NoValue))).ToArray();
 
         /// <summary>Not texts of a language: formats of times, frames as in "8N1", the folder next to the program.</summary>
-        private static readonly string[] Literals = { "g", "HH:mm:ss.fff", "8N1", "8E1", "8O1", "8N2", "8E2", "8O2", "devices" };
+        private static readonly string[] Literals = { "g", "HH:mm:ss.fff", "8N1", "8E1", "8O1", "8N2", "8E2", "8O2", "devices", "UpdateLast_Loss_" };
 
         [Theory]
         [MemberData(nameof(Languages))]
@@ -61,7 +62,9 @@ namespace Configurator.App.Tests
         public void EveryTextIsUsed()
         {
             var sources = string.Concat(ReadSources().Select(s => s.Text));
-            var codes = new HashSet<string>(Codes.Select(c => c.GetType().Name + "_" + c));
+            var codes = new HashSet<string>(Codes.Select(c => c.GetType().Name + "_" + c)
+                .Concat(Enum.GetNames(typeof(ValueOrigin)).Select(o => "UpdateLast_Loss_" + o)));
+            Assert.All(codes, c => Assert.True(AppText.GetTable("en").ContainsKey(c), c));
             var unused = AppText.GetTable("en").Keys.Where(k => !codes.Contains(k) && !sources.Contains("\"" + k + "\"") && !k.StartsWith("ItemFlags_", StringComparison.Ordinal));
             Assert.Equal("", string.Join(" ", unused));
         }

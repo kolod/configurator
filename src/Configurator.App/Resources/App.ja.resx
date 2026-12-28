@@ -511,4 +511,112 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="FileType_Descriptions" xml:space="preserve">
     <value>機器の説明</value>
   </data>
+  <data name="Menu_Save" xml:space="preserve">
+    <value>保存(&amp;S)…</value>
+  </data>
+  <data name="Menu_Load" xml:space="preserve">
+    <value>機器から読み込み(&amp;L)…</value>
+  </data>
+  <data name="Bar_Save" xml:space="preserve">
+    <value>保存(&amp;A)…</value>
+  </data>
+  <data name="Bar_Load" xml:space="preserve">
+    <value>機器から読み込み(&amp;L)…</value>
+  </data>
+  <data name="MissingStep_NothingToSave" xml:space="preserve">
+    <value>保存するものがありません。</value>
+  </data>
+  <data name="WorkspaceOperation_Loading" xml:space="preserve">
+    <value>機器から読み込んでいます…</value>
+  </data>
+  <data name="WorkspaceOperation_Saving" xml:space="preserve">
+    <value>ファイルを保存しています…</value>
+  </data>
+  <data name="Status_Progress" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Source_NotSaved" xml:space="preserve">
+    <value>読み込んだ値は未保存</value>
+  </data>
+  <data name="Load_OtherDescription" xml:space="preserve">
+    <value>ファイル「{0}」の説明は接続中の機器のものと異なるため、値を保存できません。何も読み取っていません。</value>
+  </data>
+  <data name="SaveFile_NewOrExisting" xml:space="preserve">
+    <value>新しいファイル、またはバージョンを追加する既存のファイル</value>
+  </data>
+  <data name="SaveFile_New" xml:space="preserve">
+    <value>新しいファイル</value>
+  </data>
+  <data name="Save_Title" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SaveTarget_NewVersion" xml:space="preserve">
+    <value>開いているファイルの新しいバージョン</value>
+  </data>
+  <data name="SaveTarget_UpdateLast" xml:space="preserve">
+    <value>最新のバージョンを更新</value>
+  </data>
+  <data name="SaveTarget_NewFile" xml:space="preserve">
+    <value>新しいファイル…</value>
+  </data>
+  <data name="Save_File" xml:space="preserve">
+    <value>新しいファイル「{0}」</value>
+  </data>
+  <data name="Save_Comment" xml:space="preserve">
+    <value>コメント:</value>
+  </data>
+  <data name="Save_Secrets" xml:space="preserve">
+    <value>非公開の値も保存する(ファイルを持つ人は誰でも読めます)</value>
+  </data>
+  <data name="Save_WithoutSecrets" xml:space="preserve">
+    <value>非公開の値は保存されません。</value>
+  </data>
+  <data name="Save_SecretsLost" xml:space="preserve">
+    <value>最新のバージョンにある非公開の値が失われます。</value>
+  </data>
+  <data name="UpdateLast_Title" xml:space="preserve">
+    <value>最新のバージョンの更新</value>
+  </data>
+  <data name="UpdateLast_Question" xml:space="preserve">
+    <value>バージョン {0}({1})は削除され、新しい値に置き換えられます。</value>
+  </data>
+  <data name="UpdateLast_Loss_Device" xml:space="preserve">
+    <value>機器から読み取ったものです。このバックアップは失われます。</value>
+  </data>
+  <data name="UpdateLast_Loss_Manual" xml:space="preserve">
+    <value>手動で編集したものです。この変更は失われます。</value>
+  </data>
+  <data name="UpdateLast_Loss_BeforeRestore" xml:space="preserve">
+    <value>機器への書き込み前に作成したコピーです。書き込み前の機器の状態は失われます。</value>
+  </data>
+  <data name="UpdateLast_Secrets" xml:space="preserve">
+    <value>次の非公開の値は失われます: {0}</value>
+  </data>
+  <data name="UpdateLast_Accept" xml:space="preserve">
+    <value>削除して置き換える</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>未保存の値</value>
+  </data>
+  <data name="Unsaved_Question" xml:space="preserve">
+    <value>機器から読み込んだ値は保存されておらず、失われます。</value>
+  </data>
+  <data name="Unsaved_Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>保存しない</value>
+  </data>
+  <data name="Incomplete_Title" xml:space="preserve">
+    <value>すべては読み取れませんでした</value>
+  </data>
+  <data name="Incomplete_Question" xml:space="preserve">
+    <value>{0} 個の値がありません({1} 個を読み取り済み)。不完全なバージョンを保存しますか?</value>
+  </data>
+  <data name="Incomplete_Save" xml:space="preserve">
+    <value>不完全なまま保存</value>
+  </data>
+  <data name="Incomplete_DoNotSave" xml:space="preserve">
+    <value>今は保存しない</value>
+  </data>
 </root>

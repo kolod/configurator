@@ -276,6 +276,9 @@
   <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
     <value>No se pudo reemplazar el archivo de parámetros. El nuevo está en {0}.</value>
   </data>
+  <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
+    <value>Otro programa ha modificado el archivo entretanto. La última versión no es la que se iba a reemplazar; no se ha guardado nada.</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>Reinicie el dispositivo para que todos los cambios tengan efecto.</value>
   </data>

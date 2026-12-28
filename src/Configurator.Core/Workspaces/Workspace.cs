@@ -25,9 +25,13 @@ namespace Configurator.Core.Workspaces
         Connect,
         Disconnect,
 
-        /// <summary>Ends connecting; the state is then the one before.</summary>
+        /// <summary>Ends connecting, so that the state is the one before, or loading, which keeps what was read.</summary>
         Cancel,
         ReadAgain,
+
+        /// <summary>Reading everything from the device for a backup.</summary>
+        Load,
+        Save,
 
         /// <summary>The values of the file and of the device side by side.</summary>
         ShowFileAndDevice,
@@ -35,13 +39,13 @@ namespace Configurator.Core.Workspaces
     }
 
     /// <summary>What has to be done before a command is available.</summary>
-    public enum MissingStep { None, WaitForOperation, OpenFile, Connect, Disconnect }
+    public enum MissingStep { None, WaitForOperation, OpenFile, Connect, Disconnect, NothingToSave }
 
     /// <summary>See "States of the connection" in data-model.md.</summary>
     public enum ConnectionState { Offline, Connecting, Online, Lost }
 
     /// <summary>What the program is doing. Reading the visible rows does not count.</summary>
-    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting }
+    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Saving }
 
     public enum WorkspaceDisplay
     {
@@ -117,6 +121,7 @@ namespace Configurator.Core.Workspaces
 
         private string _language = "en";
         private bool _isOpening;
+        private bool _isSaving;
         private bool _isCancelling;
 
         // The connection. A worker exists while connecting and online, the values also after a loss.
@@ -127,6 +132,10 @@ namespace Configurator.Core.Workspaces
         private ConnectionRequest _request;
         private TaskCompletionSource<ConnectResult> _connecting;
         private TaskCompletionSource<bool> _disconnecting;
+        private TaskCompletionSource<ReadOutcome> _loading;
+
+        /// <summary>The description by which <see cref="Loaded"/> was read.</summary>
+        private DescriptionEntry _loadedBy;
 
         public Workspace() : this(DeviceAccess.Default)
         {
@@ -153,16 +162,24 @@ namespace Configurator.Core.Workspaces
         public RowValues Values { get; private set; }
 
         /// <summary>That of the file, or without a file that of the connected device, or null.</summary>
-        public DeviceDescription Description => File?.Description ?? (_online == null ? null : _connected.Description);
+        public DeviceDescription Description => File?.Description ?? (_online != null ? _connected : Loaded != null ? _loadedBy : null)?.Description;
+
+        /// <summary>Values that were loaded from the device and are not saved, or null.</summary>
+        public ValueVersion Loaded { get; private set; }
+
+        /// <summary>What closing the program would lose.</summary>
+        public PendingLoss PendingLoss => Loaded != null ? PendingLoss.LoadedValues : PendingLoss.None;
 
         public WorkspaceOperation Operation => _disconnecting != null ? WorkspaceOperation.Disconnecting :
             _connecting != null ? WorkspaceOperation.Connecting :
+            _loading != null ? WorkspaceOperation.Loading :
+            _isSaving ? WorkspaceOperation.Saving :
             _isOpening ? WorkspaceOperation.Opening : WorkspaceOperation.None;
 
         /// <summary>A long operation is running.</summary>
         public bool IsBusy => Operation != WorkspaceOperation.None;
 
-        /// <summary>Of a search; null otherwise.</summary>
+        /// <summary>Of a search or of loading; null otherwise.</summary>
         public OperationProgress Progress { get; private set; }
 
         public ConnectionState Connection => _connecting != null ? ConnectionState.Connecting :
@@ -210,9 +227,12 @@ namespace Configurator.Core.Workspaces
                     return _disconnecting != null ? MissingStep.WaitForOperation :
                         Connection == ConnectionState.Offline ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Cancel:
-                    return Operation == WorkspaceOperation.Connecting && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
+                    return (Operation == WorkspaceOperation.Connecting || Operation == WorkspaceOperation.Loading) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
                 case WorkspaceCommand.ReadAgain:
+                case WorkspaceCommand.Load:
                     return IsBusy ? MissingStep.WaitForOperation : _worker == null ? MissingStep.Connect : MissingStep.None;
+                case WorkspaceCommand.Save:
+                    return IsBusy ? MissingStep.WaitForOperation : Loaded == null ? MissingStep.NothingToSave : MissingStep.None;
                 case WorkspaceCommand.ShowFileAndDevice:
                     return File == null ? MissingStep.OpenFile : _online == null ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.ShowFrames:
@@ -227,9 +247,11 @@ namespace Configurator.Core.Workspaces
         /// if the file has the same description, byte for byte (research R-16).
         /// </summary>
         /// <param name="disconnect">The user agreed to disconnect a device with another description.</param>
-        public async Task<OpenResult> Open(string path, bool disconnect = false)
+        /// <param name="discard">The user agreed to lose <see cref="PendingLoss"/>; they are lost only if the file is opened.</param>
+        public async Task<OpenResult> Open(string path, bool disconnect = false, bool discard = false)
         {
             Require(WorkspaceCommand.Open);
+            RequireNoLoss(discard);
             SetOpening(true);
             try
             {
@@ -251,8 +273,7 @@ namespace Configurator.Core.Workspaces
 
                         return new { File = read.Value, Result = new OpenResult(path, read.Value != null, read.Problems, null) };
                     }
-                    catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is SecurityException ||
-                                              e is ArgumentException || e is NotSupportedException)
+                    catch (Exception e) when (IsFileError(e))
                     {
                         return new { File = (ParameterArchive)null, Result = new OpenResult(path, false, new Problem[0], e) };
                     }
@@ -267,6 +288,7 @@ namespace Configurator.Core.Workspaces
                     await Disconnect();
                 }
 
+                Loaded = null;
                 rows.ShowHidden = showHidden;
                 File = result.File;
                 Version = File.Versions.Last();
@@ -281,15 +303,20 @@ namespace Configurator.Core.Workspaces
             }
         }
 
-        public void SelectVersion(int number)
+        /// <param name="discard">The user agreed to lose <see cref="PendingLoss"/>.</param>
+        public void SelectVersion(int number, bool discard = false)
         {
             Require(WorkspaceCommand.SelectVersion);
+            RequireNoLoss(discard);
             var version = File.Versions.FirstOrDefault(v => v.Number == number) ?? throw new ArgumentOutOfRangeException(nameof(number));
-            if (version == Version)
+            if (version == Version && Loaded == null)
                 return;
+            // Then there is nothing to save any more.
+            var change = Loaded == null ? WorkspaceChange.Version : WorkspaceChange.Version | WorkspaceChange.State;
+            Loaded = null;
             Version = version;
             ShowValues();
-            OnChanged(WorkspaceChange.Version);
+            OnChanged(change);
         }
 
         /// <summary>The serial ports of the computer; can be called from any thread.</summary>
@@ -302,7 +329,7 @@ namespace Configurator.Core.Workspaces
         /// <param name="chosen">Needed only without an open file and without a lost connection.</param>
         public ConnectionProposal GetProposal(ProgramSettings settings, DescriptionEntry chosen = null)
         {
-            var description = File != null ? CreateEntry(File) : _online != null ? _connected : chosen ?? throw new ArgumentNullException(nameof(chosen));
+            var description = GetEntry() ?? chosen ?? throw new ArgumentNullException(nameof(chosen));
             var saved = new[] { Version }.Concat(File?.Versions.Reverse() ?? new ValueVersion[0]).FirstOrDefault(v => v?.Connection != null)?.Connection;
             return new ConnectionProposal(description, saved, _request, settings);
         }
@@ -321,7 +348,7 @@ namespace Configurator.Core.Workspaces
             Require(WorkspaceCommand.Connect);
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
-            var expected = File != null ? CreateEntry(File) : _online != null ? _connected : request.Description;
+            var expected = GetEntry() ?? request.Description;
             if (!expected.HasSameBytes(request.Description))
                 throw new ArgumentException("The description is not the one that is shown.", nameof(request));
 
@@ -335,13 +362,99 @@ namespace Configurator.Core.Workspaces
             return task;
         }
 
-        /// <summary>Stops connecting after the present request; <see cref="Connect"/> then ends as cancelled.</summary>
+        /// <summary>
+        /// Stops connecting or loading after the present request; <see cref="Connect"/> then ends as cancelled, and
+        /// <see cref="Load"/> with what was read so far.
+        /// </summary>
         public void Cancel()
         {
             Require(WorkspaceCommand.Cancel);
             _isCancelling = true;
             OnChanged(WorkspaceChange.State);
-            _worker?.Disconnect();
+            if (_loading != null)
+                _worker?.CancelOperation();
+            else
+                _worker?.Disconnect();
+        }
+
+        /// <summary>
+        /// Reads everything that belongs in a backup. What was read is then in <see cref="Loaded"/> until it is saved,
+        /// also after an early end. If nothing was read, everything stays as it was.
+        /// </summary>
+        /// <param name="program">Version of the program, for the file.</param>
+        /// <param name="discard">The user agreed to lose <see cref="PendingLoss"/>.</param>
+        /// <returns>Null if the connection ended before.</returns>
+        public Task<ReadOutcome> Load(string program, bool discard = false)
+        {
+            Require(WorkspaceCommand.Load);
+            RequireNoLoss(discard);
+            if (program == null)
+                throw new ArgumentNullException(nameof(program));
+            _loading = new TaskCompletionSource<ReadOutcome>();
+            var task = _loading.Task;
+            OnChanged(WorkspaceChange.State);
+            _worker.ReadAll(program);
+            return task;
+        }
+
+        /// <summary>The possibilities for the values that are not saved.</summary>
+        public SaveOffer GetSaveOffer()
+        {
+            Require(WorkspaceCommand.Save);
+            return new SaveOffer(Loaded, Description, File);
+        }
+
+        /// <summary>
+        /// Saves the values that are not saved. The file is written outside the thread of the window; afterwards it is
+        /// the open one, and shows the new version. After a failure everything stays as it was.
+        /// </summary>
+        /// <param name="path">Only for a new file.</param>
+        /// <param name="includeSecrets">Only with the consent of the user for this save.</param>
+        public async Task<SaveResult> Save(SaveTarget target, string path = null, string comment = null, bool includeSecrets = false)
+        {
+            Require(WorkspaceCommand.Save);
+            if (target != SaveTarget.NewFile && File == null)
+                throw new InvalidOperationException("There is no file.");
+            if (target == SaveTarget.NewFile && path == null)
+                throw new ArgumentNullException(nameof(path));
+            var file = File;
+            var entry = GetEntry();
+            var version = Loaded.WithComment(comment);
+            _isSaving = true;
+            OnChanged(WorkspaceChange.State);
+            try
+            {
+                ParameterArchive saved = null;
+                var result = await Task.Run(() =>
+                {
+                    try
+                    {
+                        path = target == SaveTarget.NewFile ? Path.GetFullPath(path) : file.Path;
+                        var written = target == SaveTarget.NewFile ? ParameterArchive.Create(path, entry.GetBytes(), version, includeSecrets) :
+                            target == SaveTarget.UpdateLast ? file.ReplaceLast(file.Versions.Last(), version, includeSecrets) :
+                            file.AddVersion(version, includeSecrets);
+                        saved = written.Value;
+                        return new SaveResult(path, written.Problems, null);
+                    }
+                    catch (Exception e) when (IsFileError(e))
+                    {
+                        return new SaveResult(path, new Problem[0], e);
+                    }
+                });
+                if (saved == null)
+                    return result;
+                Loaded = null;
+                File = saved;
+                Version = saved.Versions.Last();
+                ShowValues();
+                OnChanged(WorkspaceChange.Version);
+                return result;
+            }
+            finally
+            {
+                _isSaving = false;
+                OnChanged(WorkspaceChange.State);
+            }
         }
 
         /// <summary>
@@ -421,6 +534,18 @@ namespace Configurator.Core.Workspaces
         private static DescriptionEntry CreateEntry(ParameterArchive file) =>
             new DescriptionEntry(DescriptionPlace.Archive, file.Path, file.DescriptionBytes, file.Description, new Problem[0]);
 
+        /// <summary>The description that is shown, or null.</summary>
+        private DescriptionEntry GetEntry() => File != null ? CreateEntry(File) : _online != null ? _connected : Loaded != null ? _loadedBy : null;
+
+        private static bool IsFileError(Exception e) =>
+            e is IOException || e is UnauthorizedAccessException || e is SecurityException || e is ArgumentException || e is NotSupportedException;
+
+        private void RequireNoLoss(bool discard)
+        {
+            if (!discard && PendingLoss != PendingLoss.None)
+                throw new InvalidOperationException("Values would be lost: " + PendingLoss);
+        }
+
         private void SetRows(RowTree rows, RowValues values)
         {
             ApplyLanguage(rows, values);
@@ -434,10 +559,12 @@ namespace Configurator.Core.Workspaces
             if (Rows == null)
                 return;
             var isBoth = Display == WorkspaceDisplay.FileAndDevice;
-            var version = Version == null ? null : new VersionSource(Version);
+            // Values that are not saved must stay visible after going offline.
+            var shown = isBoth || Loaded == null ? Version : Loaded;
+            var version = shown == null ? null : new VersionSource(shown, shown != Loaded);
             Values.Source = _online == null || isBoth ? version : (IRowSource)_online;
             Values.SecondSource = isBoth ? _online : null;
-            Rows.SetValues(Values.Source, Values.Source == version ? Version.Values.Keys.Concat(Version.Unread.Keys) : new ItemKey[0]);
+            Rows.SetValues(Values.Source, Values.Source == version ? shown.Values.Keys.Concat(shown.Unread.Keys) : new ItemKey[0]);
         }
 
         private void GoOffline()
@@ -448,7 +575,7 @@ namespace Configurator.Core.Workspaces
             LossReason = null;
             Display = WorkspaceDisplay.Values;
             var change = WorkspaceChange.Connection | WorkspaceChange.State;
-            if (File == null)
+            if (File == null && Loaded == null)
             {
                 Rows = null;
                 Values = null;
@@ -543,6 +670,22 @@ namespace Configurator.Core.Workspaces
                 _owner.OnChanged(WorkspaceChange.Values);
             }
 
+            public void OnLoaded(ReadOutcome outcome)
+            {
+                if (outcome.Version.Values.Count > 0)
+                {
+                    _owner.Loaded = outcome.Version;
+                    _owner._loadedBy = _owner._connected;
+                    // After an early end the reasons stand for the reading and not for the rows.
+                    _owner._online.Set(outcome.Version.Values, outcome.End == ReadEnd.Finished ? outcome.Version.Unread : new Dictionary<ItemKey, UnreadReason>());
+                }
+
+                var task = _owner.EndLoading();
+                _owner.ShowValues();
+                _owner.OnChanged(WorkspaceChange.Values | WorkspaceChange.State | WorkspaceChange.Connection);
+                task.SetResult(outcome);
+            }
+
             public void OnLost(ExchangeResult failure) => Lose(failure);
 
             public void OnClosed()
@@ -554,7 +697,9 @@ namespace Configurator.Core.Workspaces
                 }
 
                 _owner._worker = null;
+                var loading = _owner.EndLoading();
                 _owner.EndDisconnecting();
+                loading?.SetResult(null);
             }
 
             public void OnError(Exception error)
@@ -562,7 +707,14 @@ namespace Configurator.Core.Workspaces
                 var task = _owner.EndConnecting();
                 if (task == null)
                 {
+                    var loading = _owner.EndLoading();
                     Lose(null);
+                    if (loading != null)
+                    {
+                        loading.SetException(error);
+                        return;
+                    }
+
                     // To the handler of the window for unexpected errors.
                     ExceptionDispatchInfo.Capture(error).Throw();
                 }
@@ -578,11 +730,17 @@ namespace Configurator.Core.Workspaces
             private void Lose(ExchangeResult failure)
             {
                 _owner._worker = null;
+                var loading = _owner.EndLoading();
                 if (_owner.EndDisconnecting())
+                {
+                    loading?.SetResult(null);
                     return;
+                }
+
                 _owner._online.Lose();
                 _owner.LossReason = failure;
                 _owner.OnChanged(WorkspaceChange.Connection | WorkspaceChange.State | WorkspaceChange.Values);
+                loading?.SetResult(null);
             }
         }
 
@@ -590,6 +748,17 @@ namespace Configurator.Core.Workspaces
         {
             var task = _connecting;
             _connecting = null;
+            _isCancelling = false;
+            Progress = null;
+            return task;
+        }
+
+        private TaskCompletionSource<ReadOutcome> EndLoading()
+        {
+            var task = _loading;
+            if (task == null)
+                return null;
+            _loading = null;
             _isCancelling = false;
             Progress = null;
             return task;

@@ -4,9 +4,11 @@ using System.IO;
 using System.Windows.Forms;
 using Configurator.App.Localization;
 using Configurator.Core.Archives;
+using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Workspaces;
+using OpenResult = Configurator.Core.Workspaces.OpenResult;
 
 namespace Configurator.App.Forms
 {
@@ -34,6 +36,23 @@ namespace Configurator.App.Forms
 
         /// <summary>Whether to disconnect, because the file has another description.</summary>
         bool AskOtherDescription(IWin32Window owner, string file);
+
+        /// <summary>A path for saving, or null. Nothing is replaced: an existing file gets a further version, or is refused.</summary>
+        /// <param name="canExist">Values will be added to an existing file.</param>
+        string ChooseSaveFile(IWin32Window owner, string folder, string name, bool canExist);
+
+        /// <summary>Where to save, or null.</summary>
+        /// <param name="start">What was chosen before, or null.</param>
+        SaveChoice AskSave(IWin32Window owner, SaveOffer offer, SaveChoice start);
+
+        /// <summary>Whether the last version may be deleted.</summary>
+        bool AskUpdateLast(IWin32Window owner, SaveOffer offer, bool includesSecrets);
+
+        /// <summary>Whether to save although values are missing.</summary>
+        bool AskIncomplete(IWin32Window owner, SaveOffer offer, ReadEnd end);
+
+        /// <summary>Yes: save first; No: lose the values; Cancel: stay.</summary>
+        DialogResult AskUnsaved(IWin32Window owner);
     }
 
     internal sealed class Dialogs : IDialogs
@@ -86,6 +105,49 @@ namespace Configurator.App.Forms
         {
             using (var dialog = new OtherDescriptionDialog(file))
                 return dialog.ShowDialog(owner) == DialogResult.OK;
+        }
+
+        public string ChooseSaveFile(IWin32Window owner, string folder, string name, bool canExist)
+        {
+            using (var dialog = new SaveFileDialog())
+            {
+                const string pattern = "*" + ParameterArchive.FileExtension;
+                dialog.Title = AppText.Get(canExist ? "SaveFile_NewOrExisting" : "SaveFile_New");
+                dialog.Filter = AppText.Get("FileType_Parameters") + $" ({pattern})|{pattern}";
+                dialog.DefaultExt = ParameterArchive.FileExtension.Substring(1);
+                dialog.InitialDirectory = Directory.Exists(folder) ? folder : "";
+                dialog.FileName = name;
+                // The question of Windows would be wrong: files are never replaced.
+                dialog.OverwritePrompt = false;
+                return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.FileName : null;
+            }
+        }
+
+        public SaveChoice AskSave(IWin32Window owner, SaveOffer offer, SaveChoice start)
+        {
+            using (var dialog = new SaveDialog(offer, start))
+                return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Choice : null;
+        }
+
+        public bool AskUpdateLast(IWin32Window owner, SaveOffer offer, bool includesSecrets)
+        {
+            using (var dialog = new UpdateLastDialog(offer, includesSecrets))
+                return dialog.ShowDialog(owner) == DialogResult.OK;
+        }
+
+        public bool AskIncomplete(IWin32Window owner, SaveOffer offer, ReadEnd end)
+        {
+            using (var dialog = new IncompleteReadingDialog(offer, end))
+                return dialog.ShowDialog(owner) == DialogResult.OK;
+        }
+
+        public DialogResult AskUnsaved(IWin32Window owner)
+        {
+            using (var dialog = new UnsavedDialog())
+            {
+                var answer = dialog.ShowDialog(owner);
+                return answer == DialogResult.OK ? DialogResult.Yes : answer == DialogResult.No ? DialogResult.No : DialogResult.Cancel;
+            }
         }
 
         private static string ChooseDescriptionFile(IWin32Window owner)

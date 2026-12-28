@@ -511,4 +511,112 @@
   <data name="FileType_Descriptions" xml:space="preserve">
     <value>Описи пристроїв</value>
   </data>
+  <data name="Menu_Save" xml:space="preserve">
+    <value>&amp;Зберегти…</value>
+  </data>
+  <data name="Menu_Load" xml:space="preserve">
+    <value>З&amp;авантажити з пристрою…</value>
+  </data>
+  <data name="Bar_Save" xml:space="preserve">
+    <value>З&amp;берегти…</value>
+  </data>
+  <data name="Bar_Load" xml:space="preserve">
+    <value>З&amp;авантажити з пристрою…</value>
+  </data>
+  <data name="MissingStep_NothingToSave" xml:space="preserve">
+    <value>Немає чого зберігати.</value>
+  </data>
+  <data name="WorkspaceOperation_Loading" xml:space="preserve">
+    <value>Завантаження з пристрою…</value>
+  </data>
+  <data name="WorkspaceOperation_Saving" xml:space="preserve">
+    <value>Збереження файлу…</value>
+  </data>
+  <data name="Status_Progress" xml:space="preserve">
+    <value>{0} з {1}</value>
+  </data>
+  <data name="Source_NotSaved" xml:space="preserve">
+    <value>завантажені значення не збережено</value>
+  </data>
+  <data name="Load_OtherDescription" xml:space="preserve">
+    <value>Файл «{0}» має інший опис, ніж під’єднаний пристрій, тому значення не можна зберегти в ньому. Нічого не прочитано.</value>
+  </data>
+  <data name="SaveFile_NewOrExisting" xml:space="preserve">
+    <value>Новий файл або наявний файл для ще однієї версії</value>
+  </data>
+  <data name="SaveFile_New" xml:space="preserve">
+    <value>Новий файл</value>
+  </data>
+  <data name="Save_Title" xml:space="preserve">
+    <value>Збереження</value>
+  </data>
+  <data name="SaveTarget_NewVersion" xml:space="preserve">
+    <value>Нова версія у відкритому файлі</value>
+  </data>
+  <data name="SaveTarget_UpdateLast" xml:space="preserve">
+    <value>Оновити останню версію</value>
+  </data>
+  <data name="SaveTarget_NewFile" xml:space="preserve">
+    <value>Новий файл…</value>
+  </data>
+  <data name="Save_File" xml:space="preserve">
+    <value>Новий файл «{0}»</value>
+  </data>
+  <data name="Save_Comment" xml:space="preserve">
+    <value>Коментар:</value>
+  </data>
+  <data name="Save_Secrets" xml:space="preserve">
+    <value>Зберегти й секретні значення; їх прочитає кожен, хто має файл</value>
+  </data>
+  <data name="Save_WithoutSecrets" xml:space="preserve">
+    <value>Секретні значення не зберігаються.</value>
+  </data>
+  <data name="Save_SecretsLost" xml:space="preserve">
+    <value>Остання версія містить секретні значення, які буде втрачено.</value>
+  </data>
+  <data name="UpdateLast_Title" xml:space="preserve">
+    <value>Оновлення останньої версії</value>
+  </data>
+  <data name="UpdateLast_Question" xml:space="preserve">
+    <value>Версію {0} від {1} буде видалено й замінено новими значеннями.</value>
+  </data>
+  <data name="UpdateLast_Loss_Device" xml:space="preserve">
+    <value>Її прочитано з пристрою. Цю резервну копію буде втрачено.</value>
+  </data>
+  <data name="UpdateLast_Loss_Manual" xml:space="preserve">
+    <value>Її змінено вручну. Ці зміни буде втрачено.</value>
+  </data>
+  <data name="UpdateLast_Loss_BeforeRestore" xml:space="preserve">
+    <value>Це копія, зроблена перед записом у пристрій. Стан пристрою до запису буде втрачено.</value>
+  </data>
+  <data name="UpdateLast_Secrets" xml:space="preserve">
+    <value>Ці секретні значення буде втрачено: {0}.</value>
+  </data>
+  <data name="UpdateLast_Accept" xml:space="preserve">
+    <value>Видалити й замінити</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>Значення не збережено</value>
+  </data>
+  <data name="Unsaved_Question" xml:space="preserve">
+    <value>Завантажені з пристрою значення не збережено, їх буде втрачено.</value>
+  </data>
+  <data name="Unsaved_Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>Не зберігати</value>
+  </data>
+  <data name="Incomplete_Title" xml:space="preserve">
+    <value>Прочитано не все</value>
+  </data>
+  <data name="Incomplete_Question" xml:space="preserve">
+    <value>Бракує значень: {0}, прочитано: {1}. Зберегти неповну версію?</value>
+  </data>
+  <data name="Incomplete_Save" xml:space="preserve">
+    <value>Зберегти як неповну</value>
+  </data>
+  <data name="Incomplete_DoNotSave" xml:space="preserve">
+    <value>Не зараз</value>
+  </data>
 </root>

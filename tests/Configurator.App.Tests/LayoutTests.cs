@@ -10,12 +10,14 @@ using Configurator.App.Controls;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Communication;
 using Configurator.Core.Resources;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Workspaces;
 using Xunit;
+using OpenResult = Configurator.Core.Workspaces.OpenResult;
 
 namespace Configurator.App.Tests
 {
@@ -35,6 +37,10 @@ namespace Configurator.App.Tests
             ["ChooseDescription"] = folder => new ChooseDescriptionDialog(new[] { OnlineFixtures.Describe(OnlineFixtures.DriveYaml), DescriptionCatalog.Read(folder) }, owner => null),
             ["DeviceFound"] = folder => new DeviceFoundDialog(DriveFixtures.Drive, OnlineTests.CompareWithOther()),
             ["OtherDescription"] = folder => new OtherDescriptionDialog("a-long-name-of-a-file-with-another-description.dpar"),
+            ["Save"] = folder => new SaveDialog(SaveDialogTests.CreateOffer(folder), null),
+            ["UpdateLast"] = folder => new UpdateLastDialog(SaveDialogTests.CreateOffer(folder), false),
+            ["IncompleteReading"] = folder => new IncompleteReadingDialog(SaveDialogTests.CreateOffer(folder), ReadEnd.DeviceLost),
+            ["Unsaved"] = folder => new UnsavedDialog(),
             ["FramesWindow"] = folder => new FramesWindow(() => null)
         };
 

@@ -118,15 +118,15 @@ were asked for, only function 03 was received
 
 ### Tests for User Story 3
 
-- [ ] T033 [P] [US3] Tests of `ReplaceLast` in `Tests/Archives/ReplaceLastTests.cs`: next number, other versions unchanged byte for byte, archive with one version, changed meanwhile by another program, interrupted at every step, the result opens as an ordinary archive (FR-003, SC-007, research R-7)
-- [ ] T034 [P] [US3] Tests in `Tests/Workspaces/LoadFromDeviceTests.cs`: acceptance scenarios 1 to 5 of story 3; every row of "Saving" in [data-model.md](data-model.md) that concerns loaded values; secrets only with consent, and named when updating loses them; a failed save keeps the values; a question before every way of losing loaded values; visible rows continue afterwards (FR-004, FR-006, FR-022 to FR-025)
+- [X] T033 [P] [US3] Tests of `ReplaceLast` in `Tests/Archives/ReplaceLastTests.cs`: next number, other versions unchanged byte for byte, archive with one version, changed meanwhile by another program, interrupted at every step, the result opens as an ordinary archive (FR-003, SC-007, research R-7)
+- [X] T034 [P] [US3] Tests in `Tests/Workspaces/LoadFromDeviceTests.cs`: acceptance scenarios 1 to 5 of story 3; every row of "Saving" in [data-model.md](data-model.md) that concerns loaded values; secrets only with consent, and named when updating loses them; a failed save keeps the values; a question before every way of losing loaded values; visible rows continue afterwards (FR-004, FR-006, FR-022 to FR-025)
 
 ### Implementation for User Story 3
 
-- [ ] T035 [US3] Add `ReplaceLast`, `DescriptionBytes` and the new `SaveFailure` to `Core/Archives/ParameterArchive.cs` and `Core/Archives/ArchiveSaveException.cs`, its texts to `Core/Resources/Device*.resx`, and update `specs/001-device-file-format/contracts/archive.md`
-- [ ] T036 [US3] Add `ReadAll` with progress and cancellation to `Core/Workspaces/DeviceWorker.cs`, and loading, `Save` with its three targets outside the thread of the window, and `PendingLoss` with the kind LoadedValues per "Leaving a state" in [data-model.md](data-model.md), to `Core/Workspaces/Workspace.cs` (depends on T035)
-- [ ] T037 [P] [US3] Implement `App/Forms/SaveDialog.cs`, `App/Forms/UpdateLastDialog.cs`, `App/Forms/UnsavedDialog.cs` and `App/Forms/IncompleteReadingDialog.cs` with the preselected buttons of [contracts/screens.md](contracts/screens.md); test in `AppTests/SaveDialogTests.cs` that "new version" and "Cancel" are preselected and that the warning names what is lost (FR-004)
-- [ ] T038 [US3] Connect the main window: choice of the file before reading, progress, cancellation, saving, the question about unsaved values, in `App/Forms/MainForm.cs` (depends on T036, T037)
+- [X] T035 [US3] Add `ReplaceLast`, `DescriptionBytes` and the new `SaveFailure` to `Core/Archives/ParameterArchive.cs` and `Core/Archives/ArchiveSaveException.cs`, its texts to `Core/Resources/Device*.resx`, and update `specs/001-device-file-format/contracts/archive.md`
+- [X] T036 [US3] Add `ReadAll` with progress and cancellation to `Core/Workspaces/DeviceWorker.cs`, and loading, `Save` with its three targets outside the thread of the window, and `PendingLoss` with the kind LoadedValues per "Leaving a state" in [data-model.md](data-model.md), to `Core/Workspaces/Workspace.cs` (depends on T035)
+- [X] T037 [P] [US3] Implement `App/Forms/SaveDialog.cs`, `App/Forms/UpdateLastDialog.cs`, `App/Forms/UnsavedDialog.cs` and `App/Forms/IncompleteReadingDialog.cs` with the preselected buttons of [contracts/screens.md](contracts/screens.md); test in `AppTests/SaveDialogTests.cs` that "new version" and "Cancel" are preselected and that the warning names what is lost (FR-004); the flows of the window are tested in `AppTests/BackupTests.cs`
+- [X] T038 [US3] Connect the main window: choice of the file before reading, progress, cancellation, saving, the question about unsaved values, in `App/Forms/MainForm.cs` (depends on T036, T037)
 
 **Checkpoint**: the program makes backups; it still cannot write to a device.
 

@@ -511,4 +511,112 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="FileType_Descriptions" xml:space="preserve">
     <value>Descriptions d’appareils</value>
   </data>
+  <data name="Menu_Save" xml:space="preserve">
+    <value>&amp;Enregistrer…</value>
+  </data>
+  <data name="Menu_Load" xml:space="preserve">
+    <value>C&amp;harger depuis l’appareil…</value>
+  </data>
+  <data name="Bar_Save" xml:space="preserve">
+    <value>&amp;Enregistrer…</value>
+  </data>
+  <data name="Bar_Load" xml:space="preserve">
+    <value>C&amp;harger depuis l’appareil…</value>
+  </data>
+  <data name="MissingStep_NothingToSave" xml:space="preserve">
+    <value>Il n’y a rien à enregistrer.</value>
+  </data>
+  <data name="WorkspaceOperation_Loading" xml:space="preserve">
+    <value>Chargement depuis l’appareil…</value>
+  </data>
+  <data name="WorkspaceOperation_Saving" xml:space="preserve">
+    <value>Enregistrement du fichier…</value>
+  </data>
+  <data name="Status_Progress" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="Source_NotSaved" xml:space="preserve">
+    <value>valeurs chargées non enregistrées</value>
+  </data>
+  <data name="Load_OtherDescription" xml:space="preserve">
+    <value>Le fichier « {0} » a une autre description que l’appareil connecté ; les valeurs ne peuvent donc pas y être enregistrées. Rien n’a été lu.</value>
+  </data>
+  <data name="SaveFile_NewOrExisting" xml:space="preserve">
+    <value>Nouveau fichier, ou fichier existant pour une version de plus</value>
+  </data>
+  <data name="SaveFile_New" xml:space="preserve">
+    <value>Nouveau fichier</value>
+  </data>
+  <data name="Save_Title" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="SaveTarget_NewVersion" xml:space="preserve">
+    <value>Nouvelle version dans le fichier ouvert</value>
+  </data>
+  <data name="SaveTarget_UpdateLast" xml:space="preserve">
+    <value>Mettre à jour la dernière version</value>
+  </data>
+  <data name="SaveTarget_NewFile" xml:space="preserve">
+    <value>Nouveau fichier…</value>
+  </data>
+  <data name="Save_File" xml:space="preserve">
+    <value>Nouveau fichier « {0} »</value>
+  </data>
+  <data name="Save_Comment" xml:space="preserve">
+    <value>Commentaire :</value>
+  </data>
+  <data name="Save_Secrets" xml:space="preserve">
+    <value>Enregistrer aussi les valeurs secrètes, lisibles par quiconque a le fichier</value>
+  </data>
+  <data name="Save_WithoutSecrets" xml:space="preserve">
+    <value>Les valeurs secrètes sont omises.</value>
+  </data>
+  <data name="Save_SecretsLost" xml:space="preserve">
+    <value>La dernière version contient des valeurs secrètes qui seront perdues.</value>
+  </data>
+  <data name="UpdateLast_Title" xml:space="preserve">
+    <value>Mettre à jour la dernière version</value>
+  </data>
+  <data name="UpdateLast_Question" xml:space="preserve">
+    <value>La version {0} du {1} sera supprimée et remplacée par les nouvelles valeurs.</value>
+  </data>
+  <data name="UpdateLast_Loss_Device" xml:space="preserve">
+    <value>Elle a été lue depuis l’appareil. Cette sauvegarde sera perdue.</value>
+  </data>
+  <data name="UpdateLast_Loss_Manual" xml:space="preserve">
+    <value>Elle a été modifiée à la main. Ces modifications seront perdues.</value>
+  </data>
+  <data name="UpdateLast_Loss_BeforeRestore" xml:space="preserve">
+    <value>C’est la copie faite avant l’écriture dans l’appareil. L’état de l’appareil avant l’écriture sera perdu.</value>
+  </data>
+  <data name="UpdateLast_Secrets" xml:space="preserve">
+    <value>Ces valeurs secrètes seront perdues : {0}.</value>
+  </data>
+  <data name="UpdateLast_Accept" xml:space="preserve">
+    <value>Supprimer et remplacer</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>Valeurs non enregistrées</value>
+  </data>
+  <data name="Unsaved_Question" xml:space="preserve">
+    <value>Les valeurs chargées depuis l’appareil ne sont pas enregistrées et seraient perdues.</value>
+  </data>
+  <data name="Unsaved_Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>Ne pas enregistrer</value>
+  </data>
+  <data name="Incomplete_Title" xml:space="preserve">
+    <value>Lecture incomplète</value>
+  </data>
+  <data name="Incomplete_Question" xml:space="preserve">
+    <value>{0} valeurs manquent, {1} ont été lues. Enregistrer une version incomplète ?</value>
+  </data>
+  <data name="Incomplete_Save" xml:space="preserve">
+    <value>Enregistrer incomplète</value>
+  </data>
+  <data name="Incomplete_DoNotSave" xml:space="preserve">
+    <value>Pas maintenant</value>
+  </data>
 </root>

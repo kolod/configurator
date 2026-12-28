@@ -6,7 +6,7 @@ A portable Windows program for setting, backing up and restoring the parameters 
 - A device is described in a YAML file: interfaces, parameters, units, limits, help texts. A new device needs
   a new file, not a new program.
 - Values are saved in an archive (`.dpar`, an ordinary ZIP file) with the description and one JSON file for
-  each saved version. Old versions are never changed.
+  each saved version. A saved version is never changed; only the last one can be replaced, after a confirmation.
 
 ## State
 
@@ -20,9 +20,10 @@ The library
 It uses the Modbus functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
 not written.
 
-The program `Configurator.exe` has a window that **so far only shows values**: it opens archives (parameters as a tree
+The program `Configurator.exe` makes backups, but **cannot change a device yet**: it opens archives (parameters as a tree
 with a table, all versions, search, six languages), connects to a device and reads the rows that are visible, also side
-by side with the file. It cannot edit, save or write to a device yet, and there is no download; after the build below it
+by side with the file. "Load from device" reads all parameters and saves them as a new version, instead of the last one,
+or in a new file. It cannot edit values, compare versions or write to a device yet, and there is no download; after the build below it
 is in `src/Configurator.App/bin/Release/net48`. It contains no descriptions of devices yet: open an archive, put a
 description into the folder `devices` next to the program, or choose its file when connecting.
 

@@ -42,6 +42,9 @@ namespace Configurator.Core.Workspaces
         private IReadOnlyList<ItemKey> _visible = new ItemKey[0];
         private bool _isAbandoned;
 
+        /// <summary>Of the operation that is running or waiting; used only by the window.</summary>
+        private CancellationTokenSource _operation;
+
         // Only for the thread of the device.
         private DeviceSession _session;
         private ItemReading _reading;
@@ -74,6 +77,28 @@ namespace Configurator.Core.Workspaces
         /// <summary>Forgets the values of some rows and of everything they depend on, so that they are read again.</summary>
         public void ReadAgain(IReadOnlyList<ItemKey> keys) => Enqueue(() =>
             _reading?.Forget(keys.Select(_session.Description.Find).Where(i => i != null).SelectMany(GetNeeded).Select(i => i.Key)));
+
+        /// <summary>Reads everything that belongs in a backup. The visible rows wait until this has ended.</summary>
+        public void ReadAll(string program)
+        {
+            _operation = CancellationTokenSource.CreateLinkedTokenSource(_cancellation.Token);
+            var token = _operation.Token;
+            Enqueue(() =>
+            {
+                // The end of the connection has been told already.
+                if (_session == null)
+                    return;
+                var outcome = DeviceReader.ReadAll(_session, _access.Clock.Now, program, new Progress(this), token);
+                Post(() => _events.OnLoaded(outcome));
+                if (outcome.End == ReadEnd.PortError)
+                    End(ExchangeResult.Failed(outcome.PortFailure));
+                else if (outcome.End == ReadEnd.DeviceLost)
+                    End(ExchangeResult.NoAnswer);
+            });
+        }
+
+        /// <summary>Ends the operation after the present request; the connection stays.</summary>
+        public void CancelOperation() => _operation?.Cancel();
 
         /// <summary>The adapter has gone, although nothing is being read now.</summary>
         public void Lose(PortFailure failure) => Enqueue(() =>
@@ -259,6 +284,10 @@ namespace Configurator.Core.Workspaces
         void OnProgress(OperationProgress progress);
         void OnConnected(DeviceSession session, ConnectResult result);
         void OnRead(ItemValues read);
+
+        /// <summary>The answer to <see cref="DeviceWorker.ReadAll"/>, also after an early end.</summary>
+        void OnLoaded(ReadOutcome outcome);
+
         void OnNotConnected(ConnectResult result);
         void OnLost(ExchangeResult failure);
 

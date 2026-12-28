@@ -276,6 +276,9 @@
   <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
     <value>アーカイブを置き換えられませんでした。新しいものはファイル {0} にあります。</value>
   </data>
+  <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
+    <value>別のプログラムがファイルを変更しました。最新のバージョンは置き換える対象のものではないため、何も保存していません。</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>すべての変更を有効にするため、機器を再起動してください。</value>
   </data>

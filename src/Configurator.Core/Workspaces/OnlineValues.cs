@@ -57,21 +57,23 @@ namespace Configurator.Core.Workspaces
             _old.UnionWith(_values.Keys);
         }
 
-        public void Set(ItemValues read)
+        public void Set(ItemValues read) => Set(read.Values, read.Unread);
+
+        public void Set(IReadOnlyDictionary<ItemKey, RawValue> values, IReadOnlyDictionary<ItemKey, UnreadReason> unread)
         {
-            foreach (var value in read.Values)
+            foreach (var value in values)
             {
                 _values[value.Key] = value.Value;
                 _unread.Remove(value.Key);
             }
 
-            foreach (var reason in read.Unread)
+            foreach (var reason in unread)
             {
                 _unread[reason.Key] = reason.Value;
                 _values.Remove(reason.Key);
             }
 
-            foreach (var key in read.Values.Keys.Concat(read.Unread.Keys))
+            foreach (var key in values.Keys.Concat(unread.Keys))
             {
                 _isRead.Add(key);
                 _old.Remove(key);

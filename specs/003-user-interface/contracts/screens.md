@@ -58,7 +58,7 @@ A command that is not available is disabled, and its tooltip names the missing s
 | Device found | what was compared with the description and the file, with results | shown if something differs or is unknown; otherwise the status line suffices |
 | Save | new version / update the last / new file; comment; "save secret values" if there are any | new version preselected; secrets not ticked, with a warning when updating would lose them |
 | Update the last version | what is lost | "Cancel" preselected |
-| Incomplete reading | missing parameters with reasons | save / do not save |
+| Incomplete reading | missing parameters with reasons | save as incomplete / not now; "Not now" is preselected and keeps the values as not saved |
 | Change a value | device, port, address; parameter; present → new value (secrets masked); marks, warnings and decisions | short if there are no decisions; "Cancel" preselected |
 | Load into the device | device; version; changes; excluded with reasons and boxes to include marked ones; unlocking and commit steps; decisions; "do not save the present values first", not ticked; passwords | changing a box makes a new list from the values already read; "Write" is disabled until all decisions are made; "Cancel" preselected |
 | Report of writing | result of every parameter, saved copy or why it could not be saved, last comparison, restart; "Copy" | shown also after a cancellation or failure; a single written value needs no dialog, only its result in the row |
@@ -70,6 +70,19 @@ A command that is not available is disabled, and its tooltip names the missing s
 | About | version, licence, third-party notices | |
 
 Language: menu View, each language by its own name; applied at once.
+
+## Loading from the device
+
+1. If loaded values are not saved yet: the question about unsaved values.
+2. Without an open file: choice of a new or an existing file. An existing one is opened and gets a further version; it is
+   refused if it has another description. Nothing is read before this choice.
+3. Reading, with "n of m" and "Cancel" in the status line.
+4. If values are missing: the list with the reasons. If nothing was read: only a message.
+5. The dialog "Save"; it comes again after a failure. "Cancel" keeps the values: the status line says that they are not
+   saved, and "Save" stays available, also offline.
+
+Closing the window asks first about values that are not saved, then disconnects. Closing while saving waits for the file.
+Closing while loading ends the reading without a further question; what was read so far is not kept.
 
 ## Start
 

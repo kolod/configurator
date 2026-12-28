@@ -41,6 +41,39 @@ namespace Configurator.App.Tests
             return Disconnects;
         }
 
+        public string SaveFile { get; set; }
+        public List<(string Name, bool CanExist)> SaveFiles { get; } = new List<(string, bool)>();
+
+        /// <summary>Null gives up.</summary>
+        public Func<SaveOffer, SaveChoice, SaveChoice> OnSave { get; set; } = (offer, start) => null;
+
+        public bool Updates { get; set; }
+        public bool SavesIncomplete { get; set; } = true;
+        public List<ReadEnd> Incomplete { get; } = new List<ReadEnd>();
+        public DialogResult Unsaved { get; set; } = DialogResult.Cancel;
+        public int UnsavedCount { get; private set; }
+
+        public string ChooseSaveFile(IWin32Window owner, string folder, string name, bool canExist)
+        {
+            SaveFiles.Add((name, canExist));
+            return SaveFile;
+        }
+
+        public SaveChoice AskSave(IWin32Window owner, SaveOffer offer, SaveChoice start) => OnSave(offer, start);
+        public bool AskUpdateLast(IWin32Window owner, SaveOffer offer, bool includesSecrets) => Updates;
+
+        public bool AskIncomplete(IWin32Window owner, SaveOffer offer, ReadEnd end)
+        {
+            Incomplete.Add(end);
+            return SavesIncomplete;
+        }
+
+        public DialogResult AskUnsaved(IWin32Window owner)
+        {
+            UnsavedCount++;
+            return Unsaved;
+        }
+
         public string ChooseFile(IWin32Window owner, string folder)
         {
             AskedFolder = folder;
