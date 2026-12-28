@@ -231,6 +231,54 @@
   <data name="ValueReason_ScaleUnusable" xml:space="preserve">
     <value>The scale taken from parameter {0} cannot be used.</value>
   </data>
+  <data name="BlockReason_CommitNotPossible" xml:space="preserve">
+    <value>The step that makes the device keep the values cannot be sent with Modbus function 06.</value>
+  </data>
+  <data name="ChangeEnd_CopyFailed" xml:space="preserve">
+    <value>The present values could not be saved, so nothing was written.</value>
+  </data>
+  <data name="ChangeEnd_UnlockFailed" xml:space="preserve">
+    <value>The device was not unlocked, so no parameter was written.</value>
+  </data>
+  <data name="ChangeEnd_CommitFailed" xml:space="preserve">
+    <value>The parameters were written, but it is not certain that the device keeps them after it is switched off.</value>
+  </data>
+  <data name="ChangeEnd_DifferencesFound" xml:space="preserve">
+    <value>The parameters were written, but some values in the device differ from the version.</value>
+  </data>
+  <data name="StepsState_NotNeeded" xml:space="preserve">
+    <value>Not needed.</value>
+  </data>
+  <data name="StepsState_NotSent" xml:space="preserve">
+    <value>Not carried out.</value>
+  </data>
+  <data name="StepsState_Done" xml:space="preserve">
+    <value>Carried out.</value>
+  </data>
+  <data name="StepsState_Refused" xml:space="preserve">
+    <value>Refused by the device.</value>
+  </data>
+  <data name="StepsState_Unknown" xml:space="preserve">
+    <value>The result is unknown.</value>
+  </data>
+  <data name="StepsState_OnlyBeforeCommunication" xml:space="preserve">
+    <value>Carried out, but not for the communication settings.</value>
+  </data>
+  <data name="SaveFailure_FileExists" xml:space="preserve">
+    <value>The file already exists.</value>
+  </data>
+  <data name="SaveFailure_TemporaryFileExists" xml:space="preserve">
+    <value>Another program is saving, or an earlier save left the file {0}.</value>
+  </data>
+  <data name="SaveFailure_WrittenFileDiffers" xml:space="preserve">
+    <value>The written file is damaged. The original is unchanged.</value>
+  </data>
+  <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
+    <value>The archive could not be replaced. The new one is in the file {0}.</value>
+  </data>
+  <data name="RestartNeeded" xml:space="preserve">
+    <value>Restart the device so that all changes take effect.</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>code {0}</value>
   </data>

@@ -170,6 +170,28 @@ namespace Configurator.Core.Communication
                 item.Flags.HasFlag(ItemFlags.Secret), token);
         }
 
+        /// <summary>Function 06 can carry out the step on this interface.</summary>
+        internal bool CanWrite(WriteStep step) => step.Item != null
+            ? CanWrite(Description.Find(step.Item.Key))
+            : RegisterCodec.CanWrite(step.GetAddress(Attempt.Interface) as ModbusAddress, step.Type.GetValueOrDefault());
+
+        /// <summary>The value can be sent as the value of the step.</summary>
+        internal bool Fits(WriteStep step, RawValue value) => value != null &&
+            value.Fits(step.Item != null ? Description.Find(step.Item.Key).Representation.Type : step.Type.GetValueOrDefault(), step.Length);
+
+        /// <summary>Sends an unlocking or commit step. Only for <see cref="ChangeExecutor"/>.</summary>
+        /// <param name="value">The value of the step, or what the user entered; the latter is hidden in the record.</param>
+        internal ExchangeResult WriteStep(WriteStep step, RawValue value, CancellationToken token)
+        {
+            if (!CanWrite(step))
+                throw new InvalidOperationException("The step cannot be written.");
+            var item = step.Item == null ? null : Description.Find(step.Item.Key);
+            var address = (ModbusAddress)(item == null ? step.GetAddress(Attempt.Interface) : item.GetAddress(Attempt.Interface));
+            return _master.Write(address.Register,
+                RegisterCodec.Encode(value, item?.Representation.Type ?? step.Type.GetValueOrDefault(), item?.Representation.ByteOrder ?? step.ByteOrder),
+                step.Ask != null || item?.Flags.HasFlag(ItemFlags.Secret) == true, token);
+        }
+
         /// <summary>A pause that the description asks for; a cancellation ends it.</summary>
         internal void Pause(int milliseconds, CancellationToken token)
         {

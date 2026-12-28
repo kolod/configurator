@@ -89,7 +89,7 @@ explicit; if one is missing, `Confirm` fails and names it.
 
 **Decision**: (1) read identity, the present values of the planned items and the values of their limits and scales again; any change since the plan stops before
 writing; (2) save the copy; (3) unlock; (4) write items by `order`, then file order, each with its condition read just before
-and its value read back after; a condition that is false, or unknown without an accepted decision for that item, stops before the write; (5) commit; (6) read all restorable items of the version and compare; (7) communication settings,
+and its value read back after; a condition that is false, or unknown without an accepted decision for that item, stops before the write; (5) commit; (6) read all restorable items of the version, also those that were equal before, and compare; (7) communication settings,
 if chosen, and commit again if the device still answers.
 
 **Rationale**: the user may look at the plan for minutes. The check is made once at the beginning, because writing one parameter
@@ -102,7 +102,8 @@ what changed.
 ## R-10 Limits during a restore
 
 **Decision**: values are checked against the present values overlaid with all planned values. An item whose write condition is
-false both with the present and with the overlaid values is excluded as ConditionNotMet. A value that is invalid or cannot be
+false at its turn (present values and those written before it) is excluded as ConditionNotMet, so that a mode that the same plan switches off
+does not stop the restore in the middle. A value that is invalid or cannot be
 decided is excluded and listed. An intermediate state that the device refuses stops the restore; the order in the description
 is the means to avoid it (the capture shows seven limiting parameters written first).
 

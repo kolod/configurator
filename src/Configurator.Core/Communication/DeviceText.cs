@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Configurator.Core.Archives;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Problems;
 using Configurator.Core.Resources;
 using Configurator.Core.Values;
 
@@ -13,12 +15,14 @@ namespace Configurator.Core.Communication
     public static class DeviceText
     {
         internal const string RefusalCode = "Code";
+        internal const string RestartNeeded = "RestartNeeded";
 
         /// <summary>The codes that have a text.</summary>
         internal static IReadOnlyList<Type> CodeTypes { get; } = new[]
         {
             typeof(ExchangeKind), typeof(PortFailureKind), typeof(ReadEnd), typeof(ExclusionReason), typeof(BlockReason),
-            typeof(Decision), typeof(WriteState), typeof(ChangeEnd), typeof(Reconnection), typeof(ValueReason)
+            typeof(Decision), typeof(WriteState), typeof(ChangeEnd), typeof(Reconnection), typeof(ValueReason),
+            typeof(StepsState), typeof(SaveFailure)
         };
 
         internal static string KeyOf(Enum code) => code.GetType().Name + "_" + code;
@@ -63,12 +67,27 @@ namespace Configurator.Core.Communication
                 : text;
         }
 
-        /// <summary>How the execution of a plan ended, with the condition or the port error that ended it.</summary>
+        /// <summary>How the execution of a plan ended, with its cause, and whether the device has to be restarted.</summary>
         public static string Get(ChangeReport report, string language)
         {
-            var text = Format(language, KeyOf(report.End), report.Condition?.Get(language) ?? "?");
-            return report.PortFailure == null ? text : text + " " + Get(report.PortFailure, language);
+            var parts = new List<string> { Format(language, KeyOf(report.End), report.Condition?.Get(language) ?? "?") };
+            if (report.StepAnswer != null)
+                parts.Add(Get(report.StepAnswer, report.Plan.Attempt.Interface, language));
+            else if (report.PortFailure != null)
+                parts.Add(Get(report.PortFailure, language));
+            if (report.End == ChangeEnd.CopyFailed)
+                parts.AddRange(report.CopyError == null
+                    ? report.CopyProblems.Where(p => p.Severity == Severity.Error).Select(p => ProblemText.Format(p, language))
+                    : new[] { Get(report.CopyError, language) });
+            if (report.IsRestartNeeded)
+                parts.Add(Format(language, RestartNeeded));
+            return string.Join(" ", parts);
         }
+
+        /// <summary>Other errors of files are explained by Windows.</summary>
+        private static string Get(Exception error, string language) => error is ArchiveSaveException save
+            ? Format(language, KeyOf(save.Failure), save.FilePath)
+            : error.Message;
 
         internal static IReadOnlyDictionary<string, string> GetTable(string language) => TextTables.Get(TextTables.Device, language);
 

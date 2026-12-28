@@ -231,6 +231,54 @@
   <data name="ValueReason_ScaleUnusable" xml:space="preserve">
     <value>Die Skalierung aus dem Parameter {0} ist nicht verwendbar.</value>
   </data>
+  <data name="BlockReason_CommitNotPossible" xml:space="preserve">
+    <value>Der Schritt, mit dem das Gerät die Werte dauerhaft speichert, kann mit der Modbus-Funktion 06 nicht gesendet werden.</value>
+  </data>
+  <data name="ChangeEnd_CopyFailed" xml:space="preserve">
+    <value>Die aktuellen Werte konnten nicht gespeichert werden, daher wurde nichts geschrieben.</value>
+  </data>
+  <data name="ChangeEnd_UnlockFailed" xml:space="preserve">
+    <value>Das Gerät wurde nicht entsperrt, daher wurde kein Parameter geschrieben.</value>
+  </data>
+  <data name="ChangeEnd_CommitFailed" xml:space="preserve">
+    <value>Die Parameter wurden geschrieben, aber es ist nicht sicher, dass das Gerät sie nach dem Ausschalten behält.</value>
+  </data>
+  <data name="ChangeEnd_DifferencesFound" xml:space="preserve">
+    <value>Die Parameter wurden geschrieben, aber einige Werte im Gerät weichen von der Version ab.</value>
+  </data>
+  <data name="StepsState_NotNeeded" xml:space="preserve">
+    <value>Nicht erforderlich.</value>
+  </data>
+  <data name="StepsState_NotSent" xml:space="preserve">
+    <value>Nicht ausgeführt.</value>
+  </data>
+  <data name="StepsState_Done" xml:space="preserve">
+    <value>Ausgeführt.</value>
+  </data>
+  <data name="StepsState_Refused" xml:space="preserve">
+    <value>Vom Gerät abgelehnt.</value>
+  </data>
+  <data name="StepsState_Unknown" xml:space="preserve">
+    <value>Das Ergebnis ist unbekannt.</value>
+  </data>
+  <data name="StepsState_OnlyBeforeCommunication" xml:space="preserve">
+    <value>Ausgeführt, aber nicht für die Kommunikationseinstellungen.</value>
+  </data>
+  <data name="SaveFailure_FileExists" xml:space="preserve">
+    <value>Die Datei ist bereits vorhanden.</value>
+  </data>
+  <data name="SaveFailure_TemporaryFileExists" xml:space="preserve">
+    <value>Ein anderes Programm speichert gerade, oder ein früherer Speichervorgang hat die Datei {0} hinterlassen.</value>
+  </data>
+  <data name="SaveFailure_WrittenFileDiffers" xml:space="preserve">
+    <value>Die geschriebene Datei ist beschädigt. Das Original ist unverändert.</value>
+  </data>
+  <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
+    <value>Das Archiv konnte nicht ersetzt werden. Das neue befindet sich in der Datei {0}.</value>
+  </data>
+  <data name="RestartNeeded" xml:space="preserve">
+    <value>Das Gerät neu starten, damit alle Änderungen wirksam werden.</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>Code {0}</value>
   </data>

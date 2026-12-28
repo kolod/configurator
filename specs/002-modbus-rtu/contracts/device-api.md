@@ -14,7 +14,7 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 | `DeviceReader.ReadAll(session, created, program)` | `ReadOutcome` with a draft version |
 | `DeviceReader.Read(session, items)` | some items, also volatile ones, for conditions and screens |
 | `ChangePlanner.PlanChanges(session, newValues)` | plan for values chosen by the user |
-| `ChangePlanner.PlanRestore(session, version, include)` | plan for a version; reads all present values; `include` names marked items chosen explicitly |
+| `ChangePlanner.PlanRestore(session, version, created, program, include)` | plan for a version; reads all present values, which are also the copy (`created` and `program` are saved with it); `include` names marked items chosen explicitly |
 | `plan.NeededDecisions`, `plan.Blocks` | what the user must decide; why nothing can be written |
 | `plan.PresentValues`, `plan.PlannedValues` | lookups for showing present and new values, because a planned value may be the scale of another one |
 | `plan.Confirm(decisions)` | `Confirmation`, or the missing decisions; a blocked plan throws |

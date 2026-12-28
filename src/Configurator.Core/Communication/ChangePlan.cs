@@ -26,7 +26,12 @@ namespace Configurator.Core.Communication
         /// <summary>Reading the present values ended early.</summary>
         ReadingInterrupted,
         NothingToWrite,
+
+        /// <summary>Function 06 cannot send an unlocking step.</summary>
         UnlockNotPossible,
+
+        /// <summary>Function 06 cannot send the step that makes the device keep the values.</summary>
+        CommitNotPossible,
 
         /// <summary>The version belongs to another description.</summary>
         OtherDescription,
@@ -44,8 +49,16 @@ namespace Configurator.Core.Communication
     public sealed class ChangePlan
     {
         internal ChangePlan(ChangeKind kind, DeviceSession session, IdentityResult identity, IReadOnlyList<PlannedWrite> writes,
-            IReadOnlyList<Exclusion> exclusions, int equalCount, ItemValues present)
+            IReadOnlyList<Exclusion> exclusions, IReadOnlyList<Item> equal, int equalCount, ItemValues present, ValueVersion version, ValueVersion copy)
         {
+            var isRestore = kind == ChangeKind.Restore;
+            Version = version;
+            Copy = copy;
+            Unlock = isRestore ? session.Description.Restore.Unlock : new WriteStep[0];
+            Commit = isRestore ? session.Description.Restore.Commit : new WriteStep[0];
+            Compared = isRestore
+                ? equal.Concat(writes.Select(w => w.Item).Where(i => i.Access != Access.Write && !i.Flags.HasFlag(ItemFlags.Communication))).ToList()
+                : new List<Item>();
             Kind = kind;
             Session = session;
             Device = session.Identity;
@@ -80,6 +93,18 @@ namespace Configurator.Core.Communication
         /// <summary>How many values the device already has.</summary>
         public int EqualCount { get; }
 
+        /// <summary>The version to restore; null for single changes.</summary>
+        public ValueVersion Version { get; }
+
+        /// <summary>The present values, to be saved before a restore; null for single changes.</summary>
+        public ValueVersion Copy { get; }
+
+        /// <summary>Sent before the first write of a restore.</summary>
+        public IReadOnlyList<WriteStep> Unlock { get; }
+
+        /// <summary>Sent after the last write of a restore, so that the device keeps the values.</summary>
+        public IReadOnlyList<WriteStep> Commit { get; }
+
         /// <summary>How reading the present values ended.</summary>
         public ReadEnd ReadEnd { get; }
 
@@ -99,6 +124,12 @@ namespace Configurator.Core.Communication
 
         internal DeviceSession Session { get; }
 
+        /// <summary>
+        /// Read once more after a restore: everything that was written and what already was equal, because writing one
+        /// item can change others.
+        /// </summary>
+        internal IReadOnlyList<Item> Compared { get; }
+
         /// <param name="decisions">Null when nothing was decided.</param>
         /// <exception cref="InvalidOperationException">The plan is blocked.</exception>
         public ConfirmResult Confirm(Decisions decisions)
@@ -109,7 +140,7 @@ namespace Configurator.Core.Communication
             var unknown = GetUnknownConditions().ToList();
             var accepted = unknown.Intersect(decisions.UnknownConditionsAccepted ?? new ItemKey[0]).ToList();
             var missing = NeededDecisions.Where(d => !IsMade(d)).ToList();
-            return new ConfirmResult(missing.Count > 0 ? null : new Confirmation(this, accepted), missing);
+            return new ConfirmResult(missing.Count > 0 ? null : new Confirmation(this, accepted, decisions.CopyDeclined, decisions.Passwords?.ToList()), missing);
 
             bool IsMade(Decision decision)
             {
@@ -119,8 +150,15 @@ namespace Configurator.Core.Communication
                         return decisions.ModelConfirmed;
                     case Decision.UnknownConditionsAccepted:
                         return accepted.Count == unknown.Count;
+                    case Decision.OtherDeviceAccepted:
+                        return decisions.OtherDeviceAccepted;
+                    case Decision.IncompleteCopyAccepted:
+                        return decisions.IncompleteCopyAccepted || decisions.CopyDeclined;
+                    case Decision.Passwords:
+                        var steps = Unlock.Where(s => s.Ask != null).ToList();
+                        return decisions.Passwords?.Count == steps.Count && steps.Zip(decisions.Passwords, Session.Fits).All(fits => fits);
                     default:
-                        return false;
+                        return false; // the executor asks for an archive or this decision
                 }
             }
         }
@@ -134,6 +172,12 @@ namespace Configurator.Core.Communication
 
         private IEnumerable<BlockReason> GetBlocks()
         {
+            if (Version != null && Version.DescriptionId != Description.Device.Id)
+            {
+                yield return BlockReason.OtherDescription;
+                yield break;
+            }
+
             if (Identity.Checks.Any(c => c.State == IdentityState.Mismatch && IsAboutModel(c)))
                 yield return BlockReason.IdentityMismatch;
             if (ReadEnd != ReadEnd.Finished)
@@ -142,6 +186,10 @@ namespace Configurator.Core.Communication
                 yield return BlockReason.NothingToWrite;
             else if (!Session.IsEchoKnown)
                 yield return BlockReason.EchoModeUnknown;
+            if (!Unlock.All(Session.CanWrite))
+                yield return BlockReason.UnlockNotPossible;
+            if (!Commit.All(Session.CanWrite))
+                yield return BlockReason.CommitNotPossible;
         }
 
         private IEnumerable<Decision> GetNeededDecisions()
@@ -151,8 +199,14 @@ namespace Configurator.Core.Communication
             if (checks.Any(c => c.State == IdentityState.Unknown) ||
                 !checks.Any(c => c.State == IdentityState.Match && c.Property != IdentityProperty.FirmwareRange))
                 yield return Decision.ModelConfirmed;
+            if (Identity.Checks.Any(c => c.State == IdentityState.Mismatch && !IsAboutModel(c)))
+                yield return Decision.OtherDeviceAccepted;
             if (GetUnknownConditions().Any())
                 yield return Decision.UnknownConditionsAccepted;
+            if (Copy?.IsComplete == false)
+                yield return Decision.IncompleteCopyAccepted;
+            if (Unlock.Any(s => s.Ask != null))
+                yield return Decision.Passwords;
         }
 
         private static bool IsAboutModel(IdentityCheck check) =>

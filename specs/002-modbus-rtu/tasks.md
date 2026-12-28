@@ -119,16 +119,16 @@ code of their phase and must fail first.
 
 ### Tests for User Story 3
 
-- [ ] T037 [P] [US3] Restore planning tests in `Tests/Communication/RestorePlanTests.cs`: only differences, each exclusion reason, explicit choice of marked items, incomplete version, other revision, other description blocks, value or condition valid only together with the others, every row of the identity table in [data-model.md](data-model.md) (FR-017, FR-027 to FR-029, FR-031)
-- [ ] T038 [P] [US3] Restore execution tests in `Tests/Communication/RestoreTests.cs`: acceptance scenarios 1 to 7 of story 3, copy that cannot be saved, incomplete copy, copy declined, copy of a replacement device in the same archive with its own identity, commit before and after communication settings, failed unlock, commit not sent after a stop, side effect found by the final comparison, restart notice (FR-030, FR-032 to FR-034)
-- [ ] T039 [P] [US3] Round trip and interruption tests in `Tests/Communication/RestoreRoundTripTests.cs`: SC-009, and a stop after each single request in turn with a report that agrees with the registers (SC-010)
-- [ ] T040 [P] [US3] Password tests in `Tests/Communication/PasswordTests.cs`: after a restore with a password neither its bytes nor its text are in the frame record, report, archive or plan (FR-032)
+- [X] T037 [P] [US3] Restore planning tests in `Tests/Communication/RestorePlanTests.cs`: only differences, each exclusion reason, explicit choice of marked items, incomplete version, other revision, other description blocks, value or condition valid only together with the others, every row of the identity table in [data-model.md](data-model.md) (FR-017, FR-027 to FR-029, FR-031)
+- [X] T038 [P] [US3] Restore execution tests in `Tests/Communication/RestoreTests.cs`: acceptance scenarios 1 to 7 of story 3, copy that cannot be saved, incomplete copy, copy declined, copy of a replacement device in the same archive with its own identity, commit before and after communication settings, failed unlock, commit not sent after a stop, side effect found by the final comparison, restart notice (FR-030, FR-032 to FR-034)
+- [X] T039 [P] [US3] Round trip and interruption tests in `Tests/Communication/RestoreRoundTripTests.cs`: SC-009, and a stop after each single request in turn with a report that agrees with the registers (SC-010)
+- [X] T040 [P] [US3] Password tests in `Tests/Communication/PasswordTests.cs`: after a restore with a password neither its bytes nor its text are in the frame record, report, archive or plan (FR-032)
 
 ### Implementation for User Story 3
 
-- [ ] T041 [US3] Implement `PlanRestore` in `Core/Communication/ChangePlanner.cs` with the rules of [data-model.md](data-model.md) `ChangePlan.exclusions`, `ChangePlan.identity result` and `ChangePlan.unlock and commit steps` (depends on T034)
-- [ ] T042 [US3] Extend `Core/Communication/ChangeExecutor.cs` with the copy, unlocking, commit and final comparison in the order of research R-9, and [data-model.md](data-model.md) `ChangeReport.commit state`, `ChangeReport.number of the saved copy`, `ChangeReport.differences of the final comparison` and `ChangeReport.restart needed` (depends on T035, T041)
-- [ ] T043 [US3] Add the texts of the restore in six languages to `Core/Resources/Device*.resx` and `Core/Communication/DeviceText.cs`
+- [X] T041 [US3] Implement `PlanRestore` in `Core/Communication/ChangePlanner.cs` with the rules of [data-model.md](data-model.md) `ChangePlan.exclusions`, `ChangePlan.identity result` and `ChangePlan.unlock and commit steps` (depends on T034)
+- [X] T042 [US3] Extend `Core/Communication/ChangeExecutor.cs` with the copy, unlocking, commit and final comparison in the order of research R-9, and [data-model.md](data-model.md) `ChangeReport.commit state`, `ChangeReport.number of the saved copy`, `ChangeReport.differences of the final comparison` and `ChangeReport.restart needed` (depends on T035, T041)
+- [X] T043 [US3] Add the texts of the restore in six languages to `Core/Resources/Device*.resx` and `Core/Communication/DeviceText.cs`
 
 **Checkpoint**: backup and restore work completely with the simulated device.
 

@@ -231,6 +231,54 @@
   <data name="ValueReason_ScaleUnusable" xml:space="preserve">
     <value>L'échelle issue du paramètre {0} n'est pas utilisable.</value>
   </data>
+  <data name="BlockReason_CommitNotPossible" xml:space="preserve">
+    <value>L'étape qui fait conserver les valeurs par l'appareil ne peut pas être envoyée avec la fonction Modbus 06.</value>
+  </data>
+  <data name="ChangeEnd_CopyFailed" xml:space="preserve">
+    <value>Les valeurs actuelles n'ont pas pu être enregistrées ; rien n'a donc été écrit.</value>
+  </data>
+  <data name="ChangeEnd_UnlockFailed" xml:space="preserve">
+    <value>L'appareil n'a pas été déverrouillé ; aucun paramètre n'a donc été écrit.</value>
+  </data>
+  <data name="ChangeEnd_CommitFailed" xml:space="preserve">
+    <value>Les paramètres ont été écrits, mais il n'est pas certain que l'appareil les conserve après la mise hors tension.</value>
+  </data>
+  <data name="ChangeEnd_DifferencesFound" xml:space="preserve">
+    <value>Les paramètres ont été écrits, mais certaines valeurs de l'appareil diffèrent de la version.</value>
+  </data>
+  <data name="StepsState_NotNeeded" xml:space="preserve">
+    <value>Pas nécessaire.</value>
+  </data>
+  <data name="StepsState_NotSent" xml:space="preserve">
+    <value>Non effectué.</value>
+  </data>
+  <data name="StepsState_Done" xml:space="preserve">
+    <value>Effectué.</value>
+  </data>
+  <data name="StepsState_Refused" xml:space="preserve">
+    <value>Refusé par l'appareil.</value>
+  </data>
+  <data name="StepsState_Unknown" xml:space="preserve">
+    <value>Le résultat est inconnu.</value>
+  </data>
+  <data name="StepsState_OnlyBeforeCommunication" xml:space="preserve">
+    <value>Effectué, mais pas pour les réglages de communication.</value>
+  </data>
+  <data name="SaveFailure_FileExists" xml:space="preserve">
+    <value>Le fichier existe déjà.</value>
+  </data>
+  <data name="SaveFailure_TemporaryFileExists" xml:space="preserve">
+    <value>Un autre programme est en train d'enregistrer, ou un enregistrement précédent a laissé le fichier {0}.</value>
+  </data>
+  <data name="SaveFailure_WrittenFileDiffers" xml:space="preserve">
+    <value>Le fichier écrit est endommagé. L'original est inchangé.</value>
+  </data>
+  <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
+    <value>L'archive n'a pas pu être remplacée. La nouvelle se trouve dans le fichier {0}.</value>
+  </data>
+  <data name="RestartNeeded" xml:space="preserve">
+    <value>Redémarrez l'appareil pour que toutes les modifications prennent effet.</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>code {0}</value>
   </data>

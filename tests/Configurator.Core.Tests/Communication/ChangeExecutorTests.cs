@@ -382,7 +382,7 @@ namespace Configurator.Core.Tests.Communication
         {
             var seen = new List<string>();
             using (var session = DriveFixtures.Open(_device))
-                ChangeExecutor.Execute(ChangeFixtures.Confirm(ChangeFixtures.Plan(session, ("F1.01", 100), ("F1.02", 1))), new Progress(seen));
+                ChangeExecutor.Execute(ChangeFixtures.Confirm(ChangeFixtures.Plan(session, ("F1.01", 100), ("F1.02", 1))), progress: new Progress(seen));
             Assert.Equal(new[] { "1/2 F1.01", "2/2 F1.02" }, seen);
         }
 

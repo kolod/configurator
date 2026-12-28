@@ -231,6 +231,54 @@
   <data name="ValueReason_ScaleUnusable" xml:space="preserve">
     <value>La escala tomada del parámetro {0} no se puede usar.</value>
   </data>
+  <data name="BlockReason_CommitNotPossible" xml:space="preserve">
+    <value>El paso que hace que el dispositivo conserve los valores no se puede enviar con la función Modbus 06.</value>
+  </data>
+  <data name="ChangeEnd_CopyFailed" xml:space="preserve">
+    <value>No se pudieron guardar los valores actuales, por lo que no se escribió nada.</value>
+  </data>
+  <data name="ChangeEnd_UnlockFailed" xml:space="preserve">
+    <value>El dispositivo no se desbloqueó, por lo que no se escribió ningún parámetro.</value>
+  </data>
+  <data name="ChangeEnd_CommitFailed" xml:space="preserve">
+    <value>Los parámetros se escribieron, pero no es seguro que el dispositivo los conserve al apagarse.</value>
+  </data>
+  <data name="ChangeEnd_DifferencesFound" xml:space="preserve">
+    <value>Los parámetros se escribieron, pero algunos valores del dispositivo difieren de la versión.</value>
+  </data>
+  <data name="StepsState_NotNeeded" xml:space="preserve">
+    <value>No es necesario.</value>
+  </data>
+  <data name="StepsState_NotSent" xml:space="preserve">
+    <value>No realizado.</value>
+  </data>
+  <data name="StepsState_Done" xml:space="preserve">
+    <value>Realizado.</value>
+  </data>
+  <data name="StepsState_Refused" xml:space="preserve">
+    <value>Rechazado por el dispositivo.</value>
+  </data>
+  <data name="StepsState_Unknown" xml:space="preserve">
+    <value>El resultado es desconocido.</value>
+  </data>
+  <data name="StepsState_OnlyBeforeCommunication" xml:space="preserve">
+    <value>Realizado, pero no para los ajustes de comunicación.</value>
+  </data>
+  <data name="SaveFailure_FileExists" xml:space="preserve">
+    <value>El archivo ya existe.</value>
+  </data>
+  <data name="SaveFailure_TemporaryFileExists" xml:space="preserve">
+    <value>Otro programa está guardando, o un guardado anterior dejó el archivo {0}.</value>
+  </data>
+  <data name="SaveFailure_WrittenFileDiffers" xml:space="preserve">
+    <value>El archivo escrito está dañado. El original no ha cambiado.</value>
+  </data>
+  <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
+    <value>No se pudo reemplazar el archivo de parámetros. El nuevo está en {0}.</value>
+  </data>
+  <data name="RestartNeeded" xml:space="preserve">
+    <value>Reinicie el dispositivo para que todos los cambios tengan efecto.</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>código {0}</value>
   </data>

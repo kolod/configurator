@@ -150,6 +150,15 @@ namespace Configurator.Core.Tests.Communication
         }
 
         [Fact]
+        public void ConditionMayBecomeFalseByAnotherPlannedValue()
+        {
+            // F0.05 is written first, and then F2.01 could not be written any more.
+            var plan = Plan(("F2.01", 5), ("F0.05", 0));
+            Assert.Equal("F2.01=ConditionNotMet", Reasons(plan));
+            Assert.Equal("F0.05", ChangeFixtures.Keys(plan.Writes));
+        }
+
+        [Fact]
         public void UnknownConditionNeedsADecision()
         {
             _device.Registers.Remove(ChangeFixtures.Register("U0.00"));

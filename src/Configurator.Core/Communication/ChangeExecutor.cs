@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Problems;
 using Configurator.Core.Values;
 
 namespace Configurator.Core.Communication
@@ -17,22 +19,33 @@ namespace Configurator.Core.Communication
         /// Carries out a plan and stops at the first failure. Nothing is undone. A cancellation takes effect before the
         /// next request, also before a value is read back; the result of that item is unknown then.
         /// </summary>
+        /// <param name="archive">
+        /// Receives the copy of the present values before a restore. Null only for single changes, or when the user has
+        /// declined the copy; then it is not used.
+        /// </param>
+        /// <exception cref="ArgumentException">The archive is missing, or given for single changes.</exception>
         /// <exception cref="InvalidOperationException">The confirmation was used already, or the session is busy.</exception>
-        public static ChangeReport Execute(Confirmation confirmation, IProgress<OperationProgress> progress = null,
+        public static ChangeReport Execute(Confirmation confirmation, ParameterArchive archive = null, IProgress<OperationProgress> progress = null,
             CancellationToken token = default(CancellationToken))
         {
             if (confirmation == null)
                 throw new ArgumentNullException(nameof(confirmation));
+            var needsArchive = confirmation.Plan.Kind == ChangeKind.Restore && !confirmation.IsCopyDeclined;
+            if (needsArchive && archive == null)
+                throw new ArgumentException("A restore needs an archive for the copy of the present values.", nameof(archive));
+            if (confirmation.Plan.Kind == ChangeKind.Change && archive != null)
+                throw new ArgumentException("Single changes do not read what a copy needs.", nameof(archive));
             using (confirmation.Plan.Session.Enter())
             {
                 if (!confirmation.TryUse())
                     throw new InvalidOperationException("The confirmation was used already.");
-                return new Execution(confirmation, progress, token).Run();
+                return new Execution(confirmation, needsArchive ? archive : null, progress, token).Run();
             }
         }
 
-        private sealed class Execution
+        private sealed class Execution : IProgress<OperationProgress>
         {
+            private readonly ParameterArchive _archive;
             private readonly Confirmation _confirmation;
             private readonly ChangePlan _plan;
             private readonly DeviceSession _session;
@@ -46,33 +59,162 @@ namespace Configurator.Core.Communication
             private LocalizedText _condition;
             private PortFailure _portFailure;
             private Reconnection _reconnection;
+            private int _done;
 
-            public Execution(Confirmation confirmation, IProgress<OperationProgress> progress, CancellationToken token)
+            private StepsState _unlock;
+            private StepsState _commit;
+            private ExchangeResult _stepAnswer;
+            private ParameterArchive _saved;
+            private IReadOnlyList<Problem> _copyProblems = new Problem[0];
+            private Exception _copyError;
+            private readonly List<VersionDifference> _differences = new List<VersionDifference>();
+
+            public Execution(Confirmation confirmation, ParameterArchive archive, IProgress<OperationProgress> progress, CancellationToken token)
             {
                 _confirmation = confirmation;
+                _archive = archive;
                 _plan = confirmation.Plan;
                 _session = _plan.Session;
                 _progress = progress;
                 _token = token;
                 _evaluator = new ConditionEvaluator(_plan.Description);
+                _unlock = _plan.Unlock.Count == 0 ? StepsState.NotNeeded : StepsState.NotSent;
+                _commit = _plan.Commit.Count == 0 ? StepsState.NotNeeded : StepsState.NotSent;
             }
 
             public ChangeReport Run()
             {
+                var passwords = _confirmation.TakePasswords();
                 CheckNothingChanged();
-                foreach (var write in _plan.Writes)
+                SaveCopy();
+                if (IsGoingOn && _plan.Unlock.Count > 0)
+                    _unlock = Send(_plan.Unlock, passwords, ChangeEnd.UnlockFailed);
+
+                // Communication settings come last, because the device may stop answering at once.
+                var ordinary = _plan.Writes.TakeWhile(w => !w.Item.Flags.HasFlag(ItemFlags.Communication)).ToList();
+                WriteAll(ordinary);
+                if (ordinary.Count > 0)
                 {
-                    if (_end == ChangeEnd.Finished && _reconnection == Reconnection.Now)
-                        Stop(ChangeEnd.CommunicationChanged, _results.Last().Write.Item);
-                    if (_end == ChangeEnd.Finished)
-                        CheckCondition(write.Item);
-                    var isAttempted = _end == ChangeEnd.Finished;
-                    _results.Add(isAttempted ? Write(write) : new WriteResult(write, WriteState.NotAttempted));
-                    if (isAttempted)
-                        _progress?.Report(new OperationProgress(_results.Count, _plan.Writes.Count, write.Item));
+                    Commit();
+                    CompareAll();
                 }
 
-                return new ChangeReport(_plan, _end, _results, _stoppedAt, _condition, _portFailure, _reconnection);
+                if (ordinary.Count < _plan.Writes.Count)
+                {
+                    WriteAll(_plan.Writes.Skip(ordinary.Count));
+                    if (_reconnection != Reconnection.Now)
+                        Commit();
+                    if (_commit == StepsState.Done && !IsGoingOn || _commit == StepsState.Done && _reconnection == Reconnection.Now)
+                        _commit = StepsState.OnlyBeforeCommunication;
+                }
+
+                var isWritten = _results.Any(r => r.State != WriteState.NotAttempted && r.State != WriteState.Refused);
+                return new ChangeReport(_plan, _end, _results, _stoppedAt, _condition, _portFailure, _reconnection)
+                {
+                    Unlock = _unlock, Commit = _commit, StepAnswer = _stepAnswer, Archive = _saved, CopyNumber = _saved?.Versions.Last().Number,
+                    CopyProblems = _copyProblems, CopyError = _copyError, Differences = _differences,
+                    IsRestartNeeded = _plan.Kind == ChangeKind.Restore && _plan.Description.Restore.Restart && isWritten
+                };
+            }
+
+            private bool IsGoingOn => _end == ChangeEnd.Finished;
+
+            private void WriteAll(IEnumerable<PlannedWrite> writes)
+            {
+                foreach (var write in writes)
+                {
+                    if (IsGoingOn && _reconnection == Reconnection.Now)
+                        Stop(ChangeEnd.CommunicationChanged, _results.Last().Write.Item);
+                    if (IsGoingOn)
+                        CheckCondition(write.Item);
+                    var isAttempted = IsGoingOn;
+                    _results.Add(isAttempted ? Write(write) : new WriteResult(write, WriteState.NotAttempted));
+                    if (isAttempted)
+                        Advance(write.Item);
+                }
+            }
+
+            private void Advance(Item item) =>
+                _progress?.Report(new OperationProgress(++_done, _plan.Writes.Count + _plan.Compared.Count, item));
+
+            void IProgress<OperationProgress>.Report(OperationProgress value) => Advance(value.Item);
+
+            private void SaveCopy()
+            {
+                if (!IsGoingOn || _archive == null)
+                    return;
+                try
+                {
+                    var saved = _archive.AddVersion(_plan.Copy);
+                    _saved = saved.Value;
+                    _copyProblems = saved.Problems;
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    _copyError = e;
+                }
+
+                if (_saved == null)
+                    Stop(ChangeEnd.CopyFailed);
+            }
+
+            private void Commit()
+            {
+                if (!IsGoingOn || _plan.Commit.Count == 0)
+                    return;
+                var state = Send(_plan.Commit, new RawValue[0], ChangeEnd.CommitFailed);
+                _commit = _commit == StepsState.Done && state != StepsState.Done ? StepsState.OnlyBeforeCommunication : state;
+            }
+
+            /// <summary>Nothing is read back: such registers often do not hold what was written.</summary>
+            private StepsState Send(IReadOnlyList<WriteStep> steps, IReadOnlyList<RawValue> passwords, ChangeEnd failure)
+            {
+                var asked = 0;
+                for (var i = 0; i < steps.Count; i++)
+                {
+                    var step = steps[i];
+                    var answer = _session.WriteStep(step, step.Ask == null ? step.Value : passwords[asked++], _token);
+                    if (answer.Kind == ExchangeKind.Success)
+                    {
+                        _session.Pause(step.PauseAfterMs, _token);
+                        continue;
+                    }
+
+                    if (answer.Kind == ExchangeKind.Cancelled) // before the request
+                    {
+                        Stop(ChangeEnd.Cancelled);
+                        return i == 0 ? StepsState.NotSent : StepsState.Unknown;
+                    }
+
+                    Stop(answer.Kind == ExchangeKind.PortError ? ChangeEnd.PortError : failure);
+                    _portFailure = answer.PortFailure;
+                    _stepAnswer = answer;
+                    return answer.Kind == ExchangeKind.Refused ? StepsState.Refused : StepsState.Unknown;
+                }
+
+                return StepsState.Done;
+            }
+
+            /// <summary>Writing one item can change others, also after it was read back.</summary>
+            private void CompareAll()
+            {
+                if (!IsGoingOn || _plan.Compared.Count == 0)
+                    return;
+                var reading = _session.StartReading(_token, this);
+                reading.Read(_plan.Compared);
+                if (StopAfter(reading))
+                    return;
+                foreach (var item in _plan.Description.Items.Intersect(_plan.Compared))
+                {
+                    var expected = _plan.PlannedValues.Find(item.Key);
+                    if (reading.Unread.TryGetValue(item.Key, out var reason))
+                        _differences.Add(new VersionDifference(item.Key, item, DifferenceKind.UnreadInSecond, expected, null, reason));
+                    else if (!expected.Equals(reading.Values[item.Key]))
+                        _differences.Add(new VersionDifference(item.Key, item, DifferenceKind.Different, expected, reading.Values[item.Key], null));
+                }
+
+                if (_differences.Count > 0)
+                    Stop(ChangeEnd.DifferencesFound, _differences[0].Item);
             }
 
             private void Stop(ChangeEnd end, Item item = null)

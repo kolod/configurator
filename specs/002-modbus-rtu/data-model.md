@@ -25,7 +25,7 @@ Dangerous, Communication and DeviceSpecific can be chosen explicitly. For single
 ReadOnly, PresentValueUnknown, NotWritableByFunction06, InvalidValue, UndeterminedValue, ConditionNotMet and UnknownItem apply. An excluded
 value is no limit and no condition for the others, so the rest is checked again after every exclusion.
 
-**Blocking reasons** (no confirmation possible): IdentityMismatch, ReadingInterrupted (the present values were not read to the end), NothingToWrite, UnlockNotPossible, OtherDescription,
+**Blocking reasons** (no confirmation possible): IdentityMismatch, ReadingInterrupted (the present values were not read to the end), NothingToWrite, UnlockNotPossible, CommitNotPossible, OtherDescription,
 EchoModeUnknown.
 
 **Identity**: decided from the single checks of `IdentityResult`, not from its overall state.
@@ -40,8 +40,11 @@ EchoModeUnknown.
   Write-only items are an exception: they are planned with "not readable" as the present value.
 - OtherDescription: the version has another description identifier. Another revision is allowed, because raw values keep
   their meaning by item; items unknown to the description are listed as UnknownItem.
-- ConditionNotMet: the condition is false with the present values and also with the planned values laid over them. If only the
-  planned values make it true, the item is planned as FalseUntilWritten and checked like the others just before its write.
+- ConditionNotMet: the condition is false when it is the turn of the item, that is with the present values and the planned values that are
+  written before it. If it is false now and true then, the item is planned as FalseUntilWritten. All are checked again just before the write.
+- A value that is equal to the present one is counted, whatever its marks are. Volatile items without a value in the version are not
+  mentioned. The reasons that no choice can change (Volatile, ReadOnly, Secret, NoValueInVersion, NotWritableByFunction06) come first.
+- "copy declined" is never in the needed decisions: it takes the place of the archive, and of "incomplete copy accepted".
 - EchoModeUnknown: no request of this session has had a valid answer or a refusal yet (R-4).
 
 ## Item access by function 06
@@ -68,6 +71,9 @@ plan ──Confirm──> confirmation ──Execute──> recheck ──> copy
 
 - Before the first item is written, every stop leaves the parameters unchanged; an unlocking step may have been sent, and the
   report says so.
+- The states of unlocking and commit are NotNeeded, NotSent, Done, Refused, Unknown and OnlyBeforeCommunication (commit was carried out after
+  the ordinary values, but not after the communication settings).
+- Differences found by the final comparison stop the operation, so communication settings are not written then.
 - A stop while writing items: the commit step is **not** sent, and the report says so.
 - Unlocking, commit, the copy and the final comparison belong to a restore; a single change does without them.
 - The recheck covers identity, the planned items and the items that hold their limits and scales. A volatile one may differ as long as the

@@ -16,6 +16,8 @@ namespace Configurator.Core.Communication
         /// <summary>It is not known whether some items may be written now, e.g. whether the equipment is stopped.</summary>
         UnknownConditionsAccepted,
         IncompleteCopyAccepted,
+
+        /// <summary>Never needed by a plan: it replaces the archive for the copy.</summary>
         CopyDeclined,
         Passwords
     }

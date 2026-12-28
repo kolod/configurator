@@ -231,6 +231,54 @@
   <data name="ValueReason_ScaleUnusable" xml:space="preserve">
     <value>パラメータ {0} から得たスケールは使用できません。</value>
   </data>
+  <data name="BlockReason_CommitNotPossible" xml:space="preserve">
+    <value>機器に値を保存させる手順を Modbus ファンクション 06 で送信できません。</value>
+  </data>
+  <data name="ChangeEnd_CopyFailed" xml:space="preserve">
+    <value>現在の値を保存できなかったため、何も書き込まれていません。</value>
+  </data>
+  <data name="ChangeEnd_UnlockFailed" xml:space="preserve">
+    <value>機器のロックが解除されなかったため、パラメータは書き込まれていません。</value>
+  </data>
+  <data name="ChangeEnd_CommitFailed" xml:space="preserve">
+    <value>パラメータは書き込まれましたが、電源を切った後も機器が保持するかどうかは確実ではありません。</value>
+  </data>
+  <data name="ChangeEnd_DifferencesFound" xml:space="preserve">
+    <value>パラメータは書き込まれましたが、機器の一部の値がバージョンと異なります。</value>
+  </data>
+  <data name="StepsState_NotNeeded" xml:space="preserve">
+    <value>不要です。</value>
+  </data>
+  <data name="StepsState_NotSent" xml:space="preserve">
+    <value>実行されていません。</value>
+  </data>
+  <data name="StepsState_Done" xml:space="preserve">
+    <value>実行しました。</value>
+  </data>
+  <data name="StepsState_Refused" xml:space="preserve">
+    <value>機器に拒否されました。</value>
+  </data>
+  <data name="StepsState_Unknown" xml:space="preserve">
+    <value>結果は不明です。</value>
+  </data>
+  <data name="StepsState_OnlyBeforeCommunication" xml:space="preserve">
+    <value>実行しましたが、通信設定については実行されていません。</value>
+  </data>
+  <data name="SaveFailure_FileExists" xml:space="preserve">
+    <value>ファイルは既に存在します。</value>
+  </data>
+  <data name="SaveFailure_TemporaryFileExists" xml:space="preserve">
+    <value>別のプログラムが保存中か、以前の保存でファイル {0} が残っています。</value>
+  </data>
+  <data name="SaveFailure_WrittenFileDiffers" xml:space="preserve">
+    <value>書き込んだファイルが破損しています。元のファイルは変更されていません。</value>
+  </data>
+  <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
+    <value>アーカイブを置き換えられませんでした。新しいものはファイル {0} にあります。</value>
+  </data>
+  <data name="RestartNeeded" xml:space="preserve">
+    <value>すべての変更を有効にするため、機器を再起動してください。</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>コード {0}</value>
   </data>

@@ -231,6 +231,54 @@
   <data name="ValueReason_ScaleUnusable" xml:space="preserve">
     <value>Масштаб із параметра {0} непридатний.</value>
   </data>
+  <data name="BlockReason_CommitNotPossible" xml:space="preserve">
+    <value>Крок, після якого пристрій зберігає значення, неможливо надіслати функцією Modbus 06.</value>
+  </data>
+  <data name="ChangeEnd_CopyFailed" xml:space="preserve">
+    <value>Поточні значення не вдалося зберегти, тому нічого не записано.</value>
+  </data>
+  <data name="ChangeEnd_UnlockFailed" xml:space="preserve">
+    <value>Пристрій не розблоковано, тому жодного параметра не записано.</value>
+  </data>
+  <data name="ChangeEnd_CommitFailed" xml:space="preserve">
+    <value>Параметри записано, але немає певності, що пристрій збереже їх після вимкнення живлення.</value>
+  </data>
+  <data name="ChangeEnd_DifferencesFound" xml:space="preserve">
+    <value>Параметри записано, але деякі значення у пристрої відрізняються від версії.</value>
+  </data>
+  <data name="StepsState_NotNeeded" xml:space="preserve">
+    <value>Не потрібно.</value>
+  </data>
+  <data name="StepsState_NotSent" xml:space="preserve">
+    <value>Не виконано.</value>
+  </data>
+  <data name="StepsState_Done" xml:space="preserve">
+    <value>Виконано.</value>
+  </data>
+  <data name="StepsState_Refused" xml:space="preserve">
+    <value>Пристрій відмовив.</value>
+  </data>
+  <data name="StepsState_Unknown" xml:space="preserve">
+    <value>Результат невідомий.</value>
+  </data>
+  <data name="StepsState_OnlyBeforeCommunication" xml:space="preserve">
+    <value>Виконано, але без налаштувань зв’язку.</value>
+  </data>
+  <data name="SaveFailure_FileExists" xml:space="preserve">
+    <value>Файл уже існує.</value>
+  </data>
+  <data name="SaveFailure_TemporaryFileExists" xml:space="preserve">
+    <value>Інша програма саме зберігає архів, або від попереднього збереження залишився файл {0}.</value>
+  </data>
+  <data name="SaveFailure_WrittenFileDiffers" xml:space="preserve">
+    <value>Записаний файл пошкоджено. Оригінал не змінено.</value>
+  </data>
+  <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
+    <value>Архів не вдалося замінити. Новий збережено у файлі {0}.</value>
+  </data>
+  <data name="RestartNeeded" xml:space="preserve">
+    <value>Перезапустіть пристрій, щоб усі зміни почали діяти.</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>код {0}</value>
   </data>

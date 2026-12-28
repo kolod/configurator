@@ -98,6 +98,9 @@ namespace Configurator.Core.Tests.Communication
             Assert.All(Callers(types, typeof(ModbusMaster).GetMethod("Write", All)), c => Assert.Equal(typeof(DeviceSession), c.DeclaringType));
             Assert.All(Callers(types, write), c => Assert.Equal(typeof(ChangeExecutor), c.DeclaringType.DeclaringType ?? c.DeclaringType));
             Assert.NotEmpty(Callers(types, write));
+            var step = typeof(DeviceSession).GetMethod("WriteStep", All);
+            Assert.False(step.IsPublic);
+            Assert.All(Callers(types, step), c => Assert.Equal(typeof(ChangeExecutor), c.DeclaringType.DeclaringType ?? c.DeclaringType));
 
             var takers = types.Where(t => t.IsVisible).SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
                 .Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(Confirmation)));

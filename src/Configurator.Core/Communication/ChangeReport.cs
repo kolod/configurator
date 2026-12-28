@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
+using Configurator.Core.Archives;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
+using Configurator.Core.Problems;
 using Configurator.Core.Values;
 
 namespace Configurator.Core.Communication
@@ -53,7 +56,7 @@ namespace Configurator.Core.Communication
         Finished,
         Cancelled,
 
-        /// <summary>The device stopped answering before the first write.</summary>
+        /// <summary>The device stopped answering a reading.</summary>
         DeviceLost,
         PortError,
 
@@ -73,7 +76,37 @@ namespace Configurator.Core.Communication
         WriteFailed,
 
         /// <summary>The device does not answer any more after a change of a communication setting.</summary>
-        CommunicationChanged
+        CommunicationChanged,
+
+        /// <summary>The present values could not be saved. Nothing was written.</summary>
+        CopyFailed,
+
+        /// <summary>The device was not unlocked. No value was written.</summary>
+        UnlockFailed,
+
+        /// <summary>The values were written, but the step that makes the device keep them failed or has an unknown result.</summary>
+        CommitFailed,
+
+        /// <summary>After all writes some values are not those of the version; see <see cref="ChangeReport.Differences"/>.</summary>
+        DifferencesFound
+    }
+
+    /// <summary>What happened to the unlocking or commit steps of the description.</summary>
+    public enum StepsState
+    {
+        /// <summary>The plan has no such steps.</summary>
+        NotNeeded,
+        NotSent,
+
+        /// <summary>The device accepted all of them.</summary>
+        Done,
+        Refused,
+
+        /// <summary>A step was sent, but not all are known to be accepted.</summary>
+        Unknown,
+
+        /// <summary>Carried out after the ordinary values, but not again after the communication settings.</summary>
+        OnlyBeforeCommunication
     }
 
     /// <summary>What a change of communication settings means for the connection.</summary>
@@ -119,5 +152,31 @@ namespace Configurator.Core.Communication
         public PortFailure PortFailure { get; }
 
         public Reconnection Reconnection { get; }
+
+        public StepsState Unlock { get; internal set; }
+        public StepsState Commit { get; internal set; }
+
+        /// <summary>The answer to the unlocking or commit step that failed, or null.</summary>
+        public ExchangeResult StepAnswer { get; internal set; }
+
+        /// <summary>The archive with the copy of the values from before the restore; null when none was saved.</summary>
+        public ParameterArchive Archive { get; internal set; }
+
+        /// <summary>The number of the version to which one can return; null when no copy was saved.</summary>
+        public int? CopyNumber { get; internal set; }
+
+        /// <summary>Why the copy could not be saved, when its content was the reason.</summary>
+        public IReadOnlyList<Problem> CopyProblems { get; internal set; }
+
+        /// <summary>Why the copy could not be saved, when the file was the reason; otherwise null.</summary>
+        public Exception CopyError { get; internal set; }
+
+        /// <summary>
+        /// What the last reading found: the first value is that of the version, the second that of the device.
+        /// </summary>
+        public IReadOnlyList<VersionDifference> Differences { get; internal set; }
+
+        /// <summary>The description requires a restart of the device after a restore.</summary>
+        public bool IsRestartNeeded { get; internal set; }
     }
 }

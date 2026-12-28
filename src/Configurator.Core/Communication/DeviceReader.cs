@@ -26,22 +26,33 @@ namespace Configurator.Core.Communication
             using (session.Enter())
             {
                 var description = session.Description;
-                var items = description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)).ToList();
+                var items = GetKept(description);
                 var total = items.Union(session.GetIdentificationItems()).Count();
                 var reading = session.StartReading(token, progress, total);
                 // The device may have been exchanged since the session was opened.
                 session.Identify(reading);
                 reading.Read(items);
 
-                var kept = new HashSet<ItemKey>(items.Select(i => i.Key));
                 var result = reading.GetResult();
-                var version = new ValueVersion(description, created, ValueOrigin.Device, program,
-                    result.Values.Where(v => kept.Contains(v.Key)).ToDictionary(v => v.Key, v => v.Value),
-                    result.Unread.Where(u => kept.Contains(u.Key)).ToDictionary(u => u.Key, u => u.Value),
-                    device: session.Identity, connection: session.GetConnection());
+                var version = CreateVersion(session, result, created, ValueOrigin.Device, program);
                 return new ReadOutcome(version, result.End, result.PortFailure,
                     version.Unread.Values.Count(r => r == UnreadReason.Unsupported));
             }
+        }
+
+        /// <summary>The items that belong in a backup.</summary>
+        internal static IReadOnlyList<Item> GetKept(DeviceDescription description) =>
+            description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)).ToList();
+
+        /// <summary>A draft of what was read, without items that do not belong in a backup.</summary>
+        internal static ValueVersion CreateVersion(DeviceSession session, ItemValues read, DateTimeOffset created, ValueOrigin origin,
+            string program)
+        {
+            var kept = new HashSet<ItemKey>(GetKept(session.Description).Select(i => i.Key));
+            return new ValueVersion(session.Description, created, origin, program,
+                read.Values.Where(v => kept.Contains(v.Key)).ToDictionary(v => v.Key, v => v.Value),
+                read.Unread.Where(u => kept.Contains(u.Key)).ToDictionary(u => u.Key, u => u.Value),
+                device: session.Identity, connection: session.GetConnection());
         }
 
         /// <summary>Reads some items of the description, also volatile ones.</summary>

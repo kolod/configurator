@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Tests.Archives;
@@ -25,7 +26,45 @@ namespace Configurator.Core.Tests.Communication
         }
 
         public static ChangeReport Execute(ChangePlan plan, Decisions decisions = null, CancellationToken token = default(CancellationToken)) =>
-            ChangeExecutor.Execute(Confirm(plan, decisions), null, token);
+            ChangeExecutor.Execute(Confirm(plan, decisions), token: token);
+
+        /// <summary>The whole device as a version, as if it had been saved.</summary>
+        public static ValueVersion Backup(DeviceSession session) => DeviceReader.ReadAll(session, ArchiveFixtures.Time, "1.0").Version;
+
+        /// <summary>A version with some values replaced; a null removes the value.</summary>
+        public static ValueVersion With(ValueVersion version, params (string Key, RawValue Value)[] changes)
+        {
+            var values = version.Values.ToDictionary(v => v.Key, v => v.Value);
+            foreach (var (key, value) in changes)
+            {
+                values.Remove(ArchiveFixtures.Key(key));
+                if (value != null)
+                    values.Add(ArchiveFixtures.Key(key), value);
+            }
+
+            return new ValueVersion(DriveFixtures.Drive, version.Created, version.Origin, version.Program, values,
+                version.Unread.Where(u => !values.ContainsKey(u.Key)).ToDictionary(u => u.Key, u => u.Value), device: version.Device);
+        }
+
+        public static ChangePlan PlanRestore(DeviceSession session, ValueVersion version, params string[] include) =>
+            ChangePlanner.PlanRestore(session, version, ArchiveFixtures.Time.AddHours(1), "1.0", include.Select(ArchiveFixtures.Key));
+
+        /// <summary>What the fictional converter asks for.</summary>
+        public static Decisions Decide(bool copyDeclined = false) => new Decisions
+        {
+            IncompleteCopyAccepted = !copyDeclined, CopyDeclined = copyDeclined, Passwords = new[] { RawValue.FromInteger(Password) }
+        };
+
+        public const int Password = 0x5A7E;
+
+        /// <summary>A device that can also be unlocked and told to keep its values.</summary>
+        public static SimulatedDevice CreateLockable()
+        {
+            var device = DriveFixtures.Create();
+            device.Registers[0xF063] = 0;
+            device.Registers[0x2000] = 0;
+            return device;
+        }
 
         /// <summary>The drive with a changed text of its description.</summary>
         public static DeviceDescription Changed(params (string Old, string New)[] replacements)

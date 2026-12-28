@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using Configurator.Core.Archives;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Values;
 
@@ -46,40 +47,122 @@ namespace Configurator.Core.Communication
                 var reading = session.StartReading(token, progress, needed.Union(session.GetIdentificationItems()).Count());
                 session.Identify(reading);
                 reading.Read(needed);
-                return Create(ChangeKind.Change, session, changes, exclusions, reading.GetResult());
+                return Create(session, changes, exclusions, 0, reading.GetResult(), null, null);
             }
         }
 
-        private static ChangePlan Create(ChangeKind kind, DeviceSession session, Dictionary<Item, RawValue> changes,
-            List<Exclusion> exclusions, ItemValues present)
+        /// <summary>
+        /// A plan for returning the device to a version. All present values are read, for the differences and for the
+        /// copy that is saved before the first write.
+        /// </summary>
+        /// <param name="created">The time to save with the copy.</param>
+        /// <param name="program">Version of the program, to save with the copy.</param>
+        /// <param name="include">Dangerous, device-specific and communication items that the user has chosen explicitly.</param>
+        public static ChangePlan PlanRestore(DeviceSession session, ValueVersion version, DateTimeOffset created, string program,
+            IEnumerable<ItemKey> include = null, IProgress<OperationProgress> progress = null, CancellationToken token = default(CancellationToken))
+        {
+            if (session == null)
+                throw new ArgumentNullException(nameof(session));
+            if (version == null)
+                throw new ArgumentNullException(nameof(version));
+            if (program == null)
+                throw new ArgumentNullException(nameof(program));
+
+            var chosen = new HashSet<ItemKey>(include ?? new ItemKey[0]);
+            using (session.Enter())
+            {
+                var description = session.Description;
+                var exclusions = new List<Exclusion>();
+                var changes = new Dictionary<Item, RawValue>();
+                if (version.DescriptionId != description.Device.Id)
+                {
+                    // The same number may mean something else there.
+                    var nothing = new ItemValues(new Dictionary<ItemKey, RawValue>(), new Dictionary<ItemKey, UnreadReason>(), ReadEnd.Finished, null);
+                    return Create(session, changes, exclusions, 0, nothing, version, null);
+                }
+
+                var needed = DeviceReader.GetKept(description).Concat(description.Items.Where(i => version.Find(i.Key) != null)
+                    .SelectMany(i => ItemDependencies.OfValue(description, i).Concat(ItemDependencies.OfCondition(description, i)))).Distinct().ToList();
+                var reading = session.StartReading(token, progress, needed.Union(session.GetIdentificationItems()).Count());
+                session.Identify(reading);
+                reading.Read(needed);
+                var present = reading.GetResult();
+
+                exclusions.AddRange(version.Values.Keys.Where(k => description.Find(k) == null)
+                    .Select(k => new Exclusion(k, null, ExclusionReason.UnknownItem)));
+                var equalCount = 0;
+                foreach (var item in description.Items)
+                {
+                    var value = version.Find(item.Key);
+                    if (value == null && item.Flags.HasFlag(ItemFlags.Volatile))
+                        continue;
+                    var reason = FindReason(session, item, value, chosen);
+                    if (reason == null)
+                        changes.Add(item, value);
+                    else if (value != null && value.Equals(present.Find(item.Key)))
+                        equalCount++;
+                    else
+                        exclusions.Add(new Exclusion(item.Key, item, reason.Value));
+                }
+
+                return Create(session, changes, exclusions, equalCount, present, version,
+                    DeviceReader.CreateVersion(session, present, created, ValueOrigin.BeforeRestore, program));
+            }
+        }
+
+        /// <summary>Why an item is not restored, whatever its present value is; null when it can be.</summary>
+        private static ExclusionReason? FindReason(DeviceSession session, Item item, RawValue value, HashSet<ItemKey> chosen)
+        {
+            if (item.Flags.HasFlag(ItemFlags.Volatile))
+                return ExclusionReason.Volatile;
+            if (item.Access == Access.Read)
+                return ExclusionReason.ReadOnly;
+            if (item.Flags.HasFlag(ItemFlags.Secret))
+                return ExclusionReason.Secret;
+            if (value == null)
+                return ExclusionReason.NoValueInVersion;
+            if (!session.CanWrite(item))
+                return ExclusionReason.NotWritableByFunction06;
+            if (chosen.Contains(item.Key))
+                return null;
+            return item.Flags.HasFlag(ItemFlags.Dangerous) ? ExclusionReason.Dangerous :
+                item.Flags.HasFlag(ItemFlags.Communication) ? ExclusionReason.Communication :
+                item.Flags.HasFlag(ItemFlags.DeviceSpecific) ? ExclusionReason.DeviceSpecific : (ExclusionReason?)null;
+        }
+
+        /// <param name="version">Null for single changes.</param>
+        private static ChangePlan Create(DeviceSession session, Dictionary<Item, RawValue> changes, List<Exclusion> exclusions,
+            int equalCount, ItemValues present, ValueVersion version, ValueVersion copy)
         {
             var description = session.Description;
-            var equalCount = 0;
+            var equal = new List<Item>();
             foreach (var change in changes.ToList())
             {
                 var value = present.Find(change.Key.Key);
                 if (value == null && change.Key.Access != Access.Write)
                     exclusions.Add(new Exclusion(change.Key.Key, change.Key, ExclusionReason.PresentValueUnknown));
                 else if (change.Value.Equals(value))
-                    equalCount++;
+                    equal.Add(change.Key);
                 else
                     continue;
                 changes.Remove(change.Key);
             }
 
             var order = description.Items.Select((item, index) => (item, index)).ToDictionary(p => p.item, p => p.index);
-            var writes = Check(description, changes, exclusions, present)
-                .OrderBy(w => w.Item.Flags.HasFlag(ItemFlags.Communication)) // they may end the connection
-                .ThenBy(w => w.Item.Order).ThenBy(w => order[w.Item]).ToList();
-            return new ChangePlan(kind, session, session.Compare(null), writes,
-                exclusions.OrderBy(e => e.Item == null ? -1 : order[e.Item]).ToList(), equalCount, present);
+            var sorted = changes.Keys.OrderBy(i => i.Flags.HasFlag(ItemFlags.Communication)) // they may end the connection
+                .ThenBy(i => i.Order).ThenBy(i => order[i]).ToList();
+            var writes = Check(description, sorted, changes, exclusions, present);
+            return new ChangePlan(version == null ? ChangeKind.Change : ChangeKind.Restore, session, session.Compare(version?.Device), writes,
+                exclusions.OrderBy(e => e.Item == null ? -1 : order[e.Item]).ToList(), equal, equalCount + equal.Count, present, version, copy);
         }
 
         /// <summary>
-        /// The changes whose values are valid and whose conditions can be met. An excluded value is not going to be the
-        /// limit or the condition of another one, so the rest is checked again after every exclusion.
+        /// The changes whose values are valid together, and whose conditions are not false when it is their turn. An
+        /// excluded value is not going to be the limit or the condition of another one, so the rest is checked again
+        /// after every exclusion.
         /// </summary>
-        private static IReadOnlyList<PlannedWrite> Check(DeviceDescription description, Dictionary<Item, RawValue> changes,
+        /// <param name="sorted">The items of the changes in the order of writing.</param>
+        private static IReadOnlyList<PlannedWrite> Check(DeviceDescription description, IReadOnlyList<Item> sorted, Dictionary<Item, RawValue> changes,
             List<Exclusion> exclusions, IValueLookup present)
         {
             var converter = new ValueConverter(description);
@@ -88,18 +171,20 @@ namespace Configurator.Core.Communication
             {
                 var planned = new OverlaidValues(present, changes.ToDictionary(c => c.Key.Key, c => c.Value));
                 var writes = new List<PlannedWrite>();
-                foreach (var change in changes.ToList())
+                var written = new Dictionary<ItemKey, RawValue>();
+                var valuesThen = new OverlaidValues(present, written);
+                foreach (var item in sorted.Where(changes.ContainsKey))
                 {
-                    var item = change.Key;
-                    var input = converter.Check(item, change.Value, planned);
-                    var condition = evaluator.Evaluate(item.WriteIf, present, item);
-                    var isMetLater = condition.State == ConditionState.False &&
-                                     evaluator.Evaluate(item.WriteIf, planned, item).State == ConditionState.True;
-                    if (input.Status == InputStatus.Valid && (condition.State != ConditionState.False || isMetLater))
+                    var value = changes[item];
+                    var input = converter.Check(item, value, planned);
+                    var condition = evaluator.Evaluate(item.WriteIf, valuesThen, item);
+                    if (input.Status == InputStatus.Valid && condition.State != ConditionState.False)
                     {
-                        writes.Add(new PlannedWrite(item, present.Find(item.Key), change.Value,
-                            item.WriteIf == null ? PlannedCondition.None : isMetLater ? PlannedCondition.FalseUntilWritten :
-                            condition.State == ConditionState.True ? PlannedCondition.True : PlannedCondition.Unknown, condition.Explanation));
+                        var isFalseNow = evaluator.Evaluate(item.WriteIf, present, item).State == ConditionState.False;
+                        writes.Add(new PlannedWrite(item, present.Find(item.Key), value,
+                            item.WriteIf == null ? PlannedCondition.None : condition.State == ConditionState.Unknown ? PlannedCondition.Unknown :
+                            isFalseNow ? PlannedCondition.FalseUntilWritten : PlannedCondition.True, condition.Explanation));
+                        written.Add(item.Key, value);
                         continue;
                     }
 
