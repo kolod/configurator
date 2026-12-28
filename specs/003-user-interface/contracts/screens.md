@@ -55,7 +55,7 @@ A command that is not available is disabled, and its tooltip names the missing s
 |--------|---------|-------|
 | Problems of a file | position, message; "Copy" | the file open before stays |
 | Choose a description | name, manufacturer, revision, verified or not, place; "Other file…" | only without an open file |
-| Connection | saved connection / entered settings / search | the saved one is preselected if its adapter is recognised; otherwise its settings are filled in for entry by hand. Entered settings include timeout and repetitions. The list of ports follows adapters that are plugged in and out. The attempt of a search and "Cancel" are in the status line of the main window; after a failure the dialog comes again |
+| Connection | devices found; protocol and its settings; "Scan", "Connect", "Close" | see [Connecting](#connecting) |
 | Device found | what was compared with the description and the file, with results | shown if something differs or is unknown; otherwise the status line suffices |
 | Save | new version / update the last / new file; comment; "save secret values" if there are any | new version preselected; secrets not ticked, with a warning when updating would lose them |
 | Update the last version | what is lost | "Cancel" preselected |
@@ -71,6 +71,42 @@ A command that is not available is disabled, and its tooltip names the missing s
 | About | version, author, licence, third-party notices | |
 
 Language: menu View, each language by its own name; applied at once.
+
+## Connecting
+
+```text
+┌ Connect to the device ───────────────────────────────────────────┐
+│ Example Drive X200                                               │
+│ ┌ Previous session ───────────────┐  Protocol  [Modbus RTU    ▾] │
+│ │  [▣♥]                           │ ┌ Modbus settings ─────────┐ │
+│ │ COM5 · 3                        │ │ Port     [Any          ▾]│ │
+│ │ Not identified ──────────────── │ │ Speed    [Any          ▾]│ │
+│ │  [▣?]     [▣?]                  │ │ Frame    [Any          ▾]│ │
+│ │ COM5 · 7  COM5 · 9              │ │ Address  [Any          ▾]│ │
+│ └─────────────────────────────────┘ │ Timeout  [500] ms        │ │
+│ model, serial number, speed, frame; │ Repetitions [2]          │ │
+│ warning of the chosen device        └──────────────────────────┘ │
+│ COM5, 38400 8N1, address 12 – at most 18 min left   [▓▓▓░░░░░░]  │
+│ [Scan]                                      [Connect]  [Close]   │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+- Opening sends nothing. "Any" is preselected in the four lists; speed and address also take a typed number. Speeds and frames
+  of the description are listed. The saved settings are named in the line below, and that they and the factory settings are tried first.
+- Several Modbus interfaces of a description are entries of their own in "Protocol". Without any, a message comes instead of the
+  dialog.
+- "Scan" empties the list, starts and becomes "Stop"; the settings are disabled meanwhile. A device appears at once, and the
+  first one is not chosen by the program. The end is told: how many devices, which ports could not be used and why.
+- While searching on lines with other devices these get the read requests too; a text says so before the search.
+- "Connect" needs a chosen device; a double click does the same. It is allowed while searching and stops the search first.
+- Groups: previous session, found, not identified, other type. The text of "not identified" warns that the device may be of
+  another type and its values may be shown wrongly; it is below the list as soon as such a device is chosen.
+- Enter means "Connect" if a device is chosen, otherwise "Scan". Esc stops a running search, and otherwise closes.
+- The list of ports follows adapters that are plugged in and out; a port that disappears becomes "Any" only when no search is
+  running.
+- After a failed connection the dialog comes again with the same list and settings. After a lost one "Connect" uses the former
+  device without the dialog, as before.
+- In the main window the source line shows "not identified" while such a device is connected.
 
 ## Entering a value
 

@@ -14,7 +14,10 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | Row | kind (Group, Parameter, Subparameter, Unknown), key, level, isOpen, hasChildren | a parameter with subparameters has no value |
 | RowValue | text, state, marks (edited, dangerous, read-only, invalid, written, not written), outcome of the last single change, second value, result | see below |
 | Operation | kind, progress, cancellation, report | one at a time |
-| ProgramSettings | language, window, columns, folder, connection | every field optional |
+| ProgramSettings | language, window, columns, folder, connection, last device (identifier of the description, model, serial number) | every field optional; the last device is used only with the same description |
+| SearchRequest | description, interface, adapters, given speed, frame, address (each may be open), saved connection and identity, timeout, repetitions | adapters: one if the port is given, otherwise all present; a given value may be outside the description, within the limits of Modbus |
+| FoundDevice | attempt, identity, kind (Previous, Identified, NotIdentified, OtherType), checks | once for each port and address; at most one is Previous if it has a serial number |
+| SearchResult | end (Finished, Cancelled, NoPort, NotSearchable), number of devices and attempts, unusable ports | no session; the port is released |
 
 ## State of a value
 
@@ -82,6 +85,24 @@ Signs are characters or pictures with a tooltip; colour is only an addition (FR-
 | LoadedValues | loaded from the device, but not saved | the same, and loading again |
 | ChangedInDevice | single values changed and not loaded since | closing, other file, going offline |
 
+## Search
+
+```text
+first round:   saved settings on every port ── none saved: left out
+second round:  factory settings on every port that has not answered ── the same as the saved ones: left out
+third round:   for each port, those that answered first
+                 answered  ──> remaining addresses, same speed and frame ──> next port
+                 silent    ──> speeds from the highest × frames × addresses ──first answer──> as "answered"
+end:           last attempt (Finished) | stopped (Cancelled) | no port usable (NoPort) | nothing to read (NotSearchable)
+```
+
+- Allowed when connecting is allowed; an operation like the others. The state of the connection stays Offline or Lost, and the
+  values shown do not change.
+- A device found stays in the list after every end. Another search or another description empties it.
+- A port that fails is left out and named with its reason; the devices already found on it stay.
+- A device that is NotIdentified keeps this sign in the main window while it is connected.
+- The kinds and the rule for Previous are in [research.md](research.md) R-18 and R-19.
+
 ## States of the connection
 
 ```text
@@ -132,12 +153,15 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 | FR-003, FR-004 | saving interrupted at every step; last version replaced; changed meanwhile by another program |
 | FR-006, FR-038, FR-039 | every way of leaving a state with unsaved or online changes asks |
 | FR-021 | other file while online: same bytes, other revision, other device |
+| FR-015a | order of attempts as a list; every device of a line with several is found; what is given is the only value tried; stopping after each attempt keeps the devices |
+| FR-015b | no request before "Scan"; same model at another address, other serial number, unreadable identity: no mark |
+| FR-015c | description without identification: only the chosen item is read; never a secret one; a write still needs the confirmation of the model |
 | FR-016, FR-017 | order of requests of the simulated device after scrolling |
 | FR-018 | no write request in any test without a confirmation |
 | FR-027, FR-029 | all three kinds of comparison; agreement with `VersionComparer` |
 | FR-031, FR-032, FR-037 | availability of commands; every needed decision left out once |
 | FR-041 | in `Configurator.App.Tests`: the window reacts while the device does not answer, and while a large file is opened |
 
-Confirmed on 2026-12-28 by breaking the rules in a temporary copy: 55 violations, at least one for each requirement of the table; each of
+Confirmed on 2026-12-28, before FR-015a to FR-015c were added, by breaking the rules in a temporary copy: 55 violations, at least one for each requirement of the table; each of
 them makes a test fail. Some rules of the window (questions before leaving, decisions in the dialogs, disabled commands) are tested in
 `Configurator.App.Tests`.

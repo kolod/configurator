@@ -10,6 +10,11 @@ commands, unsaved values) is a new part of the core library, `Workspaces`, witho
 tested with the simulated device of feature 002. The window only shows this state and passes on commands. The library
 of features 001 and 002 gets small additions; its rules for writing stay as they are.
 
+**Second part (2026-12-28)**: everything above is implemented (T001 to T065). After the clarification of the connection
+dialog, the search and this dialog are built again: the search lists every device found instead of stopping at the first
+one, and the user connects to a device of this list (FR-014, FR-015a to FR-015c; research R-17 to R-21). Nothing in the way
+to a write changes.
+
 ## Technical Context
 
 **Language/Version**: C# 7.3, .NET Framework 4.8 (`net48`)
@@ -31,7 +36,7 @@ device within 1 s, a screen of 30 rows within 5 s; reaction of the window within
 **Constraints**: one file under 5 MB without installation, administrator rights, registry or network; no write without
 a confirmation; six languages without cut texts at 100% and 200%
 
-**Scale/Scope**: 45 functional requirements; one main window and about fifteen dialogs; up to 20,000 items; one file, one
+**Scale/Scope**: 48 functional requirements; one main window and about fifteen dialogs; up to 20,000 items; one file, one
 second file for comparison and one device at a time
 
 ## Constitution Check
@@ -40,14 +45,14 @@ second file for comparison and one device at a time
 
 | Principle | Before | After design |
 |-----------|--------|--------------|
-| I. Equipment Safety First | Pass: every entry in the device keeps its confirmation (FR-037) | Pass: the executable has no access to internal members of the library, so the only way to a write is `ChangePlan.Confirm` and `ChangeExecutor`; the visible rows are read through a class that cannot write |
+| I. Equipment Safety First | Pass: every entry in the device keeps its confirmation (FR-037). The search only reads; opening the dialog sends nothing (FR-015b) | Pass: a device that is "not identified" is `Unknown` for the planner as before, so the user has to confirm the model before a write; the executable has no access to internal members of the library, so the only way to a write is `ChangePlan.Confirm` and `ChangeExecutor`; the visible rows are read through a class that cannot write |
 | II. Faithful, Versioned Archives | Pass: "update the last version" is a confirmed deletion together with a new version (FR-003, FR-004) | Pass: one atomic save; the new version gets the next number, so a number never means two contents ([workspace-api.md](contracts/workspace-api.md)) |
 | III. Universal by Description | Pass | Pass: rows, editors and checks come from the description; no device is named in code |
 | IV. Portable & Compact | Pass | Pass: libraries embedded in the executable, 0.66 MB in a trial (R-3); only an optional settings file is written |
 | V. Windows 7 – 11 | Pass | Pass: only .NET Framework 4.8 controls; the trial ran on Windows 11 only, the others belong to the release checklist |
 | VI. English-First, Localized UI | Pass | Pass: new text family `App` in six languages; tests for missing keys and cut texts (R-9) |
 | VII. Test-Verified | Pass | Pass: logic without a window; the hardware checklist is part of [quickstart.md](quickstart.md) and is due before the first release |
-| VIII. Simplicity | Pass: no continuous reading, no export, no editor for descriptions | Pass: no UI framework, no grid package, no command or plugin system |
+| VIII. Simplicity | Pass: no continuous reading, no export, no editor for descriptions | Pass: the new search replaces the old one instead of standing beside it; no UI framework, no grid package, no command or plugin system |
 
 ## Project Structure
 
@@ -60,7 +65,7 @@ specs/003-user-interface/
 ├── research.md
 ├── data-model.md
 ├── quickstart.md
-├── checklists/requirements.md
+├── checklists/                # requirements.md, safety.md
 ├── contracts/
 │   ├── screens.md             # windows, commands, when they are available, questions
 │   └── workspace-api.md       # library surface for the window, additions to features 001 and 002
@@ -96,9 +101,48 @@ tests/Configurator.Core.Tests/Workspaces/    # logic with SimulatedDevice
 tests/Configurator.App.Tests/                # new: windows, languages, the single file
 ```
 
+Changed by the second part:
+
+```text
+src/Configurator.Core/
+├── Interfaces/
+│   ├── SearchPlan.cs          # rewritten: which settings are tried next, depending on the answers
+│   ├── ConnectionPlanner.cs   # only finds the adapter of the saved connection
+│   └── InterfaceModel.cs, ModbusRtuInterface.cs, ModbusTcpInterface.cs   # without GetSearchAttempts
+├── Descriptions/Rules.cs      # without IsSearchable
+├── Communication/DeviceFinder.cs          # reports every device, keeps the port, gives no session
+├── Communication/DeviceSession.cs         # identifies a device on a port that stays open
+└── Workspaces/
+    ├── SearchRequest.cs       # new: what is given and what is open; FoundDevice, SearchResult
+    ├── ConnectionRequest.cs   # only Direct; ConnectionProposal with the previous session
+    ├── Workspace.cs, DeviceWorker.cs      # + Search
+    └── ProgramSettings.cs     # + identity of the last device
+src/Configurator.App/
+├── Forms/ConnectionDialog.cs  # rewritten
+├── Forms/IDialogs.cs, MainForm.cs         # the dialog gets the workspace; the sign "not identified"
+├── Controls/DeviceList.cs     # new: list with pictures and groups
+└── Resources/App*.resx
+```
+
 **Structure Decision**: two source projects. The logic goes into the existing library and not into a third one: it
 needs the internal reading classes and the simulated device, and a separate assembly would only be one more file to
 embed. A second test project keeps Windows Forms out of the tests of the library.
+
+## Consequences for Features 001 and 002
+
+These documents describe the program as it is and are changed together with the code:
+
+| Document | Change |
+|----------|--------|
+| 001 `spec.md` FR-006, 002 `spec.md` FR-035 and story 4 | a note that FR-015a and FR-015c of this feature replace the order, the end at the first device and the prohibition. SC-007 itself stays |
+| 001 `contracts/device-description.md` | search order; `identification: none` no longer forbids a search. An author who knows a harmless item should name it as `probe` |
+| 001 `contracts/values-json.md` (Selection), `contracts/core-api.md` | an adapter that is not recognised no longer means that the saved settings are ignored; `ConnectionPlanner`, `IInterfaceType` |
+| 002 `contracts/device-api.md`, `data-model.md`, `quickstart.md` | `DeviceFinder`, `FindResult`, order of attempts |
+
+**SC-007 of feature 002** (a device with factory settings is found in under 5 seconds) is kept by one attempt with these
+settings on each port before the long search, as the user decided on 2026-12-28. Without it the order from the highest speed
+would need 16.5 minutes to reach 9600 with speeds up to 38400, four frames, 247 addresses and 0.5 s for each attempt. With
+many ports the attempts before it can take longer than 5 seconds; the goal is meant for one port.
 
 ## Complexity Tracking
 

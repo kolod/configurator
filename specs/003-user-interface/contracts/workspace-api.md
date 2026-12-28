@@ -25,9 +25,13 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.OpenOther(path)` → `OtherFile` | reads the second file outside the thread of the window, changes nothing that is shown, and refuses another device type |
 | `Workspace.Compare(first, second)` | shows two `ComparisonSource`; with the device everything that belongs in a backup is read, visible rows first |
 | `Workspace.ComparisonProgress` | how much of the device has been read for it, or null |
-| `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: settings of the last attempt, of the file, of the program or of the factory |
-| `Workspace.Connect(request)`, `Cancel()`, `Disconnect(discard)` | the request is one attempt or a search, with timeout and repetitions; after a failure or cancellation the state is the one before. `Disconnect` refuses without `discard` while only the device has some changed values |
-| `ConnectionRequest.Direct(description, attempt, options)`, `Search(description, saved, adapters, options)` | one attempt, or the saved connection and then a search |
+| `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: the usable interfaces, the previous session (last attempt, file or program) with its identity, timeout and repetitions |
+| `Workspace.Search(request)` → `SearchResult` | looks for devices and only reads; allowed when `Connect` is. `Cancel()` stops it after the present request |
+| `Workspace.FoundDevices` | what the last search has found so far; `Changed` tells about each new device. Empty after another description was chosen |
+| `SearchRequest(proposal, interface, adapters, baudRate, frame, address, options)` | null means open; refuses values that Modbus does not allow |
+| `Workspace.IsIdentified` | false while a device of the kind `NotIdentified` is connected |
+| `Workspace.Connect(request)`, `Cancel()`, `Disconnect(discard)` | the request is one attempt, with timeout and repetitions; after a failure or cancellation the state is the one before. `Disconnect` refuses without `discard` while only the device has some changed values |
+| `ConnectionRequest.Direct(description, attempt, options)` | one attempt; for a device found that of `FoundDevice.Attempt` |
 | `Workspace.LostRequest` | the request to connect again after a loss; null when new communication settings were written, because the former ones are useless then |
 | `Workspace.SetVisible(rows)`, `ReadAgain()` | replaces the list of rows to read; reads the visible ones once more |
 | `Workspace.CompareDevice()` | the device compared with the description and the chosen version |
@@ -67,11 +71,16 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `ParameterArchive.ReplaceLast(expected, version, includeSecrets)` | adds the version with the next number and leaves out the last one, in one save; refused if the last version in the file is not the expected one. New `SaveFailure` with texts in six languages |
 | `ParameterArchive.DescriptionBytes` | the description as stored, for "Save as" and for creating a file |
 | `ChangePlanner.WithIncluded(plan, include)` | a new restore plan from the present values of an existing one, without reading; nothing else differs from `PlanRestore`. The executor checks identity and the planned items again before the first write, as always |
+| `DeviceFinder.Find(request, found, progress, token)` | reports every device to `found` and returns `SearchResult`; no session. Replaces the search that stopped at the first answer |
+| `SearchPlan` | internal; the next attempt, depending on the answers, and the largest number of attempts left ([research.md](../research.md) R-17) |
+| `ConnectionPlanner.FindSaved(description, saved, adapters)` | replaces `GetCandidates`: the saved connection on its recognised adapter, or null |
+| `IInterfaceType.GetSearchAttempts`, `Identification.IsSearchable` | removed |
 | `ItemDependencies` | also the items of a visibility condition; stays internal |
 | `DeviceText` | also the reasons why a value was not read (`UnreadReason`); a limit that a secret parameter holds is masked |
 | `ValueReason.MalformedNumber` | new: the entry is not a number; only from `ValueInput`, with texts in six languages |
 | `TextTables` | can read tables of another assembly; public |
 
+The documents of features 001 and 002 that the search changes are listed in [plan.md](../plan.md).
 The contracts [archive.md](../../001-device-file-format/contracts/archive.md) (section Saving) and
 [core-api.md](../../001-device-file-format/contracts/core-api.md) are updated together with the code. The archive format
 does not change: a file after `ReplaceLast` is an ordinary archive with a gap in its numbers.

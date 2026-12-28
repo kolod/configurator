@@ -47,6 +47,8 @@ subparameter in the table.
 - Q: How is a device found whose description does not say what to read during a search? → A: By the usual full search,
   which reads the first readable parameter of the description. Every device that answers is listed, with a warning that
   it may have been identified wrongly.
+- Q: Are the factory settings of the description tried before the long search, although it begins with the highest speed?
+  → A: Yes, once on each port, after the saved settings.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -304,8 +306,8 @@ device and check its registers, the file before and after going offline, and the
   the program, or a description file. This is done before the connection dialog; the search looks only for devices of
   this description, or of that of the open file.
 - **FR-015a**: The search MUST list every device it finds, as soon as it answers, and MUST NOT end with the first one.
-  The saved settings of the previous session are tried first, if there are any; an answer counts as the first one on
-  that port. Otherwise, on each port the speeds of the description are tried from the highest to the lowest. After the
+  The saved settings of the previous session are tried first, if there are any, then once on each port the factory
+  settings of the description; an answer counts as the first one on that port. Otherwise, on each port the speeds of the description are tried from the highest to the lowest. After the
   first answer on a port, only the remaining addresses are tried there, with the speed and frame of that answer; then
   the next port follows. The user MUST be able to stop the search at any time; the devices found so far stay in the
   list. This replaces the search order and the end at the first device of features 001 and 002.

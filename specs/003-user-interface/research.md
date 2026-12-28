@@ -144,3 +144,78 @@ the repository. Windows Forms documentation was read through Context7.
 - **Rationale**: the session converts and writes by its own description. With another revision the same number may
   have another address or scale, and a plan would show something else than it writes. Comparing bytes needs no rules
   about which differences are harmless.
+
+## R-17 Order of the search
+
+- **Decision**: `SearchPlan` gives the next attempt and is told whether the last one was answered. First round: the saved
+  settings once on every port, the recognised adapter first, then the port with the last known name, then the others.
+  Second round: the factory settings once on every port that has not answered, unless they are the saved ones.
+  Third round, port by port, those that answered first: if the port has answered, only the remaining addresses with
+  that speed and frame; otherwise the speeds from the highest, for each the frames in the order of the description, for
+  each the addresses upwards. The first answer drops everything else on that port.
+- **Decision**: a value given in the dialog replaces that of the saved settings and of the description. Without a saved
+  connection the first round is left out.
+- **Rationale**: the first two rounds cost one timeout each for a port. The second one was added by the user, because a new
+  device usually has the factory settings and would otherwise be reached only after many minutes. The first is made on all ports, because the adapter of the
+  user's converter has no serial number and is never recognised with certainty; the identity decides about the mark, not
+  the adapter. The plan has no port and no clock, so its order is tested as a list.
+- **Duration**: an attempt without an answer lasts the timeout. Eight speeds, four frames and 247 addresses at 0.5 s are
+  66 minutes for each port. So the dialog shows the longest remaining time, updated with every answer, and values that
+  are known shorten it: with speed and frame given it is 2 minutes.
+- **Alternatives**: a shorter timeout for the search (slow devices would be missed; the user can set it); searching ports
+  in parallel (several threads for a rare case).
+
+## R-18 What counts as found
+
+- **Decision**: a valid answer or a refusal means a device, as before. It is asked for its identity at once on the same open
+  port, and then belongs to one of these kinds:
+
+  | Kind | When |
+  |------|------|
+  | Previous | not another type, and it is the device of the previous session (R-19) |
+  | Identified | every rule of `match` is fulfilled |
+  | NotIdentified | there are no `match` rules, or one could not be read |
+  | OtherType | a rule of `match` or the firmware range is not fulfilled |
+
+  OtherType is listed too: it proves the settings of the line, and connecting to it only reads; loading into it is blocked.
+- **Decision**: the item to read is the `probe`, then the first one of `match`, then the first readable parameter that function
+  03 can read and that is not secret. If there is none, the search ends with `NotSearchable` and the dialog says so.
+- **Decision**: an attempt of the full search is asked once. The number of repetitions applies to the saved and the factory settings, to
+  reading the identity and to connecting.
+- **Rationale**: repetitions would multiply an hour; a device that answers at all is found again by a second search.
+- **Alternative**: keeping the session of each device open: impossible, since devices on one line share the port. The port is
+  released when the search ends, and "Connect" opens it again.
+
+## R-19 The previous session
+
+- **Decision**: it is the last attempt since the program was started, otherwise the connection of the file, otherwise the one
+  in `Configurator.ini`, if it was made with the same description. The settings file also remembers the identifier of the
+  description, the model and the serial number.
+- **Decision**: a device is the previous one if its serial number is the saved one. If neither side has a serial number, the
+  model must be the same **and** speed, frame and address too. A known difference of the model or the serial number excludes
+  it; the firmware does not count, because it can be updated. If only one side has a serial number, or neither a model nor a
+  serial number is known, there is no mark.
+- **Rationale**: many devices have no serial number, and several of one model stand on one line. Without the second
+  condition all of them would be marked.
+
+## R-20 The dialog runs the search
+
+- **Decision**: the dialog is given the `Workspace` and shows `Workspace.FoundDevices`. The search is an operation of its own
+  (`Searching`) and leaves the state of the connection as it is: Offline or Lost. The dialog still returns a
+  `ConnectionRequest`, and the main window connects. The list stays until the next search or another description, so it is
+  there again if connecting fails.
+- **Decision**: "Scan" becomes "Stop" while searching. "Connect", "Close" and Esc stop the search first and wait until the
+  port is released, at most for one request.
+- **Rationale**: `DeviceWorker` already hands results to the thread of the window, so a search behaves in tests like every
+  other operation, and only one thing uses a port at a time.
+
+## R-21 List with pictures
+
+- **Decision**: the standard `ListView` with large icons and groups. A label has only port and address, e.g. "COM5 · 3"; the
+  kinds of R-18 are the headings of the groups. A picture drawn in code shows a device, with a red heart for the previous
+  session, a question mark if not identified and a crossed circle for another type. Everything else about the chosen
+  device (model, serial number, speed, frame, warning) stands below the list in a wrapping label.
+- **Rationale**: tried out on Windows 11: a label is cut after two lines, already with "COM5, Adresse 1" and a name at double
+  size, while a heading has the whole width. The heading makes the mark a text and not only a sign, and screen readers know
+  the control. Headings keep the font of the system, whatever font the window has.
+- **Alternatives**: owner-drawn list (accessibility and keyboard to be written again); a table (not what the user has drawn).
