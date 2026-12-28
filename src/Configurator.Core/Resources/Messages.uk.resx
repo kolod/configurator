@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="syntax" xml:space="preserve">
+    <value>Файл неможливо прочитати: {0}.</value>
+  </data>
+  <data name="forbidden-yaml" xml:space="preserve">
+    <value>У цьому файлі не дозволено: {0}.</value>
+  </data>
+  <data name="limit-exceeded" xml:space="preserve">
+    <value>Перевищено обмеження: {0}, не більше {1}.</value>
+  </data>
+  <data name="format-too-new" xml:space="preserve">
+    <value>Файл має версію формату {0}, а програма підтримує версії до {1}. Скористайтеся новішою програмою.</value>
+  </data>
+  <data name="missing-field" xml:space="preserve">
+    <value>Обов'язкове поле «{0}» відсутнє або порожнє.</value>
+  </data>
+  <data name="unknown-field" xml:space="preserve">
+    <value>Невідоме поле «{0}». Перевірте написання.</value>
+  </data>
+  <data name="wrong-type" xml:space="preserve">
+    <value>«{0}» має неправильний тип; очікується: {1}.</value>
+  </data>
+  <data name="out-of-range" xml:space="preserve">
+    <value>«{0}» має недозволене значення {1}. Дозволено: {2}.</value>
+  </data>
+  <data name="duplicate" xml:space="preserve">
+    <value>«{0}» використано більше одного разу.</value>
+  </data>
+  <data name="field-conflict" xml:space="preserve">
+    <value>«{0}» не можна використовувати разом із «{1}».</value>
+  </data>
+  <data name="unknown-reference" xml:space="preserve">
+    <value>«{0}» не існує ({1}).</value>
+  </data>
+  <data name="reference-cycle" xml:space="preserve">
+    <value>Визначення посилається саме на себе: {0}.</value>
+  </data>
+  <data name="invalid-limits" xml:space="preserve">
+    <value>Мінімум {0} більший за максимум {1}.</value>
+  </data>
+  <data name="invalid-default" xml:space="preserve">
+    <value>Типове значення {0} не є допустимим для цього параметра.</value>
+  </data>
+  <data name="lossy-display" xml:space="preserve">
+    <value>Кількість десяткових знаків ({0}) замала: різні значення пристрою виглядали б однаково.</value>
+  </data>
+  <data name="no-usable-interface" xml:space="preserve">
+    <value>Немає адреси або інтерфейсу, який підтримує програма.</value>
+  </data>
+  <data name="same-address" xml:space="preserve">
+    <value>Таку саму адресу використовує {0}.</value>
+  </data>
+  <data name="unknown-interface" xml:space="preserve">
+    <value>Тип інтерфейсу «{0}» не підтримується і пропускається.</value>
+  </data>
+  <data name="missing-english" xml:space="preserve">
+    <value>«{0}» не має англійського тексту.</value>
+  </data>
+  <data name="unknown-item" xml:space="preserve">
+    <value>В описі пристрою немає параметра {0}.</value>
+  </data>
+  <data name="value-mismatch" xml:space="preserve">
+    <value>Збережене значення {0} не відповідає типу даних параметра.</value>
+  </data>
+  <data name="completeness-mismatch" xml:space="preserve">
+    <value>Версію позначено повною, але бракує значень. Вона вважається неповною.</value>
+  </data>
+  <data name="no-versions" xml:space="preserve">
+    <value>В архіві немає збережених значень.</value>
+  </data>
+  <data name="not-an-archive" xml:space="preserve">
+    <value>Файл не є підтримуваним архівом.</value>
+  </data>
+  <data name="damaged-entry" xml:space="preserve">
+    <value>«{0}» в архіві пошкоджено.</value>
+  </data>
+  <data name="unexpected-entry" xml:space="preserve">
+    <value>Архів містить зайвий файл «{0}».</value>
+  </data>
+  <data name="missing-entry" xml:space="preserve">
+    <value>В архіві немає «{0}».</value>
+  </data>
+  <data name="foreign-version" xml:space="preserve">
+    <value>Значення належать типу пристрою {0}, а архів описує {1}.</value>
+  </data>
+  <data name="Term_Anchor" xml:space="preserve">
+    <value>якір (&amp;)</value>
+  </data>
+  <data name="Term_Alias" xml:space="preserve">
+    <value>псевдонім (*)</value>
+  </data>
+  <data name="Term_Tag" xml:space="preserve">
+    <value>тег (!)</value>
+  </data>
+  <data name="Term_Number" xml:space="preserve">
+    <value>число</value>
+  </data>
+  <data name="Term_Integer" xml:space="preserve">
+    <value>ціле число</value>
+  </data>
+  <data name="Term_Text" xml:space="preserve">
+    <value>текст</value>
+  </data>
+  <data name="Term_Boolean" xml:space="preserve">
+    <value>true або false</value>
+  </data>
+  <data name="Term_List" xml:space="preserve">
+    <value>список</value>
+  </data>
+  <data name="Term_Mapping" xml:space="preserve">
+    <value>набір полів</value>
+  </data>
+  <data name="Term_Name" xml:space="preserve">
+    <value>назва поля</value>
+  </data>
+  <data name="Term_Reference" xml:space="preserve">
+    <value>номер параметра</value>
+  </data>
+  <data name="Term_Condition" xml:space="preserve">
+    <value>умова</value>
+  </data>
+  <data name="Term_FileSize" xml:space="preserve">
+    <value>розмір файлу в байтах</value>
+  </data>
+  <data name="Term_Nesting" xml:space="preserve">
+    <value>глибина вкладення</value>
+  </data>
+  <data name="Term_ItemCount" xml:space="preserve">
+    <value>кількість параметрів</value>
+  </data>
+  <data name="Term_ReferenceChain" xml:space="preserve">
+    <value>довжина ланцюжка посилань</value>
+  </data>
+  <data name="Term_SeveralDocuments" xml:space="preserve">
+    <value>він містить кілька документів</value>
+  </data>
+  <data name="Term_EmptyFile" xml:space="preserve">
+    <value>він порожній</value>
+  </data>
+  <data name="Term_InvalidUtf8" xml:space="preserve">
+    <value>це не текст у кодуванні UTF-8</value>
+  </data>
+  <data name="Term_InvalidSyntax" xml:space="preserve">
+    <value>неправильний синтаксис; перевірте дужки, лапки та відступи біля цього місця</value>
+  </data>
+  <data name="Term_Parameter" xml:space="preserve">
+    <value>параметр</value>
+  </data>
+  <data name="Term_Group" xml:space="preserve">
+    <value>група</value>
+  </data>
+  <data name="Term_OptionList" xml:space="preserve">
+    <value>перелік варіантів</value>
+  </data>
+  <data name="Term_Interface" xml:space="preserve">
+    <value>інтерфейс</value>
+  </data>
+  <data name="Term_TabIndentation" xml:space="preserve">
+    <value>відступ рядка зроблено табуляцією; використовуйте пробіли</value>
+  </data>
+</root>

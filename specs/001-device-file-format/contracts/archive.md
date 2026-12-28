@@ -27,6 +27,8 @@ values/0002.json
 | all entries unpacked | 256 MB |
 | nesting in YAML and JSON | 32 |
 | items per description | 20,000 |
+| interfaces per description | 32 |
+| chain of references (conditions, scale, visibility) | 32 |
 
 Sizes are counted while unpacking; the sizes stated in the ZIP header are not trusted.
 

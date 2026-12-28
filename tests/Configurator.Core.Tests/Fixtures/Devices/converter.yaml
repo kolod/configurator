@@ -1,0 +1,181 @@
+# Fictional device, registers and values.
+format: 1
+
+device:
+  id: example.vfd100-1k5
+  revision: 3
+  name: { en: "Example VFD-100, 1.5 kW", uk: "Приклад VFD-100, 1,5 кВт" }
+  manufacturer: Example Drives
+  category: frequency-converter
+  firmware: { min: "1.10", max: "2.99" }
+  author: J. Smith
+  license: CC0-1.0
+  source: "VFD-100 User Manual, rev. C"
+  verified: false
+  changes:
+    - { revision: 3, text: Corrected limits }
+
+encoding: { byteOrder: big, wordOrder: big }
+
+interfaces:
+  - id: rs485
+    name: { en: Terminal A/B, uk: Клеми A/B }
+    type: modbus-rtu
+    baudRates: [4800, 9600, 19200, 38400]
+    frames: [8N1, 8E1, 8O1, 8N2]
+    addresses: { min: 1, max: 247 }
+    factory: { baudRate: 9600, frame: 8N1, address: 1 }
+    timeoutMs: 300
+    pauseMs: 5
+    maxRegisters: 16
+  - id: lan
+    type: modbus-tcp
+    port: 502
+    unitId: 1
+
+identification:
+  match:
+    - { parameter: "d00.00", equals: 100 }
+    - { parameter: "d00.03", equals: 15 }
+  model: "d00.00"
+  firmware: "d00.01"
+
+state:
+  running: { parameter: "d00.02", bit: 0, equals: 1 }
+
+restore:
+  unlock:
+    - { parameter: "P00.99", ask: { en: Service password, uk: Сервісний пароль }, pauseAfterMs: 100 }
+  commit:
+    - { address: { modbus: { area: holding, register: 0x2000 } }, type: uint16, value: 1, pauseAfterMs: 500 }
+  restart: true
+
+groups:
+  - { id: status, name: { en: Status, uk: Стан } }
+  - { id: motor, name: { en: Motor, uk: Двигун } }
+  - { id: control, name: { en: Control, uk: Керування } }
+
+options:
+  controlMode:
+    - { value: 0, name: { en: V/f, uk: Скалярне (V/f) } }
+    - { value: 2, name: { en: Vector, uk: Векторне } }
+
+conditions:
+  stopped:
+    not: running
+    text: { en: Only while the drive is stopped, uk: Лише коли привід зупинено }
+
+parameters:
+  - id: "d00.00"
+    group: status
+    name: { en: Model code, uk: Код моделі }
+    address: { modbus: { area: input, register: 0 } }
+    type: uint16
+    access: read
+  - id: "d00.01"
+    group: status
+    name: { en: Firmware, uk: Версія прошивки }
+    address: { modbus: { area: input, register: 1 } }
+    type: uint16
+    access: read
+    display: { divisor: 100, decimals: 2 }
+  - id: "d00.02"
+    group: status
+    name: { en: Status word, uk: Слово стану }
+    address: { modbus: { area: input, register: 2 } }
+    type: bits16
+    bits:
+      0: { en: Running, uk: Працює }
+      1: { en: Fault, uk: Аварія }
+    access: read
+    flags: [volatile]
+  - id: "d00.03"
+    group: status
+    name: { en: Power size code, uk: Код потужності }
+    address: { modbus: { area: input, register: 3 } }
+    type: uint16
+    access: read
+  - id: "P00.03"
+    group: control
+    name: { en: Maximum frequency, uk: Максимальна частота }
+    address: { modbus: { area: holding, register: 3 }, lan: { area: holding, register: 0x1003 } }
+    type: uint16
+    unit: { en: Hz, uk: Гц }
+    display: { divisor: 100, decimals: 2 }
+    min: 10
+    max: 400
+    default: 50
+    access: read-write
+    writeIf: stopped
+    order: -1
+  - id: "P00.04"
+    group: control
+    name: { en: Upper frequency limit, uk: Верхня межа частоти }
+    address: { modbus: { area: holding, register: 4 } }
+    type: uint16
+    unit: { en: Hz, uk: Гц }
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: { parameter: "P00.03" }
+    default: { special: 0xFFFF }
+    special:
+      - { value: 0xFFFF, name: { en: No limit, uk: Без обмеження } }
+    access: read-write
+  - id: "P00.99"
+    group: control
+    name: { en: Password, uk: Пароль }
+    address: { modbus: { area: holding, register: 99 } }
+    type: uint16
+    access: write
+    flags: [secret]
+  - id: "P02.01"
+    group: motor
+    name: { en: Rated motor current, uk: Номінальний струм двигуна }
+    description:
+      en: Copy the value from the motor nameplate.
+      uk: Перепишіть значення з таблички двигуна.
+    address: { modbus: { area: holding, register: 0x0201 } }
+    type: uint16
+    unit: A
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 20
+    default: 3.8
+    access: read-write
+    writeIf: { all: [ stopped, { parameter: "P05.00", in: [0, 2] } ], text: Stopped and a known mode }
+    flags: [dangerous]
+    pauseAfterMs: 20
+  - id: "P05.00"
+    group: control
+    name: { en: Control mode, uk: Режим керування }
+    address: { modbus: { area: holding, register: 0x0500 } }
+    type: uint16
+    options: controlMode
+    default: 0
+    access: read-write
+  - id: "P05.01"
+    group: control
+    name: { en: Decimal point, uk: Десяткова крапка }
+    address: { modbus: { area: holding, register: 0x0501 } }
+    type: uint16
+    min: 0
+    max: 3
+    access: read-write
+  - id: "P05.02"
+    group: control
+    name: { en: Setpoint, uk: Уставка }
+    address: { modbus: { area: holding, register: 0x0502 } }
+    type: int32
+    display: { decimals: { parameter: "P05.01" }, scaleByDecimals: true }
+    visibleIf: { parameter: "P05.00", equals: 2 }
+    access: read-write
+  - id: "P14.00"
+    group: control
+    name: { en: Device address, uk: Адреса пристрою }
+    address: { modbus: { area: holding, register: 0x0E00 } }
+    type: uint16
+    min: 1
+    max: 247
+    default: 1
+    access: read-write
+    flags: [communication]

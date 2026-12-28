@@ -24,11 +24,11 @@ the code of their story and must fail first.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `Configurator.slnx`, `global.json` (SDK 11.0.101, `latestFeature`), `Directory.Build.props` (.NET Framework reference assemblies as in hdd-backup), `.gitignore`, `.gitattributes`, `.editorconfig`
-- [ ] T002 Create `src/Configurator.Core/Configurator.Core.csproj`: `net48`, C# 7.3, warnings as errors, deterministic, YamlDotNet 18.1.2, reference to `System.IO.Compression`, no UI assembly
-- [ ] T003 Create `tests/Configurator.Core.Tests/Configurator.Core.Tests.csproj` (xUnit, reference to Core, `Fixtures/**` and `devices/**` copied to the output) and add both projects to `Configurator.slnx`
-- [ ] T004 [P] Create `THIRD-PARTY-NOTICES.md` with the YamlDotNet MIT licence text
-- [ ] T005 [P] Create `devices/README.md`: only real devices with a named source, file name `<device id>.yaml`, link to the format contract
+- [X] T001 Create `Configurator.slnx`, `global.json` (SDK 11.0.101, `latestFeature`), `Directory.Build.props` (.NET Framework reference assemblies as in hdd-backup), `.gitignore`, `.gitattributes`, `.editorconfig`
+- [X] T002 Create `src/Configurator.Core/Configurator.Core.csproj`: `net48`, C# 7.3, warnings as errors, deterministic, YamlDotNet 18.1.2, reference to `System.IO.Compression`, no UI assembly
+- [X] T003 Create `tests/Configurator.Core.Tests/Configurator.Core.Tests.csproj` (xUnit, reference to Core, `Fixtures/**` and `devices/**` copied to the output) and add both projects to `Configurator.slnx`
+- [X] T004 [P] Create `THIRD-PARTY-NOTICES.md` with the YamlDotNet MIT licence text
+- [X] T005 [P] Create `devices/README.md`: only real devices with a named source, file name `<device id>.yaml`, link to the format contract
 
 **Checkpoint**: `dotnet build Configurator.slnx -c Release` succeeds without warnings.
 
@@ -40,20 +40,20 @@ the code of their story and must fail first.
 
 ### Tests
 
-- [ ] T006 [P] YAML reading tests in `Tests/Text/YamlNodeReaderTests.cs`: positions of nested nodes; `010`, `No`, `0x10` stay text; anchor, alias, tag, duplicate key, several documents, nesting over 32, tab indentation, empty file; an unclosed bracket gives `syntax` with a position and no exception (research R-1)
-- [ ] T007 [P] Message tests in `Tests/Problems/ProblemTextTests.cs`: every code of [contracts/problems.md](contracts/problems.md) has a text in all six languages with the same placeholders; fallback to English
-- [ ] T008 [P] Text fallback tests in `Tests/Descriptions/LocalizedTextTests.cs` (FR-003)
-- [ ] T009 [P] Raw value tests in `Tests/Values/RawValueTests.cs`: ranges of all data types, equality, NaN payload and negative zero kept
+- [X] T006 [P] YAML reading tests in `Tests/Text/YamlNodeReaderTests.cs`: positions of nested nodes; `010`, `No`, `0x10` stay text; anchor, alias, tag, duplicate key, several documents, nesting over 32, tab indentation, empty file; an unclosed bracket gives `syntax` with a position and no exception (research R-1)
+- [X] T007 [P] Message tests in `Tests/Problems/ProblemTextTests.cs`: every code of [contracts/problems.md](contracts/problems.md) has a text in all six languages with the same placeholders; fallback to English
+- [X] T008 [P] Text fallback tests in `Tests/Descriptions/LocalizedTextTests.cs` (FR-003)
+- [X] T009 [P] Raw value tests in `Tests/Values/RawValueTests.cs`: ranges of all data types, equality, NaN payload and negative zero kept
 
 ### Implementation
 
-- [ ] T010 [P] Create `Problem`, `ProblemCode`, `Severity`, `ProblemList` (up to 200 per file) and `ReadResult<T>` in `Core/Problems/`, with `Problem.severity` and `Problem.code` as in `data-model.md` and [contracts/problems.md](contracts/problems.md)
-- [ ] T011 [P] Create `TextNode` (mapping, sequence, scalar with style, line, column) in `Core/Text/TextNode.cs` and the limits of [contracts/archive.md](contracts/archive.md) in `Core/Text/ReadLimits.cs`
-- [ ] T012 Implement `YamlNodeReader` on the YamlDotNet event parser in `Core/Text/YamlNodeReader.cs`; every parser exception becomes `syntax` at its position or at the last good event (depends on T010, T011)
-- [ ] T013 Implement `NodeFields` in `Core/Text/NodeFields.cs`: required and optional fields, unknown fields, culture-independent numbers including `0x`, booleans, enumerations, lists; every problem is collected and reading continues (depends on T010, T011)
-- [ ] T014 [P] Implement `LocalizedText` in `Core/Descriptions/LocalizedText.cs`, rule `data-model.md` "Text fallback" for `LocalizedText.texts by language`
-- [ ] T015 [P] Implement `DataType` and the immutable `RawValue` in `Core/Values/`, kinds as `data-model.md` `RawValue`
-- [ ] T016 Create `Core/Resources/Messages.resx` and `Messages.uk.resx`, `Messages.de.resx`, `Messages.fr.resx`, `Messages.es.resx`, `Messages.ja.resx` (embedded, `WithCulture="false"`) and `ProblemText` in `Core/Problems/ProblemText.cs` (depends on T010)
+- [X] T010 [P] Create `Problem`, `ProblemCode`, `Severity`, `ProblemList` (up to 200 per file) and `ReadResult<T>` in `Core/Problems/`, with `Problem.severity` and `Problem.code` as in `data-model.md` and [contracts/problems.md](contracts/problems.md)
+- [X] T011 [P] Create `TextNode` (mapping, sequence, scalar with style, line, column) in `Core/Text/TextNode.cs` and the limits of [contracts/archive.md](contracts/archive.md) in `Core/Text/ReadLimits.cs`
+- [X] T012 Implement `YamlNodeReader` on the YamlDotNet event parser in `Core/Text/YamlNodeReader.cs`; every parser exception becomes `syntax` at its position or at the last good event (depends on T010, T011)
+- [X] T013 Implement `NodeFields` in `Core/Text/NodeFields.cs`: required and optional fields, unknown fields, culture-independent numbers including `0x`, booleans, enumerations, lists; every problem is collected and reading continues (depends on T010, T011)
+- [X] T014 [P] Implement `LocalizedText` in `Core/Descriptions/LocalizedText.cs`, rule `data-model.md` "Text fallback" for `LocalizedText.texts by language`
+- [X] T015 [P] Implement `DataType` and the immutable `RawValue` in `Core/Values/`, kinds as `data-model.md` `RawValue`
+- [X] T016 Create `Core/Resources/Messages.resx` and `Messages.uk.resx`, `Messages.de.resx`, `Messages.fr.resx`, `Messages.es.resx`, `Messages.ja.resx` (embedded, `WithCulture="false"`) and `ProblemText` in `Core/Problems/ProblemText.cs` (depends on T010)
 
 **Checkpoint**: T006–T009 pass.
 
@@ -69,23 +69,23 @@ the expected code and line. Subparameters (US4) and the codes `lossy-display` an
 
 ### Tests for User Story 1
 
-- [ ] T017 [P] [US1] Create fictional fixtures in `Tests/Fixtures/Devices/`: `relay.yaml` (the smallest description of the contract, extended with options and every access mode) and `converter.yaml` (from [draft-format.md](draft-format.md), rewritten to the contract, without subparameters yet)
-- [ ] T018 [P] [US1] Create `Tests/Fixtures/BadDescriptions/<code>-<case>.yaml`, each with one mistake and the comment `# expect: <code> @<line>`, for all description codes of this story, including each unresolved reference kind, cycle (scale, visibility, named conditions, `running`), conflicting fields, unknown field, `unlock` value without `publicCode`, and `identification` without `match` and `probe`
-- [ ] T019 [P] [US1] Acceptance tests in `Tests/Descriptions/DescriptionReaderTests.cs`: scenarios 1–4 of the story, unknown interface type (name-addressed `oven`) gives a warning and the device stays usable (FR-008), no usable interface is an error, numbers such as `1-20` and `010` are kept
-- [ ] T020 [P] [US1] Theory over the bad fixtures in `Tests/Descriptions/BadDescriptionTests.cs`: exactly the expected code and line
-- [ ] T021 [P] [US1] Interface tests in `Tests/Interfaces/ModbusInterfaceTests.cs`: settings and defaults, address areas, bit and byte rules, override by interface id, order of search attempts, search with `probe`, no search with `identification: none` (FR-006)
-- [ ] T022 [P] [US1] `DeviceFiles` theory over `devices/**/*.yaml` in `Tests/Descriptions/DeviceFilesTests.cs`: no errors, `missing-english` counts as an error, file name equals `device.id`; passes when the folder has no description
+- [X] T017 [P] [US1] Create fictional fixtures in `Tests/Fixtures/Devices/`: `relay.yaml` (the smallest description of the contract, extended with options and every access mode) and `converter.yaml` (from [draft-format.md](draft-format.md), rewritten to the contract, without subparameters yet)
+- [X] T018 [P] [US1] Create `Tests/Fixtures/BadDescriptions/<code>-<case>.yaml`, each with one mistake and the comment `# expect: <code> @<line>`, for all description codes of this story, including each unresolved reference kind, cycle (scale, visibility, named conditions, `running`), conflicting fields, unknown field, `unlock` value without `publicCode`, and `identification` without `match` and `probe`
+- [X] T019 [P] [US1] Acceptance tests in `Tests/Descriptions/DescriptionReaderTests.cs`: scenarios 1–4 of the story, unknown interface type (name-addressed `oven`) gives a warning and the device stays usable (FR-008), no usable interface is an error, numbers such as `1-20` and `010` are kept
+- [X] T020 [P] [US1] Theory over the bad fixtures in `Tests/Descriptions/BadDescriptionTests.cs`: exactly the expected code and line
+- [X] T021 [P] [US1] Interface tests in `Tests/Interfaces/ModbusInterfaceTests.cs`: settings and defaults, address areas, bit and byte rules, override by interface id, order of search attempts, search with `probe`, no search with `identification: none` (FR-006)
+- [X] T022 [P] [US1] `DeviceFiles` theory over `devices/**/*.yaml` in `Tests/Descriptions/DeviceFilesTests.cs`: no errors, `missing-english` counts as an error, file name equals `device.id`; passes when the folder has no description
 
 ### Implementation for User Story 1
 
-- [ ] T023 [P] [US1] Create the immutable model in `Core/Descriptions/`: `DeviceDescription`, `DeviceInfo`, `Group`, `OptionList`, `Parameter`, `Item`, `ItemKey`, `ItemFlags`, `Access`, `Identification`, `RestoreRules`; `Item.key` as in `data-model.md`
-- [ ] T024 [P] [US1] Create `Representation`, `Limit`, `ItemReference` and `Condition` in `Core/Descriptions/`, following `data-model.md` `Representation.unit or options or bit texts` (mutually exclusive), `Limit` and `Condition`
-- [ ] T025 [P] [US1] Create `IInterfaceType`, `InterfaceDefinition`, `InterfaceTypes` in `Core/Interfaces/`; an unknown type is kept as `data-model.md` `Interface.type` states
-- [ ] T026 [US1] Implement `ModbusRtuInterface`, `ModbusTcpInterface` and the shared `ModbusAddress` in `Core/Interfaces/` (depends on T013, T025)
-- [ ] T027 [US1] Read top level, `device`, `encoding`, `interfaces`, `groups`, `options` in `Core/Descriptions/DescriptionReader.cs`; stop with `format-too-new` before other checks (depends on T012, T013, T023, T026)
-- [ ] T028 [US1] Read parameters and `display` in `Core/Descriptions/ParameterReader.cs` with the field rules and conflicts of [contracts/device-description.md](contracts/device-description.md) (depends on T024, T027)
-- [ ] T029 [US1] Read conditions, `state`, `identification` and `restore` in `Core/Descriptions/RulesReader.cs` (depends on T024, T027)
-- [ ] T030 [US1] Implement `ReferenceChecker` in `Core/Descriptions/ReferenceChecker.cs`: existence, cycles by `data-model.md` "Cycles" (`Representation.scale`, `Representation.decimals`, visibility, named conditions; detected without recursion on file content), duplicate numbers, constant limits, readable identification items, `same-address` (depends on T028, T029)
+- [X] T023 [P] [US1] Create the immutable model in `Core/Descriptions/`: `DeviceDescription`, `DeviceInfo`, `Group`, `OptionList`, `Parameter`, `Item`, `ItemKey`, `ItemFlags`, `Access`, `Identification`, `RestoreRules`; `Item.key` as in `data-model.md`
+- [X] T024 [P] [US1] Create `Representation`, `NumberOrReference` (for `Limit` and scale), `ItemReference` and `Condition` in `Core/Descriptions/`, following `data-model.md` `Representation.unit or options or bit texts` (mutually exclusive), `Limit` and `Condition`
+- [X] T025 [P] [US1] Create `IInterfaceType`, `InterfaceDefinition`, `InterfaceTypes` in `Core/Interfaces/`; an unknown type is kept as `data-model.md` `Interface.type` states
+- [X] T026 [US1] Implement `ModbusRtuInterface`, `ModbusTcpInterface` and the shared `ModbusAddress` in `Core/Interfaces/` (depends on T013, T025)
+- [X] T027 [US1] Read top level, `device`, `encoding`, `interfaces`, `groups`, `options` in `Core/Descriptions/DescriptionReader.cs`; stop with `format-too-new` before other checks (depends on T012, T013, T023, T026)
+- [X] T028 [US1] Read parameters and `display` in `Core/Descriptions/ParameterReader.cs` with the field rules and conflicts of [contracts/device-description.md](contracts/device-description.md) (depends on T024, T027)
+- [X] T029 [US1] Read conditions, `state`, `identification` and `restore` in `Core/Descriptions/RulesReader.cs` (depends on T024, T027)
+- [X] T030 [US1] Implement `ReferenceChecker` in `Core/Descriptions/ReferenceChecker.cs`: existence, cycles by `data-model.md` "Cycles" (`Representation.scale`, `Representation.decimals`, visibility, named conditions; detected without recursion on file content), duplicate numbers, constant limits, readable identification items, `same-address` (depends on T028, T029)
 
 **Checkpoint**: an engineer can check an own file with `dotnet test --filter DeviceFiles`.
 

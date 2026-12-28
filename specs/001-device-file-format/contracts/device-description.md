@@ -87,7 +87,8 @@ no search is offered; the user enters the connection settings.
 | `pauseAfterMs` | yes | no | pause after writing |
 | `sub` | no | no | subparameters |
 
-`unit`, `options` and `bits` exclude each other. `min`, `max`, `step` and `display` are not allowed with
+`unit`, `options` and `bits` exclude each other. `options` need an integer type or `bool` (values 0 and 1);
+`special` needs a numeric type. `min`, `max`, `step` and `display` are not allowed with
 `options`, `bits`, `bool` or `text`.
 
 **`display`**: `multiplier` (1), `divisor` (1), `offset` (0), `decimals` (0), `scaleByDecimals` (false).

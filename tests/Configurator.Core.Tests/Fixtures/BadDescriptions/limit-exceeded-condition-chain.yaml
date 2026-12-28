@@ -1,0 +1,82 @@
+# expect: limit-exceeded @25
+format: 1
+device:
+  id: example.bad
+  revision: 1
+  name: Bad example
+  manufacturer: Example
+  author: J. Smith
+  source: "Manual, rev. A"
+  verified: false
+interfaces:
+  - id: rs485
+    type: modbus-rtu
+    baudRates: [9600, 19200]
+    frames: [8N1, 8E1]
+    factory: { baudRate: 9600, frame: 8N1, address: 1 }
+identification: { probe: "A" }
+groups:
+  - { id: main, name: Main }
+options:
+  modes:
+    - { value: 0, name: Off }
+    - { value: 1, name: On }
+conditions:
+  c0: c1
+  c1: c2
+  c2: c3
+  c3: c4
+  c4: c5
+  c5: c6
+  c6: c7
+  c7: c8
+  c8: c9
+  c9: c10
+  c10: c11
+  c11: c12
+  c12: c13
+  c13: c14
+  c14: c15
+  c15: c16
+  c16: c17
+  c17: c18
+  c18: c19
+  c19: c20
+  c20: c21
+  c21: c22
+  c22: c23
+  c23: c24
+  c24: c25
+  c25: c26
+  c26: c27
+  c27: c28
+  c28: c29
+  c29: c30
+  c30: c31
+  c31: c32
+  c32: c33
+  c33: c34
+  c34: c35
+  c35: c36
+  c36: c37
+  c37: c38
+  c38: c39
+  c39: c40
+  c40: modeOn
+  modeOn: { parameter: "M", equals: 1, text: Only in mode 1 }
+parameters:
+  - id: "A"
+    name: Value A
+    group: main
+    address: { modbus: { area: holding, register: 0 } }
+    type: uint16
+    unit: A
+    min: 0
+    max: 10
+    access: read-write
+  - id: "M"
+    name: Mode
+    address: { modbus: { area: holding, register: 1 } }
+    type: uint16
+    options: modes
+    access: read-write
