@@ -55,4 +55,6 @@ also [devices/README.md](devices/README.md).
 | [Core library](specs/001-device-file-format/contracts/core-api.md) | what the user interface will use |
 | [Constitution](.specify/memory/constitution.md) | rules of the project; safety of the equipment comes first |
 
-Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+## License
+
+[MIT](LICENSE). Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
