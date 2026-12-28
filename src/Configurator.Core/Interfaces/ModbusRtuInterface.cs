@@ -139,6 +139,25 @@ namespace Configurator.Core.Interfaces
         public void CheckAddress(DeviceAddress address, DataType type, int length, Access access,
             Action<ProblemCode, object[]> report) => ((ModbusAddress)address).Check(type, length, access, report);
 
+        public ConnectionSettings ReadConnection(NodeFields fields)
+        {
+            var baud = fields.Integer("baudRate", 50, 4000000, true);
+            var frameNode = fields.ValueNode("frame", true);
+            var frame = frameNode == null ? null : ReadFrame(frameNode, "frame", fields);
+            var address = fields.Integer("address", 1, 247, true);
+            return baud == null || frame == null || address == null
+                ? null
+                : new ModbusRtuConnection(baud.Value, frame.Value, address.Value);
+        }
+
+        public void WriteConnection(ConnectionSettings settings, JsonWriter json)
+        {
+            var s = (ModbusRtuConnection)settings;
+            json.Write("baudRate", s.BaudRate);
+            json.Write("frame", s.Frame.ToString());
+            json.Write("address", s.Address);
+        }
+
         public IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings)
         {
             var s = (ModbusRtuSettings)settings;

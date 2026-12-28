@@ -64,6 +64,11 @@ namespace Configurator.Core.Interfaces
         void CheckAddress(DeviceAddress address, DataType type, int length, Access access,
             Action<ProblemCode, object[]> report);
 
+        /// <summary>The settings of a saved connection; null when they have problems, which are reported.</summary>
+        ConnectionSettings ReadConnection(NodeFields fields);
+
+        void WriteConnection(ConnectionSettings settings, JsonWriter json);
+
         /// <summary>All combinations worth trying, the most probable first.</summary>
         IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings);
     }

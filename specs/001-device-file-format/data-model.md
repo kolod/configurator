@@ -63,8 +63,8 @@ properties.
   has a value. Items recorded as `write-only` or `secret` do not make it incomplete.
 - **Secrets**: a value of a `secret` item is replaced by the unread reason `secret` on saving, unless the
   caller passes the user's consent for this save.
-- **Comparison** uses raw values, so it does not depend on scale or language. Two unread items are not a
-  difference.
+- **Comparison** uses raw values, so it does not depend on scale or language. Two items without a value are not a
+  difference, whatever the reasons. Volatile items are not compared.
 - **Firmware order**: the text is split into its groups of digits, which are compared as numbers; a missing
   group counts as 0. Text without digits cannot be compared, and the result is "cannot be determined".
 

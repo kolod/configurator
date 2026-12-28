@@ -9,6 +9,6 @@ namespace Configurator.Core.Text
         public const int MaxInterfaces = 32;
         public const int MaxArchiveBytes = 64 * 1024 * 1024;
         public const int MaxArchiveEntries = 10001;
-        public const int MaxUnpackedBytes = 256 * 1024 * 1024;
+        public const int MaxUnpackedBytes = 64 * 1024 * 1024;
     }
 }

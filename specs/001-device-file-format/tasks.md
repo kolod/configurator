@@ -126,24 +126,24 @@ damaged files.
 
 ### Tests for User Story 3
 
-- [ ] T040 [P] [US3] JSON tests in `Tests/Archives/VersionJsonTests.cs`: every raw value form of [contracts/values-json.md](contracts/values-json.md), `hex`, line breaks U+0085, U+2028, U+2029 and unpaired surrogates in a comment, strictness (research R-2), unknown fields and items kept with a warning, completeness, `write-only` and `secret`, no volatile value, no secret value without `includeSecrets`, newer format
-- [ ] T041 [P] [US3] ZIP safety tests in `Tests/Archives/ZipReaderTests.cs`: truncated file, bit flips in the data, false sizes in the header, entry over the limit, `..`, `\`, absolute path, duplicate names, two spellings of a number, encrypted entry, two descriptions, none, no versions; damaged files are generated in the test
-- [ ] T042 [P] [US3] Archive tests in `Tests/Archives/ParameterArchiveTests.cs`: scenarios 1–4; 2,000 values with different cultures; existing entries byte for byte equal; a version added meanwhile by another program is kept; numbering with gaps and past 9999; backward clock; foreign version; existing `.tmp`; failure simulated at each save step
-- [ ] T043 [P] [US3] Performance test in `Tests/Archives/ArchivePerformanceTests.cs`: 2,000 parameters and 50 versions open in under 2 s (SC-005)
-- [ ] T044 [P] [US3] Comparison tests in `Tests/Archives/VersionComparerTests.cs`: scenario 5, every difference kind, `hex` values, items unknown to the description, order of the result (FR-036)
+- [X] T040 [P] [US3] JSON tests in `Tests/Archives/VersionJsonTests.cs`: every raw value form of [contracts/values-json.md](contracts/values-json.md), `hex`, line breaks U+0085, U+2028, U+2029 and unpaired surrogates in a comment, strictness (research R-2), unknown fields and items kept with a warning, completeness, `write-only` and `secret`, no volatile value, no secret value without `includeSecrets`, newer format
+- [X] T041 [P] [US3] ZIP safety tests in `Tests/Archives/ZipReaderTests.cs`: truncated file, bit flips in the data, false sizes in the header, entry over the limit, `..`, `\`, absolute path, duplicate names, two spellings of a number, encrypted entry, two descriptions, none, no versions; damaged files are generated in the test
+- [X] T042 [P] [US3] Archive tests in `Tests/Archives/ParameterArchiveTests.cs`: scenarios 1–4; 2,000 values with different cultures; existing entries byte for byte equal; a version added meanwhile by another program is kept; numbering with gaps and past 9999; backward clock; foreign version; existing `.tmp`; failure simulated at each save step
+- [X] T043 [P] [US3] Performance test in `Tests/Archives/ArchivePerformanceTests.cs`: 2,000 parameters and 50 versions open in under 2 s (SC-005)
+- [X] T044 [P] [US3] Comparison tests in `Tests/Archives/VersionComparerTests.cs`: scenario 5, every difference kind, `hex` values, items unknown to the description, order of the result (FR-036)
 
 ### Implementation for User Story 3
 
-- [ ] T045 [P] [US3] Create `ValueVersion`, `ValueOrigin`, `UnreadReason`, `DeviceIdentity`, `ConnectionData` in `Core/Archives/`; `ValueVersion.values`, `ValueVersion.unread` and `ValueVersion.origin` as in `data-model.md`, and `ValueVersion.complete` by its rule "Completeness"
-- [ ] T046 [P] [US3] Implement `JsonWriter` in `Core/Text/JsonWriter.cs` with the escapes of research R-2
-- [ ] T047 [P] [US3] Implement `JsonNodeReader` (strictness check over `YamlNodeReader`) in `Core/Text/JsonNodeReader.cs`
-- [ ] T048 [US3] Implement `VersionReader` and `VersionWriter` in `Core/Archives/`; the writer applies `data-model.md` "Secrets" through `includeSecrets` (depends on T045–T047)
-- [ ] T049 [P] [US3] Implement `ZipDirectory` (end record, central directory, CRC-32, flags) in `Core/Archives/ZipDirectory.cs` and `Core/Archives/Crc32.cs`
-- [ ] T050 [US3] Implement `SafeZipReader` in `Core/Archives/SafeZipReader.cs`: names, counted sizes, CRC comparison, problems instead of exceptions (depends on T049)
-- [ ] T051 [P] [US3] Implement `FileReplacer` (`MoveFileEx`) in `Core/Archives/FileReplacer.cs` behind a small interface, so that tests can simulate failures
-- [ ] T052 [US3] Implement `ParameterArchive` `Create`, `Open`, `AddVersion` in `Core/Archives/ParameterArchive.cs` by the reading and saving steps of [contracts/archive.md](contracts/archive.md); assign `ValueVersion.sequence number` as in `data-model.md` (depends on T048, T050, T051)
-- [ ] T053 [US3] Implement `VersionComparer` and `VersionDifference` in `Core/Archives/VersionComparer.cs` by `data-model.md` "Comparison" and `VersionDifference.kind` (depends on T045)
-- [ ] T054 [US3] Create the reference archive `Tests/Fixtures/Archives/format-1.dpar` once with the finished code, mark `*.dpar` as binary in `.gitattributes`, and check its known values in `Tests/Archives/CompatibilityTests.cs`; the file is never regenerated (depends on T052)
+- [X] T045 [P] [US3] Create `ValueVersion`, `ValueOrigin`, `UnreadReason`, `DeviceIdentity`, `ConnectionData` in `Core/Archives/`; `ValueVersion.values`, `ValueVersion.unread` and `ValueVersion.origin` as in `data-model.md`, and `ValueVersion.complete` by its rule "Completeness"
+- [X] T046 [P] [US3] Implement `JsonWriter` in `Core/Text/JsonWriter.cs` with the escapes of research R-2
+- [X] T047 [P] [US3] Implement `JsonNodeReader` (strictness check over `YamlNodeReader`) in `Core/Text/JsonNodeReader.cs`
+- [X] T048 [US3] Implement `VersionReader` and `VersionWriter` in `Core/Archives/`; the writer applies `data-model.md` "Secrets" through `includeSecrets` (depends on T045–T047)
+- [X] T049 [P] [US3] Implement `ZipDirectory` (end record, central directory, CRC-32, flags) in `Core/Archives/ZipDirectory.cs` and `Core/Archives/Crc32.cs`
+- [X] T050 [US3] Implement `SafeZipReader` in `Core/Archives/SafeZipReader.cs`: names, counted sizes, CRC comparison, problems instead of exceptions (depends on T049)
+- [X] T051 [P] [US3] Implement `FileReplacer` (`MoveFileEx`) in `Core/Archives/FileReplacer.cs` behind a small interface, so that tests can simulate failures
+- [X] T052 [US3] Implement `ParameterArchive` `Create`, `Open`, `AddVersion` in `Core/Archives/ParameterArchive.cs` by the reading and saving steps of [contracts/archive.md](contracts/archive.md); assign `ValueVersion.sequence number` as in `data-model.md` (depends on T048, T050, T051)
+- [X] T053 [US3] Implement `VersionComparer` and `VersionDifference` in `Core/Archives/VersionComparer.cs` by `data-model.md` "Comparison" and `VersionDifference.kind` (depends on T045)
+- [X] T054 [US3] Create the reference archive `Tests/Fixtures/Archives/format-1.dpar` once with the finished code, mark `*.dpar` as binary in `.gitattributes`, and check its known values in `Tests/Archives/CompatibilityTests.cs`; the file is never regenerated (depends on T052)
 
 **Checkpoint**: quickstart scenarios 6, 7, 8, 10, 11 and 12 pass.
 

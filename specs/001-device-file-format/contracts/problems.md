@@ -26,8 +26,8 @@ ends the checking of its file.
 | `same-address` | warning | two writable items share an address |
 | `unknown-interface` | warning | interface type is not supported |
 | `missing-english` | warning; error in `devices/` | a text by language has no English |
-| `unknown-item` | warning | value for an item that the description does not have |
-| `value-mismatch` | warning | stored value does not fit the data type |
+| `unknown-item` | warning; error on saving | value for an item that the description does not have |
+| `value-mismatch` | warning; error on saving | stored value does not fit the data type |
 | `completeness-mismatch` | warning | `complete` contradicts the content |
 | `no-versions` | error | archive without versions |
 | `not-an-archive` | error | not a supported ZIP file |

@@ -147,7 +147,7 @@ namespace Configurator.Core.Values
             {
                 case RawValueKind.Integer when r.Type.IsInteger() || r.Type.IsBits():
                     return ValueReason.OutsideDataType;
-                case RawValueKind.Text when r.Type == DataType.Text:
+                case RawValueKind.Text when r.Type == DataType.Text && raw.IsValidText:
                 case RawValueKind.Bytes when r.Type == DataType.Text:
                     return ValueReason.TextTooLong;
                 default:

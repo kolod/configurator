@@ -27,7 +27,8 @@ Measurements were made on 2026-12-28 with small test programs on .NET Framework 
 - **Accepted**: comments and trailing commas in a hand-edited file are tolerated. The program itself
   writes strict JSON.
 - **To handle**: YAML treats U+0085, U+2028 and U+2029 as line breaks, so the writer escapes these, all
-  control characters, U+FEFF and unpaired surrogates.
+  control characters and U+FEFF. The parser refuses the escape of an unpaired surrogate, so the writer
+  replaces it by U+FFFD in comments; as a device value it is refused.
 - **Alternatives considered**: the BCL reader `JsonReaderWriterFactory` (faster, but gives no line
   numbers); `JavaScriptSerializer` (no positions); System.Text.Json or Newtonsoft.Json (another embedded
   dependency).
@@ -38,7 +39,8 @@ Measurements were made on 2026-12-28 with small test programs on .NET Framework 
   against the ZIP central directory.
 - **Rationale**: in a test with one flipped bit in 1,508 positions, `ZipArchive` returned wrong data
   without an error in 1,233 cases and raised an error in 275. The CRC is part of the ZIP format, so
-  archives repacked by other tools remain valid.
+  archives repacked by other tools remain valid. The CRC does not cover entry names (a flipped bit turned
+  version 1 into 2001), so the two copies of each name are compared too.
 - **Alternatives considered**: a separate list of hashes in the archive (breaks when the user repacks
   the archive by hand); a third-party ZIP library (another dependency).
 

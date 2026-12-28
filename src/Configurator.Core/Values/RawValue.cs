@@ -13,6 +13,8 @@ namespace Configurator.Core.Values
     /// </summary>
     public sealed class RawValue : IEquatable<RawValue>
     {
+        private static readonly Encoding StrictUtf8 = new UTF8Encoding(false, true);
+
         private readonly long _number;
         private readonly string _text;
         private readonly byte[] _bytes;
@@ -60,9 +62,26 @@ namespace Configurator.Core.Values
                 case RawValueKind.Float:
                     return type == DataType.Float32;
                 case RawValueKind.Text:
-                    return type == DataType.Text && Encoding.UTF8.GetByteCount(_text) <= length;
+                    return type == DataType.Text && IsValidText && Encoding.UTF8.GetByteCount(_text) <= length;
                 default:
                     return type == DataType.Text && _bytes.Length <= length;
+            }
+        }
+
+        /// <summary>False for a text with half of a surrogate pair, which has no bytes.</summary>
+        internal bool IsValidText
+        {
+            get
+            {
+                try
+                {
+                    StrictUtf8.GetByteCount(Text);
+                    return true;
+                }
+                catch (EncoderFallbackException)
+                {
+                    return false;
+                }
             }
         }
 

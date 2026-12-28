@@ -56,6 +56,24 @@ namespace Configurator.Core.Interfaces
         public void CheckAddress(DeviceAddress address, DataType type, int length, Access access,
             Action<ProblemCode, object[]> report) => ((ModbusAddress)address).Check(type, length, access, report);
 
+        public ConnectionSettings ReadConnection(NodeFields fields)
+        {
+            var host = fields.Text("host", true);
+            var port = fields.Integer("port", 1, 65535, true);
+            var unitId = fields.Integer("unitId", 0, 255, true);
+            return host == null || port == null || unitId == null
+                ? null
+                : new ModbusTcpConnection(host, port.Value, unitId.Value);
+        }
+
+        public void WriteConnection(ConnectionSettings settings, JsonWriter json)
+        {
+            var s = (ModbusTcpConnection)settings;
+            json.Write("host", s.Host);
+            json.Write("port", s.Port);
+            json.Write("unitId", s.UnitId);
+        }
+
         public IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings)
         {
             var s = (ModbusTcpSettings)settings;

@@ -16,7 +16,7 @@ namespace Configurator.Core.Text
     internal sealed class TextNode
     {
         public TextNode(NodeKind kind, int line, int column, string value = null, bool isQuoted = false,
-            bool isFlow = false)
+            bool isFlow = false, bool isDoubleQuoted = false)
         {
             Kind = kind;
             Line = line;
@@ -24,6 +24,7 @@ namespace Configurator.Core.Text
             Value = value;
             IsQuoted = isQuoted;
             IsFlow = isFlow;
+            IsDoubleQuoted = isDoubleQuoted;
         }
 
         public NodeKind Kind { get; }
@@ -32,6 +33,10 @@ namespace Configurator.Core.Text
         public string Value { get; }
         public bool IsQuoted { get; }
         public bool IsFlow { get; }
+
+        /// <summary>The only quotes that JSON has.</summary>
+        public bool IsDoubleQuoted { get; }
+
         public List<TextNode> Items { get; } = new List<TextNode>();
         public List<KeyValuePair<TextNode, TextNode>> Entries { get; } = new List<KeyValuePair<TextNode, TextNode>>();
 

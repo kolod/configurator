@@ -49,6 +49,8 @@ namespace Configurator.Core.Tests.Values
             Assert.True(RawValue.FromText("ABCD").Fits(DataType.Text, 4));
             Assert.False(RawValue.FromText("ABCDE").Fits(DataType.Text, 4));
             Assert.False(RawValue.FromText("Дім").Fits(DataType.Text, 4));
+            Assert.False(RawValue.FromText("\uD83D").Fits(DataType.Text, 4));
+            Assert.True(RawValue.FromText("\uD83D\uDE00").Fits(DataType.Text, 4));
         }
 
         [Fact]

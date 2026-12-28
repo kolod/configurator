@@ -163,7 +163,7 @@ namespace Configurator.Core.Text
             {
                 case Scalar scalar:
                     return new TextNode(NodeKind.Scalar, _line, _column, scalar.Value,
-                        scalar.Style != ScalarStyle.Plain);
+                        scalar.Style != ScalarStyle.Plain, isDoubleQuoted: scalar.Style == ScalarStyle.DoubleQuoted);
                 case SequenceStart start:
                     return ReadSequence(start.Style == SequenceStyle.Flow);
                 case MappingStart start:

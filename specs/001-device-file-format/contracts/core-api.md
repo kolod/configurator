@@ -14,8 +14,8 @@ responsibilities are binding.
 | `ValueConverter.Check(item, raw, values)` | the same result for a raw value: a chosen option or special value, or a value of a backup |
 | `ConditionEvaluator.Evaluate(condition, values)` | true, false or unknown, and the explanation text |
 | `ParameterArchive.Create(path, descriptionBytes, version, includeSecrets = false)` | new archive; refuses an existing file |
-| `ParameterArchive.Open(path)` → `ReadResult<ParameterArchive>` | checked content |
-| `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the assigned number; `includeSecrets` only with the user's consent |
+| `ParameterArchive.Open(path)` → `ReadResult<ParameterArchive>` | checked content; the object is the state of the file at that moment |
+| `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the new state of the archive, whose last version is the added one, or the problems; `includeSecrets` only with the user's consent. A failure of the file itself is an `ArchiveSaveException` or another I/O exception |
 | `VersionComparer.Compare(description, first, second)` | differences in display order, items unknown to the description last |
 | `ConnectionPlanner.GetCandidates(description, connection, adapters)` | ordered attempts: quick connection, then the search |
 | `IdentityComparer.Compare(description, saved, read)` | match, mismatch with details, or cannot be determined; saved identity is optional |

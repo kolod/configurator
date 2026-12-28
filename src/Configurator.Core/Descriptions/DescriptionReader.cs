@@ -25,12 +25,7 @@ namespace Configurator.Core.Descriptions
         public static ReadResult<DeviceDescription> Read(Stream stream, string fileName)
         {
             // One byte over the limit is enough to know that the file is too large.
-            var buffer = new MemoryStream();
-            var chunk = new byte[81920];
-            int count;
-            while (buffer.Length <= ReadLimits.MaxFileBytes && (count = stream.Read(chunk, 0, chunk.Length)) > 0)
-                buffer.Write(chunk, 0, count);
-            return Read(buffer.ToArray(), fileName);
+            return Read(StreamReading.ReadUpTo(stream, ReadLimits.MaxFileBytes + 1), fileName);
         }
 
         internal static ReadResult<DeviceDescription> Read(byte[] content, string fileName)
