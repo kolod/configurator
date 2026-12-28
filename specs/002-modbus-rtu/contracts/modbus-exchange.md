@@ -1,0 +1,54 @@
+# Contract: Modbus RTU Exchange
+
+## Frames
+
+All numbers have the high byte first; the CRC (polynomial 0xA001, start 0xFFFF) has the low byte first.
+
+| Frame | Bytes |
+|-------|-------|
+| Read request | address, `03`, register (2), count (2), CRC (2) |
+| Read answer | address, `03`, byte count, data (2 × count), CRC (2) |
+| Write request and its correct answer | address, `06`, register (2), value (2), CRC (2) |
+| Exception | address, function + `80`, code, CRC (2) |
+
+Address 1–247. Count 1 to `maxRegisters` (at most 125).
+
+Reference frames:
+
+| Meaning | Request | Answer | Source |
+|---------|---------|--------|--------|
+| Write 5000 to F00A, device 2 | `02 06 F0 0A 13 88 97 AD` | the same | manual |
+| Read F002, 2 registers, device 1 | `01 03 F0 02 00 02 56 CB` | `01 03 04 00 00 00 01 3B F3` | manual |
+| Status | `01 03 30 00 00 01 8B 0A` | `01 03 02 00 03 F8 45` | capture |
+| Fault code | `01 03 80 00 00 01 AD CA` | `01 03 02 00 00 B8 44` | capture |
+| Refused write | `01 06 F0 00 00 01 7B 0A` | `01 06 80 01 00 06 71 C8` | capture |
+
+## One exchange
+
+1. Wait until 3.5 characters (1.75 ms above 19200 bit/s), and at least `pauseMs`, have passed since the last byte.
+2. Discard input; send the request.
+3. Collect bytes until a complete answer or the timeout. The timeout starts when the request has been sent, computed from its
+   length and the speed. In echo mode, first take off the request.
+4. Classify:
+
+| Received | Result |
+|----------|--------|
+| right address, function, length, CRC, and for 06 the same register and value | Success |
+| exception for the function, right address and CRC | Refused, code |
+| function 06 with the register of `errorAnswer`, right address and CRC | Refused, code |
+| nothing | NoAnswer |
+| anything else | InvalidAnswer, bytes kept |
+
+Leading bytes that cannot begin an answer are skipped, because switching the line direction often creates one.
+
+## Repetition
+
+| | Read | Write |
+|---|------|-------|
+| NoAnswer, InvalidAnswer | repeated, default 2 times | never |
+| Refused | no | no |
+| PortError | no | no |
+
+Codes 5 (acknowledge) and 6 (busy) of a standard exception are refusals like the others.
+
+After an exchange with any unanswered or invalid attempt, input is discarded for one timeout before a different request.

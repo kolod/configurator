@@ -1,0 +1,82 @@
+# Data Model: Modbus RTU Communication
+
+Types of feature 001 are used unchanged unless [format-additions.md](contracts/format-additions.md) says otherwise.
+
+## Entities
+
+| Entity | Fields | Rules |
+|--------|--------|-------|
+| SessionOptions | attempt (interface, settings, adapter), timeout, repetitions | timeout 50–60,000 ms, default from the description; repetitions 0–10, default 2 |
+| DeviceSession | description, attempt, echo mode, identity, frame record | one user at a time; disposing releases the port |
+| ExchangeResult | kind, registers, code, answer bytes | kind: Success, Refused, NoAnswer, InvalidAnswer, PortError, Cancelled |
+| PortFailure | NotFound, InUse, AccessDenied, Removed, Other + system code | |
+| FrameRecord | time, direction, bytes, hidden | data **and CRC** of secret items and passwords are hidden, because the CRC reveals the data; newest 10,000 frames |
+| ReadOutcome | version (draft), end (Finished, Cancelled, DeviceLost, PortError), number unsupported | draft of `ValueVersion`, origin `device` |
+| ChangePlan | kind (Change, Restore), device, identity result, steps, exclusions, unlock and commit steps, needed decisions, blocking reasons | immutable; belongs to one session |
+| PlannedWrite | item, present value, new value, condition state | present ≠ new |
+| Exclusion | item, reason | see below |
+| Decisions | model confirmed, unknown conditions accepted, copy declined, passwords | |
+| Confirmation | plan, decisions | made only by `ChangePlan.Confirm`; usable once |
+| ChangeReport | end, result per item, commit state, number of the saved copy, differences of the final comparison, reconnect needed, restart needed | complete after every kind of end |
+
+**Exclusion reasons**: ReadOnly, Volatile, Dangerous, Communication, DeviceSpecific, NoValueInVersion, PresentValueUnknown,
+NotWritableByFunction06, InvalidValue, UndeterminedValue, UnknownItem, Secret. Equal values are counted, not listed as exclusions.
+Dangerous, Communication and DeviceSpecific can be chosen explicitly.
+
+**Blocking reasons** (no confirmation possible): IdentityMismatch, NothingToWrite, UnlockNotPossible, OtherDescription.
+
+- Restored items without a present value are excluded: a difference could not be shown to the user.
+  Write-only items are an exception: they are planned with "not readable" as the present value.
+- OtherDescription: the version has another description identifier. Another revision is allowed, because raw values keep
+  their meaning by item; items unknown to the description are listed as UnknownItem.
+
+## Item access by function 06
+
+| Item | Read | Write |
+|------|------|-------|
+| 16-bit integer, `bits16` in `holding` | yes | yes |
+| 32-bit, `float32`, text | yes, in one request | no |
+| bool in a register, 8-bit | yes | no: the rest of the register would be rewritten |
+| any in `input`, `coil`, `discrete` | no: `unsupported` | no |
+
+A text or value longer than `maxRegisters` cannot be read in one request and is `unsupported` as well.
+
+## States of an execution
+
+```text
+plan ──Confirm──> confirmation ──Execute──> recheck ──> copy ──> unlock ──> write items ──> commit
+                                              │          │         │            │             │
+                                              └──────────┴─────────┴── stop ────┘        final comparison
+                                                                        │                     │
+                                                                        │          communication settings, commit
+                                                                        └──────> report <─────┘
+```
+
+- Before the first item is written, every stop leaves the parameters unchanged; an unlocking step may have been sent, and the
+  report says so.
+- A stop while writing items: the commit step is **not** sent, and the report says so.
+- A cancellation takes effect between two items; the read back of a written item is always done.
+
+## Reading
+
+1. Identification items, then all items except volatile, write-only and unsupported ones, in blocks (R-6).
+2. A block without an answer after all repetitions counts as one step in a row; its items are recorded as `timeout`. After 3 in a
+   row the reading ends as DeviceLost, and the rest is `timeout`. Any valid answer or refusal starts the count again.
+3. An invalid answer after all repetitions: `invalid-response`. A port error ends the reading; the rest is `timeout`.
+
+## Safety rules and their tests
+
+| Rule | Where enforced | Test |
+|------|----------------|------|
+| Reading never writes | `DeviceReader`, `DeviceFinder` have no access to the write method | simulated device counts writes |
+| No write without confirmation | `ChangeExecutor.Execute(Confirmation)` | no other public path to a write (reflection test) |
+| Identity mismatch blocks | plan and recheck | device exchanged between plan and execution |
+| Condition before each write | executor | equipment starts after the third write |
+| Values never corrected | planner | out of range, between steps |
+| Read-only and marked items excluded | planner | every flag |
+| Copy before a restore | executor | archive that cannot be written |
+| Read back | executor | device that limits the value |
+| A write is never repeated | master | silent device receives exactly one request |
+| Stop at the first failure | executor | every row of R-11 |
+| No commands as a side effect | only plan steps are written | list of all registers written |
+| Passwords nowhere | frame record, report, archive | search for the bytes and the text |
