@@ -155,10 +155,11 @@ the repository. Windows Forms documentation was read through Context7.
   each the addresses upwards. The first answer drops everything else on that port.
 - **Decision**: a value given in the dialog replaces that of the saved settings and of the description. Without a saved
   connection the first round is left out.
-- **Rationale**: the first two rounds cost one timeout each for a port. The second one was added by the user, because a new
-  device usually has the factory settings and would otherwise be reached only after many minutes. The first is made on all ports, because the adapter of the
-  user's converter has no serial number and is never recognised with certainty; the identity decides about the mark, not
-  the adapter. The plan has no port and no clock, so its order is tested as a list.
+- **Rationale**: the first two rounds cost one timeout and its repetitions each for a port. The second one was added by the
+  user, because a new device usually has the factory settings and would otherwise be reached only after many minutes. The
+  first is made on all ports, because the adapter of the user's converter has no serial number and is never recognised
+  with certainty; the identity decides about the mark, not the adapter. The plan has no port and no clock,
+  so its order is tested as a list.
 - **Duration**: an attempt without an answer lasts the timeout. Eight speeds, four frames and 247 addresses at 0.5 s are
   66 minutes for each port. So the dialog shows the longest remaining time, updated with every answer, and values that
   are known shorten it: with speed and frame given it is 2 minutes.
@@ -173,24 +174,26 @@ the repository. Windows Forms documentation was read through Context7.
   | Kind | When |
   |------|------|
   | Previous | not another type, and it is the device of the previous session (R-19) |
-  | Identified | every rule of `match` is fulfilled |
-  | NotIdentified | there are no `match` rules, or one could not be read |
+  | Identified | there are `match` rules, and all of them and the firmware range are fulfilled |
+  | NotIdentified | there are no `match` rules, or one of them or a limited firmware could not be read |
   | OtherType | a rule of `match` or the firmware range is not fulfilled |
 
   OtherType is listed too: it proves the settings of the line, and connecting to it only reads; loading into it is blocked.
 - **Decision**: the item to read is the `probe`, then the first one of `match`, then the first readable parameter that function
   03 can read and that is not secret. If there is none, the search ends with `NotSearchable` and the dialog says so.
-- **Decision**: an attempt of the full search is asked once. The number of repetitions applies to the saved and the factory settings, to
-  reading the identity and to connecting.
+- **Decision**: an attempt of the full search is asked once. The number of repetitions applies to the saved and the factory
+  settings, to reading the identity and to connecting.
 - **Rationale**: repetitions would multiply an hour; a device that answers at all is found again by a second search.
 - **Alternative**: keeping the session of each device open: impossible, since devices on one line share the port. The port is
   released when the search ends, and "Connect" opens it again.
 
 ## R-19 The previous session
 
-- **Decision**: it is the last attempt since the program was started, otherwise the connection of the file, otherwise the one
-  in `Configurator.ini`, if it was made with the same description. The settings file also remembers the identifier of the
-  description, the model and the serial number.
+- **Decision**: it is the connection of the open file; without one, the last successful connection since the program was
+  started, made with the same bytes of the description; otherwise the one in `Configurator.ini`, if the identifier of the
+  description is the same. The settings file also remembers this identifier, the model and the serial number.
+- **Rationale**: whoever opens the file of device B after working at device A expects B. A failed attempt says nothing about a
+  device. The settings file has no bytes to compare; a wrong guess costs one request, and the identity decides anyway.
 - **Decision**: a device is the previous one if its serial number is the saved one. If neither side has a serial number, the
   model must be the same **and** speed, frame and address too. A known difference of the model or the serial number excludes
   it; the firmware does not count, because it can be updated. If only one side has a serial number, or neither a model nor a

@@ -92,8 +92,10 @@ Language: menu View, each language by its own name; applied at once.
 ```
 
 - Opening sends nothing. "Any" is preselected in the four lists; speed and address also take a typed number. Speeds and frames
-  of the description are listed. The saved settings are named in the line below, and that they and the factory settings are tried first.
-- Several Modbus interfaces of a description are entries of their own in "Protocol". Without any, a message comes instead of the
+  of the description are listed. The saved settings are named in the line below, and that they and the factory settings are
+  tried first.
+- Several Modbus interfaces of a description are entries of their own in "Protocol"; that of the previous session is chosen at
+  first, otherwise the first one. Without any, a message comes instead of the
   dialog.
 - "Scan" empties the list, starts and becomes "Stop"; the settings are disabled meanwhile. A device appears at once, and the
   first one is not chosen by the program. The end is told: how many devices, which ports could not be used and why.

@@ -14,7 +14,7 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | Row | kind (Group, Parameter, Subparameter, Unknown), key, level, isOpen, hasChildren | a parameter with subparameters has no value |
 | RowValue | text, state, marks (edited, dangerous, read-only, invalid, written, not written), outcome of the last single change, second value, result | see below |
 | Operation | kind, progress, cancellation, report | one at a time |
-| ProgramSettings | language, window, columns, folder, connection, last device (identifier of the description, model, serial number) | every field optional; the last device is used only with the same description |
+| ProgramSettings | language, window, columns, folder, connection, last device (identifier of the description, model, serial number) | every field optional; the last device is used only with the same identifier of the description, and only if the file has no connection |
 | SearchRequest | description, interface, adapters, given speed, frame, address (each may be open), saved connection and identity, timeout, repetitions | adapters: one if the port is given, otherwise all present; a given value may be outside the description, within the limits of Modbus |
 | FoundDevice | attempt, identity, kind (Previous, Identified, NotIdentified, OtherType), checks | once for each port and address; at most one is Previous if it has a serial number |
 | SearchResult | end (Finished, Cancelled, NoPort, NotSearchable), number of devices and attempts, unusable ports | no session; the port is released |

@@ -25,7 +25,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.OpenOther(path)` → `OtherFile` | reads the second file outside the thread of the window, changes nothing that is shown, and refuses another device type |
 | `Workspace.Compare(first, second)` | shows two `ComparisonSource`; with the device everything that belongs in a backup is read, visible rows first |
 | `Workspace.ComparisonProgress` | how much of the device has been read for it, or null |
-| `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: the usable interfaces, the previous session (last attempt, file or program) with its identity, timeout and repetitions |
+| `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: the usable interfaces, the previous session (file, last successful connection or settings file) with its identity, timeout and repetitions |
 | `Workspace.Search(request)` → `SearchResult` | looks for devices and only reads; allowed when `Connect` is. `Cancel()` stops it after the present request |
 | `Workspace.FoundDevices` | what the last search has found so far; `Changed` tells about each new device. Empty after another description was chosen |
 | `SearchRequest(proposal, interface, adapters, baudRate, frame, address, options)` | null means open; refuses values that Modbus does not allow |

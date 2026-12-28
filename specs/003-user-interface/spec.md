@@ -109,6 +109,8 @@ its registers; the device received only read requests for rows that were visible
 8. **Given** a description without identification data, **When** the technician scans, **Then** every device that answers
    is listed as "not identified" with the warning that it may be of another type, and the warning stays visible after
    connecting.
+9. **Given** three devices on one line and one with factory settings on another, **When** the technician scans, **Then**
+   all four are listed, the one with factory settings before the long search begins.
 
 ---
 
@@ -305,21 +307,26 @@ device and check its registers, the file before and after going offline, and the
 - **FR-015**: Without an open file, the user MUST choose a description from the shipped ones, those in the folder of
   the program, or a description file. This is done before the connection dialog; the search looks only for devices of
   this description, or of that of the open file.
-- **FR-015a**: The search MUST list every device it finds, as soon as it answers, and MUST NOT end with the first one.
-  The saved settings of the previous session are tried first, if there are any, then once on each port the factory
-  settings of the description; an answer counts as the first one on that port. Otherwise, on each port the speeds of the description are tried from the highest to the lowest. After the
-  first answer on a port, only the remaining addresses are tried there, with the speed and frame of that answer; then
-  the next port follows. The user MUST be able to stop the search at any time; the devices found so far stay in the
-  list. This replaces the search order and the end at the first device of features 001 and 002.
+- **FR-015a**: The search MUST list every device it finds, as soon as it answers, and MUST NOT end with the first
+  one. A device that answers but contradicts the description MUST be listed too, marked as another type. The saved
+  settings of the previous session are tried first, if there are any, then once on each port the factory settings of
+  the description; an answer counts as the first one on that port. Otherwise, on each port the speeds of the
+  description are tried from the highest to the lowest. After the first answer on a port, only the remaining
+  addresses are tried there, with the speed and frame of that answer; then the next port follows. The user MUST be
+  able to stop the search at any time; the devices found so far stay in the list. This replaces the search order and
+  the end at the first device of features 001 and 002.
 - **FR-015b**: Opening the connection dialog MUST NOT send anything to a device. A device found by the search whose
-  identity matches the previous session MUST be marked in the list, by a sign and a text, not only by colour. If its
-  identity cannot be read, it MUST NOT be marked.
-- **FR-015c**: If the description has no identification data, the same search MUST be offered, and MUST read only the
-  parameter that the description names as harmless for this purpose or, without one, its first readable parameter. This
-  replaces the rule of feature 001 that no search is offered then. Every device that answers MUST be listed as "not
-  identified", with the warning that it may be of another type. The warning MUST be shown again when such a device is
-  chosen for connecting, and MUST stay visible while it is connected. It does not replace the confirmation of the model
-  that feature 002 requires before writing.
+  identity matches the previous session MUST be marked in the list, by a sign and a text, not only by colour. The
+  identity matches if the serial numbers are equal or, if there is none on both sides, if the model, speed, frame and
+  address are equal. If its identity cannot be read, it MUST NOT be marked. The previous session is the connection saved
+  in the open file; without one, the last successful connection, also from an earlier run of the program.
+- **FR-015c**: If the description has no identification data, that is no rule that confirms the type of the device,
+  the same search MUST be offered, and MUST read only the parameter that the description names as harmless for this
+  purpose or, without one, its first readable parameter; for a device that answers also what the description names as
+  model, firmware and serial number. This replaces the rule of feature 001 that no search is offered then. Every
+  device that answers, except that of the previous session (FR-015b), MUST be listed as "not identified", with the
+  warning that it may be of another type. The warning MUST be shown again when such a device is chosen for connecting, and MUST stay visible while it is
+  connected. It does not replace the confirmation of the model that feature 002 requires before writing.
 - **FR-016**: After connecting, the program MUST read the visible rows at once and show each value as soon as it is
   known. Rows that come into view MUST be read before anything else; rows that have left the view before being asked
   MUST NOT be read. A row that is waiting for its value MUST be recognisable.
@@ -437,7 +444,7 @@ device and check its registers, the file before and after going offline, and the
   visible delay (under 0.1 seconds).
 - **SC-002**: With the answer times of a real frequency converter, the first value appears within 1 second after the
   connection is made, and a screen of 30 rows is complete within 5 seconds.
-- **SC-003**: During connecting, showing, comparing and loading from the device, the simulated device receives no write
+- **SC-003**: During searching, connecting, showing, comparing and loading from the device, the simulated device receives no write
   request in 100% of the tests.
 - **SC-004**: A technician who knows the device makes a first backup into a new file in under 3 minutes without
   instructions, not counting the reading itself.
