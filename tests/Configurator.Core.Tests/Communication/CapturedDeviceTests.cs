@@ -6,6 +6,7 @@ using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Descriptions;
 using Xunit;
 
@@ -15,11 +16,11 @@ namespace Configurator.Core.Tests.Communication
     /// Compares the library with USB captures of a real converter. They are private and not in the repository, so the
     /// test is skipped where they are missing (research R-15).
     /// </summary>
-    public class CapturedDeviceTests
+    public class CapturedDeviceTests : TemporaryFolder
     {
-        private static readonly string Folder = FindFolder();
+        private static readonly string Captures = FindCaptures();
 
-        private static string FindFolder()
+        private static string FindCaptures()
         {
             var folder = new DirectoryInfo(DescriptionFixtures.OutputFolder);
             while (folder != null && !File.Exists(Path.Combine(folder.FullName, "Configurator.slnx")))
@@ -34,7 +35,7 @@ namespace Configurator.Core.Tests.Communication
         {
             public CaptureFactAttribute()
             {
-                if (Folder == null)
+                if (Captures == null)
                     Skip = "The private captures are not on this computer.";
             }
         }
@@ -42,10 +43,16 @@ namespace Configurator.Core.Tests.Communication
         [CaptureFact]
         public void RequestsAndAnswersAgreeWithTheCapture()
         {
-            var archive = ParameterArchive.Open(Path.Combine(Folder, "gmtcnt.micno-00220h.dpar")).Value;
+            // Made here from its sources, so that it cannot differ from an edited description.
+            File.WriteAllBytes(ArchivePath, ArchiveFixtures.Zip(
+                ("device.yaml", File.ReadAllBytes(Path.Combine(Captures, "gmtcnt.micno-00220h.yaml"))),
+                ("values/0001.json", File.ReadAllBytes(Path.Combine(Captures, "gmtcnt.micno-00220h.0001.json")))));
+            var opened = ParameterArchive.Open(ArchivePath);
+            Assert.Empty(opened.Problems);
+            var archive = opened.Value;
             var saved = archive.Versions[0];
             var description = archive.Description;
-            var captured = ReadCapture(Path.Combine(Folder, Capture));
+            var captured = ReadCapture(Path.Combine(Captures, Capture));
             var definition = description.Interfaces[0];
             var parameters = description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)).ToList();
             int Register(Item item) => ((ModbusAddress)item.GetAddress(definition)).Register;

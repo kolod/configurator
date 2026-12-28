@@ -80,7 +80,7 @@ code of their phase and must fail first.
 
 - [X] T025 [P] [US1] Implement joining of items in `Core/Communication/Modbus/ReadBlocks.cs`
 - [X] T026 [US1] Implement `Core/Communication/DeviceReader.cs` and `Core/Communication/ReadOutcome.cs` per [data-model.md](data-model.md) `ReadOutcome.version`, `ReadOutcome.end`, `ReadOutcome.number unsupported` and section "Reading"; selected items including volatile ones (depends on T025)
-- [X] T027 [US1] Add the private replay `Tests/Communication/CapturedDeviceTests.cs`: the simulated device is filled from `devices/GMTCNT/*.dpar`, its answers and all requests of single items are compared with the captures; shown as skipped if the folder is missing (SC-001, research R-15)
+- [X] T027 [US1] Add the private replay `Tests/Communication/CapturedDeviceTests.cs`: the simulated device is filled from an archive made of the YAML and JSON files in `devices/GMTCNT/`, its answers and all requests of single items are compared with the captures; shown as skipped if the folder is missing (SC-001, research R-15)
 
 **Checkpoint**: MVP: backup of a simulated device into an archive.
 
