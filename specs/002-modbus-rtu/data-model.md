@@ -21,9 +21,11 @@ Types of feature 001 are used unchanged unless [format-additions.md](contracts/f
 
 **Exclusion reasons**: ReadOnly, Volatile, Dangerous, Communication, DeviceSpecific, NoValueInVersion, PresentValueUnknown,
 NotWritableByFunction06, InvalidValue, UndeterminedValue, ConditionNotMet (with the condition), UnknownItem, Secret. Equal values are counted, not listed as exclusions.
-Dangerous, Communication and DeviceSpecific can be chosen explicitly.
+Dangerous, Communication and DeviceSpecific can be chosen explicitly. For single changes naming the item is this choice, and only
+ReadOnly, PresentValueUnknown, NotWritableByFunction06, InvalidValue, UndeterminedValue, ConditionNotMet and UnknownItem apply. An excluded
+value is no limit and no condition for the others, so the rest is checked again after every exclusion.
 
-**Blocking reasons** (no confirmation possible): IdentityMismatch, NothingToWrite, UnlockNotPossible, OtherDescription,
+**Blocking reasons** (no confirmation possible): IdentityMismatch, ReadingInterrupted (the present values were not read to the end), NothingToWrite, UnlockNotPossible, OtherDescription,
 EchoModeUnknown.
 
 **Identity**: decided from the single checks of `IdentityResult`, not from its overall state.
@@ -67,6 +69,11 @@ plan ──Confirm──> confirmation ──Execute──> recheck ──> copy
 - Before the first item is written, every stop leaves the parameters unchanged; an unlocking step may have been sent, and the
   report says so.
 - A stop while writing items: the commit step is **not** sent, and the report says so.
+- Unlocking, commit, the copy and the final comparison belong to a restore; a single change does without them.
+- The recheck covers identity, the planned items and the items that hold their limits and scales. A volatile one may differ as long as the
+  new values are still valid.
+- After a communication setting `reconnect needed` is Now (the device does not answer any more) or Later (it still answers with the old
+  settings).
 - A cancellation takes effect before the next request, whichever it is. A request that was sent is finished first. If the read back
   of an item is cancelled, its result is `unknown`, except after a refusal, which needs no read back.
 

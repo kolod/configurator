@@ -87,7 +87,7 @@ explicit; if one is missing, `Confirm` fails and names it.
 
 ## R-9 Order of a restore
 
-**Decision**: (1) read identity and the present values of the planned items again; any change since the plan stops before
+**Decision**: (1) read identity, the present values of the planned items and the values of their limits and scales again; any change since the plan stops before
 writing; (2) save the copy; (3) unlock; (4) write items by `order`, then file order, each with its condition read just before
 and its value read back after; a condition that is false, or unknown without an accepted decision for that item, stops before the write; (5) commit; (6) read all restorable items of the version and compare; (7) communication settings,
 if chosen, and commit again if the device still answers.

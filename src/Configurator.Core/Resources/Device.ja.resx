@@ -57,6 +57,180 @@
   <data name="ReadEnd_PortError" xml:space="preserve">
     <value>ポートに障害が発生したため、読み取りを終了しました。</value>
   </data>
+  <data name="ExclusionReason_ReadOnly" xml:space="preserve">
+    <value>このパラメータは読み取り専用です。</value>
+  </data>
+  <data name="ExclusionReason_Volatile" xml:space="preserve">
+    <value>このパラメータは一時的な状態を示すため、復元されません。</value>
+  </data>
+  <data name="ExclusionReason_Dangerous" xml:space="preserve">
+    <value>このパラメータは危険と指定されており、明示的に選択されていません。</value>
+  </data>
+  <data name="ExclusionReason_Communication" xml:space="preserve">
+    <value>このパラメータは通信設定であり、明示的に選択されていません。</value>
+  </data>
+  <data name="ExclusionReason_DeviceSpecific" xml:space="preserve">
+    <value>このパラメータは個々の機器に固有であり、明示的に選択されていません。</value>
+  </data>
+  <data name="ExclusionReason_NoValueInVersion" xml:space="preserve">
+    <value>このバージョンにはこのパラメータの値がありません。</value>
+  </data>
+  <data name="ExclusionReason_PresentValueUnknown" xml:space="preserve">
+    <value>現在の値を読み取れませんでした。</value>
+  </data>
+  <data name="ExclusionReason_NotWritableByFunction06" xml:space="preserve">
+    <value>Modbus ファンクション 06 はレジスタを 1 つ丸ごと変更するため、このパラメータを安全に書き込めません。</value>
+  </data>
+  <data name="ExclusionReason_InvalidValue" xml:space="preserve">
+    <value>この値は許可されていません: {0}</value>
+  </data>
+  <data name="ExclusionReason_UndeterminedValue" xml:space="preserve">
+    <value>この値は確認できません: {0}</value>
+  </data>
+  <data name="ExclusionReason_ConditionNotMet" xml:space="preserve">
+    <value>書き込みの条件が満たされていません: {0}。</value>
+  </data>
+  <data name="ExclusionReason_UnknownItem" xml:space="preserve">
+    <value>記述ファイルにこのパラメータはありません。</value>
+  </data>
+  <data name="ExclusionReason_Secret" xml:space="preserve">
+    <value>秘密のパラメータは復元されません。</value>
+  </data>
+  <data name="BlockReason_IdentityMismatch" xml:space="preserve">
+    <value>接続された機器は想定した機種ではないか、ファームウェアが適合しません。</value>
+  </data>
+  <data name="BlockReason_ReadingInterrupted" xml:space="preserve">
+    <value>現在の値の読み取りが中断されました。</value>
+  </data>
+  <data name="BlockReason_NothingToWrite" xml:space="preserve">
+    <value>書き込むものがありません。</value>
+  </data>
+  <data name="BlockReason_UnlockNotPossible" xml:space="preserve">
+    <value>Modbus ファンクション 06 では機器のロックを解除できません。</value>
+  </data>
+  <data name="BlockReason_OtherDescription" xml:space="preserve">
+    <value>このバージョンは別の機器の記述ファイルに属しています。</value>
+  </data>
+  <data name="BlockReason_EchoModeUnknown" xml:space="preserve">
+    <value>機器がまだ読み取りに応答していないため、書き込みの成功を判別できません。先に任意のパラメータを読み取ってください。</value>
+  </data>
+  <data name="Decision_ModelConfirmed" xml:space="preserve">
+    <value>機器を識別できませんでした。記述ファイルの機種であることを確認してください。</value>
+  </data>
+  <data name="Decision_OtherDeviceAccepted" xml:space="preserve">
+    <value>このバージョンはシリアル番号またはファームウェアが異なる機器のものです。値がこの機器向けであることを確認してください。</value>
+  </data>
+  <data name="Decision_UnknownConditionsAccepted" xml:space="preserve">
+    <value>一部のパラメータを今書き込んでよいか（装置が停止しているかなど）を判別できません。確認のうえ、それぞれを承認してください。</value>
+  </data>
+  <data name="Decision_IncompleteCopyAccepted" xml:space="preserve">
+    <value>現在の値の一部を読み取れなかったため、復元前のコピーは不完全になります。</value>
+  </data>
+  <data name="Decision_CopyDeclined" xml:space="preserve">
+    <value>現在の値のコピーがないと、元に戻すことはできません。</value>
+  </data>
+  <data name="Decision_Passwords" xml:space="preserve">
+    <value>機器にはパスワードが必要です。</value>
+  </data>
+  <data name="WriteState_NotAttempted" xml:space="preserve">
+    <value>実行されていません。</value>
+  </data>
+  <data name="WriteState_Written" xml:space="preserve">
+    <value>書き込み、確認しました。</value>
+  </data>
+  <data name="WriteState_Refused" xml:space="preserve">
+    <value>機器に拒否されました。</value>
+  </data>
+  <data name="WriteState_Different" xml:space="preserve">
+    <value>機器の値が送信した値と異なります。</value>
+  </data>
+  <data name="WriteState_NotVerified" xml:space="preserve">
+    <value>機器は受け入れましたが、確認されていません。</value>
+  </data>
+  <data name="WriteState_Unknown" xml:space="preserve">
+    <value>結果は不明です。値が書き込まれたかどうか分かりません。</value>
+  </data>
+  <data name="ChangeEnd_Finished" xml:space="preserve">
+    <value>すべての変更を実行しました。</value>
+  </data>
+  <data name="ChangeEnd_Cancelled" xml:space="preserve">
+    <value>書き込みはキャンセルされました。</value>
+  </data>
+  <data name="ChangeEnd_DeviceLost" xml:space="preserve">
+    <value>機器が応答しなくなったため、書き込みを中止しました。</value>
+  </data>
+  <data name="ChangeEnd_PortError" xml:space="preserve">
+    <value>ポートが動作しなくなったため、書き込みを中止しました。</value>
+  </data>
+  <data name="ChangeEnd_DeviceChanged" xml:space="preserve">
+    <value>変更を確認したときとは別の機器が接続されています。何も書き込まれていません。</value>
+  </data>
+  <data name="ChangeEnd_ValuesChanged" xml:space="preserve">
+    <value>変更の準備後に機器の値が変わりました。何も書き込まれていません。もう一度変更を準備してください。</value>
+  </data>
+  <data name="ChangeEnd_ConditionFalse" xml:space="preserve">
+    <value>条件が満たされなくなったため、書き込みを中止しました: {0}。</value>
+  </data>
+  <data name="ChangeEnd_ConditionUnknown" xml:space="preserve">
+    <value>条件を確認できないため、書き込みを中止しました: {0}。</value>
+  </data>
+  <data name="ChangeEnd_WriteFailed" xml:space="preserve">
+    <value>パラメータを意図したとおりに書き込めなかったため、書き込みを中止しました。</value>
+  </data>
+  <data name="ChangeEnd_CommunicationChanged" xml:space="preserve">
+    <value>通信設定の変更後に機器が応答しないため、残りのパラメータは書き込まれませんでした。</value>
+  </data>
+  <data name="Reconnection_NotNeeded" xml:space="preserve">
+    <value>接続に変更はありません。</value>
+  </data>
+  <data name="Reconnection_Now" xml:space="preserve">
+    <value>新しい通信設定で接続し直してください。</value>
+  </data>
+  <data name="Reconnection_Later" xml:space="preserve">
+    <value>機器はまだ以前の通信設定を使用しています。新しい設定は再起動後などに有効になります。</value>
+  </data>
+  <data name="ValueReason_None" xml:space="preserve">
+    <value>値は有効です。</value>
+  </data>
+  <data name="ValueReason_WrongKind" xml:space="preserve">
+    <value>値の種類がパラメータと一致しません。</value>
+  </data>
+  <data name="ValueReason_NotANumber" xml:space="preserve">
+    <value>値は使用できる数値ではありません。</value>
+  </data>
+  <data name="ValueReason_NotAnOption" xml:space="preserve">
+    <value>このパラメータにその選択肢はありません。</value>
+  </data>
+  <data name="ValueReason_TextTooLong" xml:space="preserve">
+    <value>テキストが長すぎます。</value>
+  </data>
+  <data name="ValueReason_OutsideDataType" xml:space="preserve">
+    <value>機器はこの大きさの数値を保持できません。</value>
+  </data>
+  <data name="ValueReason_BetweenDeviceValues" xml:space="preserve">
+    <value>機器はこの数値を正確に保持できません。</value>
+  </data>
+  <data name="ValueReason_BetweenSteps" xml:space="preserve">
+    <value>値がパラメータの刻み幅に合いません。</value>
+  </data>
+  <data name="ValueReason_BelowMinimum" xml:space="preserve">
+    <value>値が最小値 {0} を下回っています。</value>
+  </data>
+  <data name="ValueReason_AboveMaximum" xml:space="preserve">
+    <value>値が最大値 {0} を上回っています。</value>
+  </data>
+  <data name="ValueReason_LimitsContradict" xml:space="preserve">
+    <value>最小値が最大値を上回っています。パラメータ {0} を参照してください。</value>
+  </data>
+  <data name="ValueReason_LimitUnknown" xml:space="preserve">
+    <value>限界値はパラメータ {0} に依存しますが、その値が不明です。</value>
+  </data>
+  <data name="ValueReason_ScaleUnknown" xml:space="preserve">
+    <value>スケールはパラメータ {0} に依存しますが、その値が不明です。</value>
+  </data>
+  <data name="ValueReason_ScaleUnusable" xml:space="preserve">
+    <value>パラメータ {0} から得たスケールは使用できません。</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>コード {0}</value>
   </data>

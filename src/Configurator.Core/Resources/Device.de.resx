@@ -57,6 +57,180 @@
   <data name="ReadEnd_PortError" xml:space="preserve">
     <value>Der Anschluss ist ausgefallen, daher wurde das Lesen beendet.</value>
   </data>
+  <data name="ExclusionReason_ReadOnly" xml:space="preserve">
+    <value>Der Parameter ist schreibgeschützt.</value>
+  </data>
+  <data name="ExclusionReason_Volatile" xml:space="preserve">
+    <value>Der Parameter zeigt einen momentanen Zustand und wird nicht wiederhergestellt.</value>
+  </data>
+  <data name="ExclusionReason_Dangerous" xml:space="preserve">
+    <value>Der Parameter ist als gefährlich gekennzeichnet und wurde nicht ausdrücklich ausgewählt.</value>
+  </data>
+  <data name="ExclusionReason_Communication" xml:space="preserve">
+    <value>Der Parameter ist eine Kommunikationseinstellung und wurde nicht ausdrücklich ausgewählt.</value>
+  </data>
+  <data name="ExclusionReason_DeviceSpecific" xml:space="preserve">
+    <value>Der Parameter gehört zu einem bestimmten Gerät und wurde nicht ausdrücklich ausgewählt.</value>
+  </data>
+  <data name="ExclusionReason_NoValueInVersion" xml:space="preserve">
+    <value>Die Version enthält keinen Wert dieses Parameters.</value>
+  </data>
+  <data name="ExclusionReason_PresentValueUnknown" xml:space="preserve">
+    <value>Der aktuelle Wert konnte nicht gelesen werden.</value>
+  </data>
+  <data name="ExclusionReason_NotWritableByFunction06" xml:space="preserve">
+    <value>Der Parameter kann mit der Modbus-Funktion 06 nicht sicher geschrieben werden, da sie genau ein ganzes Register ändert.</value>
+  </data>
+  <data name="ExclusionReason_InvalidValue" xml:space="preserve">
+    <value>Der Wert ist nicht zulässig: {0}</value>
+  </data>
+  <data name="ExclusionReason_UndeterminedValue" xml:space="preserve">
+    <value>Der Wert kann nicht geprüft werden: {0}</value>
+  </data>
+  <data name="ExclusionReason_ConditionNotMet" xml:space="preserve">
+    <value>Die Bedingung für das Schreiben ist nicht erfüllt: {0}.</value>
+  </data>
+  <data name="ExclusionReason_UnknownItem" xml:space="preserve">
+    <value>Die Beschreibung enthält keinen solchen Parameter.</value>
+  </data>
+  <data name="ExclusionReason_Secret" xml:space="preserve">
+    <value>Geheime Parameter werden nie wiederhergestellt.</value>
+  </data>
+  <data name="BlockReason_IdentityMismatch" xml:space="preserve">
+    <value>Das angeschlossene Gerät ist nicht das erwartete Modell oder hat eine unpassende Firmware.</value>
+  </data>
+  <data name="BlockReason_ReadingInterrupted" xml:space="preserve">
+    <value>Das Lesen der aktuellen Werte wurde unterbrochen.</value>
+  </data>
+  <data name="BlockReason_NothingToWrite" xml:space="preserve">
+    <value>Es gibt nichts zu schreiben.</value>
+  </data>
+  <data name="BlockReason_UnlockNotPossible" xml:space="preserve">
+    <value>Das Gerät kann mit der Modbus-Funktion 06 nicht entsperrt werden.</value>
+  </data>
+  <data name="BlockReason_OtherDescription" xml:space="preserve">
+    <value>Die Version gehört zu einer anderen Gerätebeschreibung.</value>
+  </data>
+  <data name="BlockReason_EchoModeUnknown" xml:space="preserve">
+    <value>Das Gerät hat noch keine Leseanfrage beantwortet, daher wäre ein angenommener Schreibvorgang nicht erkennbar. Zuerst einen beliebigen Parameter lesen.</value>
+  </data>
+  <data name="Decision_ModelConfirmed" xml:space="preserve">
+    <value>Das Gerät konnte nicht erkannt werden. Bestätigen, dass es das Modell der Beschreibung ist.</value>
+  </data>
+  <data name="Decision_OtherDeviceAccepted" xml:space="preserve">
+    <value>Die Version stammt von einem Gerät mit anderer Seriennummer oder Firmware. Bestätigen, dass die Werte für dieses Gerät bestimmt sind.</value>
+  </data>
+  <data name="Decision_UnknownConditionsAccepted" xml:space="preserve">
+    <value>Es ist nicht feststellbar, ob einige Parameter jetzt geschrieben werden dürfen, z. B. ob die Anlage steht. Dies prüfen und jeden davon annehmen.</value>
+  </data>
+  <data name="Decision_IncompleteCopyAccepted" xml:space="preserve">
+    <value>Nicht alle aktuellen Werte konnten gelesen werden, daher wird die Kopie vor der Wiederherstellung unvollständig sein.</value>
+  </data>
+  <data name="Decision_CopyDeclined" xml:space="preserve">
+    <value>Ohne eine Kopie der aktuellen Werte ist eine Rückkehr zu ihnen nicht möglich.</value>
+  </data>
+  <data name="Decision_Passwords" xml:space="preserve">
+    <value>Das Gerät benötigt ein Passwort.</value>
+  </data>
+  <data name="WriteState_NotAttempted" xml:space="preserve">
+    <value>Nicht versucht.</value>
+  </data>
+  <data name="WriteState_Written" xml:space="preserve">
+    <value>Geschrieben und geprüft.</value>
+  </data>
+  <data name="WriteState_Refused" xml:space="preserve">
+    <value>Vom Gerät abgelehnt.</value>
+  </data>
+  <data name="WriteState_Different" xml:space="preserve">
+    <value>Das Gerät enthält einen anderen Wert als den gesendeten.</value>
+  </data>
+  <data name="WriteState_NotVerified" xml:space="preserve">
+    <value>Vom Gerät angenommen, aber nicht geprüft.</value>
+  </data>
+  <data name="WriteState_Unknown" xml:space="preserve">
+    <value>Das Ergebnis ist unbekannt: Der Wert wurde möglicherweise geschrieben oder auch nicht.</value>
+  </data>
+  <data name="ChangeEnd_Finished" xml:space="preserve">
+    <value>Alle Änderungen wurden ausgeführt.</value>
+  </data>
+  <data name="ChangeEnd_Cancelled" xml:space="preserve">
+    <value>Das Schreiben wurde abgebrochen.</value>
+  </data>
+  <data name="ChangeEnd_DeviceLost" xml:space="preserve">
+    <value>Das Gerät antwortet nicht mehr, daher wurde das Schreiben beendet.</value>
+  </data>
+  <data name="ChangeEnd_PortError" xml:space="preserve">
+    <value>Der Anschluss funktioniert nicht mehr, daher wurde das Schreiben beendet.</value>
+  </data>
+  <data name="ChangeEnd_DeviceChanged" xml:space="preserve">
+    <value>Jetzt ist ein anderes Gerät angeschlossen als beim Bestätigen der Änderungen. Es wurde nichts geschrieben.</value>
+  </data>
+  <data name="ChangeEnd_ValuesChanged" xml:space="preserve">
+    <value>Die Werte im Gerät haben sich seit der Vorbereitung geändert. Es wurde nichts geschrieben; die Änderungen erneut vorbereiten.</value>
+  </data>
+  <data name="ChangeEnd_ConditionFalse" xml:space="preserve">
+    <value>Das Schreiben wurde beendet, weil eine Bedingung nicht mehr erfüllt ist: {0}.</value>
+  </data>
+  <data name="ChangeEnd_ConditionUnknown" xml:space="preserve">
+    <value>Das Schreiben wurde beendet, weil eine Bedingung nicht geprüft werden kann: {0}.</value>
+  </data>
+  <data name="ChangeEnd_WriteFailed" xml:space="preserve">
+    <value>Ein Parameter wurde nicht wie vorgesehen geschrieben, daher wurde das Schreiben beendet.</value>
+  </data>
+  <data name="ChangeEnd_CommunicationChanged" xml:space="preserve">
+    <value>Das Gerät antwortet nach der Änderung seiner Kommunikationseinstellungen nicht, daher wurden die übrigen Parameter nicht geschrieben.</value>
+  </data>
+  <data name="Reconnection_NotNeeded" xml:space="preserve">
+    <value>Die Verbindung ist unverändert.</value>
+  </data>
+  <data name="Reconnection_Now" xml:space="preserve">
+    <value>Die Verbindung mit den neuen Kommunikationseinstellungen neu herstellen.</value>
+  </data>
+  <data name="Reconnection_Later" xml:space="preserve">
+    <value>Das Gerät verwendet noch die alten Kommunikationseinstellungen. Die neuen gelten später, z. B. nach einem Neustart.</value>
+  </data>
+  <data name="ValueReason_None" xml:space="preserve">
+    <value>Der Wert ist gültig.</value>
+  </data>
+  <data name="ValueReason_WrongKind" xml:space="preserve">
+    <value>Die Art des Werts passt nicht zum Parameter.</value>
+  </data>
+  <data name="ValueReason_NotANumber" xml:space="preserve">
+    <value>Der Wert ist keine verwendbare Zahl.</value>
+  </data>
+  <data name="ValueReason_NotAnOption" xml:space="preserve">
+    <value>Der Parameter hat keine solche Option.</value>
+  </data>
+  <data name="ValueReason_TextTooLong" xml:space="preserve">
+    <value>Der Text ist zu lang.</value>
+  </data>
+  <data name="ValueReason_OutsideDataType" xml:space="preserve">
+    <value>Das Gerät kann eine so große oder kleine Zahl nicht speichern.</value>
+  </data>
+  <data name="ValueReason_BetweenDeviceValues" xml:space="preserve">
+    <value>Das Gerät kann genau diese Zahl nicht speichern.</value>
+  </data>
+  <data name="ValueReason_BetweenSteps" xml:space="preserve">
+    <value>Der Wert passt nicht zur Schrittweite des Parameters.</value>
+  </data>
+  <data name="ValueReason_BelowMinimum" xml:space="preserve">
+    <value>Der Wert liegt unter dem Minimum {0}.</value>
+  </data>
+  <data name="ValueReason_AboveMaximum" xml:space="preserve">
+    <value>Der Wert liegt über dem Maximum {0}.</value>
+  </data>
+  <data name="ValueReason_LimitsContradict" xml:space="preserve">
+    <value>Das Minimum liegt über dem Maximum; siehe Parameter {0}.</value>
+  </data>
+  <data name="ValueReason_LimitUnknown" xml:space="preserve">
+    <value>Die Grenze hängt vom Parameter {0} ab, dessen Wert nicht bekannt ist.</value>
+  </data>
+  <data name="ValueReason_ScaleUnknown" xml:space="preserve">
+    <value>Die Skalierung hängt vom Parameter {0} ab, dessen Wert nicht bekannt ist.</value>
+  </data>
+  <data name="ValueReason_ScaleUnusable" xml:space="preserve">
+    <value>Die Skalierung aus dem Parameter {0} ist nicht verwendbar.</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>Code {0}</value>
   </data>

@@ -36,18 +36,23 @@ namespace Configurator.Core.Communication
     /// </summary>
     public sealed class DeviceSession : IDisposable
     {
+        private static readonly TimeSpan PauseSlice = Milliseconds.ToTime(100);
+
         private readonly ModbusMaster _master;
+        private readonly IClock _clock;
 
         private IValueLookup _identification = ValueLookup.Empty;
         private int _isBusy;
         private volatile bool _isDisposed;
 
-        private DeviceSession(DeviceDescription description, ConnectionAttempt attempt, ModbusMaster master, FrameRecord frames)
+        private DeviceSession(DeviceDescription description, ConnectionAttempt attempt, ModbusMaster master, FrameRecord frames,
+            IClock clock)
         {
             Description = description;
             Attempt = attempt;
             Frames = frames;
             _master = master;
+            _clock = clock;
             Identity = IdentityComparer.GetIdentity(description, _identification);
         }
 
@@ -97,7 +102,7 @@ namespace Configurator.Core.Communication
             try
             {
                 var master = new ModbusMaster(channel, clock, frames, connection, settings, options ?? SessionOptions.Default);
-                session = new DeviceSession(description, attempt, master, frames);
+                session = new DeviceSession(description, attempt, master, frames, clock);
                 var reading = session.StartReading(token);
                 session.Identify(reading);
                 var isFailed = reading.End == ReadEnd.PortError || reading.End == ReadEnd.Cancelled ||
@@ -136,20 +141,9 @@ namespace Configurator.Core.Communication
         internal IReadOnlyList<Item> GetIdentificationItems()
         {
             var rules = Description.Identification;
-            var result = rules.Match.Select(m => m.Item).Concat(new[] { rules.Probe, rules.Model, rules.Firmware, rules.Serial })
-                .Where(r => r != null).Select(r => Description.Find(r.Key)).Distinct().ToList();
-            for (var i = 0; i < result.Count; i++)
-            {
-                var display = result[i].Representation.Display;
-                foreach (var number in new[] { display.Multiplier, display.Divisor, display.Decimals }.Where(n => n.Reference != null))
-                {
-                    var item = Description.Find(number.Reference.GetKey(result[i]));
-                    if (!result.Contains(item))
-                        result.Add(item);
-                }
-            }
-
-            return result;
+            return ItemDependencies.WithScales(Description, rules.Match.Select(m => m.Item)
+                .Concat(new[] { rules.Probe, rules.Model, rules.Firmware, rules.Serial })
+                .Where(r => r != null).Select(r => Description.Find(r.Key)));
         }
 
         internal void Identify(ItemReading reading)
@@ -157,6 +151,31 @@ namespace Configurator.Core.Communication
             reading.Read(GetIdentificationItems());
             _identification = new ValueLookup(reading.Values.ToDictionary(v => v.Key, v => v.Value));
             Identity = IdentityComparer.GetIdentity(Description, _identification);
+        }
+
+        /// <summary>Whether an echo of the adapter can be told from an accepted write (research R-4).</summary>
+        internal bool IsEchoKnown => _master.Echo != EchoMode.Unknown;
+
+        /// <summary>The item may be written and is exactly one register that function 06 can change.</summary>
+        internal bool CanWrite(Item item) => item.Access != Access.Read &&
+            RegisterCodec.CanWrite(item.GetAddress(Attempt.Interface) as ModbusAddress, item.Representation.Type);
+
+        /// <summary>Sends one write. Only for <see cref="ChangeExecutor"/>, which has the confirmation of the user.</summary>
+        internal ExchangeResult Write(Item item, RawValue value, CancellationToken token)
+        {
+            if (!CanWrite(item))
+                throw new InvalidOperationException("The item cannot be written.");
+            return _master.Write(((ModbusAddress)item.GetAddress(Attempt.Interface)).Register,
+                RegisterCodec.Encode(value, item.Representation.Type, item.Representation.ByteOrder),
+                item.Flags.HasFlag(ItemFlags.Secret), token);
+        }
+
+        /// <summary>A pause that the description asks for; a cancellation ends it.</summary>
+        internal void Pause(int milliseconds, CancellationToken token)
+        {
+            var end = _clock.Elapsed + Milliseconds.ToTime(milliseconds);
+            for (var rest = end - _clock.Elapsed; rest > TimeSpan.Zero && !token.IsCancellationRequested; rest = end - _clock.Elapsed)
+                _clock.Wait(rest < PauseSlice ? rest : PauseSlice);
         }
 
         /// <summary>Releases the port. A running operation should be cancelled and finished first.</summary>
