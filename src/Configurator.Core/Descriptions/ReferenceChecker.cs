@@ -41,6 +41,7 @@ namespace Configurator.Core.Descriptions
             checker.CheckRestore();
             checker.CheckChains();
             checker.CheckSameAddresses();
+            checker.CheckReservedAddresses();
         }
 
         private void CheckItem(Item item)
@@ -295,6 +296,23 @@ namespace Configurator.Core.Descriptions
                     yield return new KeyValuePair<object, SourcePosition>(named.Name, named.Position);
                 if (part is ComparisonCondition comparison && Find(comparison.Item, node as Item) is Item target)
                     yield return new KeyValuePair<object, SourcePosition>(target, comparison.Item.Position);
+            }
+        }
+
+        /// <summary>The correct answer to a write there could not be told from the report of an error.</summary>
+        private void CheckReservedAddresses()
+        {
+            var steps = _context.Restore.Unlock.Concat(_context.Restore.Commit);
+            var written = _context.Items.Values.Where(i => i.AccessOrNull != null && i.Access != Access.Read)
+                .Select(i => new KeyValuePair<string, AddressMap>(i.Key.ToString(), i.Addresses))
+                .Concat(steps.Select(s => new KeyValuePair<string, AddressMap>("restore", s.Address)))
+                .Where(w => w.Value != null).ToList();
+            foreach (var definition in _context.Interfaces.Where(i => i.IsSupported))
+            foreach (var pair in written)
+            {
+                var entry = pair.Value.Find(definition);
+                if (entry != null && definition.Type.IsReserved(definition.Settings, entry.Address))
+                    _context.Report(ProblemCode.FieldConflict, entry.Position, pair.Key, entry.Address, definition.Id + ": errorAnswer");
             }
         }
 

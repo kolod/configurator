@@ -28,7 +28,8 @@ Reference frames:
 1. Wait until 3.5 characters (1.75 ms above 19200 bit/s), and at least `pauseMs`, have passed since the last byte.
 2. Discard input; send the request.
 3. Collect bytes until a complete answer or the timeout. The timeout starts when the request has been sent, computed from its
-   length and the speed. In echo mode, first take off the request.
+   length and the speed. In echo mode, first take off the request. An answer that began in time gets the additional time that its
+   length needs at the speed of the line.
 4. Classify:
 
 | Received | Result |
@@ -53,4 +54,7 @@ Leading bytes that cannot begin an answer are skipped, because switching the lin
 
 Codes 5 (acknowledge) and 6 (busy) of a standard exception are refusals like the others.
 
-After an exchange with any unanswered or invalid attempt, input is discarded for one timeout before a different request.
+After an exchange with any unanswered or invalid attempt, input is discarded for one timeout before a different request. If an
+answer came late, the line must be quiet for two timeouts, because the answers to the repetitions follow one timeout apart. So an
+answer that comes up to two timeouts after its request is never taken for another register. Modbus RTU gives no means to recognise
+a later one: the timeout must suit the device.

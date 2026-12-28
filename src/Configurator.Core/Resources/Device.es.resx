@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ExchangeKind_Success" xml:space="preserve">
+    <value>El dispositivo respondió.</value>
+  </data>
+  <data name="ExchangeKind_Refused" xml:space="preserve">
+    <value>El dispositivo rechazó la petición: {0}.</value>
+  </data>
+  <data name="ExchangeKind_NoAnswer" xml:space="preserve">
+    <value>El dispositivo no responde. Compruebe el cable, la dirección, la velocidad y el formato.</value>
+  </data>
+  <data name="ExchangeKind_InvalidAnswer" xml:space="preserve">
+    <value>La respuesta está dañada o no corresponde a la petición. Compruebe la velocidad, el formato, el cable y si otro dispositivo tiene la misma dirección.</value>
+  </data>
+  <data name="ExchangeKind_PortError" xml:space="preserve">
+    <value>No se puede usar el puerto.</value>
+  </data>
+  <data name="ExchangeKind_Cancelled" xml:space="preserve">
+    <value>Cancelado.</value>
+  </data>
+  <data name="PortFailureKind_NotFound" xml:space="preserve">
+    <value>El puerto no existe. Compruebe que el adaptador esté conectado.</value>
+  </data>
+  <data name="PortFailureKind_InUse" xml:space="preserve">
+    <value>Otro programa está usando el puerto.</value>
+  </data>
+  <data name="PortFailureKind_AccessDenied" xml:space="preserve">
+    <value>Windows deniega el acceso al puerto. Lo más frecuente es que otro programa lo esté usando.</value>
+  </data>
+  <data name="PortFailureKind_Removed" xml:space="preserve">
+    <value>El adaptador se desconectó durante la comunicación.</value>
+  </data>
+  <data name="PortFailureKind_Other" xml:space="preserve">
+    <value>El puerto notifica el error {0}.</value>
+  </data>
+  <data name="ReadEnd_Finished" xml:space="preserve">
+    <value>La lectura ha terminado.</value>
+  </data>
+  <data name="ReadEnd_Cancelled" xml:space="preserve">
+    <value>La lectura se canceló.</value>
+  </data>
+  <data name="ReadEnd_DeviceLost" xml:space="preserve">
+    <value>El dispositivo dejó de responder, por lo que se detuvo la lectura.</value>
+  </data>
+  <data name="ReadEnd_PortError" xml:space="preserve">
+    <value>El puerto falló, por lo que se detuvo la lectura.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>código {0}</value>
+  </data>
+</root>

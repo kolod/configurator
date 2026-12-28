@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ExchangeKind_Success" xml:space="preserve">
+    <value>Пристрій відповів.</value>
+  </data>
+  <data name="ExchangeKind_Refused" xml:space="preserve">
+    <value>Пристрій відмовив у запиті: {0}.</value>
+  </data>
+  <data name="ExchangeKind_NoAnswer" xml:space="preserve">
+    <value>Пристрій не відповідає. Перевірте кабель, адресу, швидкість і формат кадру.</value>
+  </data>
+  <data name="ExchangeKind_InvalidAnswer" xml:space="preserve">
+    <value>Відповідь пошкоджена або не відповідає запиту. Перевірте швидкість, формат кадру, кабель і чи немає іншого пристрою з тією самою адресою.</value>
+  </data>
+  <data name="ExchangeKind_PortError" xml:space="preserve">
+    <value>Порт недоступний.</value>
+  </data>
+  <data name="ExchangeKind_Cancelled" xml:space="preserve">
+    <value>Скасовано.</value>
+  </data>
+  <data name="PortFailureKind_NotFound" xml:space="preserve">
+    <value>Такого порту немає. Перевірте, чи під’єднано адаптер.</value>
+  </data>
+  <data name="PortFailureKind_InUse" xml:space="preserve">
+    <value>Порт використовує інша програма.</value>
+  </data>
+  <data name="PortFailureKind_AccessDenied" xml:space="preserve">
+    <value>Windows не надає доступу до порту. Найчастіше його використовує інша програма.</value>
+  </data>
+  <data name="PortFailureKind_Removed" xml:space="preserve">
+    <value>Адаптер від’єднано під час обміну.</value>
+  </data>
+  <data name="PortFailureKind_Other" xml:space="preserve">
+    <value>Порт повідомляє про помилку {0}.</value>
+  </data>
+  <data name="ReadEnd_Finished" xml:space="preserve">
+    <value>Читання завершено.</value>
+  </data>
+  <data name="ReadEnd_Cancelled" xml:space="preserve">
+    <value>Читання скасовано.</value>
+  </data>
+  <data name="ReadEnd_DeviceLost" xml:space="preserve">
+    <value>Пристрій перестав відповідати, тому читання припинено.</value>
+  </data>
+  <data name="ReadEnd_PortError" xml:space="preserve">
+    <value>Порт перестав працювати, тому читання припинено.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>код {0}</value>
+  </data>
+</root>

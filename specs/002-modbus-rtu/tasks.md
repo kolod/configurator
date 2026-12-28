@@ -24,8 +24,8 @@ code of their phase and must fail first.
 
 ## Phase 1: Setup
 
-- [ ] T001 Generalise the table loading of `Core/Problems/ProblemText.cs` into `Core/Resources/TextTables.cs` for several table families, and embed the empty tables `Core/Resources/Device[.uk|.de|.fr|.es|.ja].resx` in `Core/Configurator.Core.csproj` the same way as `Messages*.resx`; the existing text tests stay green. Device texts get their own tables, because the test of `Messages*.resx` allows only problem codes
-- [ ] T002 [P] Create the fictional converter `Tests/Fixtures/Devices/drive.yaml` with about 350 parameters on `holding` registers: gaps, limits by reference, scale from another parameter, `writeIf` with `running`, every flag, `order`, a write-only item, a 32-bit item, a bool in a register, an item in `input`, `unlock` with `ask`, `commit`; it must load without problems
+- [X] T001 Generalise the table loading of `Core/Problems/ProblemText.cs` into `Core/Resources/TextTables.cs` for several table families, and embed the empty tables `Core/Resources/Device[.uk|.de|.fr|.es|.ja].resx` in `Core/Configurator.Core.csproj` the same way as `Messages*.resx`; the existing text tests stay green. Device texts get their own tables, because the test of `Messages*.resx` allows only problem codes
+- [X] T002 [P] Create the fictional converter `Tests/Fixtures/Devices/drive.yaml` with about 350 parameters on `holding` registers: gaps, limits by reference, scale from another parameter, `writeIf` with `running`, every flag, `order`, a write-only item, a 32-bit item, a bool in a register, an item in `input`, `unlock` with `ask`, `commit`; it must load without problems
 
 **Checkpoint**: `dotnet test` passes as before.
 
@@ -37,28 +37,28 @@ code of their phase and must fail first.
 
 ### Tests
 
-- [ ] T003 [P] Tests of `errorAnswer` in `Tests/Interfaces/ErrorAnswerTests.cs`: every rule of [contracts/format-additions.md](contracts/format-additions.md), including the conflict with a writable item and with an unlock or commit step
-- [ ] T004 [P] Tests of the reason `unsupported` in `Tests/Archives/VersionJsonTests.cs`: round trip, the version is incomplete, `Tests/Fixtures/Archives/format-1.dpar` still opens unchanged
-- [ ] T005 [P] Frame tests in `Tests/Communication/ModbusFrameTests.cs`: all reference frames of [contracts/modbus-exchange.md](contracts/modbus-exchange.md) are built and accepted byte for byte; each classification row; every single changed bit of an answer is refused (FR-005, FR-006)
-- [ ] T006 [P] Register encoding tests in `Tests/Communication/RegisterCodecTests.cs`: every data type with all byte and word orders in both directions where writable, sign, NaN, bits, low and high byte, texts that are not valid UTF-8 (research R-6, data-model "Item access by function 06")
-- [ ] T007 [P] Create `Tests/Communication/SimulatedDevice.cs` and `Tests/Communication/VirtualClock.cs`: a byte channel with registers, answer time by speed, and programmable faults (silence, delay, damaged, truncated, foreign address or function, noise before an answer, echo, refusal by exception or by function 06, refusal of joint reads, limiting or ignoring a write, side effects of a write, removal of the port, change after the n-th request); it records all requests (FR-037)
-- [ ] T008 Master tests in `Tests/Communication/ModbusMasterTests.cs`: silent interval and `pauseMs`, timeout, repetition of reads only, exactly one request for a silent write, late answer never taken for another register, echo mode found and removed, echo without a device is not a successful write, no write before the echo mode is known, cancellation between requests (FR-004 to FR-008, research R-2 to R-5) (depends on T007)
-- [ ] T009 [P] Port tests in `Tests/Communication/SerialPortTests.cs`: a missing port gives NotFound without an exception; mapping of Win32 error codes to `PortFailure`; parsing of device instances to serial number, VID and PID for CH340, FTDI, CP210x, composite and Bluetooth samples (FR-003, research R-14)
-- [ ] T010 Session tests in `Tests/Communication/DeviceSessionTests.cs`: identity read on opening, port released after an error, cancellation and disposal, second call at the same time refused, frame record with hidden data and CRC of secret items, a session from settings entered by hand with `ConnectionAttempt.Manual` and its refusals (FR-001, FR-002, FR-036, FR-038) (depends on T007)
+- [X] T003 [P] Tests of `errorAnswer` in `Tests/Interfaces/ErrorAnswerTests.cs`: every rule of [contracts/format-additions.md](contracts/format-additions.md), including the conflict with a writable item and with an unlock or commit step
+- [X] T004 [P] Tests of the reason `unsupported` in `Tests/Archives/VersionJsonTests.cs`: round trip, the version is incomplete, `Tests/Fixtures/Archives/format-1.dpar` still opens unchanged
+- [X] T005 [P] Frame tests in `Tests/Communication/ModbusFrameTests.cs`: all reference frames of [contracts/modbus-exchange.md](contracts/modbus-exchange.md) are built and accepted byte for byte; each classification row; every single changed bit of an answer is refused (FR-005, FR-006)
+- [X] T006 [P] Register encoding tests in `Tests/Communication/RegisterCodecTests.cs`: every data type with all byte and word orders in both directions where writable, sign, NaN, bits, low and high byte, texts that are not valid UTF-8 (research R-6, data-model "Item access by function 06")
+- [X] T007 [P] Create `Tests/Communication/SimulatedDevice.cs` and `Tests/Communication/VirtualClock.cs`: a byte channel with registers, answer time by speed, and programmable faults (silence, delay, damaged, truncated, foreign address or function, noise before an answer, echo, refusal by exception or by function 06, refusal of joint reads, limiting or ignoring a write, side effects of a write, removal of the port, change after the n-th request); it records all requests (FR-037)
+- [X] T008 Master tests in `Tests/Communication/ModbusMasterTests.cs`: silent interval and `pauseMs`, timeout, repetition of reads only, exactly one request for a silent write, late answer never taken for another register, echo mode found and removed, echo without a device is not a successful write, no write before the echo mode is known, cancellation between requests (FR-004 to FR-008, research R-2 to R-5) (depends on T007)
+- [X] T009 [P] Port tests in `Tests/Communication/SerialPortTests.cs`: a missing port gives NotFound without an exception; mapping of Win32 error codes to `PortFailure`; parsing of device instances to serial number, VID and PID for CH340, FTDI, CP210x, composite and Bluetooth samples (FR-003, research R-14)
+- [X] T010 Session tests in `Tests/Communication/DeviceSessionTests.cs`: identity read on opening, port released after an error, cancellation and disposal, second call at the same time refused, frame record with hidden data and CRC of secret items, a session from settings entered by hand with `ConnectionAttempt.Manual` and its refusals (FR-001, FR-002, FR-036, FR-038) (depends on T007)
 
 ### Implementation
 
-- [ ] T011 [P] Add `errorAnswer` to `Core/Interfaces/ModbusRtuInterface.cs` with its conflict check, and document it in `specs/001-device-file-format/contracts/device-description.md`
-- [ ] T012 [P] Add `Unsupported` to `Core/Archives/ValueVersion.cs` and `Core/Archives/VersionNames.cs`, and document it in `specs/001-device-file-format/contracts/values-json.md`
-- [ ] T013 [P] Implement CRC, building and classification of frames in `Core/Communication/Modbus/ModbusFrame.cs` and the result type in `Core/Communication/ExchangeResult.cs` per [data-model.md](data-model.md) `ExchangeResult.kind`
-- [ ] T014 [P] Implement conversion between registers and `RawValue`, and the test of what function 06 can write, in `Core/Communication/Modbus/RegisterCodec.cs`
-- [ ] T015 [P] Define `Core/Communication/Ports/IByteChannel.cs`, `Core/Communication/Ports/PortFailure.cs` and `Core/Communication/IClock.cs` (real and replaceable time) per [data-model.md](data-model.md) `PortFailure`
-- [ ] T016 Implement `Core/Communication/Ports/Win32SerialPort.cs` and `Core/Communication/Ports/NativeMethods.cs` per research R-1 (depends on T015)
-- [ ] T017 [P] Implement `Core/Communication/Ports/SerialAdapters.cs` over SetupAPI per research R-14, with the parsing of instances as a separate pure function
-- [ ] T018 Implement `Core/Communication/Modbus/ModbusMaster.cs`: exchange, repetition, draining, echo mode; the write method is internal and refuses while the echo mode is unknown (depends on T013, T015)
-- [ ] T019 [P] Implement `Core/Communication/FrameRecord.cs` per [data-model.md](data-model.md) `FrameRecord.hidden` and its limit of kept frames
-- [ ] T020 Implement `Core/Communication/SessionOptions.cs` with the ranges of [data-model.md](data-model.md) `SessionOptions.timeout` and `SessionOptions.repetitions`, and `Core/Communication/DeviceSession.cs`: opening with identification, reading of items, identity, comparison, exclusive use per [data-model.md](data-model.md) `DeviceSession.echo mode` and its rule of one user at a time; defaults from the description; add `ConnectionAttempt.Manual` to `Core/Interfaces/ConnectionAttempt.cs` per [contracts/device-api.md](contracts/device-api.md) (FR-001) (depends on T014, T016, T018, T019)
-- [ ] T021 Implement `Core/Communication/DeviceText.cs` with the texts of exchange results, port failures and ends in six languages in `Core/Resources/Device*.resx`, and a completeness test in `Tests/Communication/DeviceTextTests.cs` (depends on T001)
+- [X] T011 [P] Add `errorAnswer` to `Core/Interfaces/ModbusRtuInterface.cs` with its conflict check, and document it in `specs/001-device-file-format/contracts/device-description.md`
+- [X] T012 [P] Add `Unsupported` to `Core/Archives/ValueVersion.cs` and `Core/Archives/VersionNames.cs`, and document it in `specs/001-device-file-format/contracts/values-json.md`
+- [X] T013 [P] Implement CRC, building and classification of frames in `Core/Communication/Modbus/ModbusFrame.cs` and the result type in `Core/Communication/ExchangeResult.cs` per [data-model.md](data-model.md) `ExchangeResult.kind`
+- [X] T014 [P] Implement conversion between registers and `RawValue`, and the test of what function 06 can write, in `Core/Communication/Modbus/RegisterCodec.cs`
+- [X] T015 [P] Define `Core/Communication/Ports/IByteChannel.cs`, `Core/Communication/Ports/PortFailure.cs` and `Core/Communication/IClock.cs` (real and replaceable time) per [data-model.md](data-model.md) `PortFailure`
+- [X] T016 Implement `Core/Communication/Ports/Win32SerialPort.cs` and `Core/Communication/Ports/NativeMethods.cs` per research R-1 (depends on T015)
+- [X] T017 [P] Implement `Core/Communication/Ports/SerialAdapters.cs` over SetupAPI per research R-14, with the parsing of instances as a separate pure function
+- [X] T018 Implement `Core/Communication/Modbus/ModbusMaster.cs`: exchange, repetition, draining, echo mode; the write method is internal and refuses while the echo mode is unknown (depends on T013, T015)
+- [X] T019 [P] Implement `Core/Communication/FrameRecord.cs` per [data-model.md](data-model.md) `FrameRecord.hidden` and its limit of kept frames
+- [X] T020 Implement `Core/Communication/SessionOptions.cs` with the ranges of [data-model.md](data-model.md) `SessionOptions.timeout` and `SessionOptions.repetitions`, and `Core/Communication/DeviceSession.cs`: opening with identification, reading of items, identity, comparison, exclusive use per [data-model.md](data-model.md) `DeviceSession.echo mode` and its rule of one user at a time; defaults from the description; add `ConnectionAttempt.Manual` to `Core/Interfaces/ConnectionAttempt.cs` per [contracts/device-api.md](contracts/device-api.md) (FR-001) (depends on T014, T016, T018, T019)
+- [X] T021 Implement `Core/Communication/DeviceText.cs` with the texts of exchange results, port failures and ends in six languages in `Core/Resources/Device*.resx`, and a completeness test in `Tests/Communication/DeviceTextTests.cs` (depends on T001)
 
 **Checkpoint**: a session with the simulated device reads single items; no public member can write.
 
@@ -72,15 +72,15 @@ code of their phase and must fail first.
 
 ### Tests for User Story 1
 
-- [ ] T022 [P] [US1] Block tests in `Tests/Communication/ReadBlocksTests.cs`: no gap is read, no value is split, `maxRegisters` respected, items on one register share it, secret items alone, too long items unsupported (FR-010, FR-011)
-- [ ] T023 [P] [US1] Reading tests in `Tests/Communication/DeviceReaderTests.cs`: acceptance scenarios 1 to 5 of story 1; every `unread` reason; a device silent only on joint requests is read completely; lost device after 3 requests; write-only not read; volatile absent; progress; result saved by `ParameterArchive` and opened again equal (FR-009, FR-012 to FR-015)
-- [ ] T024 [P] [US1] Fault tests with a fixed seed in `Tests/Communication/ReadingRobustnessTests.cs`: thousands of random faults, no wrong value (SC-003), no write (SC-004), lost device within 10 s and cancellation within 2 s of virtual time (SC-005, SC-006), 350 items within 40 s with the answer times of the capture (SC-002)
+- [X] T022 [P] [US1] Block tests in `Tests/Communication/ReadBlocksTests.cs`: no gap is read, no value is split, `maxRegisters` respected, items on one register share it, secret items alone, too long items unsupported (FR-010, FR-011)
+- [X] T023 [P] [US1] Reading tests in `Tests/Communication/DeviceReaderTests.cs`: acceptance scenarios 1 to 5 of story 1; every `unread` reason; a device silent only on joint requests is read completely; lost device after 3 requests; write-only not read; volatile absent; progress; result saved by `ParameterArchive` and opened again equal (FR-009, FR-012 to FR-015)
+- [X] T024 [P] [US1] Fault tests with a fixed seed in `Tests/Communication/ReadingRobustnessTests.cs`: thousands of random faults, no wrong value (SC-003), no write (SC-004), lost device within 10 s and cancellation within 2 s of virtual time (SC-005, SC-006), 350 items within 40 s with the answer times of the capture (SC-002)
 
 ### Implementation for User Story 1
 
-- [ ] T025 [P] [US1] Implement joining of items in `Core/Communication/Modbus/ReadBlocks.cs`
-- [ ] T026 [US1] Implement `Core/Communication/DeviceReader.cs` and `Core/Communication/ReadOutcome.cs` per [data-model.md](data-model.md) `ReadOutcome.version`, `ReadOutcome.end`, `ReadOutcome.number unsupported` and section "Reading"; selected items including volatile ones (depends on T025)
-- [ ] T027 [US1] Add the private replay `Tests/Communication/CapturedDeviceTests.cs`: the simulated device is filled from `devices/GMT/*.dpar`, its answers and all requests of single items are compared with the captures; shown as skipped if the folder is missing (SC-001, research R-15)
+- [X] T025 [P] [US1] Implement joining of items in `Core/Communication/Modbus/ReadBlocks.cs`
+- [X] T026 [US1] Implement `Core/Communication/DeviceReader.cs` and `Core/Communication/ReadOutcome.cs` per [data-model.md](data-model.md) `ReadOutcome.version`, `ReadOutcome.end`, `ReadOutcome.number unsupported` and section "Reading"; selected items including volatile ones (depends on T025)
+- [X] T027 [US1] Add the private replay `Tests/Communication/CapturedDeviceTests.cs`: the simulated device is filled from `devices/GMT/*.dpar`, its answers and all requests of single items are compared with the captures; shown as skipped if the folder is missing (SC-001, research R-15)
 
 **Checkpoint**: MVP: backup of a simulated device into an archive.
 

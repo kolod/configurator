@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ExchangeKind_Success" xml:space="preserve">
+    <value>L'appareil a répondu.</value>
+  </data>
+  <data name="ExchangeKind_Refused" xml:space="preserve">
+    <value>L'appareil a refusé la requête : {0}.</value>
+  </data>
+  <data name="ExchangeKind_NoAnswer" xml:space="preserve">
+    <value>L'appareil ne répond pas. Vérifiez le câble, l'adresse, la vitesse et le format.</value>
+  </data>
+  <data name="ExchangeKind_InvalidAnswer" xml:space="preserve">
+    <value>La réponse est endommagée ou ne correspond pas à la requête. Vérifiez la vitesse, le format, le câble et si un autre appareil a la même adresse.</value>
+  </data>
+  <data name="ExchangeKind_PortError" xml:space="preserve">
+    <value>Le port ne peut pas être utilisé.</value>
+  </data>
+  <data name="ExchangeKind_Cancelled" xml:space="preserve">
+    <value>Annulé.</value>
+  </data>
+  <data name="PortFailureKind_NotFound" xml:space="preserve">
+    <value>Le port n'existe pas. Vérifiez que l'adaptateur est branché.</value>
+  </data>
+  <data name="PortFailureKind_InUse" xml:space="preserve">
+    <value>Le port est utilisé par un autre programme.</value>
+  </data>
+  <data name="PortFailureKind_AccessDenied" xml:space="preserve">
+    <value>Windows refuse l'accès au port. Le plus souvent, un autre programme l'utilise.</value>
+  </data>
+  <data name="PortFailureKind_Removed" xml:space="preserve">
+    <value>L'adaptateur a été débranché pendant la communication.</value>
+  </data>
+  <data name="PortFailureKind_Other" xml:space="preserve">
+    <value>Le port signale l'erreur {0}.</value>
+  </data>
+  <data name="ReadEnd_Finished" xml:space="preserve">
+    <value>La lecture est terminée.</value>
+  </data>
+  <data name="ReadEnd_Cancelled" xml:space="preserve">
+    <value>La lecture a été annulée.</value>
+  </data>
+  <data name="ReadEnd_DeviceLost" xml:space="preserve">
+    <value>L'appareil ne répond plus ; la lecture a été arrêtée.</value>
+  </data>
+  <data name="ReadEnd_PortError" xml:space="preserve">
+    <value>Le port est tombé en panne ; la lecture a été arrêtée.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>code {0}</value>
+  </data>
+</root>

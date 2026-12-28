@@ -215,7 +215,8 @@ namespace Configurator.Core.Descriptions
         }
 
         /// <summary>A list of { value, name }; values are raw integers, or floats for special values.</summary>
-        internal static IReadOnlyList<NamedValue> ReadNamedValues(NodeFields owner, string name, bool isFloat)
+        internal static IReadOnlyList<NamedValue> ReadNamedValues(NodeFields owner, string name, bool isFloat,
+            long min = int.MinValue, long max = uint.MaxValue)
         {
             var result = new List<NamedValue>();
             var values = new HashSet<RawValue>();
@@ -237,7 +238,7 @@ namespace Configurator.Core.Descriptions
                 }
                 else
                 {
-                    var number = fields.ReadInteger(valueNode, "value", int.MinValue, uint.MaxValue);
+                    var number = fields.ReadInteger(valueNode, "value", min, max);
                     value = number == null ? null : RawValue.FromInteger(number.Value);
                 }
 

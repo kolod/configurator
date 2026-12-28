@@ -1,0 +1,432 @@
+# Fictional frequency converter for the communication tests; registers and values are made up.
+format: 1
+
+device:
+  id: example.drive22
+  revision: 1
+  name: "Example Drive 22, 2.2 kW"
+  manufacturer: Example Drives
+  category: frequency-converter
+  firmware: { min: "1.00", max: "4.99" }
+  author: J. Smith
+  license: CC0-1.0
+  source: "Drive 22 User Manual, rev. A"
+  verified: false
+
+interfaces:
+  - id: rs485
+    type: modbus-rtu
+    baudRates: [38400, 9600, 19200]
+    frames: [8N1, 8E1]
+    factory: { baudRate: 38400, frame: 8N1, address: 1 }
+    pauseMs: 50
+    maxRegisters: 12
+    errorAnswer:
+      register: 0x8001
+      codes:
+        - { value: 1, name: Wrong password }
+        - { value: 6, name: { en: Change not permitted, uk: Зміна не дозволена } }
+
+identification:
+  match: [ { parameter: "F0.00", equals: 22 } ]
+  model: "F0.00"
+  firmware: "F0.01"
+  serial: "F0.02"
+
+state:
+  running: { parameter: "U0.00", in: [1, 2] }
+
+restore:
+  unlock: [ { parameter: "F0.99", ask: { en: Password, uk: Пароль }, pauseAfterMs: 100 } ]
+  commit: [ { address: { modbus: { area: holding, register: 0x2000 } }, type: uint16, value: 1, pauseAfterMs: 500 } ]
+  restart: true
+
+groups:
+  - { id: U0, name: Monitoring }
+  - { id: F0, name: Basic }
+  - { id: F1, name: Motor }
+  - { id: F2, name: Vector control }
+  - { id: F3, name: V/f control }
+  - { id: F4, name: Input terminals }
+  - { id: F5, name: Output terminals }
+  - { id: F6, name: Start and stop }
+  - { id: F7, name: Protection }
+  - { id: F8, name: Process control }
+  - { id: F9, name: Fixed speeds }
+
+options:
+  controlMode:
+    - { value: 0, name: V/f }
+    - { value: 1, name: Vector }
+  timeUnit:
+    - { value: 0, name: 1 s }
+    - { value: 1, name: 0.1 s }
+    - { value: 2, name: 0.01 s }
+
+conditions:
+  stopped:
+    not: running
+    text: { en: Only while the drive is stopped, uk: Лише коли привід зупинено }
+  vectorMode: { parameter: "F0.05", equals: 1, text: Only with vector control }
+
+parameters:
+  - { id: "U0.00", group: U0, name: "State", address: { modbus: { area: holding, register: 0x3000 } }, type: uint16, access: read, flags: [volatile] }
+  - { id: "U0.01", group: U0, name: "Output frequency", address: { modbus: { area: holding, register: 0x3001 } }, type: int16, unit: Hz, display: { divisor: 100, decimals: 2 }, access: read, flags: [volatile] }
+  - { id: "U0.02", group: U0, name: "Operating hours", address: { modbus: { area: input, register: 0x0010 } }, type: uint16, unit: h, access: read }
+  - { id: "F0.00", group: F0, name: "Model code", address: { modbus: { area: holding, register: 0xF000 } }, type: uint16, access: read }
+  - { id: "F0.01", group: F0, name: "Firmware", address: { modbus: { area: holding, register: 0xF001 } }, type: uint16, display: { divisor: 100, decimals: 2 }, access: read }
+  - { id: "F0.02", group: F0, name: "Serial number", address: { modbus: { area: holding, register: 0xF002 } }, type: text, length: 10, access: read, flags: [device-specific] }
+  - { id: "F0.05", group: F0, name: "Control mode", address: { modbus: { area: holding, register: 0xF007 } }, type: uint16, options: controlMode, default: 0, access: read-write, writeIf: stopped }
+  - { id: "F0.06", group: F0, name: "Unit of times", address: { modbus: { area: holding, register: 0xF008 } }, type: uint16, options: timeUnit, default: 1, access: read-write, writeIf: stopped, order: -20 }
+  - { id: "F0.07", group: F0, name: "Maximum frequency", address: { modbus: { area: holding, register: 0xF009 } }, type: uint16, unit: Hz, display: { divisor: 100, decimals: 2 }, min: 50, max: 300, default: 50, access: read-write, writeIf: stopped, order: -10 }
+  - { id: "F0.08", group: F0, name: "Upper frequency limit", address: { modbus: { area: holding, register: 0xF00A } }, type: uint16, unit: Hz, display: { divisor: 100, decimals: 2 }, min: { parameter: "F0.09" }, max: { parameter: "F0.07" }, default: 50, access: read-write, order: -5 }
+  - { id: "F0.09", group: F0, name: "Lower frequency limit", address: { modbus: { area: holding, register: 0xF00B } }, type: uint16, unit: Hz, display: { divisor: 100, decimals: 2 }, min: 0, max: { parameter: "F0.08" }, default: 0, access: read-write }
+  - { id: "F0.10", group: F0, name: "Acceleration time", address: { modbus: { area: holding, register: 0xF00C } }, type: uint16, unit: s, display: { decimals: { parameter: "F0.06" }, scaleByDecimals: true }, min: 0, max: 65, default: 10, access: read-write, pauseAfterMs: 20 }
+  - { id: "F0.11", group: F0, name: "Deceleration time", address: { modbus: { area: holding, register: 0xF00D } }, type: uint16, unit: s, display: { decimals: { parameter: "F0.06" }, scaleByDecimals: true }, min: 0, max: 65, default: 10, access: read-write }
+  - { id: "F0.12", group: F0, name: "Frequency offset", address: { modbus: { area: holding, register: 0xF010 } }, type: int16, unit: Hz, display: { divisor: 100, decimals: 2 }, min: -50, max: 50, step: 0.5, default: 0, access: read-write }
+  - { id: "F0.13", group: F0, name: "Energy counter", address: { modbus: { area: holding, register: 0xF012 } }, type: uint32, unit: Wh, access: read-write }
+  - { id: "F0.14", group: F0, name: "Analog calibration", address: { modbus: { area: holding, register: 0xF014 } }, type: float32, display: { decimals: 3 }, access: read-write, flags: [device-specific] }
+  - { id: "F0.15", group: F0, name: "Automatic restart", address: { modbus: { area: holding, register: 0xF016, bit: 0 } }, type: bool, access: read-write }
+  - { id: "F0.16", group: F0, name: "Reverse blocked", address: { modbus: { area: holding, register: 0xF016, bit: 3 } }, type: bool, access: read-write }
+  - { id: "F0.17", group: F0, name: "Display brightness", address: { modbus: { area: holding, register: 0xF017, byte: low } }, type: uint8, min: 0, max: 100, access: read-write }
+  - { id: "F0.18", group: F0, name: "Display contrast", address: { modbus: { area: holding, register: 0xF017, byte: high } }, type: uint8, min: 0, max: 100, access: read-write }
+  - { id: "F0.19", group: F0, name: "Enabled functions", address: { modbus: { area: holding, register: 0xF018 } }, type: bits16, bits: { 0: Fan, 1: Brake, 7: Buzzer }, access: read-write }
+  - { id: "F0.20", group: F0, name: "Factory settings", address: { modbus: { area: holding, register: 0xF01A } }, type: uint16, min: 0, max: 2, access: read-write, writeIf: stopped, flags: [dangerous] }
+  - { id: "F0.21", group: F0, name: "Remote access code", address: { modbus: { area: holding, register: 0xF01B } }, type: uint16, access: read-write, flags: [secret] }
+  - { id: "F0.22", group: F0, name: "Device address", address: { modbus: { area: holding, register: 0xF01C } }, type: uint16, min: 1, max: 247, default: 1, access: read-write, flags: [communication] }
+  - { id: "F0.23", group: F0, name: "Line speed", address: { modbus: { area: holding, register: 0xF01D } }, type: uint16, min: 0, max: 9, default: 5, access: read-write, flags: [communication] }
+  - { id: "F0.24", group: F0, name: "Site name", address: { modbus: { area: holding, register: 0xF020 } }, type: text, length: 40, access: read }
+  - { id: "F0.99", group: F0, name: "Password", address: { modbus: { area: holding, register: 0xF063 } }, type: uint16, access: write, flags: [secret] }
+  - { id: "F1.00", group: F1, name: "Motor setting 0", address: { modbus: { area: holding, register: 0xF100 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write, writeIf: stopped }
+  - { id: "F1.01", group: F1, name: "Motor setting 1", address: { modbus: { area: holding, register: 0xF101 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F1.02", group: F1, name: "Motor setting 2", address: { modbus: { area: holding, register: 0xF102 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F1.03", group: F1, name: "Motor setting 3", address: { modbus: { area: holding, register: 0xF103 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F1.04", group: F1, name: "Motor setting 4", address: { modbus: { area: holding, register: 0xF104 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write, writeIf: stopped }
+  - { id: "F1.05", group: F1, name: "Motor setting 5", address: { modbus: { area: holding, register: 0xF105 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F1.06", group: F1, name: "Motor setting 6", address: { modbus: { area: holding, register: 0xF106 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F1.07", group: F1, name: "Motor setting 7", address: { modbus: { area: holding, register: 0xF107 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F1.08", group: F1, name: "Motor setting 8", address: { modbus: { area: holding, register: 0xF108 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write, writeIf: stopped }
+  - { id: "F1.10", group: F1, name: "Motor setting 10", address: { modbus: { area: holding, register: 0xF10A } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F1.11", group: F1, name: "Motor setting 11", address: { modbus: { area: holding, register: 0xF10B } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F1.12", group: F1, name: "Motor setting 12", address: { modbus: { area: holding, register: 0xF10C } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write, writeIf: stopped }
+  - { id: "F1.13", group: F1, name: "Motor setting 13", address: { modbus: { area: holding, register: 0xF10D } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F1.14", group: F1, name: "Motor setting 14", address: { modbus: { area: holding, register: 0xF10E } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F1.15", group: F1, name: "Motor setting 15", address: { modbus: { area: holding, register: 0xF10F } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F1.16", group: F1, name: "Motor setting 16", address: { modbus: { area: holding, register: 0xF110 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write, writeIf: stopped }
+  - { id: "F1.17", group: F1, name: "Motor setting 17", address: { modbus: { area: holding, register: 0xF111 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F1.18", group: F1, name: "Motor setting 18", address: { modbus: { area: holding, register: 0xF112 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F1.19", group: F1, name: "Motor setting 19", address: { modbus: { area: holding, register: 0xF113 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F1.21", group: F1, name: "Motor setting 21", address: { modbus: { area: holding, register: 0xF115 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F1.22", group: F1, name: "Motor setting 22", address: { modbus: { area: holding, register: 0xF116 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F1.23", group: F1, name: "Motor setting 23", address: { modbus: { area: holding, register: 0xF117 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F1.24", group: F1, name: "Motor setting 24", address: { modbus: { area: holding, register: 0xF118 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write, writeIf: stopped }
+  - { id: "F1.25", group: F1, name: "Motor setting 25", address: { modbus: { area: holding, register: 0xF119 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F1.26", group: F1, name: "Motor setting 26", address: { modbus: { area: holding, register: 0xF11A } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F1.27", group: F1, name: "Motor setting 27", address: { modbus: { area: holding, register: 0xF11B } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F1.28", group: F1, name: "Motor setting 28", address: { modbus: { area: holding, register: 0xF11C } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write, writeIf: stopped }
+  - { id: "F1.29", group: F1, name: "Motor setting 29", address: { modbus: { area: holding, register: 0xF11D } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F1.30", group: F1, name: "Motor setting 30", address: { modbus: { area: holding, register: 0xF11E } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F1.32", group: F1, name: "Motor setting 32", address: { modbus: { area: holding, register: 0xF120 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write, writeIf: stopped }
+  - { id: "F1.33", group: F1, name: "Motor setting 33", address: { modbus: { area: holding, register: 0xF121 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F1.34", group: F1, name: "Motor setting 34", address: { modbus: { area: holding, register: 0xF122 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F1.35", group: F1, name: "Motor setting 35", address: { modbus: { area: holding, register: 0xF123 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F1.36", group: F1, name: "Motor setting 36", address: { modbus: { area: holding, register: 0xF124 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write, writeIf: stopped }
+  - { id: "F1.37", group: F1, name: "Motor setting 37", address: { modbus: { area: holding, register: 0xF125 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F1.38", group: F1, name: "Motor setting 38", address: { modbus: { area: holding, register: 0xF126 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F1.39", group: F1, name: "Motor setting 39", address: { modbus: { area: holding, register: 0xF127 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F2.00", group: F2, name: "Vector control setting 0", address: { modbus: { area: holding, register: 0xF200 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F2.01", group: F2, name: "Vector control setting 1", address: { modbus: { area: holding, register: 0xF201 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write, writeIf: vectorMode }
+  - { id: "F2.02", group: F2, name: "Vector control setting 2", address: { modbus: { area: holding, register: 0xF202 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F2.03", group: F2, name: "Vector control setting 3", address: { modbus: { area: holding, register: 0xF203 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F2.04", group: F2, name: "Vector control setting 4", address: { modbus: { area: holding, register: 0xF204 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F2.05", group: F2, name: "Vector control setting 5", address: { modbus: { area: holding, register: 0xF205 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F2.06", group: F2, name: "Vector control setting 6", address: { modbus: { area: holding, register: 0xF206 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F2.07", group: F2, name: "Vector control setting 7", address: { modbus: { area: holding, register: 0xF207 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F2.08", group: F2, name: "Vector control setting 8", address: { modbus: { area: holding, register: 0xF208 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F2.10", group: F2, name: "Vector control setting 10", address: { modbus: { area: holding, register: 0xF20A } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F2.11", group: F2, name: "Vector control setting 11", address: { modbus: { area: holding, register: 0xF20B } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F2.12", group: F2, name: "Vector control setting 12", address: { modbus: { area: holding, register: 0xF20C } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F2.13", group: F2, name: "Vector control setting 13", address: { modbus: { area: holding, register: 0xF20D } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F2.14", group: F2, name: "Vector control setting 14", address: { modbus: { area: holding, register: 0xF20E } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F2.15", group: F2, name: "Vector control setting 15", address: { modbus: { area: holding, register: 0xF20F } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F2.16", group: F2, name: "Vector control setting 16", address: { modbus: { area: holding, register: 0xF210 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F2.17", group: F2, name: "Vector control setting 17", address: { modbus: { area: holding, register: 0xF211 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write, writeIf: vectorMode }
+  - { id: "F2.18", group: F2, name: "Vector control setting 18", address: { modbus: { area: holding, register: 0xF212 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F2.19", group: F2, name: "Vector control setting 19", address: { modbus: { area: holding, register: 0xF213 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F2.21", group: F2, name: "Vector control setting 21", address: { modbus: { area: holding, register: 0xF215 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F2.22", group: F2, name: "Vector control setting 22", address: { modbus: { area: holding, register: 0xF216 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F2.23", group: F2, name: "Vector control setting 23", address: { modbus: { area: holding, register: 0xF217 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F2.24", group: F2, name: "Vector control setting 24", address: { modbus: { area: holding, register: 0xF218 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F2.25", group: F2, name: "Vector control setting 25", address: { modbus: { area: holding, register: 0xF219 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write, writeIf: vectorMode }
+  - { id: "F2.26", group: F2, name: "Vector control setting 26", address: { modbus: { area: holding, register: 0xF21A } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F2.27", group: F2, name: "Vector control setting 27", address: { modbus: { area: holding, register: 0xF21B } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F2.28", group: F2, name: "Vector control setting 28", address: { modbus: { area: holding, register: 0xF21C } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F2.29", group: F2, name: "Vector control setting 29", address: { modbus: { area: holding, register: 0xF21D } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F2.30", group: F2, name: "Vector control setting 30", address: { modbus: { area: holding, register: 0xF21E } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F2.32", group: F2, name: "Vector control setting 32", address: { modbus: { area: holding, register: 0xF220 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F2.33", group: F2, name: "Vector control setting 33", address: { modbus: { area: holding, register: 0xF221 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write, writeIf: vectorMode }
+  - { id: "F2.34", group: F2, name: "Vector control setting 34", address: { modbus: { area: holding, register: 0xF222 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F2.35", group: F2, name: "Vector control setting 35", address: { modbus: { area: holding, register: 0xF223 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F2.36", group: F2, name: "Vector control setting 36", address: { modbus: { area: holding, register: 0xF224 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F2.37", group: F2, name: "Vector control setting 37", address: { modbus: { area: holding, register: 0xF225 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F2.38", group: F2, name: "Vector control setting 38", address: { modbus: { area: holding, register: 0xF226 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F2.39", group: F2, name: "Vector control setting 39", address: { modbus: { area: holding, register: 0xF227 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.00", group: F3, name: "V/f control setting 0", address: { modbus: { area: holding, register: 0xF300 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F3.01", group: F3, name: "V/f control setting 1", address: { modbus: { area: holding, register: 0xF301 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F3.02", group: F3, name: "V/f control setting 2", address: { modbus: { area: holding, register: 0xF302 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F3.03", group: F3, name: "V/f control setting 3", address: { modbus: { area: holding, register: 0xF303 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.04", group: F3, name: "V/f control setting 4", address: { modbus: { area: holding, register: 0xF304 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F3.05", group: F3, name: "V/f control setting 5", address: { modbus: { area: holding, register: 0xF305 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F3.06", group: F3, name: "V/f control setting 6", address: { modbus: { area: holding, register: 0xF306 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F3.07", group: F3, name: "V/f control setting 7", address: { modbus: { area: holding, register: 0xF307 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F3.08", group: F3, name: "V/f control setting 8", address: { modbus: { area: holding, register: 0xF308 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.10", group: F3, name: "V/f control setting 10", address: { modbus: { area: holding, register: 0xF30A } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F3.11", group: F3, name: "V/f control setting 11", address: { modbus: { area: holding, register: 0xF30B } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F3.12", group: F3, name: "V/f control setting 12", address: { modbus: { area: holding, register: 0xF30C } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F3.13", group: F3, name: "V/f control setting 13", address: { modbus: { area: holding, register: 0xF30D } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.14", group: F3, name: "V/f control setting 14", address: { modbus: { area: holding, register: 0xF30E } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F3.15", group: F3, name: "V/f control setting 15", address: { modbus: { area: holding, register: 0xF30F } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F3.16", group: F3, name: "V/f control setting 16", address: { modbus: { area: holding, register: 0xF310 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F3.17", group: F3, name: "V/f control setting 17", address: { modbus: { area: holding, register: 0xF311 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F3.18", group: F3, name: "V/f control setting 18", address: { modbus: { area: holding, register: 0xF312 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.19", group: F3, name: "V/f control setting 19", address: { modbus: { area: holding, register: 0xF313 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F3.21", group: F3, name: "V/f control setting 21", address: { modbus: { area: holding, register: 0xF315 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F3.22", group: F3, name: "V/f control setting 22", address: { modbus: { area: holding, register: 0xF316 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F3.23", group: F3, name: "V/f control setting 23", address: { modbus: { area: holding, register: 0xF317 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.24", group: F3, name: "V/f control setting 24", address: { modbus: { area: holding, register: 0xF318 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F3.25", group: F3, name: "V/f control setting 25", address: { modbus: { area: holding, register: 0xF319 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F3.26", group: F3, name: "V/f control setting 26", address: { modbus: { area: holding, register: 0xF31A } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F3.27", group: F3, name: "V/f control setting 27", address: { modbus: { area: holding, register: 0xF31B } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F3.28", group: F3, name: "V/f control setting 28", address: { modbus: { area: holding, register: 0xF31C } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.29", group: F3, name: "V/f control setting 29", address: { modbus: { area: holding, register: 0xF31D } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F3.30", group: F3, name: "V/f control setting 30", address: { modbus: { area: holding, register: 0xF31E } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F3.32", group: F3, name: "V/f control setting 32", address: { modbus: { area: holding, register: 0xF320 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F3.33", group: F3, name: "V/f control setting 33", address: { modbus: { area: holding, register: 0xF321 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.34", group: F3, name: "V/f control setting 34", address: { modbus: { area: holding, register: 0xF322 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F3.35", group: F3, name: "V/f control setting 35", address: { modbus: { area: holding, register: 0xF323 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F3.36", group: F3, name: "V/f control setting 36", address: { modbus: { area: holding, register: 0xF324 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F3.37", group: F3, name: "V/f control setting 37", address: { modbus: { area: holding, register: 0xF325 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F3.38", group: F3, name: "V/f control setting 38", address: { modbus: { area: holding, register: 0xF326 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F3.39", group: F3, name: "V/f control setting 39", address: { modbus: { area: holding, register: 0xF327 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.00", group: F4, name: "Input terminals setting 0", address: { modbus: { area: holding, register: 0xF400 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F4.01", group: F4, name: "Input terminals setting 1", address: { modbus: { area: holding, register: 0xF401 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F4.02", group: F4, name: "Input terminals setting 2", address: { modbus: { area: holding, register: 0xF402 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F4.03", group: F4, name: "Input terminals setting 3", address: { modbus: { area: holding, register: 0xF403 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.04", group: F4, name: "Input terminals setting 4", address: { modbus: { area: holding, register: 0xF404 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F4.05", group: F4, name: "Input terminals setting 5", address: { modbus: { area: holding, register: 0xF405 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F4.06", group: F4, name: "Input terminals setting 6", address: { modbus: { area: holding, register: 0xF406 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F4.07", group: F4, name: "Input terminals setting 7", address: { modbus: { area: holding, register: 0xF407 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F4.08", group: F4, name: "Input terminals setting 8", address: { modbus: { area: holding, register: 0xF408 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.10", group: F4, name: "Input terminals setting 10", address: { modbus: { area: holding, register: 0xF40A } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F4.11", group: F4, name: "Input terminals setting 11", address: { modbus: { area: holding, register: 0xF40B } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F4.12", group: F4, name: "Input terminals setting 12", address: { modbus: { area: holding, register: 0xF40C } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F4.13", group: F4, name: "Input terminals setting 13", address: { modbus: { area: holding, register: 0xF40D } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.14", group: F4, name: "Input terminals setting 14", address: { modbus: { area: holding, register: 0xF40E } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F4.15", group: F4, name: "Input terminals setting 15", address: { modbus: { area: holding, register: 0xF40F } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F4.16", group: F4, name: "Input terminals setting 16", address: { modbus: { area: holding, register: 0xF410 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F4.17", group: F4, name: "Input terminals setting 17", address: { modbus: { area: holding, register: 0xF411 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F4.18", group: F4, name: "Input terminals setting 18", address: { modbus: { area: holding, register: 0xF412 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.19", group: F4, name: "Input terminals setting 19", address: { modbus: { area: holding, register: 0xF413 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F4.21", group: F4, name: "Input terminals setting 21", address: { modbus: { area: holding, register: 0xF415 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F4.22", group: F4, name: "Input terminals setting 22", address: { modbus: { area: holding, register: 0xF416 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F4.23", group: F4, name: "Input terminals setting 23", address: { modbus: { area: holding, register: 0xF417 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.24", group: F4, name: "Input terminals setting 24", address: { modbus: { area: holding, register: 0xF418 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F4.25", group: F4, name: "Input terminals setting 25", address: { modbus: { area: holding, register: 0xF419 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F4.26", group: F4, name: "Input terminals setting 26", address: { modbus: { area: holding, register: 0xF41A } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F4.27", group: F4, name: "Input terminals setting 27", address: { modbus: { area: holding, register: 0xF41B } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F4.28", group: F4, name: "Input terminals setting 28", address: { modbus: { area: holding, register: 0xF41C } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.29", group: F4, name: "Input terminals setting 29", address: { modbus: { area: holding, register: 0xF41D } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F4.30", group: F4, name: "Input terminals setting 30", address: { modbus: { area: holding, register: 0xF41E } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F4.32", group: F4, name: "Input terminals setting 32", address: { modbus: { area: holding, register: 0xF420 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F4.33", group: F4, name: "Input terminals setting 33", address: { modbus: { area: holding, register: 0xF421 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.34", group: F4, name: "Input terminals setting 34", address: { modbus: { area: holding, register: 0xF422 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F4.35", group: F4, name: "Input terminals setting 35", address: { modbus: { area: holding, register: 0xF423 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F4.36", group: F4, name: "Input terminals setting 36", address: { modbus: { area: holding, register: 0xF424 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F4.37", group: F4, name: "Input terminals setting 37", address: { modbus: { area: holding, register: 0xF425 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F4.38", group: F4, name: "Input terminals setting 38", address: { modbus: { area: holding, register: 0xF426 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F4.39", group: F4, name: "Input terminals setting 39", address: { modbus: { area: holding, register: 0xF427 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.00", group: F5, name: "Output terminals setting 0", address: { modbus: { area: holding, register: 0xF500 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F5.01", group: F5, name: "Output terminals setting 1", address: { modbus: { area: holding, register: 0xF501 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F5.02", group: F5, name: "Output terminals setting 2", address: { modbus: { area: holding, register: 0xF502 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F5.03", group: F5, name: "Output terminals setting 3", address: { modbus: { area: holding, register: 0xF503 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.04", group: F5, name: "Output terminals setting 4", address: { modbus: { area: holding, register: 0xF504 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F5.05", group: F5, name: "Output terminals setting 5", address: { modbus: { area: holding, register: 0xF505 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F5.06", group: F5, name: "Output terminals setting 6", address: { modbus: { area: holding, register: 0xF506 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F5.07", group: F5, name: "Output terminals setting 7", address: { modbus: { area: holding, register: 0xF507 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F5.08", group: F5, name: "Output terminals setting 8", address: { modbus: { area: holding, register: 0xF508 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.10", group: F5, name: "Output terminals setting 10", address: { modbus: { area: holding, register: 0xF50A } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F5.11", group: F5, name: "Output terminals setting 11", address: { modbus: { area: holding, register: 0xF50B } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F5.12", group: F5, name: "Output terminals setting 12", address: { modbus: { area: holding, register: 0xF50C } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F5.13", group: F5, name: "Output terminals setting 13", address: { modbus: { area: holding, register: 0xF50D } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.14", group: F5, name: "Output terminals setting 14", address: { modbus: { area: holding, register: 0xF50E } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F5.15", group: F5, name: "Output terminals setting 15", address: { modbus: { area: holding, register: 0xF50F } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F5.16", group: F5, name: "Output terminals setting 16", address: { modbus: { area: holding, register: 0xF510 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F5.17", group: F5, name: "Output terminals setting 17", address: { modbus: { area: holding, register: 0xF511 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F5.18", group: F5, name: "Output terminals setting 18", address: { modbus: { area: holding, register: 0xF512 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.19", group: F5, name: "Output terminals setting 19", address: { modbus: { area: holding, register: 0xF513 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F5.21", group: F5, name: "Output terminals setting 21", address: { modbus: { area: holding, register: 0xF515 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F5.22", group: F5, name: "Output terminals setting 22", address: { modbus: { area: holding, register: 0xF516 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F5.23", group: F5, name: "Output terminals setting 23", address: { modbus: { area: holding, register: 0xF517 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.24", group: F5, name: "Output terminals setting 24", address: { modbus: { area: holding, register: 0xF518 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F5.25", group: F5, name: "Output terminals setting 25", address: { modbus: { area: holding, register: 0xF519 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F5.26", group: F5, name: "Output terminals setting 26", address: { modbus: { area: holding, register: 0xF51A } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F5.27", group: F5, name: "Output terminals setting 27", address: { modbus: { area: holding, register: 0xF51B } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F5.28", group: F5, name: "Output terminals setting 28", address: { modbus: { area: holding, register: 0xF51C } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.29", group: F5, name: "Output terminals setting 29", address: { modbus: { area: holding, register: 0xF51D } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F5.30", group: F5, name: "Output terminals setting 30", address: { modbus: { area: holding, register: 0xF51E } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F5.32", group: F5, name: "Output terminals setting 32", address: { modbus: { area: holding, register: 0xF520 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F5.33", group: F5, name: "Output terminals setting 33", address: { modbus: { area: holding, register: 0xF521 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.34", group: F5, name: "Output terminals setting 34", address: { modbus: { area: holding, register: 0xF522 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F5.35", group: F5, name: "Output terminals setting 35", address: { modbus: { area: holding, register: 0xF523 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F5.36", group: F5, name: "Output terminals setting 36", address: { modbus: { area: holding, register: 0xF524 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F5.37", group: F5, name: "Output terminals setting 37", address: { modbus: { area: holding, register: 0xF525 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F5.38", group: F5, name: "Output terminals setting 38", address: { modbus: { area: holding, register: 0xF526 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F5.39", group: F5, name: "Output terminals setting 39", address: { modbus: { area: holding, register: 0xF527 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.00", group: F6, name: "Start and stop setting 0", address: { modbus: { area: holding, register: 0xF600 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F6.01", group: F6, name: "Start and stop setting 1", address: { modbus: { area: holding, register: 0xF601 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F6.02", group: F6, name: "Start and stop setting 2", address: { modbus: { area: holding, register: 0xF602 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F6.03", group: F6, name: "Start and stop setting 3", address: { modbus: { area: holding, register: 0xF603 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.04", group: F6, name: "Start and stop setting 4", address: { modbus: { area: holding, register: 0xF604 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F6.05", group: F6, name: "Start and stop setting 5", address: { modbus: { area: holding, register: 0xF605 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F6.06", group: F6, name: "Start and stop setting 6", address: { modbus: { area: holding, register: 0xF606 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F6.07", group: F6, name: "Start and stop setting 7", address: { modbus: { area: holding, register: 0xF607 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F6.08", group: F6, name: "Start and stop setting 8", address: { modbus: { area: holding, register: 0xF608 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.10", group: F6, name: "Start and stop setting 10", address: { modbus: { area: holding, register: 0xF60A } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F6.11", group: F6, name: "Start and stop setting 11", address: { modbus: { area: holding, register: 0xF60B } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F6.12", group: F6, name: "Start and stop setting 12", address: { modbus: { area: holding, register: 0xF60C } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F6.13", group: F6, name: "Start and stop setting 13", address: { modbus: { area: holding, register: 0xF60D } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.14", group: F6, name: "Start and stop setting 14", address: { modbus: { area: holding, register: 0xF60E } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F6.15", group: F6, name: "Start and stop setting 15", address: { modbus: { area: holding, register: 0xF60F } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F6.16", group: F6, name: "Start and stop setting 16", address: { modbus: { area: holding, register: 0xF610 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F6.17", group: F6, name: "Start and stop setting 17", address: { modbus: { area: holding, register: 0xF611 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F6.18", group: F6, name: "Start and stop setting 18", address: { modbus: { area: holding, register: 0xF612 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.19", group: F6, name: "Start and stop setting 19", address: { modbus: { area: holding, register: 0xF613 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F6.21", group: F6, name: "Start and stop setting 21", address: { modbus: { area: holding, register: 0xF615 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F6.22", group: F6, name: "Start and stop setting 22", address: { modbus: { area: holding, register: 0xF616 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F6.23", group: F6, name: "Start and stop setting 23", address: { modbus: { area: holding, register: 0xF617 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.24", group: F6, name: "Start and stop setting 24", address: { modbus: { area: holding, register: 0xF618 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F6.25", group: F6, name: "Start and stop setting 25", address: { modbus: { area: holding, register: 0xF619 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F6.26", group: F6, name: "Start and stop setting 26", address: { modbus: { area: holding, register: 0xF61A } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F6.27", group: F6, name: "Start and stop setting 27", address: { modbus: { area: holding, register: 0xF61B } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F6.28", group: F6, name: "Start and stop setting 28", address: { modbus: { area: holding, register: 0xF61C } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.29", group: F6, name: "Start and stop setting 29", address: { modbus: { area: holding, register: 0xF61D } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F6.30", group: F6, name: "Start and stop setting 30", address: { modbus: { area: holding, register: 0xF61E } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F6.32", group: F6, name: "Start and stop setting 32", address: { modbus: { area: holding, register: 0xF620 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F6.33", group: F6, name: "Start and stop setting 33", address: { modbus: { area: holding, register: 0xF621 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.34", group: F6, name: "Start and stop setting 34", address: { modbus: { area: holding, register: 0xF622 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F6.35", group: F6, name: "Start and stop setting 35", address: { modbus: { area: holding, register: 0xF623 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F6.36", group: F6, name: "Start and stop setting 36", address: { modbus: { area: holding, register: 0xF624 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F6.37", group: F6, name: "Start and stop setting 37", address: { modbus: { area: holding, register: 0xF625 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F6.38", group: F6, name: "Start and stop setting 38", address: { modbus: { area: holding, register: 0xF626 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F6.39", group: F6, name: "Start and stop setting 39", address: { modbus: { area: holding, register: 0xF627 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.00", group: F7, name: "Protection setting 0", address: { modbus: { area: holding, register: 0xF700 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F7.01", group: F7, name: "Protection setting 1", address: { modbus: { area: holding, register: 0xF701 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F7.02", group: F7, name: "Protection setting 2", address: { modbus: { area: holding, register: 0xF702 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F7.03", group: F7, name: "Protection setting 3", address: { modbus: { area: holding, register: 0xF703 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.04", group: F7, name: "Protection setting 4", address: { modbus: { area: holding, register: 0xF704 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F7.05", group: F7, name: "Protection setting 5", address: { modbus: { area: holding, register: 0xF705 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F7.06", group: F7, name: "Protection setting 6", address: { modbus: { area: holding, register: 0xF706 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F7.07", group: F7, name: "Protection setting 7", address: { modbus: { area: holding, register: 0xF707 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F7.08", group: F7, name: "Protection setting 8", address: { modbus: { area: holding, register: 0xF708 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.10", group: F7, name: "Protection setting 10", address: { modbus: { area: holding, register: 0xF70A } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F7.11", group: F7, name: "Protection setting 11", address: { modbus: { area: holding, register: 0xF70B } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F7.12", group: F7, name: "Protection setting 12", address: { modbus: { area: holding, register: 0xF70C } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F7.13", group: F7, name: "Protection setting 13", address: { modbus: { area: holding, register: 0xF70D } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.14", group: F7, name: "Protection setting 14", address: { modbus: { area: holding, register: 0xF70E } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F7.15", group: F7, name: "Protection setting 15", address: { modbus: { area: holding, register: 0xF70F } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F7.16", group: F7, name: "Protection setting 16", address: { modbus: { area: holding, register: 0xF710 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F7.17", group: F7, name: "Protection setting 17", address: { modbus: { area: holding, register: 0xF711 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F7.18", group: F7, name: "Protection setting 18", address: { modbus: { area: holding, register: 0xF712 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.19", group: F7, name: "Protection setting 19", address: { modbus: { area: holding, register: 0xF713 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F7.21", group: F7, name: "Protection setting 21", address: { modbus: { area: holding, register: 0xF715 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F7.22", group: F7, name: "Protection setting 22", address: { modbus: { area: holding, register: 0xF716 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F7.23", group: F7, name: "Protection setting 23", address: { modbus: { area: holding, register: 0xF717 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.24", group: F7, name: "Protection setting 24", address: { modbus: { area: holding, register: 0xF718 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F7.25", group: F7, name: "Protection setting 25", address: { modbus: { area: holding, register: 0xF719 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F7.26", group: F7, name: "Protection setting 26", address: { modbus: { area: holding, register: 0xF71A } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F7.27", group: F7, name: "Protection setting 27", address: { modbus: { area: holding, register: 0xF71B } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F7.28", group: F7, name: "Protection setting 28", address: { modbus: { area: holding, register: 0xF71C } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.29", group: F7, name: "Protection setting 29", address: { modbus: { area: holding, register: 0xF71D } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F7.30", group: F7, name: "Protection setting 30", address: { modbus: { area: holding, register: 0xF71E } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F7.32", group: F7, name: "Protection setting 32", address: { modbus: { area: holding, register: 0xF720 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F7.33", group: F7, name: "Protection setting 33", address: { modbus: { area: holding, register: 0xF721 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.34", group: F7, name: "Protection setting 34", address: { modbus: { area: holding, register: 0xF722 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F7.35", group: F7, name: "Protection setting 35", address: { modbus: { area: holding, register: 0xF723 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F7.36", group: F7, name: "Protection setting 36", address: { modbus: { area: holding, register: 0xF724 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F7.37", group: F7, name: "Protection setting 37", address: { modbus: { area: holding, register: 0xF725 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F7.38", group: F7, name: "Protection setting 38", address: { modbus: { area: holding, register: 0xF726 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F7.39", group: F7, name: "Protection setting 39", address: { modbus: { area: holding, register: 0xF727 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.00", group: F8, name: "Process control setting 0", address: { modbus: { area: holding, register: 0xF800 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F8.01", group: F8, name: "Process control setting 1", address: { modbus: { area: holding, register: 0xF801 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F8.02", group: F8, name: "Process control setting 2", address: { modbus: { area: holding, register: 0xF802 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F8.03", group: F8, name: "Process control setting 3", address: { modbus: { area: holding, register: 0xF803 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.04", group: F8, name: "Process control setting 4", address: { modbus: { area: holding, register: 0xF804 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F8.05", group: F8, name: "Process control setting 5", address: { modbus: { area: holding, register: 0xF805 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F8.06", group: F8, name: "Process control setting 6", address: { modbus: { area: holding, register: 0xF806 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F8.07", group: F8, name: "Process control setting 7", address: { modbus: { area: holding, register: 0xF807 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F8.08", group: F8, name: "Process control setting 8", address: { modbus: { area: holding, register: 0xF808 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.10", group: F8, name: "Process control setting 10", address: { modbus: { area: holding, register: 0xF80A } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F8.11", group: F8, name: "Process control setting 11", address: { modbus: { area: holding, register: 0xF80B } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F8.12", group: F8, name: "Process control setting 12", address: { modbus: { area: holding, register: 0xF80C } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F8.13", group: F8, name: "Process control setting 13", address: { modbus: { area: holding, register: 0xF80D } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.14", group: F8, name: "Process control setting 14", address: { modbus: { area: holding, register: 0xF80E } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F8.15", group: F8, name: "Process control setting 15", address: { modbus: { area: holding, register: 0xF80F } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F8.16", group: F8, name: "Process control setting 16", address: { modbus: { area: holding, register: 0xF810 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F8.17", group: F8, name: "Process control setting 17", address: { modbus: { area: holding, register: 0xF811 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F8.18", group: F8, name: "Process control setting 18", address: { modbus: { area: holding, register: 0xF812 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.19", group: F8, name: "Process control setting 19", address: { modbus: { area: holding, register: 0xF813 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F8.21", group: F8, name: "Process control setting 21", address: { modbus: { area: holding, register: 0xF815 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F8.22", group: F8, name: "Process control setting 22", address: { modbus: { area: holding, register: 0xF816 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F8.23", group: F8, name: "Process control setting 23", address: { modbus: { area: holding, register: 0xF817 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.24", group: F8, name: "Process control setting 24", address: { modbus: { area: holding, register: 0xF818 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F8.25", group: F8, name: "Process control setting 25", address: { modbus: { area: holding, register: 0xF819 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F8.26", group: F8, name: "Process control setting 26", address: { modbus: { area: holding, register: 0xF81A } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F8.27", group: F8, name: "Process control setting 27", address: { modbus: { area: holding, register: 0xF81B } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F8.28", group: F8, name: "Process control setting 28", address: { modbus: { area: holding, register: 0xF81C } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.29", group: F8, name: "Process control setting 29", address: { modbus: { area: holding, register: 0xF81D } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F8.30", group: F8, name: "Process control setting 30", address: { modbus: { area: holding, register: 0xF81E } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F8.32", group: F8, name: "Process control setting 32", address: { modbus: { area: holding, register: 0xF820 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F8.33", group: F8, name: "Process control setting 33", address: { modbus: { area: holding, register: 0xF821 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.34", group: F8, name: "Process control setting 34", address: { modbus: { area: holding, register: 0xF822 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F8.35", group: F8, name: "Process control setting 35", address: { modbus: { area: holding, register: 0xF823 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F8.36", group: F8, name: "Process control setting 36", address: { modbus: { area: holding, register: 0xF824 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F8.37", group: F8, name: "Process control setting 37", address: { modbus: { area: holding, register: 0xF825 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F8.38", group: F8, name: "Process control setting 38", address: { modbus: { area: holding, register: 0xF826 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F8.39", group: F8, name: "Process control setting 39", address: { modbus: { area: holding, register: 0xF827 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.00", group: F9, name: "Fixed speeds setting 0", address: { modbus: { area: holding, register: 0xF900 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F9.01", group: F9, name: "Fixed speeds setting 1", address: { modbus: { area: holding, register: 0xF901 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F9.02", group: F9, name: "Fixed speeds setting 2", address: { modbus: { area: holding, register: 0xF902 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F9.03", group: F9, name: "Fixed speeds setting 3", address: { modbus: { area: holding, register: 0xF903 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.04", group: F9, name: "Fixed speeds setting 4", address: { modbus: { area: holding, register: 0xF904 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F9.05", group: F9, name: "Fixed speeds setting 5", address: { modbus: { area: holding, register: 0xF905 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F9.06", group: F9, name: "Fixed speeds setting 6", address: { modbus: { area: holding, register: 0xF906 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F9.07", group: F9, name: "Fixed speeds setting 7", address: { modbus: { area: holding, register: 0xF907 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F9.08", group: F9, name: "Fixed speeds setting 8", address: { modbus: { area: holding, register: 0xF908 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.10", group: F9, name: "Fixed speeds setting 10", address: { modbus: { area: holding, register: 0xF90A } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F9.11", group: F9, name: "Fixed speeds setting 11", address: { modbus: { area: holding, register: 0xF90B } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F9.12", group: F9, name: "Fixed speeds setting 12", address: { modbus: { area: holding, register: 0xF90C } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F9.13", group: F9, name: "Fixed speeds setting 13", address: { modbus: { area: holding, register: 0xF90D } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.14", group: F9, name: "Fixed speeds setting 14", address: { modbus: { area: holding, register: 0xF90E } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F9.15", group: F9, name: "Fixed speeds setting 15", address: { modbus: { area: holding, register: 0xF90F } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F9.16", group: F9, name: "Fixed speeds setting 16", address: { modbus: { area: holding, register: 0xF910 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F9.17", group: F9, name: "Fixed speeds setting 17", address: { modbus: { area: holding, register: 0xF911 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F9.18", group: F9, name: "Fixed speeds setting 18", address: { modbus: { area: holding, register: 0xF912 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.19", group: F9, name: "Fixed speeds setting 19", address: { modbus: { area: holding, register: 0xF913 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F9.21", group: F9, name: "Fixed speeds setting 21", address: { modbus: { area: holding, register: 0xF915 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F9.22", group: F9, name: "Fixed speeds setting 22", address: { modbus: { area: holding, register: 0xF916 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F9.23", group: F9, name: "Fixed speeds setting 23", address: { modbus: { area: holding, register: 0xF917 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.24", group: F9, name: "Fixed speeds setting 24", address: { modbus: { area: holding, register: 0xF918 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F9.25", group: F9, name: "Fixed speeds setting 25", address: { modbus: { area: holding, register: 0xF919 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F9.26", group: F9, name: "Fixed speeds setting 26", address: { modbus: { area: holding, register: 0xF91A } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F9.27", group: F9, name: "Fixed speeds setting 27", address: { modbus: { area: holding, register: 0xF91B } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F9.28", group: F9, name: "Fixed speeds setting 28", address: { modbus: { area: holding, register: 0xF91C } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.29", group: F9, name: "Fixed speeds setting 29", address: { modbus: { area: holding, register: 0xF91D } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F9.30", group: F9, name: "Fixed speeds setting 30", address: { modbus: { area: holding, register: 0xF91E } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F9.32", group: F9, name: "Fixed speeds setting 32", address: { modbus: { area: holding, register: 0xF920 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F9.33", group: F9, name: "Fixed speeds setting 33", address: { modbus: { area: holding, register: 0xF921 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.34", group: F9, name: "Fixed speeds setting 34", address: { modbus: { area: holding, register: 0xF922 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }
+  - { id: "F9.35", group: F9, name: "Fixed speeds setting 35", address: { modbus: { area: holding, register: 0xF923 } }, type: uint16, unit: V, display: { divisor: 100, decimals: 2 }, min: 0, max: 10, access: read-write }
+  - { id: "F9.36", group: F9, name: "Fixed speeds setting 36", address: { modbus: { area: holding, register: 0xF924 } }, type: uint16, min: 0, max: 1000, default: 100, access: read-write }
+  - { id: "F9.37", group: F9, name: "Fixed speeds setting 37", address: { modbus: { area: holding, register: 0xF925 } }, type: uint16, unit: A, display: { divisor: 10, decimals: 1 }, min: 0, max: 100, default: 5, access: read-write }
+  - { id: "F9.38", group: F9, name: "Fixed speeds setting 38", address: { modbus: { area: holding, register: 0xF926 } }, type: uint16, unit: "%", min: 0, max: 1000, access: read-write }
+  - { id: "F9.39", group: F9, name: "Fixed speeds setting 39", address: { modbus: { area: holding, register: 0xF927 } }, type: int16, min: -1000, max: 1000, default: 0, access: read-write }

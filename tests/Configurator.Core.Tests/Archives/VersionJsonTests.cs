@@ -317,5 +317,19 @@ namespace Configurator.Core.Tests.Archives
             Assert.Empty(problems.Items);
             Assert.Equal(text, root.Entries[0].Value.Value);
         }
+
+        [Fact]
+        public void UnsupportedItemsAreKeptAndMakeTheVersionIncomplete()
+        {
+            var values = ArchiveFixtures.RelayValues();
+            values.Remove(ArchiveFixtures.Key("2"));
+            var unread = new Dictionary<ItemKey, UnreadReason> { [ArchiveFixtures.Key("2")] = UnreadReason.Unsupported };
+            var text = ArchiveFixtures.Write(new ValueVersion(Relay, ArchiveFixtures.Time, ValueOrigin.Device, "1", values, unread), Relay);
+            Assert.Contains("\"2\": \"unsupported\"", text);
+            var read = ArchiveFixtures.Read(text, Relay, out var problems);
+            Assert.Empty(problems);
+            Assert.Equal(UnreadReason.Unsupported, read.Unread[ArchiveFixtures.Key("2")]);
+            Assert.False(read.IsComplete);
+        }
     }
 }

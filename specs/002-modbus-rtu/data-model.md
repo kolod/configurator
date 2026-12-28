@@ -6,10 +6,10 @@ Types of feature 001 are used unchanged unless [format-additions.md](contracts/f
 
 | Entity | Fields | Rules |
 |--------|--------|-------|
-| SessionOptions | attempt (interface, settings, adapter), timeout, repetitions | timeout 50–60,000 ms, default from the description; repetitions 0–10, default 2 |
+| SessionOptions | timeout, repetitions | timeout 50–60,000 ms, default from the description; repetitions 0–10, default 2 |
 | DeviceSession | description, attempt, echo mode, identity, frame record | one user at a time; disposing releases the port |
 | ExchangeResult | kind, registers, code, answer bytes | kind: Success, Refused, NoAnswer, InvalidAnswer, PortError, Cancelled |
-| PortFailure | NotFound, InUse, AccessDenied, Removed, Other + system code | |
+| PortFailure | NotFound, InUse, AccessDenied, Removed, Other + system code | Windows reports most ports in use as AccessDenied, so its text says that too |
 | FrameRecord | time, direction, bytes, hidden | data **and CRC** of secret items and passwords are hidden, because the CRC reveals the data; newest 10,000 frames |
 | ReadOutcome | version (draft), end (Finished, Cancelled, DeviceLost, PortError), number unsupported | draft of `ValueVersion`, origin `device` |
 | ChangePlan | kind (Change, Restore), device, identity result, steps, exclusions, unlock and commit steps, needed decisions, blocking reasons | immutable; belongs to one session |
@@ -77,7 +77,8 @@ plan ──Confirm──> confirmation ──Execute──> recheck ──> copy
    `timeout`. Any valid answer or refusal starts the count again.
 3. After a joint request without an answer its first item is read alone. If that is answered, the other items are read alone too, and
    no more joint requests are made in this reading. If not, all items of the block are `timeout`.
-4. An invalid answer after all repetitions: `invalid-response`. A port error ends the reading; the rest is `timeout`.
+4. An invalid answer after all repetitions: `invalid-response`. After an invalid answer to a joint request its items are read alone,
+   because a refusal in a form that the description does not explain looks like this. A port error ends the reading; the rest is `timeout`.
 
 ## Safety rules and their tests
 

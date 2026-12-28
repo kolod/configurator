@@ -90,11 +90,13 @@ namespace Configurator.Core.Interfaces
             if ((Area == ModbusArea.Input || Area == ModbusArea.Discrete) && access != Access.Read)
                 Conflict(areaText, "access: write");
 
-            var count = isBitArea || type == DataType.Bool ? 1 :
-                type == DataType.Text ? (length + 1) / 2 : (type.BitCount() + 15) / 16;
+            var count = isBitArea ? 1 : CountRegisters(type, length);
             if (Register + count - 1 > 65535)
                 report(ProblemCode.OutOfRange, new object[] { "register", Register.ToString(), "0 … " + (65536 - count) });
         }
+
+        internal static int CountRegisters(DataType type, int length) =>
+            type == DataType.Text ? (length + 1) / 2 : (type.BitCount() + 15) / 16;
 
         public bool Equals(ModbusAddress other) =>
             other != null && Area == other.Area && Register == other.Register && Bit == other.Bit &&

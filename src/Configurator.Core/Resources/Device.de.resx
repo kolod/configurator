@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ExchangeKind_Success" xml:space="preserve">
+    <value>Das Gerät hat geantwortet.</value>
+  </data>
+  <data name="ExchangeKind_Refused" xml:space="preserve">
+    <value>Das Gerät hat die Anfrage abgelehnt: {0}.</value>
+  </data>
+  <data name="ExchangeKind_NoAnswer" xml:space="preserve">
+    <value>Das Gerät antwortet nicht. Kabel, Adresse, Geschwindigkeit und Zeichenformat prüfen.</value>
+  </data>
+  <data name="ExchangeKind_InvalidAnswer" xml:space="preserve">
+    <value>Die Antwort ist beschädigt oder passt nicht zur Anfrage. Geschwindigkeit, Zeichenformat und Kabel prüfen sowie, ob ein anderes Gerät dieselbe Adresse hat.</value>
+  </data>
+  <data name="ExchangeKind_PortError" xml:space="preserve">
+    <value>Der Anschluss kann nicht verwendet werden.</value>
+  </data>
+  <data name="ExchangeKind_Cancelled" xml:space="preserve">
+    <value>Abgebrochen.</value>
+  </data>
+  <data name="PortFailureKind_NotFound" xml:space="preserve">
+    <value>Der Anschluss ist nicht vorhanden. Prüfen, ob der Adapter angeschlossen ist.</value>
+  </data>
+  <data name="PortFailureKind_InUse" xml:space="preserve">
+    <value>Der Anschluss wird von einem anderen Programm verwendet.</value>
+  </data>
+  <data name="PortFailureKind_AccessDenied" xml:space="preserve">
+    <value>Windows verweigert den Zugriff auf den Anschluss. Meist wird er von einem anderen Programm verwendet.</value>
+  </data>
+  <data name="PortFailureKind_Removed" xml:space="preserve">
+    <value>Der Adapter wurde während der Kommunikation entfernt.</value>
+  </data>
+  <data name="PortFailureKind_Other" xml:space="preserve">
+    <value>Der Anschluss meldet den Fehler {0}.</value>
+  </data>
+  <data name="ReadEnd_Finished" xml:space="preserve">
+    <value>Das Lesen ist abgeschlossen.</value>
+  </data>
+  <data name="ReadEnd_Cancelled" xml:space="preserve">
+    <value>Das Lesen wurde abgebrochen.</value>
+  </data>
+  <data name="ReadEnd_DeviceLost" xml:space="preserve">
+    <value>Das Gerät antwortet nicht mehr, daher wurde das Lesen beendet.</value>
+  </data>
+  <data name="ReadEnd_PortError" xml:space="preserve">
+    <value>Der Anschluss ist ausgefallen, daher wurde das Lesen beendet.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code {0}</value>
+  </data>
+</root>
