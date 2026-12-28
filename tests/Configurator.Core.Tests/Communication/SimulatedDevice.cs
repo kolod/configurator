@@ -50,9 +50,23 @@ namespace Configurator.Core.Tests.Communication
     {
         private readonly List<KeyValuePair<TimeSpan, byte>> _line = new List<KeyValuePair<TimeSpan, byte>>();
 
-        public SimulatedDevice(ModbusRtuConnection connection) => Connection = connection;
+        public SimulatedDevice(ModbusRtuConnection connection, VirtualClock clock = null)
+        {
+            Connection = connection;
+            Clock = clock ?? new VirtualClock();
+        }
 
-        public VirtualClock Clock { get; } = new VirtualClock();
+        public VirtualClock Clock { get; }
+
+        /// <summary>Only the adapter is there.</summary>
+        public bool IsAbsent { get; set; }
+
+        /// <summary>The adapter cannot be used with this speed.</summary>
+        public int? RefusedBaudRate { get; set; }
+
+        /// <summary>Called for every request on the line, also for other addresses and settings, with its number.</summary>
+        public Action<int> OnRequest { get; set; } = number => { };
+
         public ModbusRtuConnection Connection { get; set; }
 
         /// <summary>A register that is not here is refused with exception 2.</summary>
@@ -93,9 +107,16 @@ namespace Configurator.Core.Tests.Communication
         {
             if (OpenFailure != null)
                 throw new PortException(OpenFailure);
+            CheckSettings(settings);
             OpenPorts++;
             OpenedPorts++;
             return new Channel(this, settings);
+        }
+
+        private void CheckSettings(ModbusRtuConnection settings)
+        {
+            if (settings.BaudRate == RefusedBaudRate)
+                throw new PortException(PortFailure.FromOpening(87));
         }
 
         private double ByteMs => (9 + (Connection.Frame.Parity == 'N' ? 0 : 1) + Connection.Frame.StopBits) * 1000.0 / Connection.BaudRate;
@@ -107,9 +128,10 @@ namespace Configurator.Core.Tests.Communication
                 Send(frame, Clock.Elapsed);
             var request = new ReceivedRequest(frame, Clock.Elapsed);
             Requests.Add(request);
+            OnRequest(Requests.Count);
             if (RemovedAfter <= Requests.Count)
                 return;
-            if (!settings.Equals(Connection) || frame[0] != Connection.Address)
+            if (IsAbsent || settings.BaudRate != Connection.BaudRate || !settings.Frame.Equals(Connection.Frame) || frame[0] != Connection.Address)
                 return;
             BeforeAnswer(Requests.Count);
             var fault = GetFault(Requests.Count, request) ?? new Fault();
@@ -176,7 +198,7 @@ namespace Configurator.Core.Tests.Communication
         private sealed class Channel : IByteChannel
         {
             private readonly SimulatedDevice _device;
-            private readonly ModbusRtuConnection _settings;
+            private ModbusRtuConnection _settings;
             private bool _isClosed;
 
             public Channel(SimulatedDevice device, ModbusRtuConnection settings)
@@ -203,6 +225,14 @@ namespace Configurator.Core.Tests.Communication
                     buffer[i] = line[i].Value;
                 line.RemoveRange(0, count);
                 return count;
+            }
+
+            public void Configure(ModbusRtuConnection settings)
+            {
+                Check();
+                _device.CheckSettings(settings);
+                _settings = settings;
+                _device._line.Clear();
             }
 
             public void DiscardInput()

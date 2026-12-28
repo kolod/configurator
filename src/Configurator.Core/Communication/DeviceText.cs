@@ -22,7 +22,7 @@ namespace Configurator.Core.Communication
         {
             typeof(ExchangeKind), typeof(PortFailureKind), typeof(ReadEnd), typeof(ExclusionReason), typeof(BlockReason),
             typeof(Decision), typeof(WriteState), typeof(ChangeEnd), typeof(Reconnection), typeof(ValueReason),
-            typeof(StepsState), typeof(SaveFailure)
+            typeof(StepsState), typeof(SaveFailure), typeof(FindEnd)
         };
 
         internal static string KeyOf(Enum code) => code.GetType().Name + "_" + code;

@@ -11,6 +11,7 @@ Types of feature 001 are used unchanged unless [format-additions.md](contracts/f
 | ExchangeResult | kind, registers, code, answer bytes | kind: Success, Refused, NoAnswer, InvalidAnswer, PortError, Cancelled |
 | PortFailure | NotFound, InUse, AccessDenied, Removed, Other + system code | Windows reports most ports in use as AccessDenied, so its text says that too |
 | FrameRecord | time, direction, bytes, hidden | data **and CRC** of secret items and passwords are hidden, because the CRC reveals the data; newest 10,000 frames |
+| FindResult | end (Found, NotFound, Cancelled, NoPort, NotSearchable), session, number of attempts, unusable ports, frame record | session only with Found; NoPort: no port could be used at all |
 | ReadOutcome | version (draft), end (Finished, Cancelled, DeviceLost, PortError), number unsupported | draft of `ValueVersion`, origin `device` |
 | ChangePlan | kind (Change, Restore), device, identity result, steps, exclusions, unlock and commit steps, needed decisions, blocking reasons | immutable; belongs to one session |
 | PlannedWrite | item, present value, new value, condition state | present ≠ new; condition state: None, True, Unknown, or FalseUntilWritten (see below) |

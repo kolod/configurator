@@ -8,7 +8,7 @@ dotnet test tests/Configurator.Core.Tests -c Release
 dotnet test tests/Configurator.Core.Tests -c Release --filter "FullyQualifiedName~Communication"
 ```
 
-Expected: no warnings; all tests pass; the replay of the private capture is shown as skipped unless `devices/GMT/` exists.
+Expected: no warnings; all tests pass; the replay of the private capture is shown as skipped unless `devices/GMTCNT/` exists.
 
 | Scenario | Expected | Spec |
 |----------|----------|------|

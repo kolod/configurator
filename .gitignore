@@ -21,4 +21,4 @@ Thumbs.db
 .remember/
 
 # Captures and vendor files for own use, not for publishing
-devices/GMT/
+devices/GMT*/

@@ -81,7 +81,7 @@ namespace Configurator.Core.Communication
             if (attempt == null)
                 throw new ArgumentNullException(nameof(attempt));
             if (!(attempt.Settings is ModbusRtuConnection connection) || attempt.Adapter == null ||
-                !(attempt.Interface.Settings is ModbusRtuSettings settings) || !description.Interfaces.Contains(attempt.Interface))
+                !(attempt.Interface.Settings is ModbusRtuSettings) || !description.Interfaces.Contains(attempt.Interface))
                 throw new ArgumentException("Only Modbus RTU interfaces of the description are supported.", nameof(attempt));
 
             var frames = new FrameRecord();
@@ -97,11 +97,19 @@ namespace Configurator.Core.Communication
                 return new OpenResult(null, ExchangeResult.Failed(e.Failure), frames);
             }
 
+            return Open(description, attempt, options, token, channel, clock, frames);
+        }
+
+        /// <summary>Continues on an open port, which belongs to the session or is closed afterwards.</summary>
+        internal static OpenResult Open(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
+            CancellationToken token, IByteChannel channel, IClock clock, FrameRecord frames)
+        {
             DeviceSession session = null;
             var isOpen = false;
             try
             {
-                var master = new ModbusMaster(channel, clock, frames, connection, settings, options ?? SessionOptions.Default);
+                var master = new ModbusMaster(channel, clock, frames, (ModbusRtuConnection)attempt.Settings,
+                    (ModbusRtuSettings)attempt.Interface.Settings, options ?? SessionOptions.Default);
                 session = new DeviceSession(description, attempt, master, frames, clock);
                 var reading = session.StartReading(token);
                 session.Identify(reading);

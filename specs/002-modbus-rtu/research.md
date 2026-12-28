@@ -151,7 +151,7 @@ the normal case for it.
 ## R-15 Tests without publishing private data
 
 **Decision**: the repository contains a fictional converter with about 350 parameters, frames from the manual, and single captured
-frames without user data. A further test replays the private capture and values if `devices/GMT/` exists on the computer, and is
+frames without user data. A further test replays the private capture and values if `devices/GMTCNT/` exists on the computer, and is
 shown as skipped otherwise.
 
 ## R-16 Restoring to a replacement device

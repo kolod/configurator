@@ -24,7 +24,7 @@ namespace Configurator.Core.Tests.Communication
             var folder = new DirectoryInfo(DescriptionFixtures.OutputFolder);
             while (folder != null && !File.Exists(Path.Combine(folder.FullName, "Configurator.slnx")))
                 folder = folder.Parent;
-            var result = folder == null ? null : Path.Combine(folder.FullName, "devices", "GMT");
+            var result = folder == null ? null : Path.Combine(folder.FullName, "devices", "GMTCNT");
             return result != null && File.Exists(Path.Combine(result, Capture)) ? result : null;
         }
 

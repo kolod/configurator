@@ -52,6 +52,8 @@ namespace Configurator.Core.Communication.Ports
             }
         }
 
+        public void Configure(ModbusRtuConnection settings) => Configure(_port, settings);
+
         private static void Configure(SafeFileHandle port, ModbusRtuConnection settings)
         {
             var state = new NativeMethods.Dcb { Length = Marshal.SizeOf(typeof(NativeMethods.Dcb)) };

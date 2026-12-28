@@ -80,7 +80,7 @@ code of their phase and must fail first.
 
 - [X] T025 [P] [US1] Implement joining of items in `Core/Communication/Modbus/ReadBlocks.cs`
 - [X] T026 [US1] Implement `Core/Communication/DeviceReader.cs` and `Core/Communication/ReadOutcome.cs` per [data-model.md](data-model.md) `ReadOutcome.version`, `ReadOutcome.end`, `ReadOutcome.number unsupported` and section "Reading"; selected items including volatile ones (depends on T025)
-- [X] T027 [US1] Add the private replay `Tests/Communication/CapturedDeviceTests.cs`: the simulated device is filled from `devices/GMT/*.dpar`, its answers and all requests of single items are compared with the captures; shown as skipped if the folder is missing (SC-001, research R-15)
+- [X] T027 [US1] Add the private replay `Tests/Communication/CapturedDeviceTests.cs`: the simulated device is filled from `devices/GMTCNT/*.dpar`, its answers and all requests of single items are compared with the captures; shown as skipped if the folder is missing (SC-001, research R-15)
 
 **Checkpoint**: MVP: backup of a simulated device into an archive.
 
@@ -142,12 +142,12 @@ code of their phase and must fail first.
 
 ### Tests for User Story 4
 
-- [ ] T044 [P] [US4] Search tests in `Tests/Communication/DeviceFinderTests.cs`: acceptance scenarios 1 to 4 of story 4, only identification requests, a refusal counts as a present device, a port in use does not end the search on other ports, cancellation, factory settings within 5 s of virtual time (FR-035, FR-036, SC-007)
+- [X] T044 [P] [US4] Search tests in `Tests/Communication/DeviceFinderTests.cs`: acceptance scenarios 1 to 4 of story 4, only identification requests, a refusal counts as a present device, a port in use does not end the search on other ports, cancellation, factory settings within 5 s of virtual time (FR-035, FR-036, SC-007)
 
 ### Implementation for User Story 4
 
-- [ ] T045 [US4] Implement `Core/Communication/DeviceFinder.cs` over `ConnectionPlanner`: one request per attempt without repetition, the port reopened only when the port changes, progress and cancellation
-- [ ] T046 [US4] Add the texts of the search in six languages to `Core/Resources/Device*.resx` and `Core/Communication/DeviceText.cs`
+- [X] T045 [US4] Implement `Core/Communication/DeviceFinder.cs` over `ConnectionPlanner`: one request per attempt without repetition, the port reopened only when the port changes, progress and cancellation
+- [X] T046 [US4] Add the texts of the search in six languages to `Core/Resources/Device*.resx` and `Core/Communication/DeviceText.cs`
 
 **Checkpoint**: all four stories work with the simulated device.
 
@@ -158,7 +158,7 @@ code of their phase and must fail first.
 - [ ] T047 [P] Add the communication members to `specs/001-device-file-format/contracts/core-api.md` as a link to [contracts/device-api.md](contracts/device-api.md), and compare the latter with the public members
 - [ ] T048 [P] Update `README.md`: what the library can do now, and that it has not been tried with a real adapter, a real device or Windows 7
 - [ ] T049 Break each safety rule in a temporary copy of `src/Configurator.Core/Communication/` and confirm that a test fails, for all rows of "Safety rules and their tests" in [data-model.md](data-model.md) (SC-008)
-- [ ] T050 Run all scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes; confirm that `git status` shows no file of `devices/GMT/` and that no captured user data is in the test files
+- [ ] T050 Run all scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes; confirm that `git status` shows no file of `devices/GMTCNT/` and that no captured user data is in the test files
 - [ ] T051 Review the write paths with the Principle I checklist of `.specify/memory/constitution.md` and record the result in `specs/002-modbus-rtu/checklists/safety.md`
 
 ---

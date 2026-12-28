@@ -10,7 +10,7 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 | `DeviceSession.Open(description, attempt, options)` | opens the port and reads the identification items; a failure is a result with its code, not an exception |
 | `session.Identity`, `session.Compare(savedIdentity)` | what the device tells; `IdentityResult` of feature 001 |
 | `session.Frames` | frame record and an event for new frames |
-| `DeviceFinder.Find(description, savedConnection, adapters)` | first attempt with a valid answer, as an open session, or the end reason |
+| `DeviceFinder.Find(description, savedConnection, adapters, options)` | `FindResult`: the first attempt with a valid answer or a refusal, as an open session, or the end reason; the number of attempts and the ports that could not be used |
 | `DeviceReader.ReadAll(session, created, program)` | `ReadOutcome` with a draft version |
 | `DeviceReader.Read(session, items)` | some items, also volatile ones, for conditions and screens |
 | `ChangePlanner.PlanChanges(session, newValues)` | plan for values chosen by the user |
@@ -25,6 +25,8 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
   confirmation.
 - `ConnectionAttempt.Manual` refuses settings of another interface type, address 0 and addresses above 247. Values outside the search
   ranges of the description are allowed, because the user may know better.
+- A search opens a port once and changes its speed and frame in place. A port that cannot be used, or is removed, is left out with its
+  failure; if an adapter refuses only some settings, the others are still tried. The found device may be a wrong one: `Compare` tells.
 - `ChangeReport` is returned also after a cancellation, a lost device and a failed copy.
 - The writing method of the master is internal and called only by `ChangeExecutor`.
 - The copy is saved with the origin `before-restore`. If the present values were read incompletely, "incomplete copy accepted" is a needed
