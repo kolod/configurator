@@ -55,6 +55,9 @@ namespace Configurator.Core.Interfaces
         /// <summary>Types with the same family share the addresses of the parameters.</summary>
         string AddressFamily { get; }
 
+        /// <summary>The device is reached through a serial adapter and not through the network.</summary>
+        bool UsesAdapter { get; }
+
         InterfaceSettings ReadSettings(NodeFields fields);
 
         /// <summary>Null when the address has problems, which are reported.</summary>

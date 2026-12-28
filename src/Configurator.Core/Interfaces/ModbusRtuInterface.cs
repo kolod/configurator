@@ -72,6 +72,7 @@ namespace Configurator.Core.Interfaces
     {
         public string Name => "modbus-rtu";
         public string AddressFamily => ModbusAddress.Family;
+        public bool UsesAdapter => true;
 
         public InterfaceSettings ReadSettings(NodeFields fields)
         {

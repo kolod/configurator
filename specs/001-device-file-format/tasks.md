@@ -179,13 +179,13 @@ items and values.
 
 ### Tests for User Story 5
 
-- [ ] T060 [P] [US5] Tests in `Tests/Interfaces/ConnectionPlannerTests.cs`: same adapter on another port, absent, without serial number, two equal adapters, Modbus TCP, no saved data, saved interface missing in the description; identity comparison (scenario 3) with the saved device, `match` and the firmware range, including 1.9 and 1.10
+- [X] T060 [P] [US5] Tests in `Tests/Interfaces/ConnectionPlannerTests.cs`: same adapter on another port, absent, without serial number, two equal adapters, Modbus TCP, no saved data, saved interface missing in the description; identity comparison (scenario 3) with the saved device, `match` and the firmware range, including 1.9 and 1.10
 
 ### Implementation for User Story 5
 
-- [ ] T061 [P] [US5] Create `AdapterInfo` and `ConnectionAttempt` in `Core/Interfaces/`
-- [ ] T062 [US5] Implement `ConnectionPlanner` in `Core/Interfaces/ConnectionPlanner.cs`, attempts produced lazily and without duplicates, by the selection rule of [contracts/values-json.md](contracts/values-json.md) (depends on T061)
-- [ ] T063 [US5] Implement `IdentityComparer` (match, mismatch with details, cannot be determined) against the saved identity and the description in `Core/Interfaces/IdentityComparer.cs`, by `data-model.md` "Firmware order"
+- [X] T061 [P] [US5] Create `AdapterInfo` and `ConnectionAttempt` in `Core/Interfaces/`
+- [X] T062 [US5] Implement `ConnectionPlanner` in `Core/Interfaces/ConnectionPlanner.cs`, attempts produced lazily and without duplicates, by the selection rule of [contracts/values-json.md](contracts/values-json.md) (depends on T061)
+- [X] T063 [US5] Implement `IdentityComparer` (match, mismatch with details, cannot be determined) against the saved identity and the description in `Core/Interfaces/IdentityComparer.cs`, by `data-model.md` "Firmware order"
 
 **Checkpoint**: all stories work.
 

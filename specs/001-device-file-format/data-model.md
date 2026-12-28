@@ -68,6 +68,11 @@ properties.
   difference, whatever the reasons. Volatile items are not compared.
 - **Firmware order**: the text is split into its groups of digits, which are compared as numbers; a missing
   group counts as 0. Text without digits cannot be compared, and the result is "cannot be determined".
+- **Identity** of a connected device: the rules of `match`, the firmware range, and the saved model, firmware
+  and serial number are compared; texts must be equal except for surrounding spaces. One difference makes a
+  mismatch. It is a match only if everything could be compared and at least a rule, the model or the serial
+  number agrees; otherwise it cannot be determined. A match without an equal serial number means only the same
+  kind of device. Options and special values are compared by their number and are not a firmware version.
 
 ## Life cycle of a version
 

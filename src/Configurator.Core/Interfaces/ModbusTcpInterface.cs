@@ -42,6 +42,7 @@ namespace Configurator.Core.Interfaces
     {
         public string Name => "modbus-tcp";
         public string AddressFamily => ModbusAddress.Family;
+        public bool UsesAdapter => false;
 
         public InterfaceSettings ReadSettings(NodeFields fields) => new ModbusTcpSettings
         {

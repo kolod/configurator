@@ -18,7 +18,8 @@ responsibilities are binding.
 | `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the new state of the archive, whose last version is the added one, or the problems; `includeSecrets` only with the user's consent. A failure of the file itself is an `ArchiveSaveException` or another I/O exception |
 | `VersionComparer.Compare(description, first, second)` | differences in display order, items unknown to the description last |
 | `ConnectionPlanner.GetCandidates(description, connection, adapters)` | ordered attempts: quick connection, then the search |
-| `IdentityComparer.Compare(description, saved, read)` | match, mismatch with details, or cannot be determined; saved identity is optional |
+| `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |
+| `IdentityComparer.GetIdentity(description, values)` | model, firmware and serial number to save in a version |
 | `ProblemText.Get(problem, language)` | localized message |
 | `IInterfaceType` | name, address family, reading of settings and addresses, address step, search attempts |
 
