@@ -12,7 +12,7 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | OnlineValues | item → value or reason, isOld for each item; items changed in the device | emptied when another device is connected; old after a lost connection; reasons why a value was not read are forgotten when connecting again |
 | Source | version of the open file, version of the second file, device | has a name for the user |
 | Row | kind (Group, Parameter, Subparameter, Unknown), key, level, isOpen, hasChildren | a parameter with subparameters has no value |
-| RowValue | text, state, marks (edited, dangerous, read-only), second value, result | see below |
+| RowValue | text, state, marks (edited, dangerous, read-only, invalid, written, not written), outcome of the last single change, second value, result | see below |
 | Operation | kind, progress, cancellation, report | one at a time |
 | ProgramSettings | language, window, columns, folder, connection | every field optional |
 
@@ -28,6 +28,9 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | Old | read before the connection was lost | value with a sign |
 | Masked | secret | "•••"; also in details, lists, reports and entry |
 | NoValue | group, or parameter with subparameters | empty |
+
+Marks have signs of their own: "*" edited, "!" an edit that later edits have made invalid, "√" written into the device,
+"×" not written or not certain. The last two disappear when the row is read again.
 
 Signs are characters or pictures with a tooltip; colour is only an addition (FR-009).
 
@@ -113,8 +116,12 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 
 - "Update" needs a confirmation. The text depends on what is lost: a version edited by hand, read from a device, or the
   copy made before a restore.
-- After a successful save the edits, or the list of values changed in the device, are empty. After a failure nothing
-  is lost.
+- After a successful save the edits are empty. The list of values changed in the device becomes shorter by what was loaded
+  from it. After a failure nothing is lost.
+- Parameters of the version that the description does not have cannot be saved again; the dialog names them.
+- "Save as" makes a new file from the version that is shown, with its edits. Without edits it is a copy with the same
+  origin, time and program.
+- A comparison of versions takes them as they are saved, without edits.
 - Secrets are left out unless the user agrees in the dialog; the choice is not remembered. "Update" without this
   consent names the secrets that the last version holds as lost.
 

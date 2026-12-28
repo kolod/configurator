@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>La clase del valor no corresponde al parámetro.</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>Introduzca un número. La coma o el punto separa los decimales; los millares no se separan.</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>El valor no es un número utilizable.</value>
   </data>

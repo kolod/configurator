@@ -808,4 +808,103 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Report_Difference" xml:space="preserve">
     <value>{0}: {1} instead of {2}</value>
   </data>
+  <data name="MissingStep_SaveEdits" xml:space="preserve">
+    <value>Save the changes in the file first.</value>
+  </data>
+  <data name="MissingStep_NothingToUndo" xml:space="preserve">
+    <value>There are no changes to undo.</value>
+  </data>
+  <data name="EditObstacle_NoValue" xml:space="preserve">
+    <value>This row has no value of its own.</value>
+  </data>
+  <data name="EditObstacle_UnknownItem" xml:space="preserve">
+    <value>The description does not have this parameter, so its value cannot be changed.</value>
+  </data>
+  <data name="EditObstacle_ReadOnly" xml:space="preserve">
+    <value>This parameter is read-only.</value>
+  </data>
+  <data name="EditObstacle_WaitForOperation" xml:space="preserve">
+    <value>Wait until the current operation is finished.</value>
+  </data>
+  <data name="EditObstacle_Comparison" xml:space="preserve">
+    <value>Values cannot be changed in a comparison. Show the values first.</value>
+  </data>
+  <data name="EditObstacle_Lost" xml:space="preserve">
+    <value>The connection was lost. Connect again, or disconnect to change the values of the file.</value>
+  </data>
+  <data name="EditObstacle_NotWritable" xml:space="preserve">
+    <value>The program cannot write this parameter: it does not fit into one register.</value>
+  </data>
+  <data name="EditObstacle_OpenFile" xml:space="preserve">
+    <value>Open a file first.</value>
+  </data>
+  <data name="EditObstacle_SaveFirst" xml:space="preserve">
+    <value>Save the values loaded from the device first.</value>
+  </data>
+  <data name="EditObstacle_NotInFile" xml:space="preserve">
+    <value>Such a parameter has no value in a file.</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>&amp;Edit</value>
+  </data>
+  <data name="Menu_SaveAs" xml:space="preserve">
+    <value>Save &amp;as…</value>
+  </data>
+  <data name="Menu_EditValue" xml:space="preserve">
+    <value>&amp;Edit value</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>&amp;Undo change</value>
+  </data>
+  <data name="Menu_UndoAll" xml:space="preserve">
+    <value>Undo &amp;all changes</value>
+  </data>
+  <data name="Mark_Invalid" xml:space="preserve">
+    <value>Not valid any more after other changes.</value>
+  </data>
+  <data name="Edit_Nearest" xml:space="preserve">
+    <value>Nearest valid values: {0}</value>
+  </data>
+  <data name="Edit_Undone" xml:space="preserve">
+    <value>{0}: the change is undone.</value>
+  </data>
+  <data name="Edit_Equal" xml:space="preserve">
+    <value>{0}: the device already has this value.</value>
+  </data>
+  <data name="Source_Edited" xml:space="preserve">
+    <value>changes not saved: {0}</value>
+  </data>
+  <data name="Change_Title" xml:space="preserve">
+    <value>Change a value in the device</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Change_Condition" xml:space="preserve">
+    <value>The program cannot check this condition: {0}. It is met.</value>
+  </data>
+  <data name="GoingOffline_Title" xml:space="preserve">
+    <value>Values changed in the device</value>
+  </data>
+  <data name="GoingOffline_Question" xml:space="preserve">
+    <value>These values were changed in the device and are not in the file yet. Load from the device now, so that the file has them too?</value>
+  </data>
+  <data name="GoingOffline_Lost" xml:space="preserve">
+    <value>The connection was lost. These values were changed in the device and are not in the file yet. What is known about the device can be saved, although it is not complete.</value>
+  </data>
+  <data name="GoingOffline_Load" xml:space="preserve">
+    <value>Load now</value>
+  </data>
+  <data name="GoingOffline_Without" xml:space="preserve">
+    <value>Go on without</value>
+  </data>
+  <data name="GoingOffline_Stay" xml:space="preserve">
+    <value>Stay online</value>
+  </data>
+  <data name="Unsaved_Edits" xml:space="preserve">
+    <value>The changes made in the file are not saved and would be lost.</value>
+  </data>
+  <data name="Save_Unknown" xml:space="preserve">
+    <value>Left out, because the description does not have them: {0}</value>
+  </data>
 </root>

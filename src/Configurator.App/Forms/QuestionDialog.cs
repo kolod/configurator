@@ -11,6 +11,7 @@ namespace Configurator.App.Forms
     {
         private readonly Label _question = new Label { AutoSize = true, UseMnemonic = false };
         private readonly TextBox _details = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, BackColor = SystemColors.Window };
+        private readonly TableLayoutPanel _points = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, Margin = Padding.Empty };
         private readonly Button _other = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, DialogResult = DialogResult.No };
         private readonly Button _accept = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, DialogResult = DialogResult.OK };
         private readonly Button _cancel = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, DialogResult = DialogResult.Cancel };
@@ -19,10 +20,11 @@ namespace Configurator.App.Forms
         {
             var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
             buttons.Controls.AddRange(new Control[] { _cancel, _other, _accept });
-            var layout = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, RowCount = 3, Padding = new Padding(Em(0.5)) };
+            var layout = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, RowCount = 4, Padding = new Padding(Em(0.5)) };
             layout.Controls.Add(_question, 0, 0);
             layout.Controls.Add(_details, 0, 1);
-            layout.Controls.Add(buttons, 0, 2);
+            layout.Controls.Add(_points, 0, 2);
+            layout.Controls.Add(buttons, 0, 3);
             Controls.Add(layout);
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -44,6 +46,9 @@ namespace Configurator.App.Forms
 
         /// <summary>A third answer, which gives <see cref="DialogResult.No"/>, or null.</summary>
         protected virtual string OtherText => null;
+
+        /// <summary>For boxes that have to be ticked before the question can be accepted.</summary>
+        protected TableLayoutPanel Points => _points;
 
         internal Button Accept => _accept;
         internal string QuestionText => _question.Text;

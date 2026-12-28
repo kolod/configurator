@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Forms;
@@ -92,9 +93,34 @@ namespace Configurator.App.Tests
             OnReport();
         }
 
-        public DialogResult AskUnsaved(IWin32Window owner)
+        /// <summary>Null gives up.</summary>
+        public Func<ChangePlan, Confirmation> OnChange { get; set; } = plan => null;
+
+        public List<ChangePlan> Changes { get; } = new List<ChangePlan>();
+
+        public Confirmation AskChange(IWin32Window owner, ChangePlan plan)
+        {
+            Changes.Add(plan);
+            return OnChange(plan);
+        }
+
+        public Func<GoingOfflineReason, DialogResult> OnGoingOffline { get; set; } = reason => DialogResult.Cancel;
+
+        /// <summary>For each question the reason and the changed values.</summary>
+        public List<string> GoingOffline { get; } = new List<string>();
+
+        public DialogResult AskGoingOffline(IWin32Window owner, IReadOnlyList<ChangedValue> changed, GoingOfflineReason reason)
+        {
+            GoingOffline.Add(reason + ": " + string.Join(", ", changed.Select(c => c.Item.Key + "=" + c.Text)));
+            return OnGoingOffline(reason);
+        }
+
+        public PendingLoss LastLoss { get; private set; }
+
+        public DialogResult AskUnsaved(IWin32Window owner, PendingLoss loss)
         {
             UnsavedCount++;
+            LastLoss = loss;
             return Unsaved;
         }
 

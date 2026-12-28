@@ -184,6 +184,23 @@ namespace Configurator.Core.Workspaces
             return row;
         }
 
+        /// <summary>Opens what is above the row of an item. Null if a search or a condition hides it.</summary>
+        public Row Reveal(ItemKey key)
+        {
+            var row = AllRows.FirstOrDefault(r => r.Key != null && r.Key.Equals(key));
+            var closed = new List<Row>();
+            for (var parent = row?.Parent; parent != null; parent = parent.Parent)
+            {
+                if (!parent.IsOpen)
+                    closed.Add(parent);
+            }
+
+            closed.ForEach(r => r.IsOpen = true);
+            if (closed.Count > 0)
+                Update();
+            return Rows.Contains(row) ? row : null;
+        }
+
         public string SearchText => _search;
 
         /// <summary>

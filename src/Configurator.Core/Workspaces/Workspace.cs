@@ -11,6 +11,7 @@ using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Problems;
+using Configurator.Core.Values;
 
 namespace Configurator.Core.Workspaces
 {
@@ -37,7 +38,16 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>Writing the chosen version into the device.</summary>
         LoadInto,
+
+        /// <summary>Changes, or values that were loaded from the device.</summary>
         Save,
+
+        /// <summary>Into a new file; also a version without changes.</summary>
+        SaveAs,
+
+        /// <summary>Taking back one change that is not saved.</summary>
+        Undo,
+        UndoAll,
 
         /// <summary>The values of the file and of the device side by side.</summary>
         ShowFileAndDevice,
@@ -54,7 +64,7 @@ namespace Configurator.Core.Workspaces
     }
 
     /// <summary>What has to be done before a command is available.</summary>
-    public enum MissingStep { None, WaitForOperation, OpenFile, Connect, Disconnect, NothingToSave, Compare }
+    public enum MissingStep { None, WaitForOperation, OpenFile, Connect, Disconnect, NothingToSave, SaveEdits, NothingToUndo, Compare }
 
     /// <summary>See "States of the connection" in data-model.md.</summary>
     public enum ConnectionState { Offline, Connecting, Online, Lost }
@@ -156,6 +166,11 @@ namespace Configurator.Core.Workspaces
         /// <summary>What the device is doing for the user, one at a time.</summary>
         private DeviceOperation _running;
 
+        /// <summary>The changes of the chosen version; null without a file.</summary>
+        private OfflineEdits _edits;
+
+        private ValueInput _input;
+
         /// <summary>The communication settings were changed, so that the ones used last do not fit any more.</summary>
         private bool _needsNewSettings;
 
@@ -198,8 +213,16 @@ namespace Configurator.Core.Workspaces
         /// <summary>Values that were loaded from the device and are not saved, or null.</summary>
         public ValueVersion Loaded { get; private set; }
 
+        /// <summary>How many values of the chosen version are changed and not saved.</summary>
+        public int EditCount => _edits?.Count ?? 0;
+
+        /// <summary>Saved with versions that are changed by hand.</summary>
+        public string Program { get; set; } = typeof(Workspace).Assembly.GetName().Version.ToString();
+
         /// <summary>What closing the program would lose.</summary>
-        public PendingLoss PendingLoss => Loaded != null ? PendingLoss.LoadedValues : PendingLoss.None;
+        public PendingLoss PendingLoss => (Loaded != null ? PendingLoss.LoadedValues : PendingLoss.None) |
+                                          (EditCount > 0 ? PendingLoss.OfflineEdits : PendingLoss.None) |
+                                          (_online?.Changed.Count > 0 ? PendingLoss.ChangedInDevice : PendingLoss.None);
 
         public WorkspaceOperation Operation => _disconnecting != null ? WorkspaceOperation.Disconnecting :
             _connecting != null ? WorkspaceOperation.Connecting :
@@ -282,9 +305,15 @@ namespace Configurator.Core.Workspaces
                 case WorkspaceCommand.Load:
                     return IsBusy ? MissingStep.WaitForOperation : _worker == null ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.LoadInto:
-                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : _worker == null ? MissingStep.Connect : MissingStep.None;
+                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : _worker == null ? MissingStep.Connect :
+                        EditCount > 0 ? MissingStep.SaveEdits : MissingStep.None;
                 case WorkspaceCommand.Save:
-                    return IsBusy ? MissingStep.WaitForOperation : Loaded == null ? MissingStep.NothingToSave : MissingStep.None;
+                    return IsBusy ? MissingStep.WaitForOperation : Loaded == null && EditCount == 0 ? MissingStep.NothingToSave : MissingStep.None;
+                case WorkspaceCommand.SaveAs:
+                    return IsBusy ? MissingStep.WaitForOperation : Loaded == null && File == null ? MissingStep.OpenFile : MissingStep.None;
+                case WorkspaceCommand.Undo:
+                case WorkspaceCommand.UndoAll:
+                    return IsBusy ? MissingStep.WaitForOperation : EditCount == 0 ? MissingStep.NothingToUndo : MissingStep.None;
                 case WorkspaceCommand.ShowFileAndDevice:
                     return File == null ? MissingStep.OpenFile : _online == null ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Compare:
@@ -309,7 +338,7 @@ namespace Configurator.Core.Workspaces
         public async Task<OpenResult> Open(string path, bool disconnect = false, bool discard = false)
         {
             Require(WorkspaceCommand.Open);
-            RequireNoLoss(discard);
+            RequireNoLoss(PendingLoss, discard);
             SetOpening(true);
             try
             {
@@ -335,16 +364,19 @@ namespace Configurator.Core.Workspaces
                 {
                     if (_worker != null && !disconnect)
                         return new OpenResult(result.Result.Path, false, result.Result.Problems, null, true);
-                    await Disconnect();
+                    await Disconnect(true);
                 }
 
                 EndComparison();
+                // Without a file before, the changes in the device are not in any file yet.
+                if (File != null)
+                    _online?.ForgetChanged();
                 if (_other?.Description.Device.Id != result.File.Description.Device.Id)
                     _other = null;
                 Loaded = null;
                 rows.ShowHidden = showHidden;
                 File = result.File;
-                Version = File.Versions.Last();
+                SetVersion(File.Versions.Last());
                 SetRows(rows, values);
                 ShowValues();
                 OnChanged(WorkspaceChange.Rows | WorkspaceChange.Version);
@@ -360,14 +392,14 @@ namespace Configurator.Core.Workspaces
         public void SelectVersion(int number, bool discard = false)
         {
             Require(WorkspaceCommand.SelectVersion);
-            RequireNoLoss(discard);
             var version = File.Versions.FirstOrDefault(v => v.Number == number) ?? throw new ArgumentOutOfRangeException(nameof(number));
             if (version == Version && Loaded == null)
                 return;
+            RequireNoLoss(PendingLoss.LoadedValues | PendingLoss.OfflineEdits, discard);
             // Then there is nothing to save any more.
-            var change = Loaded == null && Display != WorkspaceDisplay.Comparison ? WorkspaceChange.Version : WorkspaceChange.Version | WorkspaceChange.State | WorkspaceChange.Connection;
+            var change = Loaded == null && EditCount == 0 && Display != WorkspaceDisplay.Comparison ? WorkspaceChange.Version : WorkspaceChange.Version | WorkspaceChange.State | WorkspaceChange.Connection;
             Loaded = null;
-            Version = version;
+            SetVersion(version);
             // The user wants to see this one.
             EndComparison();
             ShowValues();
@@ -444,7 +476,7 @@ namespace Configurator.Core.Workspaces
         public Task<ReadOutcome> Load(string program, bool discard = false)
         {
             Require(WorkspaceCommand.Load);
-            RequireNoLoss(discard);
+            RequireNoLoss(PendingLoss.LoadedValues | PendingLoss.OfflineEdits, discard);
             if (program == null)
                 throw new ArgumentNullException(nameof(program));
             var task = Start<ReadOutcome>(WorkspaceOperation.Loading);
@@ -467,48 +499,188 @@ namespace Configurator.Core.Workspaces
             return task;
         }
 
+        /// <summary>Why no value can be entered in the row now. The only place with these rules.</summary>
+        public EditObstacle FindObstacle(Row row)
+        {
+            if (row?.Key == null)
+                return EditObstacle.NoValue;
+            var item = row.Item;
+            if (item == null)
+                return EditObstacle.UnknownItem;
+            if (item.Access == Access.Read)
+                return EditObstacle.ReadOnly;
+            if (IsBusy)
+                return EditObstacle.WaitForOperation;
+            if (Display == WorkspaceDisplay.Comparison)
+                return EditObstacle.Comparison;
+            if (Connection == ConnectionState.Lost)
+                return EditObstacle.Lost;
+            if (Connection == ConnectionState.Online)
+                return _session.CanWrite(item) ? EditObstacle.None : EditObstacle.NotWritable;
+            return Loaded != null ? EditObstacle.SaveFirst :
+                File == null ? EditObstacle.OpenFile :
+                item.Access == Access.Write || item.Flags.HasFlag(ItemFlags.Volatile) ? EditObstacle.NotInFile : EditObstacle.None;
+        }
+
+        /// <summary>What an editor for the row starts with; null if <see cref="FindObstacle"/> gives a reason.</summary>
+        public EntryOffer GetEntryOffer(Row row) => FindObstacle(row) == EditObstacle.None ? Values.CreateOffer(row.Item, EditedSource) : null;
+
         /// <summary>
-        /// Writes what the user confirmed. The present values are saved in the open file before, unless the user
-        /// declined that; the chosen version stays chosen. Afterwards the rows are read from the device again.
+        /// Checks an entry without keeping it. Online a limit that another parameter holds may have changed since it was
+        /// read, so such an entry is accepted here and decided by <see cref="PlanChange"/>, which reads it again.
+        /// </summary>
+        public EntryResult CheckValue(Row row, string text)
+        {
+            RequireEditable(row);
+            var raw = _input.Read(row.Item, text, EditedSource, out var input);
+            var isOpen = Connection == ConnectionState.Online && raw != null && input.RelatedItem != null;
+            return input.Status == InputStatus.Valid || isOpen || IsFormer(row, raw) ? Accept(raw) : Values.Refuse(row.Item, input);
+        }
+
+        /// <param name="value">One of <see cref="EntryOffer.Choices"/>.</param>
+        public EntryResult CheckValue(Row row, RawValue value)
+        {
+            RequireEditable(row);
+            var input = _input.Check(row.Item, value ?? throw new ArgumentNullException(nameof(value)), EditedSource);
+            return input.Status == InputStatus.Valid || IsFormer(row, value) ? Accept(value) : Values.Refuse(row.Item, input);
+        }
+
+        /// <summary>The value of the version can always be entered again, also if it never was a valid one.</summary>
+        private bool IsFormer(Row row, RawValue raw) => Connection != ConnectionState.Online && raw != null && raw.Equals(_edits.Version.Find(row.Key));
+
+        /// <summary>
+        /// Enters a value. Offline it is kept in memory until it is saved. Online it is only checked, and the result has
+        /// the value for <see cref="PlanChange"/>. It never writes anything, neither into the file nor into the device.
+        /// </summary>
+        public EntryResult SetValue(Row row, string text)
+        {
+            var result = CheckValue(row, text);
+            if (result.IsAccepted && result.ToWrite == null)
+                Keep(row, _input.Read(row.Item, text, EditedSource, out _));
+            return result;
+        }
+
+        /// <param name="value">One of <see cref="EntryOffer.Choices"/>.</param>
+        public EntryResult SetValue(Row row, RawValue value)
+        {
+            var result = CheckValue(row, value);
+            if (result.IsAccepted && result.ToWrite == null)
+                Keep(row, value);
+            return result;
+        }
+
+        /// <summary>Takes back the change of the row, or the last one if this row is not changed.</summary>
+        /// <param name="row">Can be null.</param>
+        /// <returns>What has its former value again.</returns>
+        public ItemKey Undo(Row row)
+        {
+            Require(WorkspaceCommand.Undo);
+            var key = row?.Key != null && _edits.IsEdited(row.Key) ? row.Key : _edits.Last;
+            _edits.Undo(key);
+            ShowEdits();
+            return key;
+        }
+
+        public void UndoAll()
+        {
+            Require(WorkspaceCommand.UndoAll);
+            _edits.UndoAll();
+            ShowEdits();
+        }
+
+        /// <summary>Reads what the user has to know before one value is written into the device. Nothing is written.</summary>
+        /// <param name="value">From <see cref="EntryResult.ToWrite"/>.</param>
+        /// <returns>Null if the connection ended before; a plan whose reading ended early is blocked.</returns>
+        public Task<ChangePlan> PlanChange(Row row, RawValue value)
+        {
+            RequireEditable(row);
+            Require(WorkspaceCommand.ReadAgain);
+            if (value == null)
+                throw new ArgumentNullException(nameof(value));
+            var task = Start<ChangePlan>(WorkspaceOperation.Planning);
+            _worker.PlanChange(row.Key, value);
+            return task;
+        }
+
+        /// <summary>What was changed singly in the device and not loaded since (FR-038).</summary>
+        public IReadOnlyList<ChangedValue> GetChangedInDevice() => _online == null
+            ? new ChangedValue[0]
+            : (IReadOnlyList<ChangedValue>)_online.Changed.Select(i => new ChangedValue(i, Values.Format(i, _online.Find(i.Key), _online))).ToList();
+
+        /// <summary>
+        /// After a loss: takes what is known about the device as values to save, although they are not complete (FR-039).
+        /// </summary>
+        /// <param name="discard">The user agreed to lose other values that are not saved.</param>
+        public void KeepKnown(bool discard = false)
+        {
+            if (Connection != ConnectionState.Lost || IsBusy)
+                throw new InvalidOperationException("This is only possible after a loss of the connection.");
+            RequireNoLoss(PendingLoss.LoadedValues | PendingLoss.OfflineEdits, discard);
+            _edits?.UndoAll();
+            Loaded = DeviceReader.CreateVersion(_session, new ItemValues(_online.Known, _online.Unread, ReadEnd.DeviceLost, null), _access.Clock.Now, ValueOrigin.Device, Program);
+            _loadedBy = _connected;
+            _online.ForgetChanged();
+            ShowValues();
+            OnChanged(WorkspaceChange.State | WorkspaceChange.Connection | WorkspaceChange.Values);
+        }
+
+        /// <summary>
+        /// Writes what the user confirmed. Before a version is written, the present values are saved in the open file, unless
+        /// the user declined that; the chosen version stays chosen. Afterwards the rows are read from the device again, after
+        /// a single change only those that depend on it. A single change needs no file and does not change it.
         /// </summary>
         /// <returns>Null if the connection ended before; then nothing was written.</returns>
         public Task<ChangeReport> Execute(Confirmation confirmation)
         {
-            Require(WorkspaceCommand.LoadInto);
             if (confirmation == null)
                 throw new ArgumentNullException(nameof(confirmation));
+            var isRestore = confirmation.Plan.Kind == ChangeKind.Restore;
+            Require(isRestore ? WorkspaceCommand.LoadInto : WorkspaceCommand.ReadAgain);
             if (confirmation.Plan.Session != _session)
                 throw new ArgumentException("The plan was made in another connection.", nameof(confirmation));
-            if (confirmation.Plan.Version != Version)
+            if (isRestore && confirmation.Plan.Version != Version)
                 throw new ArgumentException("The plan is for another version.", nameof(confirmation));
             var task = Start<ChangeReport>(WorkspaceOperation.Writing);
-            _worker.Execute(confirmation, File);
+            _worker.Execute(confirmation, isRestore ? File : null);
             return task;
         }
 
         /// <summary>The possibilities for the values that are not saved.</summary>
-        public SaveOffer GetSaveOffer()
+        /// <param name="asNewFile">Only a new file, also for a version without changes.</param>
+        public SaveOffer GetSaveOffer(bool asNewFile = false)
         {
-            Require(WorkspaceCommand.Save);
-            return new SaveOffer(Loaded, Description, File);
+            Require(asNewFile ? WorkspaceCommand.SaveAs : WorkspaceCommand.Save);
+            var targets = asNewFile || File == null ? new[] { SaveTarget.NewFile } :
+                CanUpdateLast ? new[] { SaveTarget.NewVersion, SaveTarget.UpdateLast, SaveTarget.NewFile } :
+                new[] { SaveTarget.NewVersion, SaveTarget.NewFile };
+            var leftOut = Loaded != null ? new List<ItemKey>() : Version.Values.Keys.Where(k => Description.Find(k) == null).ToList();
+            return new SaveOffer(CreateDraft(), Description, File, targets, leftOut);
         }
 
+        /// <summary>Otherwise it would replace something that the values were not made from (FR-004).</summary>
+        private bool CanUpdateLast => Loaded != null || Version == File.Versions.Last();
+
+        private ValueVersion CreateDraft() => Loaded ?? _edits.CreateDraft(Description, _access.Clock.Now, Program);
+
         /// <summary>
-        /// Saves the values that are not saved. The file is written outside the thread of the window; afterwards it is
-        /// the open one, and shows the new version. After a failure everything stays as it was.
+        /// Saves the values that are not saved, or with a new file also a version without changes. The file is written
+        /// outside the thread of the window; afterwards it is the open one, and shows the new version. After a failure
+        /// everything stays as it was.
         /// </summary>
         /// <param name="path">Only for a new file.</param>
         /// <param name="includeSecrets">Only with the consent of the user for this save.</param>
         public async Task<SaveResult> Save(SaveTarget target, string path = null, string comment = null, bool includeSecrets = false)
         {
-            Require(WorkspaceCommand.Save);
+            Require(target == SaveTarget.NewFile ? WorkspaceCommand.SaveAs : WorkspaceCommand.Save);
             if (target != SaveTarget.NewFile && File == null)
                 throw new InvalidOperationException("There is no file.");
+            if (target == SaveTarget.UpdateLast && !CanUpdateLast)
+                throw new InvalidOperationException("The changes were not made from the last version.");
             if (target == SaveTarget.NewFile && path == null)
                 throw new ArgumentNullException(nameof(path));
             var file = File;
             var entry = GetEntry();
-            var version = Loaded.WithComment(comment);
+            var version = CreateDraft().WithComment(comment);
             _isSaving = true;
             OnChanged(WorkspaceChange.State);
             try
@@ -534,7 +706,7 @@ namespace Configurator.Core.Workspaces
                     return result;
                 Loaded = null;
                 File = saved;
-                Version = saved.Versions.Last();
+                SetVersion(saved.Versions.Last());
                 FollowSaved();
                 ShowValues();
                 OnChanged(WorkspaceChange.Version);
@@ -551,8 +723,11 @@ namespace Configurator.Core.Workspaces
         /// Cancels what the device is asked for, releases the port and forgets the values of the device. It can be
         /// called in every state.
         /// </summary>
-        public Task Disconnect()
+        /// <param name="discard">The user agreed to lose the knowledge of <see cref="GetChangedInDevice"/> (FR-038).</param>
+        public Task Disconnect(bool discard = false)
         {
+            if (_disconnecting == null)
+                RequireNoLoss(PendingLoss.ChangedInDevice, discard);
             if (_disconnecting != null)
                 return _disconnecting.Task;
             if (_worker == null)
@@ -712,10 +887,42 @@ namespace Configurator.Core.Workspaces
         private static bool IsFileError(Exception e) =>
             e is IOException || e is UnauthorizedAccessException || e is SecurityException || e is ArgumentException || e is NotSupportedException;
 
-        private void RequireNoLoss(bool discard)
+        /// <param name="kinds">What the command would lose.</param>
+        private void RequireNoLoss(PendingLoss kinds, bool discard)
         {
-            if (!discard && PendingLoss != PendingLoss.None)
-                throw new InvalidOperationException("Values would be lost: " + PendingLoss);
+            if (!discard && (PendingLoss & kinds) != PendingLoss.None)
+                throw new InvalidOperationException("Values would be lost: " + (PendingLoss & kinds));
+        }
+
+        /// <summary>What an entry is laid over: the device while online, otherwise the chosen version.</summary>
+        private IRowSource EditedSource => _online ?? (IRowSource)_edits;
+
+        private void RequireEditable(Row row)
+        {
+            var obstacle = FindObstacle(row);
+            if (obstacle != EditObstacle.None)
+                throw new InvalidOperationException("No value can be entered: " + obstacle);
+        }
+
+        private EntryResult Accept(RawValue value) => new EntryResult(Connection == ConnectionState.Online ? value : null);
+
+        private void Keep(Row row, RawValue value)
+        {
+            _edits.Set(row.Key, value);
+            ShowEdits();
+        }
+
+        private void ShowEdits()
+        {
+            ShowValues();
+            OnChanged(WorkspaceChange.Values | WorkspaceChange.State);
+        }
+
+        /// <summary>Another version, without changes.</summary>
+        private void SetVersion(ValueVersion version)
+        {
+            Version = version;
+            _edits = new OfflineEdits(version);
         }
 
         private void SetRows(RowTree rows, RowValues values)
@@ -723,6 +930,7 @@ namespace Configurator.Core.Workspaces
             ApplyLanguage(rows, values);
             Rows = rows;
             Values = values;
+            _input = new ValueInput(Description);
         }
 
         /// <summary>Gives the table the values that belong to the state and the display.</summary>
@@ -742,7 +950,7 @@ namespace Configurator.Core.Workspaces
             var isBoth = Display == WorkspaceDisplay.FileAndDevice;
             // Values that are not saved must stay visible after going offline.
             var shown = isBoth || Loaded == null ? Version : Loaded;
-            var version = shown == null ? null : new VersionSource(shown, shown != Loaded);
+            var version = shown == null ? null : shown == Loaded ? new VersionSource(shown, false) : (IRowSource)_edits;
             Values.Source = _online == null || isBoth ? version : (IRowSource)_online;
             Values.SecondSource = isBoth ? _online : null;
             Rows.SetValues(Values.Source, Values.Source == version ? shown.Values.Keys.Concat(shown.Unread.Keys) : new ItemKey[0],
@@ -904,6 +1112,8 @@ namespace Configurator.Core.Workspaces
                 if (outcome.Version.Values.Count > 0)
                 {
                     _owner.Loaded = outcome.Version;
+                    _owner._edits?.UndoAll();
+                    _owner._online.ForgetChanged(outcome.End == ReadEnd.Finished ? null : outcome.Version);
                     _owner._loadedBy = _owner._connected;
                     // After an early end the reasons stand for the reading and not for the rows.
                     _owner._online.Set(outcome.Version.Values, outcome.End == ReadEnd.Finished ? outcome.Version.Unread : new Dictionary<ItemKey, UnreadReason>());
@@ -920,7 +1130,16 @@ namespace Configurator.Core.Workspaces
             public void OnPlanned(ChangePlan plan)
             {
                 var operation = _owner.EndRunning();
-                _owner.OnChanged(WorkspaceChange.State);
+                var change = WorkspaceChange.State;
+                if (plan.Kind == ChangeKind.Change)
+                {
+                    // Also if the user declines, the row shows what the device holds.
+                    _owner._online.Set(plan.Present.Values, plan.ReadEnd == ReadEnd.Finished ? plan.Present.Unread : new Dictionary<ItemKey, UnreadReason>());
+                    _owner.ShowValues();
+                    change |= WorkspaceChange.Values;
+                }
+
+                _owner.OnChanged(change);
                 operation.SetResult(plan);
             }
 
@@ -930,12 +1149,15 @@ namespace Configurator.Core.Workspaces
                 {
                     // The copy is the last version now, but the user still works with the chosen one (FR-035).
                     _owner.File = report.Archive;
-                    _owner.Version = report.Archive.Versions.First(v => v.Number == _owner.Version.Number);
+                    _owner.SetVersion(report.Archive.Versions.First(v => v.Number == _owner.Version.Number));
                     _owner.FollowSaved();
                 }
 
                 _owner._needsNewSettings = report.Reconnection == Reconnection.Now;
-                _owner._online.ForgetAfter(report);
+                if (report.Plan.Kind == ChangeKind.Restore)
+                    _owner._online.ForgetAfter(report);
+                else
+                    _owner._online.ApplyChange(report, report.Results.SelectMany(r => ItemDependencies.DependingOn(report.Plan.Description, r.Write.Item)));
                 _owner.SendNeeded();
                 var operation = _owner.EndRunning();
                 _owner.ShowValues();

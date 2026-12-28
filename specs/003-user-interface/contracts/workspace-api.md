@@ -11,9 +11,9 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.SelectVersion(number, discard)` | version to show |
 | `Workspace.Load(program, discard)` | reads everything that belongs in a backup, with progress; the result is then in `Loaded` until it is saved, also after a cancellation or loss. If nothing was read, everything stays as it was |
 | `Workspace.PlanRestore(program)` | reads what is needed for the list of changes that lead the device to the chosen version, with progress; writes nothing. Null if the connection ended before |
-| `Workspace.Execute(confirmation)` | carries out exactly the confirmed plan, only in the connection and for the version it was made for, and gives the `ChangeReport` after every kind of end. The copy goes into the open file, the chosen version stays chosen, and all rows are read again. Null if the connection ended before writing began |
+| `Workspace.Execute(confirmation)` | carries out exactly the confirmed plan, only in the connection and for the version it was made for, and gives the `ChangeReport` after every kind of end. The copy goes into the open file, the chosen version stays chosen, and all rows are read again. Null if the connection ended before writing began. A single change needs no file and does not change it; afterwards only the rows that depend on it are read again |
 | `Workspace.Loaded` | values from the device that are not saved; offline they stay visible, marked as not saved |
-| `Workspace.GetSaveOffer()` → `SaveOffer` | the possible targets (the first is preselected), the last version, whether there are secrets, `GetLostSecrets(includeSecrets)`, and the missing parameters with reasons |
+| `Workspace.GetSaveOffer(asNewFile)` → `SaveOffer` | the possible targets (the first is preselected), the last version, whether there are secrets, `GetLostSecrets(includeSecrets)`, the missing parameters with reasons, and `LeftOut`: parameters of the version that the description does not have, so that they cannot be saved. `asNewFile` is "Save as" and also works without changes |
 | `Workspace.Save(target, path, comment, includeSecrets)` → `SaveResult` | outside the thread of the window; target: new version, update the last, new file; saves edits or loaded values. Afterwards the file is the open one; after a failure everything stays as it was |
 | `Workspace.PendingLoss` | set of what would be lost by leaving the present state: offline edits, loaded values, values changed in the device. `Open`, `SelectVersion` and `Load` refuse to lose something without `discard`, which stands for the consent of the user |
 | `Workspace.CanDo(command)` | available or the missing step; the only place with these rules |
@@ -23,17 +23,25 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.Compare(first, second)` | shows two `ComparisonSource`; with the device everything that belongs in a backup is read, visible rows first |
 | `Workspace.ComparisonProgress` | how much of the device has been read for it, or null |
 | `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: settings of the last attempt, of the file, of the program or of the factory |
-| `Workspace.Connect(request)`, `Cancel()`, `Disconnect()` | the request is one attempt or a search, with timeout and repetitions; after a failure or cancellation the state is the one before |
+| `Workspace.Connect(request)`, `Cancel()`, `Disconnect(discard)` | the request is one attempt or a search, with timeout and repetitions; after a failure or cancellation the state is the one before. `Disconnect` refuses without `discard` while only the device has some changed values |
 | `Workspace.LostRequest` | the request to connect again after a loss; null when new communication settings were written, because the former ones are useless then |
 | `Workspace.SetVisible(rows)`, `ReadAgain()` | replaces the list of rows to read; reads the visible ones once more |
 | `Workspace.CompareDevice()` | the device compared with the description and the chosen version |
 | `Workspace.GetAdapters()`, `CheckAdapter(adapters)` | ports of the computer; notices without a request that the adapter in use is gone |
-| `Workspace.SetValue(row, text)` | offline: checks and keeps the edit, or gives the reason; online: gives the change to be planned; never writes |
+| `Workspace.FindObstacle(row)` → `EditObstacle` | why no value can be entered in the row now; the only place with these rules |
+| `Workspace.GetEntryOffer(row)` → `EntryOffer` | what the editor starts with: present value, options and special values, whether a text is possible, whether the entry is masked |
+| `Workspace.CheckValue(row, text or value)` → `EntryResult` | accepted, or the reason with the nearest valid values; changes nothing. The value of the version can always be entered again. Online a limit that another parameter holds is decided by `PlanChange`, which reads it again |
+| `Workspace.SetValue(row, text or value)` → `EntryResult` | offline: checks and keeps the edit, or gives the reason; online: gives the value for `PlanChange` in `ToWrite`; never writes |
+| `Workspace.Undo(row)`, `UndoAll()`, `EditCount` | takes back the edit of the row, or the last one if the row has none, and tells which one it was |
+| `Workspace.PlanChange(row, value)` | reads what the user has to know before one value is written; writes nothing. Null if the connection ended before |
+| `Workspace.GetChangedInDevice()` | what was changed singly in the device and not loaded since; secrets masked |
+| `Workspace.KeepKnown(discard)` | after a loss: takes what is known about the device as values to save, although they are incomplete |
+| `Workspace.Program` | name of the program version for saved versions |
 | `Workspace.Changed` | what has changed: rows, values, state, progress |
 | `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `ShowHidden`, `OnlyDifferences`, `FindDifference`, `Row.Differences`, `Row.NotComparable` | flat list for the grid |
 | `RowValues.Format(item, raw, values)` | one value with its unit for lists and reports; a secret value only masked |
 | `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
-| `ValueInput.Parse(item, text, values)` | number with a comma or a point, option, special name or text → `InputResult` |
+| `new ValueInput(description).Parse(item, text, values)` | number with a comma or a point, name or number of an option, special name in any language, or text → `InputResult`; never rounded |
 | `DeviceWorker` | internal, used only by `Workspace`: one for each connection, with a thread of its own from connecting to the end |
 | `DeviceWorker.SetNeeded(items)` | a further list of rows to read |
 | `DeviceWorker.ReadAll`, `PlanChange`, `PlanRestore`, `Execute(confirmation, archive)`, `Cancel` | operations; progress and result come back on the thread of the window |
@@ -54,7 +62,8 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `ParameterArchive.DescriptionBytes` | the description as stored, for "Save as" and for creating a file |
 | `ChangePlanner.WithIncluded(plan, include)` | a new restore plan from the present values of an existing one, without reading; nothing else differs from `PlanRestore`. The executor checks identity and the planned items again before the first write, as always |
 | `ItemDependencies` | also the items of a visibility condition; stays internal |
-| `DeviceText` | also the reasons why a value was not read (`UnreadReason`) |
+| `DeviceText` | also the reasons why a value was not read (`UnreadReason`); a limit that a secret parameter holds is masked |
+| `ValueReason.MalformedNumber` | new: the entry is not a number; only from `ValueInput`, with texts in six languages |
 | `TextTables` | can read tables of another assembly; public |
 
 The contracts [archive.md](../../001-device-file-format/contracts/archive.md) (section Saving) and

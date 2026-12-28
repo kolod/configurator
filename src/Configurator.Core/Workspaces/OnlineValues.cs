@@ -17,11 +17,29 @@ namespace Configurator.Core.Workspaces
         private readonly HashSet<ItemKey> _isRead = new HashSet<ItemKey>();
 
         private readonly HashSet<ItemKey> _old = new HashSet<ItemKey>();
+
+        /// <summary>
+        /// Changed singly in the device and not loaded since, in the order of the changes. Without write-only items, because
+        /// loading cannot save them.
+        /// </summary>
+        private readonly List<Item> _changed = new List<Item>();
+
+        /// <summary>What became of the last single change of an item, until it is read again by a command.</summary>
+        private readonly Dictionary<ItemKey, ChangeReport> _reports = new Dictionary<ItemKey, ChangeReport>();
+
         private HashSet<ItemKey> _visible = new HashSet<ItemKey>();
         private bool _isConnected;
 
         /// <summary>The rows to read, from top to bottom.</summary>
         public IReadOnlyList<ItemKey> Visible { get; private set; } = new ItemKey[0];
+
+        public IReadOnlyList<Item> Changed => _changed;
+
+        public IReadOnlyDictionary<ItemKey, RawValue> Known => _values;
+        public IReadOnlyDictionary<ItemKey, UnreadReason> Unread => _unread;
+
+        /// <summary>Of the last single change of the item, or null.</summary>
+        public ChangeReport FindReport(ItemKey key) => _reports.TryGetValue(key, out var report) ? report : null;
 
         public RawValue Find(ItemKey key) => _values.TryGetValue(key, out var value) ? value : null;
         public UnreadReason? FindUnread(ItemKey key) => _unread.TryGetValue(key, out var reason) ? reason : (UnreadReason?)null;
@@ -47,6 +65,8 @@ namespace Configurator.Core.Workspaces
             {
                 _values.Clear();
                 _old.Clear();
+                _changed.Clear();
+                _reports.Clear();
             }
 
             _unread.Clear();
@@ -83,6 +103,32 @@ namespace Configurator.Core.Workspaces
             }
         }
 
+        /// <summary>One value was written, or not. What depends on it has to be read again (FR-017).</summary>
+        /// <param name="depending">With the item itself.</param>
+        public void ApplyChange(ChangeReport report, IEnumerable<Item> depending)
+        {
+            var result = report.Results.Single();
+            var item = result.Write.Item;
+            _reports[item.Key] = report;
+            var isUnchanged = result.State == WriteState.NotAttempted || result.State == WriteState.Refused ||
+                              result.ReadBack != null && result.ReadBack.Equals(result.Write.Present);
+            if (!isUnchanged && item.Access != Access.Write && !_changed.Contains(item))
+                _changed.Add(item);
+            if (result.ReadBack != null)
+                _values[item.Key] = result.ReadBack;
+            else if (!isUnchanged)
+                _values.Remove(item.Key);
+            foreach (var key in depending.Select(i => i.Key))
+            {
+                _isRead.Remove(key);
+                _unread.Remove(key);
+            }
+        }
+
+        /// <summary>The values were loaded from the device, so they are no longer known only here.</summary>
+        /// <param name="version">Null for all.</param>
+        public void ForgetChanged(ValueVersion version = null) => _changed.RemoveAll(i => version == null || version.Find(i.Key) != null);
+
         /// <summary>
         /// The device was written to, so everything has to be read again. Until then a written item has the value that
         /// was read back, or none.
@@ -91,6 +137,10 @@ namespace Configurator.Core.Workspaces
         {
             _isRead.Clear();
             _unread.Clear();
+            _reports.Clear();
+            // These are those of the file now.
+            if (report.IsCompared)
+                _changed.RemoveAll(i => report.Plan.Compared.Contains(i) && report.Differences.All(d => d.Item != i));
             foreach (var result in report.Results.Where(r => r.State != WriteState.NotAttempted))
             {
                 _old.Remove(result.Write.Item.Key);
@@ -102,6 +152,11 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>The visible rows wait for their values again.</summary>
-        public void ReadAgain() => _isRead.ExceptWith(_visible);
+        public void ReadAgain()
+        {
+            _isRead.ExceptWith(_visible);
+            foreach (var key in _visible)
+                _reports.Remove(key);
+        }
     }
 }

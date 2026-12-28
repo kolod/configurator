@@ -116,7 +116,9 @@ namespace Configurator.App.Forms
             if (_targets.Count(t => t.Value.Checked) != 1)
                 return;
             var isLost = Target == SaveTarget.UpdateLast && _offer.GetLostSecrets(Choice.IncludesSecrets).Count > 0;
-            _hint.Text = isLost ? AppText.Get("Save_SecretsLost") : _offer.HasSecrets && !_secrets.Checked ? AppText.Get("Save_WithoutSecrets") : "";
+            var hint = isLost ? AppText.Get("Save_SecretsLost") : _offer.HasSecrets && !_secrets.Checked ? AppText.Get("Save_WithoutSecrets") : "";
+            var unknown = _offer.LeftOut.Count == 0 ? "" : AppText.Format("Save_Unknown", string.Join(", ", _offer.LeftOut));
+            _hint.Text = string.Join(Environment.NewLine, new[] { hint, unknown }.Where(t => t.Length > 0));
         }
     }
 }

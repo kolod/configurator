@@ -4,10 +4,12 @@ using System.Globalization;
 using System.Linq;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication.Ports;
+using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Problems;
 using Configurator.Core.Resources;
 using Configurator.Core.Values;
+using Configurator.Core.Workspaces;
 
 namespace Configurator.Core.Communication
 {
@@ -47,10 +49,15 @@ namespace Configurator.Core.Communication
         }
 
         /// <summary>What is wrong with a value.</summary>
-        public static string Get(InputResult input, string language)
+        public static string Get(InputResult input, string language) => Get(input, language, CultureInfo.InvariantCulture);
+
+        /// <param name="culture">For the decimal separator of a limit.</param>
+        internal static string Get(InputResult input, string language, CultureInfo culture)
         {
             var isLimit = input.Reason == ValueReason.BelowMinimum || input.Reason == ValueReason.AboveMaximum;
-            return Format(language, KeyOf(input.Reason), (isLimit ? input.Limit : (object)input.RelatedItem?.Key) ?? "?");
+            // The limit can be the value of a secret parameter.
+            var limit = input.RelatedItem?.Flags.HasFlag(ItemFlags.Secret) == true ? RowValues.Mask : input.Limit?.ToString(culture);
+            return Format(language, KeyOf(input.Reason), (isLimit ? limit : (object)input.RelatedItem?.Key) ?? "?");
         }
 
         public static string Get(Exclusion exclusion, string language) => Format(language, KeyOf(exclusion.Reason),

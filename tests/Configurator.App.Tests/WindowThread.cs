@@ -36,7 +36,12 @@ namespace Configurator.App.Tests
             }
         });
 
-        static WindowThread() => Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, false);
+        static WindowThread()
+        {
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, false);
+            // As in the program; otherwise texts would be measured and drawn in another way.
+            Application.SetCompatibleTextRenderingDefault(false);
+        }
 
         /// <summary>Why no windows can be created on this computer, or null.</summary>
         public static string FindObstacle() => Obstacle.Value;

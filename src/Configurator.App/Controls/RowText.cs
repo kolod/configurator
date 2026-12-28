@@ -23,7 +23,13 @@ namespace Configurator.App.Controls
                 signs.Add("◊");
             if (value.State == RowState.Old)
                 signs.Add("◄");
-            if (value.State == RowState.RawOnly || value.Reason != null)
+            if (value.Marks.HasFlag(RowMarks.Invalid))
+                signs.Add("!");
+            if (value.Marks.HasFlag(RowMarks.Written))
+                signs.Add("√");
+            if (value.Marks.HasFlag(RowMarks.NotWritten))
+                signs.Add("×");
+            if (IsRaw(value))
                 signs.Add("?");
             if (value.State == RowState.NotRead || value.State == RowState.Unread)
                 signs.Add("–");
@@ -49,7 +55,11 @@ namespace Configurator.App.Controls
         public static string Explain(Row row, RowValue value)
         {
             var lines = new List<string>();
-            if (value.State == RowState.RawOnly || value.Reason != null)
+            if (value.Outcome != null)
+                lines.Add(value.Outcome);
+            if (value.Marks.HasFlag(RowMarks.Invalid))
+                lines.Add(AppText.Get("Mark_Invalid"));
+            if (IsRaw(value))
                 lines.Add(AppText.Get(RowState.RawOnly));
             if (value.State != RowState.Normal && value.State != RowState.NoValue && value.State != RowState.RawOnly)
                 lines.Add(AppText.Get(value.State));
@@ -63,6 +73,8 @@ namespace Configurator.App.Controls
                 lines.Add(AppText.Get("Mark_Edited"));
             return string.Join(Environment.NewLine, lines);
         }
+
+        private static bool IsRaw(RowValue value) => value.State == RowState.RawOnly || value.Reason != null && !value.Marks.HasFlag(RowMarks.Invalid);
 
         public static string GetName(Row row) => row.Name?.Get(AppText.Language) ??
             (row.Key != null ? "" : AppText.Get(row.Kind == RowKind.Group ? "Row_Other" : "Row_Unknown"));

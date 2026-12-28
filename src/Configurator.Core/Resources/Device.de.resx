@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>Die Art des Werts passt nicht zum Parameter.</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>Geben Sie eine Zahl ein. Komma oder Punkt trennt die Dezimalstellen; Tausender werden nicht getrennt.</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>Der Wert ist keine verwendbare Zahl.</value>
   </data>

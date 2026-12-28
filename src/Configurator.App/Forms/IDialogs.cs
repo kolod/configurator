@@ -62,8 +62,19 @@ namespace Configurator.App.Forms
 
         void ShowReport(IWin32Window owner, ChangeReport report);
 
+        /// <summary>The permission to write one value, or null.</summary>
+        Confirmation AskChange(IWin32Window owner, ChangePlan plan);
+
         /// <summary>Yes: save first; No: lose the values; Cancel: stay.</summary>
-        DialogResult AskUnsaved(IWin32Window owner);
+        /// <param name="loss">Loaded values, offline changes, or both.</param>
+        DialogResult AskUnsaved(IWin32Window owner, PendingLoss loss);
+
+        /// <summary>What to do about values that only the device has.</summary>
+        /// <returns>
+        /// OK: load them, or save what is known; but <see cref="GoingOfflineReason.Lost"/>: connect again.
+        /// No: go on without them; but <see cref="GoingOfflineReason.Lost"/>: save what is known. Cancel: do nothing.
+        /// </returns>
+        DialogResult AskGoingOffline(IWin32Window owner, IReadOnlyList<ChangedValue> changed, GoingOfflineReason reason);
     }
 
     internal sealed class Dialogs : IDialogs
@@ -170,9 +181,21 @@ namespace Configurator.App.Forms
                 dialog.ShowDialog(owner);
         }
 
-        public DialogResult AskUnsaved(IWin32Window owner)
+        public Confirmation AskChange(IWin32Window owner, ChangePlan plan)
         {
-            using (var dialog = new UnsavedDialog())
+            using (var dialog = new ChangeValueDialog(plan))
+                return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Confirmation : null;
+        }
+
+        public DialogResult AskGoingOffline(IWin32Window owner, IReadOnlyList<ChangedValue> changed, GoingOfflineReason reason)
+        {
+            using (var dialog = new GoingOfflineDialog(changed, reason))
+                return dialog.ShowDialog(owner);
+        }
+
+        public DialogResult AskUnsaved(IWin32Window owner, PendingLoss loss)
+        {
+            using (var dialog = new UnsavedDialog(loss))
             {
                 var answer = dialog.ShowDialog(owner);
                 return answer == DialogResult.OK ? DialogResult.Yes : answer == DialogResult.No ? DialogResult.No : DialogResult.Cancel;

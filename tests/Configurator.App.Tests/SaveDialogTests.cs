@@ -129,7 +129,7 @@ namespace Configurator.App.Tests
         [WindowFact]
         public void ALossHasThreeAnswers() => WindowThread.Run(() =>
         {
-            using (var dialog = Show(new UnsavedDialog()))
+            using (var dialog = Show(new UnsavedDialog(PendingLoss.LoadedValues)))
             {
                 AssertCancelIsPreselected(dialog);
                 Assert.Equal(new[] { "Cancel", "Do not save", "Save" }, GetButtons(dialog).Select(b => b.Text));

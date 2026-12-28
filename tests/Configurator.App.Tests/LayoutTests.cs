@@ -43,7 +43,9 @@ namespace Configurator.App.Tests
             ["Compare"] = folder => new CompareDialog(CompareTests.CreateOffer(folder), owner => null),
             ["WritePlan"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder)),
             ["WriteReport"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder)),
-            ["Unsaved"] = folder => new UnsavedDialog(),
+            ["Unsaved"] = folder => new UnsavedDialog(PendingLoss.LoadedValues | PendingLoss.OfflineEdits),
+            ["ChangeValue"] = folder => new ChangeValueDialog(EditingTests.CreatePlan()),
+            ["GoingOffline"] = folder => new GoingOfflineDialog(EditingTests.CreateChanged(), GoingOfflineReason.LeavingLost),
             ["FramesWindow"] = folder => new FramesWindow(() => null)
         };
 
@@ -212,6 +214,11 @@ namespace Configurator.App.Tests
                         // Boxes with a text, which may have several lines.
                         var size = box.GetPreferredSize(new Size(box.Width, 0));
                         Assert.True(size.Width <= box.Width && size.Height <= box.Height, what + " needs " + size);
+                        // What Windows Forms says about them is not enough: it cuts a text that is too long.
+                        var width = box.Width - SystemInformation.MenuCheckSize.Width;
+                        var text = TextRenderer.MeasureText(box.Text, box.Font, new Size(width, int.MaxValue),
+                            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | (box.UseMnemonic ? 0 : TextFormatFlags.NoPrefix));
+                        Assert.True(text.Width <= width && text.Height <= box.Height, what + " needs " + text);
                         break;
                     case ToolStrip strip:
                         Assert.All(strip.Items.Cast<ToolStripItem>(), i => Assert.True(strip.ClientRectangle.Contains(i.Bounds) && !i.IsOnOverflow, i.Text));

@@ -36,7 +36,9 @@ namespace Configurator.App.Forms
                 yield return GetName(_report.StoppedAt);
             if (_report.Reconnection != Reconnection.NotNeeded)
                 yield return DeviceText.Get(_report.Reconnection, AppText.Language);
-            yield return _report.CopyNumber == null ? AppText.Get("Report_NoCopy") : AppText.Format("Report_Copy", _report.CopyNumber);
+            // A single change has no copy, and nothing else is compared.
+            if (plan.Kind == ChangeKind.Restore)
+                yield return _report.CopyNumber == null ? AppText.Get("Report_NoCopy") : AppText.Format("Report_Copy", _report.CopyNumber);
             if (_report.Unlock != StepsState.NotNeeded)
                 yield return AppText.Format("Report_Unlock", DeviceText.Get(_report.Unlock, AppText.Language));
             if (_report.Commit != StepsState.NotNeeded)
@@ -54,6 +56,8 @@ namespace Configurator.App.Forms
                     : line;
             }
 
+            if (plan.Kind == ChangeKind.Change)
+                yield break;
             yield return "";
             if (_report.Differences.Count > 0)
             {

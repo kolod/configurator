@@ -8,6 +8,9 @@ namespace Configurator.Core.Values
         /// <summary>A number for a text item, a text for a number, or a raw value of another kind.</summary>
         WrongKind,
 
+        /// <summary>A text that is no number, or has more than one decimal separator.</summary>
+        MalformedNumber,
+
         /// <summary>Not-a-number, infinity, or too large to be shown as a decimal number.</summary>
         NotANumber,
         NotAnOption,

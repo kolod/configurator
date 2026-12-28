@@ -166,7 +166,7 @@ namespace Configurator.App.Forms
         /// <summary>A box that is never ticked in advance.</summary>
         private static CheckBox AddBox(TableLayoutPanel panel, EventHandler onChanged)
         {
-            var box = new CheckBox { AutoSize = true, UseMnemonic = false };
+            var box = new WrappingCheckBox();
             box.CheckedChanged += onChanged;
             panel.Controls.Add(box);
             return box;
@@ -214,14 +214,8 @@ namespace Configurator.App.Forms
         private void ShowPlan()
         {
             _isShowing = true;
-            var device = _plan.Device;
-            var settings = (ModbusRtuConnection)_plan.Attempt.Settings;
             _heading.Text = string.Join(Environment.NewLine,
-                AppText.Format("Write_Device", string.Join(SourceNames.Separator, new[]
-                {
-                    _plan.Description.Device.Manufacturer + " " + _plan.Description.Device.Name.Get(AppText.Language), device.Model, device.Firmware, device.Serial,
-                    AppText.Format("Connection_Settings", _plan.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address)
-                }.Where(t => !string.IsNullOrWhiteSpace(t)))),
+                AppText.Format("Write_Device", SourceNames.Describe(_plan)),
                 AppText.Format("Write_Version", SourceNames.Describe(_plan.Version)),
                 AppText.Format("Write_Equal", _plan.EqualCount));
             _grid.Show(_plan, _markedKeys, _included);

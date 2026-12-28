@@ -7,6 +7,7 @@ using Configurator.Core.Communication;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Values;
 
 namespace Configurator.Core.Workspaces
 {
@@ -108,13 +109,24 @@ namespace Configurator.Core.Workspaces
             EndAfter(plan.ReadEnd, plan.PortFailure);
         });
 
+        /// <summary>Reads what is needed to show and check the change of one value.</summary>
+        public void PlanChange(ItemKey key, RawValue value) => Start(token =>
+        {
+            var plan = ChangePlanner.PlanChanges(_session, new Dictionary<ItemKey, RawValue> { [key] = value }, new Progress(this), token);
+            Post(() => _events.OnPlanned(plan));
+            EndAfter(plan.ReadEnd, plan.PortFailure);
+        });
+
         /// <summary>Carries out a plan that was made in this connection.</summary>
         /// <param name="archive">Receives the copy of the present values, unless the user declined it; null for single changes.</param>
         public void Execute(Confirmation confirmation, ParameterArchive archive) => Start(token =>
         {
             var report = ChangeExecutor.Execute(confirmation, archive, new Progress(this), token);
-            // One value may change others, so everything is read again.
-            _reading = _session.StartReading(_cancellation.Token);
+            if (confirmation.Plan.Kind == ChangeKind.Restore)
+                // One value may change others, so everything is read again.
+                _reading = _session.StartReading(_cancellation.Token);
+            else
+                _reading.Forget(report.Results.SelectMany(r => ItemDependencies.DependingOn(_session.Description, r.Write.Item)).Select(i => i.Key));
             Post(() => _events.OnExecuted(report));
             if (report.End == ChangeEnd.PortError)
                 End(ExchangeResult.Failed(report.PortFailure));
@@ -344,7 +356,7 @@ namespace Configurator.Core.Workspaces
         /// <summary>The answer to <see cref="DeviceWorker.ReadAll"/>, also after an early end.</summary>
         void OnLoaded(ReadOutcome outcome);
 
-        /// <summary>The answer to <see cref="DeviceWorker.PlanRestore"/>, also after an early end.</summary>
+        /// <summary>The answer to <see cref="DeviceWorker.PlanRestore"/> and <see cref="DeviceWorker.PlanChange"/>, also after an early end.</summary>
         void OnPlanned(ChangePlan plan);
 
         /// <summary>The answer to <see cref="DeviceWorker.Execute"/>, after every kind of end.</summary>

@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>Le genre de la valeur ne correspond pas au paramètre.</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>Entrez un nombre. La virgule ou le point sépare les décimales ; les milliers ne sont pas séparés.</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>La valeur n'est pas un nombre utilisable.</value>
   </data>

@@ -183,20 +183,20 @@ device and check its registers and the file
 
 ### Tests for User Story 6
 
-- [ ] T049 [P] [US6] Tests in `Tests/Workspaces/ValueInputTests.cs`: comma and point give the same value under several regional settings, two separators and separators of thousands refused, sign, options, special values, texts, limits and steps with the nearest values, never rounded (FR-040, research R-10)
-- [ ] T050 [P] [US6] Tests in `Tests/Workspaces/OfflineEditTests.cs`: file unchanged before saving, undo of one and all, an edit back to the old value is none, scale and limits of other rows follow, origin "manual", every row of "Saving" in [data-model.md](data-model.md) that concerns edits, edits kept when going online, a question before every way of losing them (FR-003, FR-004, FR-006, FR-036)
-- [ ] T051 [P] [US6] Tests in `Tests/Workspaces/OnlineEditTests.cs`: no write request without a confirmation, one confirmation for each entry, value read back, refusal and decline show the value of the device, dependent rows read again, file unchanged, question on every way of leaving, incomplete version after a loss, a secret value masked (FR-017, FR-037 to FR-039, SC-006, SC-008)
-- [ ] T052 [P] [US6] Tests in `AppTests/EditingTests.cs`: first entry in a row with options and in one without, read-only rows, secret rows that are masked while they are entered, an invalid entry keeps the editor open with the reason, Esc restores (research R-2)
+- [X] T049 [P] [US6] Tests in `Tests/Workspaces/ValueInputTests.cs`: comma and point give the same value under several regional settings, two separators and separators of thousands refused, sign, options, special values, texts, limits and steps with the nearest values, never rounded (FR-040, research R-10)
+- [X] T050 [P] [US6] Tests in `Tests/Workspaces/OfflineEditTests.cs`: file unchanged before saving, undo of one and all, an edit back to the old value is none, scale and limits of other rows follow, origin "manual", every row of "Saving" in [data-model.md](data-model.md) that concerns edits, edits kept when going online, a question before every way of losing them (FR-003, FR-004, FR-006, FR-036)
+- [X] T051 [P] [US6] Tests in `Tests/Workspaces/OnlineEditTests.cs`: no write request without a confirmation, one confirmation for each entry, value read back, refusal and decline show the value of the device, dependent rows read again, file unchanged, question on every way of leaving, incomplete version after a loss, a secret value masked (FR-017, FR-037 to FR-039, SC-006, SC-008)
+- [X] T052 [P] [US6] Tests in `AppTests/EditingTests.cs`: first entry in a row with options and in one without, read-only rows, secret rows that are masked while they are entered, an invalid entry keeps the editor open with the reason, Esc restores (research R-2)
 
 ### Implementation for User Story 6
 
-- [ ] T053 [P] [US6] Implement `Core/Workspaces/ValueInput.cs`
-- [ ] T054 [P] [US6] Implement `Core/Workspaces/OfflineEdits.cs` per [data-model.md](data-model.md) `OfflineEdits`
-- [ ] T055 [US6] Add `SetValue`, undo, saving of edits, "Save as" and the kind OfflineEdits of `PendingLoss` to `Core/Workspaces/Workspace.cs`; loading into the device requires saved edits (FR-031) (depends on T053, T054)
-- [ ] T056 [US6] Add `PlanChange` to `Core/Workspaces/DeviceWorker.cs`, and the list of values changed in the device to `Core/Workspaces/OnlineValues.cs` per [data-model.md](data-model.md) `OnlineValues.items changed in the device` (depends on T055), with the kind ChangedInDevice of `PendingLoss` in `Core/Workspaces/Workspace.cs`
-- [ ] T057 [US6] Implement editing in `App/Controls/ValueCell.cs`, `App/Controls/OptionEditor.cs` and `App/Controls/ParameterGrid.cs` (research R-2) (depends on T055)
-- [ ] T058 [P] [US6] Implement `App/Forms/ChangeValueDialog.cs` (marks of the parameter, masked secrets) and `App/Forms/GoingOfflineDialog.cs` with the preselected buttons of [contracts/screens.md](contracts/screens.md)
-- [ ] T059 [US6] Connect the main window: editing offline and online, save, save as, undo, all questions when leaving, in `App/Forms/MainForm.cs` (depends on T056, T057, T058)
+- [X] T053 [P] [US6] Implement `Core/Workspaces/ValueInput.cs`
+- [X] T054 [P] [US6] Implement `Core/Workspaces/OfflineEdits.cs` per [data-model.md](data-model.md) `OfflineEdits`
+- [X] T055 [US6] Add `SetValue`, undo, saving of edits, "Save as" and the kind OfflineEdits of `PendingLoss` to `Core/Workspaces/Workspace.cs`; loading into the device requires saved edits (FR-031) (depends on T053, T054)
+- [X] T056 [US6] Add `PlanChange` to `Core/Workspaces/DeviceWorker.cs`, and the list of values changed in the device to `Core/Workspaces/OnlineValues.cs` per [data-model.md](data-model.md) `OnlineValues.items changed in the device` (depends on T055), with the kind ChangedInDevice of `PendingLoss` in `Core/Workspaces/Workspace.cs`
+- [X] T057 [US6] Implement editing in `App/Controls/ValueCell.cs`, `App/Controls/OptionEditor.cs` and `App/Controls/ParameterGrid.cs` (research R-2) (depends on T055)
+- [X] T058 [P] [US6] Implement `App/Forms/ChangeValueDialog.cs` (marks of the parameter, masked secrets) and `App/Forms/GoingOfflineDialog.cs` with the preselected buttons of [contracts/screens.md](contracts/screens.md)
+- [X] T059 [US6] Connect the main window: editing offline and online, save, save as, undo, all questions when leaving, in `App/Forms/MainForm.cs` (depends on T056, T057, T058)
 
 **Checkpoint**: all six stories work with the simulated device.
 

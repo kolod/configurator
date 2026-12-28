@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>値の種類がパラメータと一致しません。</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>数値を入力してください。小数点にはコンマまたはピリオドを使い、桁区切りは使わないでください。</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>値は使用できる数値ではありません。</value>
   </data>

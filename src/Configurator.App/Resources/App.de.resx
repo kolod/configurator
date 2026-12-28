@@ -808,4 +808,103 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   <data name="Report_Difference" xml:space="preserve">
     <value>{0}: {1} statt {2}</value>
   </data>
+  <data name="MissingStep_SaveEdits" xml:space="preserve">
+    <value>Speichern Sie zuerst die Änderungen in der Datei.</value>
+  </data>
+  <data name="MissingStep_NothingToUndo" xml:space="preserve">
+    <value>Es gibt keine Änderungen zum Rückgängigmachen.</value>
+  </data>
+  <data name="EditObstacle_NoValue" xml:space="preserve">
+    <value>Diese Zeile hat keinen eigenen Wert.</value>
+  </data>
+  <data name="EditObstacle_UnknownItem" xml:space="preserve">
+    <value>Die Beschreibung enthält diesen Parameter nicht, daher kann sein Wert nicht geändert werden.</value>
+  </data>
+  <data name="EditObstacle_ReadOnly" xml:space="preserve">
+    <value>Dieser Parameter ist schreibgeschützt.</value>
+  </data>
+  <data name="EditObstacle_WaitForOperation" xml:space="preserve">
+    <value>Warten Sie, bis der laufende Vorgang beendet ist.</value>
+  </data>
+  <data name="EditObstacle_Comparison" xml:space="preserve">
+    <value>In einem Vergleich können keine Werte geändert werden. Zeigen Sie zuerst die Werte an.</value>
+  </data>
+  <data name="EditObstacle_Lost" xml:space="preserve">
+    <value>Die Verbindung ist abgebrochen. Verbinden Sie erneut, oder trennen Sie, um die Werte der Datei zu ändern.</value>
+  </data>
+  <data name="EditObstacle_NotWritable" xml:space="preserve">
+    <value>Das Programm kann diesen Parameter nicht schreiben: Er entspricht nicht genau einem Register.</value>
+  </data>
+  <data name="EditObstacle_OpenFile" xml:space="preserve">
+    <value>Öffnen Sie zuerst eine Datei.</value>
+  </data>
+  <data name="EditObstacle_SaveFirst" xml:space="preserve">
+    <value>Speichern Sie zuerst die vom Gerät geladenen Werte.</value>
+  </data>
+  <data name="EditObstacle_NotInFile" xml:space="preserve">
+    <value>Ein solcher Parameter hat keinen Wert in einer Datei.</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>&amp;Bearbeiten</value>
+  </data>
+  <data name="Menu_SaveAs" xml:space="preserve">
+    <value>Speichern &amp;unter…</value>
+  </data>
+  <data name="Menu_EditValue" xml:space="preserve">
+    <value>&amp;Wert ändern</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>Änderung &amp;rückgängig machen</value>
+  </data>
+  <data name="Menu_UndoAll" xml:space="preserve">
+    <value>&amp;Alle Änderungen rückgängig machen</value>
+  </data>
+  <data name="Mark_Invalid" xml:space="preserve">
+    <value>Nach anderen Änderungen nicht mehr gültig.</value>
+  </data>
+  <data name="Edit_Nearest" xml:space="preserve">
+    <value>Nächste gültige Werte: {0}</value>
+  </data>
+  <data name="Edit_Undone" xml:space="preserve">
+    <value>{0}: Die Änderung ist rückgängig gemacht.</value>
+  </data>
+  <data name="Edit_Equal" xml:space="preserve">
+    <value>{0}: Das Gerät hat diesen Wert schon.</value>
+  </data>
+  <data name="Source_Edited" xml:space="preserve">
+    <value>nicht gespeicherte Änderungen: {0}</value>
+  </data>
+  <data name="Change_Title" xml:space="preserve">
+    <value>Wert im Gerät ändern</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Change_Condition" xml:space="preserve">
+    <value>Das Programm kann diese Bedingung nicht prüfen: {0}. Sie ist erfüllt.</value>
+  </data>
+  <data name="GoingOffline_Title" xml:space="preserve">
+    <value>Im Gerät geänderte Werte</value>
+  </data>
+  <data name="GoingOffline_Question" xml:space="preserve">
+    <value>Diese Werte wurden im Gerät geändert und sind noch nicht in der Datei. Jetzt vom Gerät laden, damit auch die Datei sie enthält?</value>
+  </data>
+  <data name="GoingOffline_Lost" xml:space="preserve">
+    <value>Die Verbindung ist abgebrochen. Diese Werte wurden im Gerät geändert und sind noch nicht in der Datei. Was über das Gerät bekannt ist, kann gespeichert werden, auch wenn es nicht vollständig ist.</value>
+  </data>
+  <data name="GoingOffline_Load" xml:space="preserve">
+    <value>Jetzt laden</value>
+  </data>
+  <data name="GoingOffline_Without" xml:space="preserve">
+    <value>Ohne fortfahren</value>
+  </data>
+  <data name="GoingOffline_Stay" xml:space="preserve">
+    <value>Online bleiben</value>
+  </data>
+  <data name="Unsaved_Edits" xml:space="preserve">
+    <value>Die Änderungen in der Datei sind nicht gespeichert und würden verloren gehen.</value>
+  </data>
+  <data name="Save_Unknown" xml:space="preserve">
+    <value>Weggelassen, weil die Beschreibung sie nicht enthält: {0}</value>
+  </data>
 </root>

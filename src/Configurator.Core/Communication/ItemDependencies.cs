@@ -33,6 +33,10 @@ namespace Configurator.Core.Communication
         public static IReadOnlyList<Item> OfVisibility(DeviceDescription description, Item item) =>
             OfCondition(description, item, item.VisibleIf);
 
+        /// <summary>The item itself and all items whose display, validity, condition or visibility depends on its value.</summary>
+        public static IReadOnlyList<Item> DependingOn(DeviceDescription description, Item item) =>
+            description.Items.Where(i => OfValue(description, i).Concat(OfCondition(description, i)).Concat(OfVisibility(description, i)).Contains(item)).ToList();
+
         private static IReadOnlyList<Item> OfCondition(DeviceDescription description, Item item, Condition condition)
         {
             var items = new List<Item>();

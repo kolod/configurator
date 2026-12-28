@@ -2,6 +2,8 @@ using System.IO;
 using System.Linq;
 using Configurator.App.Localization;
 using Configurator.Core.Archives;
+using Configurator.Core.Communication;
+using Configurator.Core.Interfaces;
 using Configurator.Core.Workspaces;
 
 namespace Configurator.App.Controls
@@ -22,6 +24,18 @@ namespace Configurator.App.Controls
                 AppText.Get(version.IsComplete ? "Version_Complete" : "Version_Incomplete"), device,
                 string.IsNullOrWhiteSpace(version.Comment) ? "" : "“" + RowText.ToOneLine(version.Comment) + "”"
             }.Where(t => t.Length > 0));
+        }
+
+        /// <summary>The device that a plan is for, with the connection.</summary>
+        public static string Describe(ChangePlan plan)
+        {
+            var device = plan.Description.Device;
+            var settings = (ModbusRtuConnection)plan.Attempt.Settings;
+            return string.Join(Separator, new[]
+            {
+                device.Manufacturer + " " + device.Name.Get(AppText.Language), plan.Device.Model, plan.Device.Firmware, plan.Device.Serial,
+                AppText.Format("Connection_Settings", plan.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address)
+            }.Where(t => !string.IsNullOrWhiteSpace(t)));
         }
 
         /// <summary>For a list of sources.</summary>

@@ -30,13 +30,28 @@ namespace Configurator.Core.Workspaces
     }
 
     [Flags]
-    public enum RowMarks { None = 0, Edited = 1, Dangerous = 2, ReadOnly = 4 }
+    public enum RowMarks
+    {
+        None = 0,
+        Edited = 1,
+        Dangerous = 2,
+        ReadOnly = 4,
+
+        /// <summary>An edited value that later changes of other parameters have made invalid.</summary>
+        Invalid = 8,
+
+        /// <summary>The value was written into the device; see <see cref="RowValue.Outcome"/>.</summary>
+        Written = 16,
+
+        /// <summary>The value was not written, or it is not certain.</summary>
+        NotWritten = 32
+    }
 
     /// <summary>What the table shows in one row.</summary>
     public sealed class RowValue
     {
         public RowValue(RowState state, string text = "", RowMarks marks = RowMarks.None, string unit = "", string reason = null,
-            RowValue second = null, RowResult result = RowResult.None)
+            RowValue second = null, RowResult result = RowResult.None, string outcome = null)
         {
             State = state;
             Text = text;
@@ -45,6 +60,7 @@ namespace Configurator.Core.Workspaces
             Reason = reason;
             Second = second;
             Result = result;
+            Outcome = outcome;
         }
 
         public string Text { get; }
@@ -54,7 +70,7 @@ namespace Configurator.Core.Workspaces
         /// <summary>Empty when the text is not a value in this unit.</summary>
         public string Unit { get; }
 
-        /// <summary>Why only the raw value is shown, or null.</summary>
+        /// <summary>Why only the raw value is shown, or why it is <see cref="RowMarks.Invalid"/>; otherwise null.</summary>
         public string Reason { get; }
 
         /// <summary>The value of the second source, or null when there is only one.</summary>
@@ -62,6 +78,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>How the two values compare.</summary>
         public RowResult Result { get; }
+
+        /// <summary>What became of the last single change in the device, or null.</summary>
+        public string Outcome { get; }
     }
 
     public enum DetailKind
@@ -134,7 +153,7 @@ namespace Configurator.Core.Workspaces
             return SecondSource == null || row.Key == null
                 ? first
                 : new RowValue(first.State, first.Text, first.Marks, first.Unit, first.Reason, Get(row, SecondSource),
-                    Compare(row));
+                    Compare(row), first.Outcome);
         }
 
         /// <summary>One value for a list or a report, with its unit; empty without a value.</summary>
@@ -154,10 +173,54 @@ namespace Configurator.Core.Workspaces
         public RowResult Compare(Row row) =>
             Source == null || SecondSource == null ? RowResult.None : Comparison.Compare(row.Key, row.Item, Source, SecondSource);
 
+        /// <summary>What an editor for the row starts with.</summary>
+        internal EntryOffer CreateOffer(Item item, IRowSource source)
+        {
+            var r = item.Representation;
+            if (IsSecret(item))
+                return new EntryOffer("", true, new EntryChoice[0], -1, true);
+            var named = (r.Options?.Values ?? new NamedValue[0]).Concat(r.Special).ToList();
+            var names = named.Select(v => v.Name.Get(Language)).ToList();
+            var choices = named.Select((v, i) => new EntryChoice(names.Count(n => n == names[i]) == 1 ? names[i] : $"{names[i]} ({Format(v.Value)})", v.Value)).ToList();
+            var raw = source.IsWaiting(item.Key) ? null : source.Find(item.Key);
+            var chosen = raw == null ? -1 : choices.FindIndex(c => c.Value.Equals(raw));
+            var display = raw == null ? null : _converter.ToDisplay(item, raw, source);
+            var text = chosen >= 0 ? choices[chosen].Text : display == null || display.Kind == DisplayKind.Unknown ? "" : Format(display);
+            return new EntryOffer(text, false, choices, chosen, r.Options == null);
+        }
+
+        /// <summary>Why an entry was refused, with the nearest valid values. Neither tells anything about a secret.</summary>
+        internal EntryResult Refuse(Item item, InputResult input)
+        {
+            var isSecret = IsSecret(item) || IsSecret(input.RelatedItem);
+            return new EntryResult(null, DeviceText.Get(input, Language, Culture),
+                isSecret ? null : new[] { input.Lower, input.Upper }.Where(v => v != null).Select(v => WithUnit(Format(v), item.Representation)).ToList());
+        }
+
         private RowValue Get(Row row, IRowSource source)
         {
             if (row.Key == null)
                 return new RowValue(RowState.NoValue);
+            var value = GetPlain(row, source);
+            // Only what the user has changed is checked; a saved value is shown as it is.
+            if (source is OfflineEdits && source.IsEdited(row.Key))
+            {
+                var input = _converter.Check(row.Item, source.Find(row.Key), source);
+                return input.Status == InputStatus.Valid ? value :
+                    new RowValue(value.State, value.Text, value.Marks | RowMarks.Invalid, value.Unit, DeviceText.Get(input, Language, Culture));
+            }
+
+            var report = (source as OnlineValues)?.FindReport(row.Key);
+            if (report == null)
+                return value;
+            var result = report.Results.Single();
+            var isWritten = result.State == WriteState.Written || result.State == WriteState.NotVerified;
+            return new RowValue(value.State, value.Text, value.Marks | (isWritten ? RowMarks.Written : RowMarks.NotWritten), value.Unit, value.Reason,
+                outcome: result.State == WriteState.NotAttempted ? DeviceText.Get(report, Language) : DeviceText.Get(result, report.Plan.Attempt.Interface, Language));
+        }
+
+        private RowValue GetPlain(Row row, IRowSource source)
+        {
             var item = row.Item;
             var marks = GetMarks(row, source);
             var unit = item?.Representation.Unit?.Get(Language) ?? "";

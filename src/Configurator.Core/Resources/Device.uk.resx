@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>Вид значення не відповідає параметру.</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>Введіть число. Кома або крапка відокремлює дробову частину; тисячі не відокремлюються.</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>Значення не є придатним числом.</value>
   </data>

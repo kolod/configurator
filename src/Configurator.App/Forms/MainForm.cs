@@ -11,6 +11,7 @@ using Configurator.App.Localization;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
 
 namespace Configurator.App.Forms
@@ -35,6 +36,7 @@ namespace Configurator.App.Forms
         private readonly ToolStripMenuItem _disconnectItem;
         private readonly ToolStripMenuItem _fileAndDevice;
         private readonly ToolStripMenuItem _onlyDifferences;
+        private readonly ToolStripMenuItem _editItem;
 
         private readonly FlowLayoutPanel _bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
         private readonly Button _open = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
@@ -74,18 +76,34 @@ namespace Configurator.App.Forms
         /// <summary>Writing into the device, until the user has seen the report; null otherwise.</summary>
         private Task _writing;
 
+        /// <summary>Only one value is being changed.</summary>
+        private bool _isChanging;
+
+        /// <summary>The user has still to be told which values only the lost device has.</summary>
+        private bool _mustTellLoss;
+        private bool _isLost;
+
+        /// <summary>Shown instead of the source, until another row is chosen; or null.</summary>
+        private string _notice;
+        private Row _noticeRow;
+
         /// <param name="startFile">A file to open at the start, or null.</param>
         /// <param name="workspace">Another one than usual, for tests.</param>
         public MainForm(ProgramSettings settings, IDialogs dialogs, string startFile = null, Workspace workspace = null)
         {
             _workspace = workspace ?? new Workspace();
+            _workspace.Program = Application.ProductVersion;
             _settings = settings;
             _dialogs = dialogs;
             _startFile = startFile;
 
             AddMenu("Menu_File", AddItem("Menu_Open", Keys.Control | Keys.O, async () => await ChooseAndOpen(), WorkspaceCommand.Open),
                 AddItem("Menu_Save", Keys.Control | Keys.S, async () => await Save(), WorkspaceCommand.Save),
+                AddItem("Menu_SaveAs", Keys.Control | Keys.Shift | Keys.S, async () => await SaveAs(), WorkspaceCommand.SaveAs),
                 AddItem("Menu_Exit", Keys.None, Close));
+            _editItem = AddItem("Menu_EditValue", Keys.None, () => StartEdit());
+            AddMenu("Menu_Edit", _editItem, AddItem("Menu_Undo", Keys.Control | Keys.Z, Undo, WorkspaceCommand.Undo),
+                AddItem("Menu_UndoAll", Keys.None, UndoAll, WorkspaceCommand.UndoAll));
             _connectItem = AddItem("Menu_Connect", Keys.None, async () => await Connect(), WorkspaceCommand.Connect);
             _disconnectItem = AddItem("Menu_Disconnect", Keys.None, async () => await Disconnect(), WorkspaceCommand.Disconnect);
             AddMenu("Menu_Device", _connectItem, _disconnectItem,
@@ -138,7 +156,17 @@ namespace Configurator.App.Forms
             _show.SelectedIndexChanged += (sender, e) => SelectDisplay();
             _search.TextChanged += (sender, e) => _workspace.Rows?.Search(_search.Text);
             _search.KeyDown += OnSearchKeyDown;
-            _grid.CurrentTreeRowChanged += (sender, e) => ShowDetails();
+            _grid.CurrentTreeRowChanged += (sender, e) => OnCurrentRowChanged();
+            _grid.GetOffer = GetOffer;
+            _grid.CheckEntry = CheckEntry;
+            _grid.OnEntered = EnterValue;
+            _grid.EditingChanged += (sender, e) => UpdateCommands();
+            // So that the menu offers what belongs to the entry. Online it would ask in the middle of opening the menu.
+            _menu.MenuActivate += (sender, e) =>
+            {
+                if (_workspace.Connection == ConnectionState.Offline)
+                    _grid.FinishEntry();
+            };
             _grid.DisplayedRowsChanged += (sender, e) => _workspace.SetVisible(_grid.DisplayedRows);
             _workspace.Changed += OnWorkspaceChanged;
             DevicesChanged += (sender, e) => CheckAdapter();
@@ -160,6 +188,7 @@ namespace Configurator.App.Forms
         internal string OperationText => _operation.Visible ? _operation.Text : "";
         internal string SourceText => _source.Text;
         internal string DetailsText => _details.Text;
+        internal bool IsAsking => _isAsking;
         internal bool IsHintShown => _hint.Visible;
 
         /// <summary>Opens a file and tells about its problems.</summary>
@@ -167,7 +196,9 @@ namespace Configurator.App.Forms
         {
             if (!Check(WorkspaceCommand.Open))
                 return;
-            if (!await MayLoseValues())
+            // Without a file the values of the device stay as they are.
+            var isAsked = _workspace.File != null;
+            if (isAsked && !await MayLeaveDevice() || !await MayLoseValues())
                 return;
             var kept = _workspace.File == null ? null : Path.GetFileName(_workspace.File.Path);
             var result = await _workspace.Open(path, discard: true);
@@ -175,7 +206,7 @@ namespace Configurator.App.Forms
                 return;
             if (result.MustDisconnect)
             {
-                if (!_dialogs.AskOtherDescription(this, Path.GetFileName(result.Path)))
+                if (!_dialogs.AskOtherDescription(this, Path.GetFileName(result.Path)) || !isAsked && !await MayLeaveDevice())
                     return;
                 result = await _workspace.Open(path, true, true);
                 if (IsDisposed || _isClosing)
@@ -265,7 +296,7 @@ namespace Configurator.App.Forms
             }
             finally
             {
-                _isAsking = false;
+                EndAsking();
             }
 
             _settings.Port = _workspace.Attempt.Adapter.Port;
@@ -278,54 +309,69 @@ namespace Configurator.App.Forms
 
         internal async Task Disconnect()
         {
-            if (Check(WorkspaceCommand.Disconnect))
-                await _workspace.Disconnect();
+            if (!Check(WorkspaceCommand.Disconnect))
+                return;
+            // Only the end of writing tells what the device has now.
+            if (_writing != null && (_isChanging || _workspace.PendingLoss.HasFlag(PendingLoss.ChangedInDevice)))
+                await StopWriting(_writing);
+            if (!IsDisposed && await MayLeaveDevice() && _workspace.CanDo(WorkspaceCommand.Disconnect) == MissingStep.None)
+                await _workspace.Disconnect(true);
+        }
+
+        /// <summary>Ends after the present request, and after the report.</summary>
+        private async Task StopWriting(Task writing)
+        {
+            if (_workspace.CanDo(WorkspaceCommand.Cancel) == MissingStep.None)
+                _workspace.Cancel();
+            // An error is told by the command itself.
+            await Task.WhenAny(writing);
         }
 
         /// <summary>Reads everything from the device and saves it. Without an open file it is chosen first (FR-023).</summary>
-        internal new async Task Load()
+        /// <returns>Whether the values were saved.</returns>
+        internal new async Task<bool> Load()
         {
             if (_isAsking || !Check(WorkspaceCommand.Load))
-                return;
+                return false;
             _isAsking = true;
             try
             {
                 if (!await MayLoseValues())
-                    return;
+                    return false;
                 string newFile = null;
                 if (_workspace.File == null)
                 {
                     var path = _dialogs.ChooseSaveFile(this, _settings.Folder, SuggestFileName(), true);
                     if (path == null)
-                        return;
+                        return false;
                     if (!File.Exists(path))
                         newFile = path;
                     else if (!await OpenTarget(path))
-                        return;
+                        return false;
                 }
 
                 // The connection may have been lost during the questions.
                 if (!Check(WorkspaceCommand.Load))
-                    return;
+                    return false;
                 var outcome = await _workspace.Load(Application.ProductVersion, true);
                 if (_workspace.Operation == WorkspaceOperation.Disconnecting)
-                    await _workspace.Disconnect();
+                    await _workspace.Disconnect(true);
                 if (IsDisposed || _isClosing)
-                    return;
+                    return false;
                 if (outcome == null || outcome.Version.Values.Count == 0)
                 {
                     if (outcome?.End != ReadEnd.Cancelled)
                         _dialogs.ShowMessage(this, DeviceText.Get(outcome?.End ?? ReadEnd.DeviceLost, AppText.Language));
-                    return;
+                    return false;
                 }
 
                 if (!_workspace.Loaded.IsComplete && !_dialogs.AskIncomplete(this, _workspace.GetSaveOffer(), outcome.End))
-                    return;
-                await Save(newFile);
+                    return false;
+                return await Save(newFile);
             }
             finally
             {
-                _isAsking = false;
+                EndAsking();
             }
         }
 
@@ -341,7 +387,7 @@ namespace Configurator.App.Forms
             {
                 var plan = await _workspace.PlanRestore(Application.ProductVersion);
                 if (_workspace.Operation == WorkspaceOperation.Disconnecting)
-                    await _workspace.Disconnect();
+                    await _workspace.Disconnect(true);
                 if (IsDisposed || _isClosing)
                     return;
                 if (plan == null || plan.ReadEnd != ReadEnd.Finished)
@@ -361,8 +407,125 @@ namespace Configurator.App.Forms
             finally
             {
                 _writing = null;
-                _isAsking = false;
+                EndAsking();
             }
+        }
+
+        /// <summary>
+        /// Writes one value that the user has entered online, after a confirmation (FR-037). The row shows the result;
+        /// only a failure needs a dialog.
+        /// </summary>
+        private async Task Change(Row row, RawValue value)
+        {
+            if (_isAsking)
+                return;
+            _isAsking = _isChanging = true;
+            try
+            {
+                var plan = await _workspace.PlanChange(row, value);
+                if (_workspace.Operation == WorkspaceOperation.Disconnecting)
+                    await _workspace.Disconnect(true);
+                if (IsDisposed || _isClosing)
+                    return;
+                if (plan == null || plan.ReadEnd != ReadEnd.Finished)
+                {
+                    if (plan?.ReadEnd != ReadEnd.Cancelled)
+                        _dialogs.ShowMessage(this, DeviceText.Get(plan?.ReadEnd ?? ReadEnd.DeviceLost, AppText.Language));
+                    return;
+                }
+
+                if (plan.Exclusions.Count > 0)
+                {
+                    _dialogs.ShowMessage(this, string.Join(Environment.NewLine, plan.Exclusions.Select(e => AppText.Format("Detail_Line", e.Key, DeviceText.Get(e, AppText.Language)))));
+                    return;
+                }
+
+                if (plan.Writes.Count == 0)
+                {
+                    Tell(AppText.Format("Edit_Equal", row.Key));
+                    return;
+                }
+
+                if (plan.Blocks.Count > 0)
+                {
+                    _dialogs.ShowMessage(this, string.Join(Environment.NewLine, plan.Blocks.Select(b => DeviceText.Get(b, AppText.Language))));
+                    return;
+                }
+
+                var confirmation = _dialogs.AskChange(this, plan);
+                // The connection may have been lost during the question.
+                if (confirmation == null || IsDisposed || _isClosing || !Check(WorkspaceCommand.ReadAgain))
+                    return;
+                _writing = WriteChange(confirmation);
+                await _writing;
+            }
+            finally
+            {
+                _writing = null;
+                _isChanging = false;
+                EndAsking();
+            }
+        }
+
+        private async Task WriteChange(Confirmation confirmation)
+        {
+            var report = await _workspace.Execute(confirmation);
+            if (IsDisposed)
+                return;
+            if (report == null)
+                _dialogs.ShowMessage(this, AppText.Get("Write_NotStarted"));
+            else if (report.End == ChangeEnd.Finished && report.Reconnection == Reconnection.NotNeeded &&
+                     report.Results.All(r => r.State == WriteState.Written || r.State == WriteState.NotVerified))
+                Tell(AppText.Format("Detail_Line", report.Results[0].Write.Item.Key, DeviceText.Get(report.Results[0], report.Plan.Attempt.Interface, AppText.Language)));
+            else
+                _dialogs.ShowReport(this, report);
+        }
+
+        private void EndAsking()
+        {
+            _isAsking = false;
+            if (_mustTellLoss && IsHandleCreated)
+                BeginInvoke(new Action(async () => await TellLoss()));
+        }
+
+        /// <summary>
+        /// Asks before the program forgets which values only the device has (FR-038, FR-039). False if the user stays.
+        /// </summary>
+        private async Task<bool> MayLeaveDevice()
+        {
+            if (!_workspace.PendingLoss.HasFlag(PendingLoss.ChangedInDevice))
+                return true;
+            // The answer may follow the loss.
+            _mustTellLoss = false;
+            var isLost = _workspace.Connection == ConnectionState.Lost;
+            var answer = _dialogs.AskGoingOffline(this, _workspace.GetChangedInDevice(), isLost ? GoingOfflineReason.LeavingLost : GoingOfflineReason.Leaving);
+            if (answer != DialogResult.OK)
+                return answer == DialogResult.No;
+            return isLost ? await SaveKnown() : await Load();
+        }
+
+        /// <summary>After a loss: which values only the device has, and what to do about it.</summary>
+        private async Task TellLoss()
+        {
+            if (!_mustTellLoss || _isAsking || _isAskingToClose || _isClosing || IsDisposed)
+                return;
+            _mustTellLoss = false;
+            if (_workspace.Connection != ConnectionState.Lost || !_workspace.PendingLoss.HasFlag(PendingLoss.ChangedInDevice))
+                return;
+            var answer = _dialogs.AskGoingOffline(this, _workspace.GetChangedInDevice(), GoingOfflineReason.Lost);
+            if (answer == DialogResult.OK)
+                await Connect();
+            else if (answer == DialogResult.No)
+                await SaveKnown();
+        }
+
+        /// <summary>Saves what is known about a device whose connection was lost, as an incomplete version.</summary>
+        private async Task<bool> SaveKnown()
+        {
+            if (!await MayLoseValues() || _workspace.Connection != ConnectionState.Lost || _workspace.IsBusy)
+                return false;
+            _workspace.KeepKnown(true);
+            return _dialogs.AskIncomplete(this, _workspace.GetSaveOffer(), ReadEnd.DeviceLost) && await Save();
         }
 
         /// <summary>Always ends with the report, also when the window is about to close (FR-034).</summary>
@@ -379,14 +542,21 @@ namespace Configurator.App.Forms
 
         /// <summary>Asks where to save, again after a failure, until it succeeds or the user gives up. Then the values are kept.</summary>
         /// <param name="newFile">Chosen before, or null.</param>
-        internal async Task<bool> Save(string newFile = null)
+        internal Task<bool> Save(string newFile = null) =>
+            Save(WorkspaceCommand.Save, () => newFile == null ? null : new SaveChoice(SaveTarget.NewFile, newFile));
+
+        /// <summary>A new file with the version that is shown, with its changes if there are any.</summary>
+        internal Task<bool> SaveAs() => Save(WorkspaceCommand.SaveAs,
+            () => new SaveChoice(SaveTarget.NewFile, null, _workspace.Loaded == null && _workspace.EditCount == 0 ? _workspace.Version.Comment : null));
+
+        private async Task<bool> Save(WorkspaceCommand command, Func<SaveChoice> getStart)
         {
-            if (!Check(WorkspaceCommand.Save))
+            if (!Check(command))
                 return false;
-            var choice = newFile == null ? null : new SaveChoice(SaveTarget.NewFile, newFile);
+            var choice = getStart();
             while (true)
             {
-                var offer = _workspace.GetSaveOffer();
+                var offer = _workspace.GetSaveOffer(command == WorkspaceCommand.SaveAs);
                 choice = _dialogs.AskSave(this, offer, choice);
                 if (choice == null)
                     return false;
@@ -401,7 +571,7 @@ namespace Configurator.App.Forms
                 }
 
                 // The connection may have changed the state during the questions.
-                if (!Check(WorkspaceCommand.Save))
+                if (!Check(command))
                     return false;
                 var result = await _workspace.Save(choice.Target, choice.Path, choice.Comment, choice.IncludesSecrets);
                 if (IsDisposed)
@@ -425,9 +595,10 @@ namespace Configurator.App.Forms
         /// <summary>Asks before values that are not saved are lost (FR-006). False if they must be kept.</summary>
         private async Task<bool> MayLoseValues()
         {
-            if (_workspace.PendingLoss == PendingLoss.None)
+            var loss = _workspace.PendingLoss & (PendingLoss.LoadedValues | PendingLoss.OfflineEdits);
+            if (loss == PendingLoss.None)
                 return true;
-            var answer = _dialogs.AskUnsaved(this);
+            var answer = _dialogs.AskUnsaved(this, loss);
             return answer == DialogResult.No || answer == DialogResult.Yes && await Save();
         }
 
@@ -447,7 +618,7 @@ namespace Configurator.App.Forms
         /// <summary>The type and the serial number of the device.</summary>
         private string SuggestFileName()
         {
-            var serial = (_workspace.Loaded?.Device ?? _workspace.Device)?.Serial;
+            var serial = (_workspace.Loaded?.Device ?? _workspace.Device ?? _workspace.Version?.Device)?.Serial;
             var name = _workspace.Description.Device.Id + (string.IsNullOrWhiteSpace(serial) ? "" : "-" + serial.Trim());
             return string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)) + ParameterArchive.FileExtension;
         }
@@ -474,6 +645,13 @@ namespace Configurator.App.Forms
             base.OnFormClosing(e);
             if (e.Cancel || e.CloseReason == CloseReason.TaskManagerClosing)
                 return;
+            // An entry that was just finished counts as well; online it asks now, and the window stays.
+            if (!_isClosing && !FinishEntry())
+            {
+                e.Cancel = true;
+                return;
+            }
+
             var isSaving = _workspace.Operation == WorkspaceOperation.Saving;
             var writing = _writing;
             var mustAsk = !_isClosing && _workspace.PendingLoss != PendingLoss.None;
@@ -495,15 +673,13 @@ namespace Configurator.App.Forms
             {
                 if (writing != null)
                 {
-                    if (_workspace.CanDo(WorkspaceCommand.Cancel) == MissingStep.None)
-                        _workspace.Cancel();
-                    // An error is told by the command itself.
-                    await Task.WhenAny(writing);
+                    await StopWriting(writing);
                     if (IsDisposed)
                         return;
                 }
 
-                if (mustAsk && !await MayLoseValues())
+                // Writing may have changed what would be lost.
+                if (!await MayLeaveDevice() || !await MayLoseValues())
                     return;
             }
             finally
@@ -513,7 +689,7 @@ namespace Configurator.App.Forms
 
             _isClosing = true;
             if (IsConnected)
-                await _workspace.Disconnect();
+                await _workspace.Disconnect(true);
             Close();
         }
 
@@ -564,6 +740,20 @@ namespace Configurator.App.Forms
                 return true;
             }
 
+            if (keyData == Keys.F2)
+            {
+                StartEdit();
+                return true;
+            }
+
+            // In a text box it belongs to the text.
+            if (keyData == (Keys.Control | Keys.Z) && (_search.Focused || _grid.IsEditing))
+                return false;
+
+            // The entry decides whether there is something to save.
+            if ((keyData & ~Keys.Shift) == (Keys.Control | Keys.S) && !FinishEntry())
+                return true;
+
             if (keyData == Keys.Escape && _workspace.CanDo(WorkspaceCommand.Cancel) == MissingStep.None)
             {
                 _workspace.Cancel();
@@ -594,7 +784,7 @@ namespace Configurator.App.Forms
             foreach (var item in _items)
             {
                 item.Text = AppText.Get(item.Name);
-                item.ShortcutKeyDisplayString = GetKeyText(item == _connectItem || item == _disconnectItem ? Keys.F9 : item.ShortcutKeys);
+                item.ShortcutKeyDisplayString = GetKeyText(item == _connectItem || item == _disconnectItem ? Keys.F9 : item == _editItem ? Keys.F2 : item.ShortcutKeys);
             }
 
             foreach (ToolStripMenuItem item in _languages.DropDownItems)
@@ -687,6 +877,13 @@ namespace Configurator.App.Forms
 
         private void OnWorkspaceChanged(object sender, WorkspaceChangedEventArgs e)
         {
+            // An entry is for the values that were shown when it began.
+            if ((e.Change & (WorkspaceChange.Rows | WorkspaceChange.Version | WorkspaceChange.Connection)) != 0)
+            {
+                _grid.CancelEntry();
+                _notice = null;
+            }
+
             if (e.Change.HasFlag(WorkspaceChange.Rows))
             {
                 // A search in the file before would hide most of the new one.
@@ -702,13 +899,47 @@ namespace Configurator.App.Forms
 
             if ((e.Change & (WorkspaceChange.Version | WorkspaceChange.Connection | WorkspaceChange.Values)) != 0)
                 _grid.ShowValues();
-            if (e.Change.HasFlag(WorkspaceChange.Values) && _workspace.Display != WorkspaceDisplay.Values)
-                _source.Text = GetSourceText();
+            if (e.Change.HasFlag(WorkspaceChange.State) || e.Change.HasFlag(WorkspaceChange.Values) && _workspace.Display != WorkspaceDisplay.Values)
+                ShowSource();
             ShowOperation();
             // Values and progress come often and change no command.
             if ((e.Change & ~(WorkspaceChange.Values | WorkspaceChange.Progress)) != 0)
                 UpdateCommands();
+
+            if (_workspace.Connection != ConnectionState.Lost)
+                _mustTellLoss = false;
+            else if (e.Change.HasFlag(WorkspaceChange.Connection) && !_isLost && _workspace.PendingLoss.HasFlag(PendingLoss.ChangedInDevice))
+            {
+                _mustTellLoss = true;
+                // Afterwards, because the program is still taking over the loss. A command that is running comes first.
+                if (!_isAsking && IsHandleCreated)
+                    BeginInvoke(new Action(async () => await TellLoss()));
+            }
+
+            _isLost = _workspace.Connection == ConnectionState.Lost;
         }
+
+        private void OnCurrentRowChanged()
+        {
+            if (_notice != null && _grid.CurrentTreeRow != _noticeRow)
+            {
+                _notice = null;
+                ShowSource();
+            }
+
+            ShowDetails();
+            UpdateEditItem();
+        }
+
+        /// <summary>Tells something about the chosen row in the status line.</summary>
+        private void Tell(string text)
+        {
+            _notice = text;
+            _noticeRow = _grid.CurrentTreeRow;
+            ShowSource();
+        }
+
+        private void ShowSource() => _source.Text = _notice ?? GetSourceText();
 
         /// <summary>The list of versions and the source of the values.</summary>
         private void ShowFile()
@@ -720,7 +951,7 @@ namespace Configurator.App.Forms
             _grid.Visible = _workspace.Rows != null;
             var name = file != null ? Path.GetFileName(file.Path) : _workspace.Description == null ? null : GetDeviceName();
             Text = (name == null ? "" : name + " – ") + AppText.Get("AppName");
-            _source.Text = GetSourceText();
+            ShowSource();
             _toolTip.SetToolTip(_source, file?.Path ?? "");
 
             _isFillingLists = true;
@@ -778,6 +1009,8 @@ namespace Configurator.App.Forms
                 parts.Add(GetDeviceName());
             if (_workspace.Loaded != null)
                 parts.Add(AppText.Get("Source_NotSaved"));
+            if (_workspace.EditCount > 0)
+                parts.Add(AppText.Format("Source_Edited", _workspace.EditCount));
             if (_workspace.Attempt != null)
             {
                 var device = _workspace.Device;
@@ -850,7 +1083,10 @@ namespace Configurator.App.Forms
             }
 
             _open.Enabled = _workspace.CanDo(WorkspaceCommand.Open) == MissingStep.None;
-            _save.Enabled = _workspace.CanDo(WorkspaceCommand.Save) == MissingStep.None;
+            // An entry is finished by the button, and then there is something to save.
+            _save.Enabled = _workspace.CanDo(WorkspaceCommand.Save) == MissingStep.None || _grid.IsEditing && _workspace.Connection == ConnectionState.Offline;
+            _grid.EditsSecond = _workspace.Connection == ConnectionState.Online;
+            UpdateEditItem();
             _load.Enabled = _workspace.CanDo(WorkspaceCommand.Load) == MissingStep.None;
             _loadInto.Enabled = _workspace.CanDo(WorkspaceCommand.LoadInto) == MissingStep.None;
             Update(_version, _versionLabel, WorkspaceCommand.SelectVersion);
@@ -873,11 +1109,21 @@ namespace Configurator.App.Forms
             }
         }
 
+        private void UpdateEditItem()
+        {
+            var obstacle = _workspace.Rows == null ? EditObstacle.OpenFile : _workspace.FindObstacle(_grid.CurrentTreeRow);
+            _editItem.Enabled = obstacle == EditObstacle.None;
+            _editItem.ToolTipText = obstacle == EditObstacle.None ? "" : AppText.Get(obstacle);
+        }
+
         private static string GetText(MissingStep missing) => missing == MissingStep.None ? "" : AppText.Get(missing);
 
         /// <summary>Keys and dropped files can ask for a command that is not available at the moment.</summary>
         private bool Check(WorkspaceCommand command)
         {
+            // The reason is in the status line, or the question about the entry comes first.
+            if (!FinishEntry())
+                return false;
             var missing = _workspace.CanDo(command);
             if (missing != MissingStep.None)
                 _dialogs.ShowMessage(this, AppText.Get(missing));
@@ -888,6 +1134,12 @@ namespace Configurator.App.Forms
         {
             if (_isFillingLists || _version.SelectedIndex < 0)
                 return;
+            if (!FinishEntry())
+            {
+                ShowFile();
+                return;
+            }
+
             var number = _workspace.File.Versions[_workspace.File.Versions.Count - 1 - _version.SelectedIndex].Number;
             if (!await MayLoseValues())
                 ShowFile();
@@ -913,6 +1165,86 @@ namespace Configurator.App.Forms
         private void ToggleDisplay() =>
             _workspace.Show(_workspace.Display == WorkspaceDisplay.FileAndDevice ? WorkspaceDisplay.Values : WorkspaceDisplay.FileAndDevice);
 
+        /// <summary>Opens the editor in the chosen row, or tells why it cannot be changed.</summary>
+        internal bool StartEdit()
+        {
+            if (_workspace.Rows == null)
+                return false;
+            _grid.Focus();
+            return _grid.StartEdit();
+        }
+
+        /// <summary>For the table: what the editor starts with, or null after telling the reason.</summary>
+        private EntryOffer GetOffer(Row row)
+        {
+            var obstacle = _isAsking ? EditObstacle.WaitForOperation : _workspace.FindObstacle(row);
+            if (obstacle != EditObstacle.None)
+            {
+                Tell(AppText.Get(obstacle));
+                return null;
+            }
+
+            if (_notice != null)
+            {
+                _notice = null;
+                ShowSource();
+            }
+
+            return _workspace.GetEntryOffer(row);
+        }
+
+        /// <summary>For the table: whether the value may be entered; otherwise the status line has the reason.</summary>
+        /// <param name="value">A text or a value from the list.</param>
+        private bool CheckEntry(Row row, object value)
+        {
+            var obstacle = _workspace.FindObstacle(row);
+            if (obstacle != EditObstacle.None)
+            {
+                Tell(AppText.Get(obstacle));
+                return false;
+            }
+
+            var result = value is RawValue raw ? _workspace.CheckValue(row, raw) : _workspace.CheckValue(row, (string)value);
+            if (!result.IsAccepted)
+                Tell(string.Join(" ", new[]
+                {
+                    AppText.Format("Detail_Line", row.Key, result.Reason),
+                    result.Nearest.Count == 0 ? "" : AppText.Format("Edit_Nearest", string.Join(", ", result.Nearest))
+                }.Where(t => t.Length > 0)));
+            return result.IsAccepted;
+        }
+
+        /// <summary>Offline the entry is kept until it is saved; online it is meant for the device.</summary>
+        private async void EnterValue(Row row, object value)
+        {
+            // The state may have changed since the check.
+            if (!CheckEntry(row, value))
+                return;
+            _notice = null;
+            var result = value is RawValue raw ? _workspace.SetValue(row, raw) : _workspace.SetValue(row, (string)value);
+            ShowSource();
+            if (result.ToWrite != null)
+                await Change(row, result.ToWrite);
+        }
+
+        /// <summary>False if the entry is refused, or if the question about writing it is now to be answered.</summary>
+        private bool FinishEntry()
+        {
+            var wasAsking = _isAsking;
+            return _grid.FinishEntry() && _isAsking == wasAsking;
+        }
+
+        private void Undo()
+        {
+            var key = _workspace.Undo(_grid.CurrentTreeRow);
+            var row = _workspace.Rows.Reveal(key);
+            if (row != null)
+                _grid.Choose(row);
+            Tell(AppText.Format("Edit_Undone", key));
+        }
+
+        private void UndoAll() => _workspace.UndoAll();
+
         /// <summary>Asks for the two sources. False if nothing was changed.</summary>
         internal bool Compare()
         {
@@ -930,7 +1262,7 @@ namespace Configurator.App.Forms
             }
             finally
             {
-                _isAsking = false;
+                EndAsking();
             }
         }
 

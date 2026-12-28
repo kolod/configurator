@@ -808,4 +808,103 @@
   <data name="Report_Difference" xml:space="preserve">
     <value>{0}: {1} замість {2}</value>
   </data>
+  <data name="MissingStep_SaveEdits" xml:space="preserve">
+    <value>Спочатку збережіть зміни у файлі.</value>
+  </data>
+  <data name="MissingStep_NothingToUndo" xml:space="preserve">
+    <value>Немає змін, які можна скасувати.</value>
+  </data>
+  <data name="EditObstacle_NoValue" xml:space="preserve">
+    <value>Цей рядок не має власного значення.</value>
+  </data>
+  <data name="EditObstacle_UnknownItem" xml:space="preserve">
+    <value>В описі немає цього параметра, тому його значення не можна змінити.</value>
+  </data>
+  <data name="EditObstacle_ReadOnly" xml:space="preserve">
+    <value>Цей параметр лише для читання.</value>
+  </data>
+  <data name="EditObstacle_WaitForOperation" xml:space="preserve">
+    <value>Дочекайтеся завершення поточної операції.</value>
+  </data>
+  <data name="EditObstacle_Comparison" xml:space="preserve">
+    <value>Під час порівняння значення змінювати не можна. Спочатку перейдіть до показу значень.</value>
+  </data>
+  <data name="EditObstacle_Lost" xml:space="preserve">
+    <value>З’єднання втрачено. З’єднайтеся знову або роз’єднайтеся, щоб змінювати значення у файлі.</value>
+  </data>
+  <data name="EditObstacle_NotWritable" xml:space="preserve">
+    <value>Програма не може записати цей параметр: він не відповідає одному цілому регістру.</value>
+  </data>
+  <data name="EditObstacle_OpenFile" xml:space="preserve">
+    <value>Спочатку відкрийте файл.</value>
+  </data>
+  <data name="EditObstacle_SaveFirst" xml:space="preserve">
+    <value>Спочатку збережіть значення, завантажені з пристрою.</value>
+  </data>
+  <data name="EditObstacle_NotInFile" xml:space="preserve">
+    <value>Такий параметр не має значення у файлі.</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Редагува&amp;ння</value>
+  </data>
+  <data name="Menu_SaveAs" xml:space="preserve">
+    <value>Зберегти &amp;як…</value>
+  </data>
+  <data name="Menu_EditValue" xml:space="preserve">
+    <value>&amp;Змінити значення</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>&amp;Скасувати зміну</value>
+  </data>
+  <data name="Menu_UndoAll" xml:space="preserve">
+    <value>Скасувати &amp;всі зміни</value>
+  </data>
+  <data name="Mark_Invalid" xml:space="preserve">
+    <value>Після інших змін це значення вже недопустиме.</value>
+  </data>
+  <data name="Edit_Nearest" xml:space="preserve">
+    <value>Найближчі допустимі значення: {0}</value>
+  </data>
+  <data name="Edit_Undone" xml:space="preserve">
+    <value>{0}: зміну скасовано.</value>
+  </data>
+  <data name="Edit_Equal" xml:space="preserve">
+    <value>{0}: пристрій уже має це значення.</value>
+  </data>
+  <data name="Source_Edited" xml:space="preserve">
+    <value>незбережених змін: {0}</value>
+  </data>
+  <data name="Change_Title" xml:space="preserve">
+    <value>Зміна значення в пристрої</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Change_Condition" xml:space="preserve">
+    <value>Програма не може перевірити умову: {0}. Умову виконано.</value>
+  </data>
+  <data name="GoingOffline_Title" xml:space="preserve">
+    <value>Значення, змінені в пристрої</value>
+  </data>
+  <data name="GoingOffline_Question" xml:space="preserve">
+    <value>Ці значення змінено в пристрої, але у файлі їх ще немає. Завантажити з пристрою зараз, щоб вони були й у файлі?</value>
+  </data>
+  <data name="GoingOffline_Lost" xml:space="preserve">
+    <value>З’єднання втрачено. Ці значення змінено в пристрої, але у файлі їх ще немає. Відомі значення пристрою можна зберегти, хоча вони неповні.</value>
+  </data>
+  <data name="GoingOffline_Load" xml:space="preserve">
+    <value>Завантажити зараз</value>
+  </data>
+  <data name="GoingOffline_Without" xml:space="preserve">
+    <value>Продовжити без цього</value>
+  </data>
+  <data name="GoingOffline_Stay" xml:space="preserve">
+    <value>Лишитися онлайн</value>
+  </data>
+  <data name="Unsaved_Edits" xml:space="preserve">
+    <value>Зміни у файлі не збережено, їх буде втрачено.</value>
+  </data>
+  <data name="Save_Unknown" xml:space="preserve">
+    <value>Не зберігаються, бо їх немає в описі: {0}</value>
+  </data>
 </root>

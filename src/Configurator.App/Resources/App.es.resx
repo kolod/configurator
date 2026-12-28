@@ -808,4 +808,103 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Report_Difference" xml:space="preserve">
     <value>{0}: {1} en lugar de {2}</value>
   </data>
+  <data name="MissingStep_SaveEdits" xml:space="preserve">
+    <value>Guarde primero los cambios del archivo.</value>
+  </data>
+  <data name="MissingStep_NothingToUndo" xml:space="preserve">
+    <value>No hay cambios que deshacer.</value>
+  </data>
+  <data name="EditObstacle_NoValue" xml:space="preserve">
+    <value>Esta fila no tiene un valor propio.</value>
+  </data>
+  <data name="EditObstacle_UnknownItem" xml:space="preserve">
+    <value>La descripción no contiene este parámetro, por lo que su valor no se puede cambiar.</value>
+  </data>
+  <data name="EditObstacle_ReadOnly" xml:space="preserve">
+    <value>Este parámetro es de solo lectura.</value>
+  </data>
+  <data name="EditObstacle_WaitForOperation" xml:space="preserve">
+    <value>Espere a que termine la operación en curso.</value>
+  </data>
+  <data name="EditObstacle_Comparison" xml:space="preserve">
+    <value>En una comparación no se pueden cambiar valores. Muestre primero los valores.</value>
+  </data>
+  <data name="EditObstacle_Lost" xml:space="preserve">
+    <value>Se ha perdido la conexión. Vuelva a conectar, o desconecte para cambiar los valores del archivo.</value>
+  </data>
+  <data name="EditObstacle_NotWritable" xml:space="preserve">
+    <value>El programa no puede escribir este parámetro: no corresponde a un registro completo.</value>
+  </data>
+  <data name="EditObstacle_OpenFile" xml:space="preserve">
+    <value>Abra primero un archivo.</value>
+  </data>
+  <data name="EditObstacle_SaveFirst" xml:space="preserve">
+    <value>Guarde primero los valores cargados desde el dispositivo.</value>
+  </data>
+  <data name="EditObstacle_NotInFile" xml:space="preserve">
+    <value>Un parámetro así no tiene valor en un archivo.</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Ed&amp;ición</value>
+  </data>
+  <data name="Menu_SaveAs" xml:space="preserve">
+    <value>Guardar &amp;como…</value>
+  </data>
+  <data name="Menu_EditValue" xml:space="preserve">
+    <value>&amp;Modificar el valor</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>&amp;Deshacer el cambio</value>
+  </data>
+  <data name="Menu_UndoAll" xml:space="preserve">
+    <value>Deshacer &amp;todos los cambios</value>
+  </data>
+  <data name="Mark_Invalid" xml:space="preserve">
+    <value>Ya no es válido después de otros cambios.</value>
+  </data>
+  <data name="Edit_Nearest" xml:space="preserve">
+    <value>Valores válidos más próximos: {0}</value>
+  </data>
+  <data name="Edit_Undone" xml:space="preserve">
+    <value>{0}: el cambio se ha deshecho.</value>
+  </data>
+  <data name="Edit_Equal" xml:space="preserve">
+    <value>{0}: el dispositivo ya tiene este valor.</value>
+  </data>
+  <data name="Source_Edited" xml:space="preserve">
+    <value>cambios sin guardar: {0}</value>
+  </data>
+  <data name="Change_Title" xml:space="preserve">
+    <value>Cambiar un valor en el dispositivo</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Change_Condition" xml:space="preserve">
+    <value>El programa no puede comprobar esta condición: {0}. Se cumple.</value>
+  </data>
+  <data name="GoingOffline_Title" xml:space="preserve">
+    <value>Valores cambiados en el dispositivo</value>
+  </data>
+  <data name="GoingOffline_Question" xml:space="preserve">
+    <value>Estos valores se han cambiado en el dispositivo y todavía no están en el archivo. ¿Cargar ahora desde el dispositivo para que el archivo también los tenga?</value>
+  </data>
+  <data name="GoingOffline_Lost" xml:space="preserve">
+    <value>Se ha perdido la conexión. Estos valores se han cambiado en el dispositivo y todavía no están en el archivo. Lo que se conoce del dispositivo se puede guardar, aunque no esté completo.</value>
+  </data>
+  <data name="GoingOffline_Load" xml:space="preserve">
+    <value>Cargar ahora</value>
+  </data>
+  <data name="GoingOffline_Without" xml:space="preserve">
+    <value>Continuar sin ellos</value>
+  </data>
+  <data name="GoingOffline_Stay" xml:space="preserve">
+    <value>Seguir en línea</value>
+  </data>
+  <data name="Unsaved_Edits" xml:space="preserve">
+    <value>Los cambios del archivo no se han guardado y se perderían.</value>
+  </data>
+  <data name="Save_Unknown" xml:space="preserve">
+    <value>Se omiten porque la descripción no los contiene: {0}</value>
+  </data>
 </root>

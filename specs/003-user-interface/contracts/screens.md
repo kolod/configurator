@@ -5,7 +5,7 @@ Texts are given in English; the program takes them from resource tables.
 ## Main window
 
 ```text
-┌ File  Device  View  Help ──────────────────────────────────────────────────────────────┐
+┌ File  Edit  Device  View  Help ────────────────────────────────────────────────────────┐
 │ [Open] [Save]  Version: [3 · 2026-12-28 10:12 · read from device · "after repair" ▾]     │
 │ [Connect] [Load from device] [Load into device]  Show: [Values ▾]  [Search…        ]     │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
@@ -31,7 +31,7 @@ Texts are given in English; the program takes them from resource tables.
 | Open | Ctrl+O | no operation | — |
 | Save | Ctrl+S | offline edits, or loaded values that are not saved yet | nothing to save |
 | Save as | Ctrl+Shift+S | a version is shown | open a file first |
-| Undo entry / all entries | Ctrl+Z / — | offline edits | — |
+| Undo entry / all entries | Ctrl+Z / — | offline edits; takes back that of the chosen row, or else the last one. In a text box Ctrl+Z belongs to the text | there are no changes |
 | Connect | F9 | offline or lost, no operation; when lost, again with the same settings, without the dialog if the port is there | — |
 | Disconnect | F9 (when lost only from the menu) | connecting, online or lost | connect first |
 | Read again | F5 | online, no operation | connect first |
@@ -43,7 +43,7 @@ Texts are given in English; the program takes them from resource tables.
 | Next / previous difference | F8 / Shift+F8 | comparison or both values shown | start a comparison first |
 | Search | Ctrl+F | a description is known | — |
 | Open / close row, all rows | Right / Left, Ctrl+Plus / Ctrl+Minus | a table is shown | — |
-| Edit value | F2, Enter, typing | writable row; offline: file open; online: no operation | reason in the status line |
+| Edit value | F2, Enter, typing | writable row; offline: file open; online: no operation; not in a comparison and not after a loss. With file and device side by side the entry is for the device while it is connected | reason in the status line |
 | Exchanged frames | F12 | there was a connection | — |
 | Cancel | Esc | an operation is running | — |
 
@@ -62,8 +62,8 @@ A command that is not available is disabled, and its tooltip names the missing s
 | Incomplete reading | missing parameters with reasons | save as incomplete / not now; "Not now" is preselected and keeps the values as not saved |
 | Change a value | device, port, address; parameter; present → new value (secrets masked); marks, warnings and decisions | short if there are no decisions; "Cancel" preselected |
 | Load into the device | device; version; changes; excluded with reasons and boxes to include marked ones; unlocking and commit steps; decisions; "do not save the present values first", not ticked; passwords | changing a box makes a new list from the values already read; "Write" is disabled until all decisions are made; "Cancel" preselected. What is needed stands apart from what may be chosen. One box for each condition that cannot be checked, for all its parameters; it is emptied when their list changes. Enter in a password does nothing |
-| Report of writing | result of every parameter, saved copy or why it could not be saved, last comparison, restart; "Copy" | shown also after a cancellation or failure; a single written value needs no dialog, only its result in the row |
-| Going offline | which values were changed in the device; load / save incomplete / without / stay | "Stay online" preselected |
+| Report of writing | result of every parameter, saved copy or why it could not be saved, last comparison, restart; "Copy" | shown also after a cancellation or failure; a single written value needs no dialog, only its result in the row and in the status line; a failure is shown |
+| Going offline | which values were changed in the device. Online: load now / without / stay online. After a loss, at once: connect again / save as incomplete / not now. When leaving a lost device: save as incomplete / without / cancel | the last answer is preselected; loading and saving count only if the user really saves |
 | Other description | the file does not fit the connected device description; disconnect and open / cancel | "Cancel" preselected |
 | Unsaved values | save / discard / cancel | "Cancel" preselected |
 | Choose the other side | two lists, each with the device, the versions of the open file and those of a second one; "Second file…" | two different sources are needed; warns if the second file has another description; another device type is refused |
@@ -71,6 +71,15 @@ A command that is not available is disabled, and its tooltip names the missing s
 | About | version, licence, third-party notices | |
 
 Language: menu View, each language by its own name; applied at once.
+
+## Entering a value
+
+- A parameter with options gets a list; one with special values a list in which a number can be entered; the others a text
+  box, which is masked for a secret and then begins empty.
+- Enter, another row or any command finishes the entry, Esc restores the value. An invalid entry keeps the editor open,
+  and the status line has the reason with the nearest valid values.
+- Offline the value is kept in memory. Online the dialog "Change a value" follows; if the device already has the value,
+  only the status line says so.
 
 ## Loading from the device
 

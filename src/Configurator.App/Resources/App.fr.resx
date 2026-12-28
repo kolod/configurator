@@ -808,4 +808,103 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Report_Difference" xml:space="preserve">
     <value>{0} : {1} au lieu de {2}</value>
   </data>
+  <data name="MissingStep_SaveEdits" xml:space="preserve">
+    <value>Enregistrez d’abord les modifications du fichier.</value>
+  </data>
+  <data name="MissingStep_NothingToUndo" xml:space="preserve">
+    <value>Il n’y a aucune modification à annuler.</value>
+  </data>
+  <data name="EditObstacle_NoValue" xml:space="preserve">
+    <value>Cette ligne n’a pas de valeur propre.</value>
+  </data>
+  <data name="EditObstacle_UnknownItem" xml:space="preserve">
+    <value>La description ne contient pas ce paramètre, sa valeur ne peut donc pas être modifiée.</value>
+  </data>
+  <data name="EditObstacle_ReadOnly" xml:space="preserve">
+    <value>Ce paramètre est en lecture seule.</value>
+  </data>
+  <data name="EditObstacle_WaitForOperation" xml:space="preserve">
+    <value>Attendez la fin de l’opération en cours.</value>
+  </data>
+  <data name="EditObstacle_Comparison" xml:space="preserve">
+    <value>Les valeurs ne peuvent pas être modifiées dans une comparaison. Affichez d’abord les valeurs.</value>
+  </data>
+  <data name="EditObstacle_Lost" xml:space="preserve">
+    <value>La connexion est perdue. Reconnectez, ou déconnectez pour modifier les valeurs du fichier.</value>
+  </data>
+  <data name="EditObstacle_NotWritable" xml:space="preserve">
+    <value>Le programme ne peut pas écrire ce paramètre : il ne correspond pas à un registre entier.</value>
+  </data>
+  <data name="EditObstacle_OpenFile" xml:space="preserve">
+    <value>Ouvrez d’abord un fichier.</value>
+  </data>
+  <data name="EditObstacle_SaveFirst" xml:space="preserve">
+    <value>Enregistrez d’abord les valeurs chargées depuis l’appareil.</value>
+  </data>
+  <data name="EditObstacle_NotInFile" xml:space="preserve">
+    <value>Un tel paramètre n’a pas de valeur dans un fichier.</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Édi&amp;tion</value>
+  </data>
+  <data name="Menu_SaveAs" xml:space="preserve">
+    <value>Enregistrer &amp;sous…</value>
+  </data>
+  <data name="Menu_EditValue" xml:space="preserve">
+    <value>&amp;Modifier la valeur</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>&amp;Annuler la modification</value>
+  </data>
+  <data name="Menu_UndoAll" xml:space="preserve">
+    <value>Annuler &amp;toutes les modifications</value>
+  </data>
+  <data name="Mark_Invalid" xml:space="preserve">
+    <value>N’est plus valide après d’autres modifications.</value>
+  </data>
+  <data name="Edit_Nearest" xml:space="preserve">
+    <value>Valeurs valides les plus proches : {0}</value>
+  </data>
+  <data name="Edit_Undone" xml:space="preserve">
+    <value>{0} : la modification est annulée.</value>
+  </data>
+  <data name="Edit_Equal" xml:space="preserve">
+    <value>{0} : l’appareil a déjà cette valeur.</value>
+  </data>
+  <data name="Source_Edited" xml:space="preserve">
+    <value>modifications non enregistrées : {0}</value>
+  </data>
+  <data name="Change_Title" xml:space="preserve">
+    <value>Modifier une valeur dans l’appareil</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Change_Condition" xml:space="preserve">
+    <value>Le programme ne peut pas vérifier cette condition : {0}. Elle est remplie.</value>
+  </data>
+  <data name="GoingOffline_Title" xml:space="preserve">
+    <value>Valeurs modifiées dans l’appareil</value>
+  </data>
+  <data name="GoingOffline_Question" xml:space="preserve">
+    <value>Ces valeurs ont été modifiées dans l’appareil et ne sont pas encore dans le fichier. Charger maintenant depuis l’appareil pour que le fichier les contienne aussi ?</value>
+  </data>
+  <data name="GoingOffline_Lost" xml:space="preserve">
+    <value>La connexion est perdue. Ces valeurs ont été modifiées dans l’appareil et ne sont pas encore dans le fichier. Ce qui est connu de l’appareil peut être enregistré, même si ce n’est pas complet.</value>
+  </data>
+  <data name="GoingOffline_Load" xml:space="preserve">
+    <value>Charger maintenant</value>
+  </data>
+  <data name="GoingOffline_Without" xml:space="preserve">
+    <value>Continuer sans</value>
+  </data>
+  <data name="GoingOffline_Stay" xml:space="preserve">
+    <value>Rester en ligne</value>
+  </data>
+  <data name="Unsaved_Edits" xml:space="preserve">
+    <value>Les modifications du fichier ne sont pas enregistrées et seraient perdues.</value>
+  </data>
+  <data name="Save_Unknown" xml:space="preserve">
+    <value>Omis, car la description ne les contient pas : {0}</value>
+  </data>
 </root>

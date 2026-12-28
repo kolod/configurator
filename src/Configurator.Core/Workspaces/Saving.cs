@@ -15,7 +15,13 @@ namespace Configurator.Core.Workspaces
         None = 0,
 
         /// <summary>Read from the device, but not saved.</summary>
-        LoadedValues = 1
+        LoadedValues = 1,
+
+        /// <summary>Changes of the chosen version that are not saved.</summary>
+        OfflineEdits = 2,
+
+        /// <summary>Values that were changed singly in the device and not loaded since.</summary>
+        ChangedInDevice = 4
     }
 
     public enum SaveTarget
@@ -30,11 +36,13 @@ namespace Configurator.Core.Workspaces
     /// <summary>What can be chosen for saving, and what the user has to know before; see "Saving" in data-model.md.</summary>
     public sealed class SaveOffer
     {
-        internal SaveOffer(ValueVersion version, DeviceDescription description, ParameterArchive file)
+        /// <param name="leftOut">What the version has, but the description does not.</param>
+        internal SaveOffer(ValueVersion version, DeviceDescription description, ParameterArchive file, IReadOnlyList<SaveTarget> targets, IReadOnlyList<ItemKey> leftOut)
         {
             Version = version;
             Description = description;
-            Targets = file == null ? new[] { SaveTarget.NewFile } : new[] { SaveTarget.NewVersion, SaveTarget.UpdateLast, SaveTarget.NewFile };
+            Targets = targets;
+            LeftOut = leftOut;
             LastVersion = file?.Versions.Last();
             HasSecrets = GetSecrets(version, description).Any();
             Missing = description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile) && version.Find(i.Key) == null)
@@ -52,6 +60,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>The one that <see cref="SaveTarget.UpdateLast"/> would delete; null without a file.</summary>
         public ValueVersion LastVersion { get; }
+
+        /// <summary>Parameters of the changed version that the description does not have, so that they cannot be saved again.</summary>
+        public IReadOnlyList<ItemKey> LeftOut { get; }
 
         /// <summary>There are secret values; they are saved only with consent.</summary>
         public bool HasSecrets { get; }

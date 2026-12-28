@@ -37,11 +37,24 @@ namespace Configurator.App.Controls
         private IReadOnlyList<Row> _shown = new Row[0];
         private bool _isReloading;
 
+        /// <summary>The row whose value is being entered, and the column that was chosen before.</summary>
+        private Row _editedRow;
+        private int _formerColumn;
+
+        /// <summary>A valid entry that has still to be given to the window: a text or a value from the list.</summary>
+        private (Row Row, object Value)? _entry;
+
+        /// <summary>The grid keeps it for the next entry.</summary>
+        private TextEditor _textEditor;
+
+        /// <summary>The list has changed during an entry.</summary>
+        private bool _mustReload;
+
         public ParameterGrid()
         {
             DoubleBuffered = true;
             VirtualMode = true;
-            ReadOnly = true;
+            EditMode = DataGridViewEditMode.EditProgrammatically;
             MultiSelect = false;
             StandardTab = true;
             AllowUserToAddRows = false;
@@ -55,8 +68,9 @@ namespace Configurator.App.Controls
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             for (var i = 0; i <= SecondColumn; i++)
             {
-                Columns.Add(new DataGridViewColumn(i == 0 ? new TreeCell() : new DataGridViewTextBoxCell())
+                Columns.Add(new DataGridViewColumn(i == 0 ? new TreeCell() : i == ValueColumn || i == SecondColumn ? (DataGridViewCell)new ValueCell() : new DataGridViewTextBoxCell())
                 {
+                    ReadOnly = i != ValueColumn && i != SecondColumn,
                     SortMode = DataGridViewColumnSortMode.NotSortable,
                     AutoSizeMode = i == DescriptionColumn ? DataGridViewAutoSizeColumnMode.Fill : DataGridViewAutoSizeColumnMode.None
                 });
@@ -71,6 +85,26 @@ namespace Configurator.App.Controls
 
         /// <summary>Other rows have come into view, or their list has changed.</summary>
         public event EventHandler DisplayedRowsChanged;
+
+        /// <summary>What an editor for a row starts with, or null if nothing can be entered there now.</summary>
+        public Func<Row, EntryOffer> GetOffer { get; set; } = row => null;
+
+        /// <summary>Checks a text or a value from the list. False keeps the editor open.</summary>
+        public Func<Row, object, bool> CheckEntry { get; set; } = (row, value) => true;
+
+        /// <summary>The user has entered another value: a text or one from the list.</summary>
+        public Action<Row, object> OnEntered { get; set; } = (row, value) => { };
+
+        /// <summary>An editor was opened or closed.</summary>
+        public event EventHandler EditingChanged;
+
+        /// <summary>Values are entered in the second column.</summary>
+        public bool EditsSecond { get; set; }
+
+        /// <summary>For the editor that is open, or null.</summary>
+        internal EntryOffer Offer { get; private set; }
+
+        public bool IsEditing => Offer != null;
 
         /// <summary>The rows in view, from top to bottom, also those that are only partly visible.</summary>
         public IReadOnlyList<Row> DisplayedRows
@@ -100,6 +134,7 @@ namespace Configurator.App.Controls
         /// <summary>Shows other rows; null for none.</summary>
         public void SetSource(RowTree tree, RowValues values)
         {
+            CancelEntry();
             if (_tree != null)
                 _tree.Changed -= OnTreeChanged;
             _tree = tree;
@@ -142,6 +177,65 @@ namespace Configurator.App.Controls
                 CurrentCell = this[CurrentCell?.ColumnIndex ?? 0, index];
         }
 
+        /// <summary>Opens the editor in the chosen row.</summary>
+        /// <param name="typed">The first sign of the new value, or null to begin with the present one.</param>
+        /// <returns>False if nothing can be entered there.</returns>
+        public bool StartEdit(string typed = null)
+        {
+            var row = CurrentTreeRow;
+            if (row == null || IsEditing || !FinishEntry())
+                return false;
+            var offer = GetOffer(row);
+            // The answer may have changed the list.
+            if (offer == null || CurrentTreeRow != row)
+                return false;
+            _formerColumn = CurrentCell.ColumnIndex;
+            CurrentCell = this[EditsSecond && Columns[SecondColumn].Visible ? SecondColumn : ValueColumn, CurrentCell.RowIndex];
+            Offer = offer;
+            _editedRow = row;
+            if (!BeginEdit(true))
+            {
+                Offer = null;
+                return false;
+            }
+
+            if (typed != null && EditingControl is OptionEditor list && !offer.IsTextPossible)
+                list.Find(typed);
+            else if (typed != null)
+            {
+                EditingControl.Text = typed;
+                (EditingControl as TextBox)?.Select(typed.Length, 0);
+                (EditingControl as ComboBox)?.Select(typed.Length, 0);
+            }
+
+            EditingChanged?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+
+        /// <summary>Closes the editor and gives what was entered to the window. False if the entry is refused; then it stays open.</summary>
+        public bool FinishEntry()
+        {
+            if (IsEditing)
+            {
+                if (!CheckEditor())
+                    return false;
+                EndEdit();
+            }
+
+            GiveEntry();
+            return true;
+        }
+
+        /// <summary>Closes the editor without an entry.</summary>
+        public void CancelEntry()
+        {
+            _entry = null;
+            if (!IsEditing)
+                return;
+            CancelEdit();
+            EndEdit();
+        }
+
         /// <summary>The row at an index, or null.</summary>
         public Row GetRow(int index) => index >= 0 && index < _shown.Count ? _shown[index] : null;
 
@@ -178,8 +272,14 @@ namespace Configurator.App.Controls
         internal bool HandleKey(Keys key)
         {
             var row = CurrentTreeRow;
-            if (row == null)
+            if (row == null || IsEditing)
                 return false;
+            if (key == Keys.Enter)
+            {
+                StartEdit();
+                return true;
+            }
+
             if (key == Keys.Right && row.HasChildren && !row.IsOpen)
             {
                 _tree.Toggle(row);
@@ -197,6 +297,43 @@ namespace Configurator.App.Controls
 
         protected override bool ProcessDataGridViewKey(KeyEventArgs e) => e.Modifiers == Keys.None && HandleKey(e.KeyCode) || base.ProcessDataGridViewKey(e);
 
+        /// <summary>Enter would go to the next row, which is also a surprise when the entry was refused.</summary>
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (!IsEditing || keyData != Keys.Enter)
+                return base.ProcessDialogKey(keyData);
+            FinishEntry();
+            return true;
+        }
+
+        /// <summary>Typing begins an entry, as in other tables.</summary>
+        protected override void OnKeyPress(KeyPressEventArgs e)
+        {
+            base.OnKeyPress(e);
+            if (e.Handled || IsEditing || char.IsControl(e.KeyChar) || char.IsWhiteSpace(e.KeyChar))
+                return;
+            e.Handled = true;
+            StartEdit(e.KeyChar.ToString());
+        }
+
+        /// <summary>Leaving the row or the table is only possible with a valid entry.</summary>
+        protected override void OnCellValidating(DataGridViewCellValidatingEventArgs e)
+        {
+            base.OnCellValidating(e);
+            if (IsEditing && !CheckEditor())
+                e.Cancel = true;
+        }
+
+        protected override void OnCellEndEdit(DataGridViewCellEventArgs e)
+        {
+            base.OnCellEndEdit(e);
+            Offer = null;
+            // Afterwards, because the cells must not change while the grid closes the editor.
+            if (IsHandleCreated)
+                BeginInvoke(new Action(GiveEntry));
+            EditingChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         protected override void OnCellMouseDown(DataGridViewCellMouseEventArgs e)
         {
             base.OnCellMouseDown(e);
@@ -207,7 +344,11 @@ namespace Configurator.App.Controls
         protected override void OnCellMouseDoubleClick(DataGridViewCellMouseEventArgs e)
         {
             base.OnCellMouseDoubleClick(e);
-            if (e.Button == MouseButtons.Left && GetRow(e.RowIndex)?.HasChildren == true && !IsBox(e))
+            if (e.Button != MouseButtons.Left || GetRow(e.RowIndex) == null)
+                return;
+            if (GetRow(e.RowIndex).HasChildren != true)
+                StartEdit();
+            else if (!IsBox(e))
                 _tree.Toggle(GetRow(e.RowIndex));
         }
 
@@ -338,7 +479,64 @@ namespace Configurator.App.Controls
             DisplayedRowsChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        private void OnTreeChanged(object sender, EventArgs e) => Reload();
+        private void OnTreeChanged(object sender, EventArgs e)
+        {
+            // The editor must not lose its row.
+            if (IsEditing)
+                _mustReload = true;
+            else
+                Reload();
+        }
+
+        /// <summary>Keeps what is in the editor if it is another value and a valid one. False if it is refused.</summary>
+        private bool CheckEditor()
+        {
+            _entry = null;
+            var value = ReadEditor();
+            if (value == null)
+                return true;
+            if (!CheckEntry(_editedRow, value))
+                return false;
+            _entry = (_editedRow, value);
+            return true;
+        }
+
+        /// <summary>A text or a value from the list; null if it is the one from before.</summary>
+        private object ReadEditor()
+        {
+            var chosen = (EditingControl as OptionEditor)?.Chosen;
+            if (chosen != null)
+                return Offer.Chosen >= 0 && Offer.Choices[Offer.Chosen].Value.Equals(chosen) ? null : chosen;
+            return EditingControl == null || !Offer.IsTextPossible || EditingControl.Text == Offer.Text ? null : EditingControl.Text;
+        }
+
+        private void GiveEntry()
+        {
+            if (IsEditing || IsDisposed)
+                return;
+            // Now the grid has put it aside.
+            _textEditor?.Forget();
+            if (CurrentTreeRow != null && CurrentTreeRow == _editedRow)
+                CurrentCell = this[_formerColumn, CurrentCell.RowIndex];
+            _editedRow = null;
+            if (_mustReload)
+            {
+                _mustReload = false;
+                Reload();
+            }
+
+            if (_entry == null)
+                return;
+            var (row, value) = _entry.Value;
+            _entry = null;
+            OnEntered(row, value);
+        }
+
+        protected override void OnEditingControlShowing(DataGridViewEditingControlShowingEventArgs e)
+        {
+            base.OnEditingControlShowing(e);
+            _textEditor = e.Control as TextEditor ?? _textEditor;
+        }
 
         /// <summary>Takes over the list; the chosen row and the position stay where they were.</summary>
         private void Reload(bool makeAllRowsAgain = false)

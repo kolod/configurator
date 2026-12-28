@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>The value is of another kind than the parameter.</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>Enter a number. A comma or a point separates the decimals; thousands are not separated.</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>The value is not a usable number.</value>
   </data>

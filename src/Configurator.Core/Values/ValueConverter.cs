@@ -39,6 +39,10 @@ namespace Configurator.Core.Values
         public InputResult Check(Item item, RawValue raw, IValueLookup values) =>
             Check(item, raw, new ReferencedValues(this, values), true);
 
+        /// <summary>The raw value for a number without regard to limits and steps; null if there is none or the scale is not known.</summary>
+        internal RawValue FindRaw(Item item, decimal number, IValueLookup values) =>
+            item.Representation.Options != null ? null : ResolveLine(item, new ReferencedValues(this, values), out _, out _)?.Find(number);
+
         /// <summary>For checking many values: a refused one comes without its neighbours.</summary>
         internal InputResult ToRawWithoutNeighbours(Item item, decimal number, IValueLookup values) =>
             ToRaw(item, number, new ReferencedValues(this, values), false);

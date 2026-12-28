@@ -26,6 +26,7 @@ namespace Configurator.App.Tests
             .Concat(new[] { typeof(ConnectionState), typeof(WorkspaceDisplay), typeof(IdentityProperty), typeof(IdentityState) }.SelectMany(t => Enum.GetValues(t).Cast<Enum>()))
             .Concat(Enum.GetValues(typeof(WorkspaceOperation)).Cast<Enum>().Where(o => !o.Equals(WorkspaceOperation.None)))
             .Concat(new Enum[] { DescriptionPlace.Shipped })
+            .Concat(Enum.GetValues(typeof(EditObstacle)).Cast<Enum>().Where(o => !o.Equals(EditObstacle.None)))
             .Concat(Enum.GetValues(typeof(SaveTarget)).Cast<Enum>())
             .Concat(Enum.GetValues(typeof(RowState)).Cast<Enum>().Where(s => !s.Equals(RowState.Normal) && !s.Equals(RowState.NoValue))).ToArray();
 
