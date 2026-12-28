@@ -23,6 +23,9 @@ responsibilities are binding.
 | `ProblemText.Get(problem, language)` | localized message |
 | `IInterfaceType` | name, address family, reading of settings and addresses, address step, search attempts |
 
+Communication with devices (sessions, reading, search, changes and restore) is described in the
+[library surface for devices](../../002-modbus-rtu/contracts/device-api.md).
+
 - `values` is a read-only lookup from item to raw value; a missing item is unknown.
 - Models are immutable after reading and may be used from several threads.
 - The current time and the program version are passed in by the caller.

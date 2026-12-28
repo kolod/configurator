@@ -155,11 +155,11 @@ code of their phase and must fail first.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T047 [P] Add the communication members to `specs/001-device-file-format/contracts/core-api.md` as a link to [contracts/device-api.md](contracts/device-api.md), and compare the latter with the public members
-- [ ] T048 [P] Update `README.md`: what the library can do now, and that it has not been tried with a real adapter, a real device or Windows 7
-- [ ] T049 Break each safety rule in a temporary copy of `src/Configurator.Core/Communication/` and confirm that a test fails, for all rows of "Safety rules and their tests" in [data-model.md](data-model.md) (SC-008)
-- [ ] T050 Run all scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes; confirm that `git status` shows no file of `devices/GMTCNT/` and that no captured user data is in the test files
-- [ ] T051 Review the write paths with the Principle I checklist of `.specify/memory/constitution.md` and record the result in `specs/002-modbus-rtu/checklists/safety.md`
+- [X] T047 [P] Add the communication members to `specs/001-device-file-format/contracts/core-api.md` as a link to [contracts/device-api.md](contracts/device-api.md), and compare the latter with the public members
+- [X] T048 [P] Update `README.md`: what the library can do now, and that it has not been tried with a real adapter, a real device or Windows 7
+- [X] T049 Break each safety rule in a temporary copy of `src/Configurator.Core/Communication/` and confirm that a test fails, for all rows of "Safety rules and their tests" in [data-model.md](data-model.md) (SC-008)
+- [X] T050 Run all scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes; confirm that `git status` shows no file of `devices/GMTCNT/` and that no captured user data is in the test files
+- [X] T051 Review the write paths with the Principle I checklist of `.specify/memory/constitution.md` and record the result in `specs/002-modbus-rtu/checklists/safety.md`
 
 ---
 
