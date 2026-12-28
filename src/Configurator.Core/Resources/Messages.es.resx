@@ -79,22 +79,22 @@
     <value>La versión está marcada como completa, pero faltan valores. Se considera incompleta.</value>
   </data>
   <data name="no-versions" xml:space="preserve">
-    <value>El archivo no contiene valores guardados.</value>
+    <value>El archivo comprimido no contiene valores guardados.</value>
   </data>
   <data name="not-an-archive" xml:space="preserve">
-    <value>El archivo no es un archivo comprimido compatible.</value>
+    <value>El archivo no tiene un formato compatible con este programa.</value>
   </data>
   <data name="damaged-entry" xml:space="preserve">
-    <value>«{0}» está dañado en el archivo.</value>
+    <value>«{0}» está dañado dentro del archivo comprimido.</value>
   </data>
   <data name="unexpected-entry" xml:space="preserve">
-    <value>El archivo contiene «{0}», que no corresponde.</value>
+    <value>El archivo comprimido contiene «{0}», que no debería estar ahí.</value>
   </data>
   <data name="missing-entry" xml:space="preserve">
-    <value>Falta «{0}» en el archivo.</value>
+    <value>Falta «{0}» en el archivo comprimido.</value>
   </data>
   <data name="foreign-version" xml:space="preserve">
-    <value>Los valores pertenecen al tipo de dispositivo {0}, pero el archivo describe {1}.</value>
+    <value>Los valores pertenecen al tipo de dispositivo {0}, pero el archivo comprimido describe {1}.</value>
   </data>
   <data name="Term_Anchor" xml:space="preserve">
     <value>un ancla (&amp;)</value>
@@ -158,6 +158,9 @@
   </data>
   <data name="Term_Parameter" xml:space="preserve">
     <value>parámetro</value>
+  </data>
+  <data name="Term_ParameterWithSubparameters" xml:space="preserve">
+    <value>el parámetro tiene subparámetros: añada el número de uno de ellos entre corchetes</value>
   </data>
   <data name="Term_Group" xml:space="preserve">
     <value>grupo</value>

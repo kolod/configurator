@@ -124,10 +124,12 @@ namespace Configurator.Core.Descriptions
         private Item Resolve(ItemReference reference, Item referring, string subject)
         {
             var item = Find(reference, referring);
-            if (item == null && !_context.IncompleteContainers.Contains(reference.Key.Number))
-                _context.Report(ProblemCode.UnknownReference, reference.Position, subject,
-                    reference.GetKey(referring) ?? reference.Key, Term.Parameter);
-            return item;
+            if (item != null || _context.IncompleteContainers.Contains(reference.Key.Number))
+                return item;
+            var isContainer = reference.Key.Sub == null && _context.ParameterNumbers.Contains(reference.Key.Number);
+            _context.Report(ProblemCode.UnknownReference, reference.Position, subject,
+                reference.GetKey(referring) ?? reference.Key, isContainer ? Term.ParameterWithSubparameters : Term.Parameter);
+            return null;
         }
 
         /// <summary>False when the number refers to no item or to one that is not a number.</summary>

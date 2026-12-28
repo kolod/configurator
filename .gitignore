@@ -19,3 +19,6 @@ Thumbs.db
 
 # Session memory (local)
 .remember/
+
+# Captures and vendor files for own use, not for publishing
+devices/GMT/

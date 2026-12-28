@@ -63,6 +63,9 @@ namespace Configurator.Core.Problems
         InvalidSyntax,
         TabIndentation,
         Parameter,
+
+        /// <summary>The parameter exists, but its subparameters hold the values.</summary>
+        ParameterWithSubparameters,
         Group,
         OptionList,
         SubparameterSet,

@@ -159,6 +159,9 @@
   <data name="Term_Parameter" xml:space="preserve">
     <value>paramètre</value>
   </data>
+  <data name="Term_ParameterWithSubparameters" xml:space="preserve">
+    <value>le paramètre a des sous-paramètres : ajoutez le numéro de l'un d'eux entre crochets</value>
+  </data>
   <data name="Term_Group" xml:space="preserve">
     <value>groupe</value>
   </data>

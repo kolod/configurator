@@ -210,6 +210,14 @@ namespace Configurator.Core.Tests.Descriptions
         }
 
         [Fact]
+        public void ReferenceToAContainerExplainsWhatIsMissing()
+        {
+            var problem = Assert.Single(Read("H type: uint16, sub: { count: 2, addressStep: 1 }", "X type: uint16, max: { parameter: \"H\" }").Problems);
+            Assert.Equal(ProblemCode.UnknownReference, problem.Code);
+            Assert.Contains("square brackets", problem.ToString());
+        }
+
+        [Fact]
         public void DefaultIsCheckedForEachOwnRepresentation()
         {
             var result = Read("X type: uint16, default: 9, sub: [ { id: a }, { id: b, max: 5, address: { modbus: { area: holding, register: 7000 } } } ]");

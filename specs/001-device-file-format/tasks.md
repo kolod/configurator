@@ -193,12 +193,12 @@ items and values.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T064 [P] Random damage test in `Tests/Archives/RobustnessTests.cs`: fixed seeds, changed bytes in YAML, JSON and ZIP; no exception from content, bounded time (SC-006)
-- [ ] T065 [P] Contract example test in `Tests/Descriptions/ContractExampleTests.cs`: the smallest description in [contracts/device-description.md](contracts/device-description.md) is read without problems
-- [ ] T066 [P] Create `README.md` in English: purpose, state, build, how to describe a device, link to the contracts
-- [ ] T067 [P] Create `.github/workflows/ci.yml`: build with warnings as errors and test on Windows
-- [ ] T068 Review the message texts in `Core/Resources/Messages.*.resx` for meaning in all six languages
-- [ ] T069 Run every scenario and manual check of [quickstart.md](quickstart.md) and record what was not run
+- [X] T064 [P] Random damage test in `Tests/Archives/RobustnessTests.cs`: fixed seeds, changed bytes in YAML, JSON and ZIP; no exception from content, bounded time (SC-006)
+- [X] T065 [P] Contract example test in `Tests/Descriptions/ContractExampleTests.cs`: the smallest description in [contracts/device-description.md](contracts/device-description.md) is read without problems
+- [X] T066 [P] Create `README.md` in English: purpose, state, build, how to describe a device, link to the contracts
+- [X] T067 [P] Create `.github/workflows/ci.yml`: build with warnings as errors and test on Windows
+- [X] T068 Review the message texts in `Core/Resources/Messages.*.resx` for meaning in all six languages
+- [X] T069 Run every scenario and manual check of [quickstart.md](quickstart.md) and record what was not run
 
 ---
 
