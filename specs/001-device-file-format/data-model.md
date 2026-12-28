@@ -39,8 +39,9 @@ properties.
 
 - **Inheritance** (FR-023): for each property the subparameter's own value wins as a whole; objects are
   not merged. `unit`, `options` and `bits` exclude each other: setting one at the subparameter level
-  removes an inherited other.
-- **References** resolve to items. `[*]` means "the same subparameter as mine".
+  removes an inherited other. `special` and `default` are read for the data type of the subparameter.
+- **References** resolve to items. `[*]` means "the same subparameter as mine"; without a subparameter it
+  resolves to nothing.
 - **Cycles**: allowed for limits; refused among scale, decimals and visibility, and among named conditions
   including `running`.
 - **Text fallback**: requested language, English, first language in the file.
@@ -48,18 +49,30 @@ properties.
   decimals. An entered value is accepted only if some raw value is displayed exactly as entered;
   otherwise the nearest valid neighbours are returned. If a referenced multiplier or divisor is unknown or
   zero, referenced decimals are outside 0–9, or the resulting scale is smaller than one unit of the last
-  decimal place, the raw value is shown and marked, and input is undetermined with the reason.
-- **Order of checks for an entered value**: special value or option → conversion → data type range →
+  decimal place, the raw value is shown and marked, and input is undetermined with the reason. Factors
+  outside 10⁻⁹–10⁹ are treated like zero.
+- **Referenced numbers** are the displayed number of the other item, or the raw number if it has options. A
+  special value (e.g. "no limit") is not a number: a limit or scale taken from it is unknown.
+- **Order of checks for an entered value**: special value or option → data type range → conversion →
   step → minimum and maximum. The result is valid, invalid with a reason, or undetermined when a
-  referenced value is not known.
+  referenced value is not known. A known limit is applied even when the other one is unknown. The same
+  checks apply to a raw value, e.g. from a backup.
+- **Conditions** compare displayed numbers (raw for options and bits). Unknown are: an unread value, a value
+  without a number, "less" or "greater" for a text, a boolean or a special value. `all` is false if one part
+  is false, `any` is true if one part is true; otherwise one unknown part makes the result unknown.
 - **Completeness** (`ValueVersion.complete`): a version is complete when every item of the description that belongs in a backup
   has a value. Items recorded as `write-only` or `secret` do not make it incomplete.
 - **Secrets**: a value of a `secret` item is replaced by the unread reason `secret` on saving, unless the
   caller passes the user's consent for this save.
-- **Comparison** uses raw values, so it does not depend on scale or language. Two unread items are not a
-  difference.
+- **Comparison** uses raw values, so it does not depend on scale or language. Two items without a value are not a
+  difference, whatever the reasons. Volatile items are not compared.
 - **Firmware order**: the text is split into its groups of digits, which are compared as numbers; a missing
   group counts as 0. Text without digits cannot be compared, and the result is "cannot be determined".
+- **Identity** of a connected device: the rules of `match`, the firmware range, and the saved model, firmware
+  and serial number are compared; texts must be equal except for surrounding spaces. One difference makes a
+  mismatch. It is a match only if everything could be compared and at least a rule, the model or the serial
+  number agrees; otherwise it cannot be determined. A match without an equal serial number means only the same
+  kind of device. Options and special values are compared by their number and are not a firmware version.
 
 ## Life cycle of a version
 

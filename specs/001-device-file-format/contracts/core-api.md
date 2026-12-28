@@ -7,17 +7,19 @@ responsibilities are binding.
 |--------|----------------|
 | `DescriptionReader.Read(Stream, fileName)` → `ReadResult<DeviceDescription>` | description or `null`, and all problems |
 | `DeviceDescription.Items`, `.Find(key)` | items with effective properties, in display order |
-| `DeviceDescription.Parameters` | containers and items for the expandable table |
+| `DeviceDescription.Parameters` | rows of the expandable table: `IsContainer` tells whether `Items` are the rows of a nested table |
 | `LocalizedText.Get(language)` | text with the fallback order |
 | `ValueConverter.ToDisplay(item, raw, values)` | displayed value and text, option or special name, or "unknown value" with the raw value |
-| `ValueConverter.ToRaw(item, decimal or text, values)` | valid raw value; or invalid with reason, limiting item and nearest neighbours; or undetermined |
-| `ConditionEvaluator.Evaluate(condition, values)` | true, false or unknown, and the explanation text |
+| `ValueConverter.ToRaw(item, decimal or text, values)` | valid raw value; or invalid with reason, limiting item and nearest neighbours; or undetermined. Text is only for `text` items; the screen reads numbers in the user's format |
+| `ValueConverter.Check(item, raw, values)` | the same result for a raw value: a chosen option or special value, or a value of a backup |
+| `ConditionEvaluator.Evaluate(condition, values, item)` | true, false or unknown, and the explanation text; `item` is the owner of the condition, needed for `[*]` |
 | `ParameterArchive.Create(path, descriptionBytes, version, includeSecrets = false)` | new archive; refuses an existing file |
-| `ParameterArchive.Open(path)` → `ReadResult<ParameterArchive>` | checked content |
-| `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the assigned number; `includeSecrets` only with the user's consent |
+| `ParameterArchive.Open(path)` → `ReadResult<ParameterArchive>` | checked content; the object is the state of the file at that moment |
+| `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the new state of the archive, whose last version is the added one, or the problems; `includeSecrets` only with the user's consent. A failure of the file itself is an `ArchiveSaveException` or another I/O exception |
 | `VersionComparer.Compare(description, first, second)` | differences in display order, items unknown to the description last |
 | `ConnectionPlanner.GetCandidates(description, connection, adapters)` | ordered attempts: quick connection, then the search |
-| `IdentityComparer.Compare(description, saved, read)` | match, mismatch with details, or cannot be determined; saved identity is optional |
+| `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |
+| `IdentityComparer.GetIdentity(description, values)` | model, firmware and serial number to save in a version |
 | `ProblemText.Get(problem, language)` | localized message |
 | `IInterfaceType` | name, address family, reading of settings and addresses, address step, search attempts |
 

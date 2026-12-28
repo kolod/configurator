@@ -1,0 +1,48 @@
+# expect: invalid-default @48
+format: 1
+device:
+  id: example.bad
+  revision: 1
+  name: Bad example
+  manufacturer: Example
+  author: J. Smith
+  source: "Manual, rev. A"
+  verified: false
+interfaces:
+  - id: rs485
+    type: modbus-rtu
+    baudRates: [9600, 19200]
+    frames: [8N1, 8E1]
+    factory: { baudRate: 9600, frame: 8N1, address: 1 }
+identification: { probe: "A" }
+groups:
+  - { id: main, name: Main }
+options:
+  modes:
+    - { value: 0, name: Off }
+    - { value: 1, name: On }
+conditions:
+  modeOn: { parameter: "M", equals: 1, text: Only in mode 1 }
+parameters:
+  - id: "A"
+    name: Value A
+    group: main
+    address: { modbus: { area: holding, register: 0 } }
+    type: uint16
+    unit: A
+    min: 0
+    max: 10
+    access: read-write
+  - id: "M"
+    name: Mode
+    address: { modbus: { area: holding, register: 1 } }
+    type: uint16
+    options: modes
+    access: read-write
+  - id: "X"
+    name: Extra
+    address: { modbus: { area: holding, register: 9 } }
+    type: text
+    access: read-write
+    length: 3
+    default: ABCD

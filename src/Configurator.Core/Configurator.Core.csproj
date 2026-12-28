@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- UI-independent core: descriptions, values and archives. Must not reference any UI assembly. -->
+  <PropertyGroup>
+    <RootNamespace>Configurator.Core</RootNamespace>
+    <AssemblyName>Configurator.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <Reference Include="System.IO.Compression" />
+    <InternalsVisibleTo Include="Configurator.Core.Tests" />
+  </ItemGroup>
+
+  <!-- All languages in the main assembly: WithCulture="false" prevents satellite assemblies. -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Messages.resx" WithCulture="false" LogicalName="Configurator.Messages.en.resources" />
+    <EmbeddedResource Update="Resources\Messages.uk.resx" WithCulture="false" LogicalName="Configurator.Messages.uk.resources" />
+    <EmbeddedResource Update="Resources\Messages.de.resx" WithCulture="false" LogicalName="Configurator.Messages.de.resources" />
+    <EmbeddedResource Update="Resources\Messages.fr.resx" WithCulture="false" LogicalName="Configurator.Messages.fr.resources" />
+    <EmbeddedResource Update="Resources\Messages.es.resx" WithCulture="false" LogicalName="Configurator.Messages.es.resources" />
+    <EmbeddedResource Update="Resources\Messages.ja.resx" WithCulture="false" LogicalName="Configurator.Messages.ja.resources" />
+  </ItemGroup>
+
+</Project>

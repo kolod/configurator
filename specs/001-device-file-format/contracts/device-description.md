@@ -81,20 +81,21 @@ no search is offered; the user enters the connection settings.
 | `display` | yes | no | see below |
 | `min`, `max` | yes | no | number or reference |
 | `step` | yes | no | number > 0, counted from zero |
-| `default` | yes | no | number, text, option value, or `{ special: <raw> }` |
+| `default` | yes | no | number, text, `true`/`false` for `bool`, option value, or `{ special: <raw> }` with a value listed in `special` |
 | `flags` | yes | no | `dangerous`, `communication`, `device-specific`, `secret`, `volatile` |
 | `order` | yes | no | integer, write order in a restore; default 0, equal numbers in file order |
 | `pauseAfterMs` | yes | no | pause after writing |
 | `sub` | no | no | subparameters |
 
-`unit`, `options` and `bits` exclude each other. `min`, `max`, `step` and `display` are not allowed with
+`unit`, `options` and `bits` exclude each other. `options` need an integer type or `bool` (values 0 and 1);
+`special` needs a numeric type. `min`, `max`, `step` and `display` are not allowed with
 `options`, `bits`, `bool` or `text`.
 
 **`display`**: `multiplier` (1), `divisor` (1), `offset` (0), `decimals` (0), `scaleByDecimals` (false).
 `multiplier`, `divisor` and `decimals` accept a reference; an unusable referenced value is handled as in
 [data-model.md](../data-model.md) (Conversion). With `scaleByDecimals: true` the value is
-additionally divided by 10 to the power of `decimals`. Constants: absolute value up to 10⁹, not zero for
-multiplier and divisor; decimals 0–9. A constant scale smaller than one unit of the last decimal place is
+additionally divided by 10 to the power of `decimals`. Constants: absolute value up to 10⁹, and at least
+10⁻⁹ for multiplier and divisor; decimals 0–9. A constant scale smaller than one unit of the last decimal place is
 an error. `float32` accepts only `decimals`, which affects the display and not the stored value.
 
 **`sub`**, one of:
@@ -103,7 +104,16 @@ an error. `float32` accepts only `decimals`, which affects the display and not t
 - count: `{ count: 4, first: 0, addressStep: 1 }` (numbers `first`, `first`+1, …; default `first` is 1)
 - individual: `[ { id: "1", name: …, address: …, … } ]`, with any inherited field
 
-`addressStep` is added to the register for each next subparameter.
+`addressStep` (req. for the first two forms; 1–65535) is added to the register for each next subparameter, on
+every interface. `count` is 1–20,000. With `set` each subparameter has the name from the set, with `count`
+the name of the parameter. A subparameter number is unique in its parameter and must not be `*`.
+
+A parameter with `sub` has no value itself: it needs `id` and `name`, and a reference must name one of its
+subparameters. A subparameter cannot have `group` or `sub`. An inherited property cannot be removed, only
+replaced (see "Inheritance" in [data-model.md](../data-model.md)); so `min` at the parameter does not go
+together with `options` at a subparameter.
+
+A mistake in an inherited property is listed once, for the first subparameter it concerns.
 
 ## Conditions
 
@@ -118,7 +128,10 @@ conditions:
 
 A condition is a name, `running`, `{ all: [...] }`, `{ any: [...] }`, `{ not: … }`, or a comparison:
 `{ parameter, [bit], equals | notEquals | less | lessOrEqual | greater | greaterOrEqual | in }`. Any object
-form may have `text`. Named conditions and `running` must not refer to each other in a circle. A comparison with an unknown value makes the result unknown, never true.
+form may have `text`. A reference with `[*]`
+is allowed only in `writeIf` and `visibleIf` of a subparameter, not in shared conditions, `state`,
+`identification` or `restore`. A condition written in a parameter has at most 200 parts and constants.
+Named conditions and `running` must not refer to each other in a circle. A comparison with an unknown value makes the result unknown, never true.
 
 ## Identification and restore
 

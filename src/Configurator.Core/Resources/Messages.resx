@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="syntax" xml:space="preserve">
+    <value>The file cannot be read: {0}.</value>
+  </data>
+  <data name="forbidden-yaml" xml:space="preserve">
+    <value>Not allowed in this file: {0}.</value>
+  </data>
+  <data name="limit-exceeded" xml:space="preserve">
+    <value>Limit exceeded: {0}, at most {1}.</value>
+  </data>
+  <data name="format-too-new" xml:space="preserve">
+    <value>The file has format version {0}; this program supports versions up to {1}. Use a newer program.</value>
+  </data>
+  <data name="missing-field" xml:space="preserve">
+    <value>Required field "{0}" is missing or empty.</value>
+  </data>
+  <data name="unknown-field" xml:space="preserve">
+    <value>Unknown field "{0}". Check the spelling.</value>
+  </data>
+  <data name="wrong-type" xml:space="preserve">
+    <value>"{0}" has the wrong type; expected: {1}.</value>
+  </data>
+  <data name="out-of-range" xml:space="preserve">
+    <value>"{0}" has the value {1}, which is not allowed. Allowed: {2}.</value>
+  </data>
+  <data name="duplicate" xml:space="preserve">
+    <value>"{0}" is used more than once.</value>
+  </data>
+  <data name="field-conflict" xml:space="preserve">
+    <value>"{0}" cannot be used together with "{1}".</value>
+  </data>
+  <data name="unknown-reference" xml:space="preserve">
+    <value>"{0}" does not exist ({1}).</value>
+  </data>
+  <data name="reference-cycle" xml:space="preserve">
+    <value>The definition refers to itself: {0}.</value>
+  </data>
+  <data name="invalid-limits" xml:space="preserve">
+    <value>The minimum {0} is greater than the maximum {1}.</value>
+  </data>
+  <data name="invalid-default" xml:space="preserve">
+    <value>The default value {0} is not a valid value of this parameter.</value>
+  </data>
+  <data name="lossy-display" xml:space="preserve">
+    <value>{0} decimal places are too few: different device values would look the same.</value>
+  </data>
+  <data name="no-usable-interface" xml:space="preserve">
+    <value>There is no address or interface that this program supports.</value>
+  </data>
+  <data name="same-address" xml:space="preserve">
+    <value>The same address is used by {0}.</value>
+  </data>
+  <data name="unknown-interface" xml:space="preserve">
+    <value>The interface type "{0}" is not supported and is ignored.</value>
+  </data>
+  <data name="missing-english" xml:space="preserve">
+    <value>"{0}" has no English text.</value>
+  </data>
+  <data name="unknown-item" xml:space="preserve">
+    <value>The device description has no parameter {0}.</value>
+  </data>
+  <data name="value-mismatch" xml:space="preserve">
+    <value>The stored value {0} does not fit the data type of the parameter.</value>
+  </data>
+  <data name="completeness-mismatch" xml:space="preserve">
+    <value>The version is marked complete, but values are missing. It is treated as incomplete.</value>
+  </data>
+  <data name="no-versions" xml:space="preserve">
+    <value>The archive has no saved values.</value>
+  </data>
+  <data name="not-an-archive" xml:space="preserve">
+    <value>The file is not a supported archive.</value>
+  </data>
+  <data name="damaged-entry" xml:space="preserve">
+    <value>"{0}" in the archive is damaged.</value>
+  </data>
+  <data name="unexpected-entry" xml:space="preserve">
+    <value>The archive contains "{0}", which does not belong there.</value>
+  </data>
+  <data name="missing-entry" xml:space="preserve">
+    <value>"{0}" is missing in the archive.</value>
+  </data>
+  <data name="foreign-version" xml:space="preserve">
+    <value>The values belong to the device type {0}, but the archive describes {1}.</value>
+  </data>
+  <data name="Term_Anchor" xml:space="preserve">
+    <value>an anchor (&amp;)</value>
+  </data>
+  <data name="Term_Alias" xml:space="preserve">
+    <value>an alias (*)</value>
+  </data>
+  <data name="Term_Tag" xml:space="preserve">
+    <value>a tag (!)</value>
+  </data>
+  <data name="Term_Number" xml:space="preserve">
+    <value>number</value>
+  </data>
+  <data name="Term_Integer" xml:space="preserve">
+    <value>whole number</value>
+  </data>
+  <data name="Term_Text" xml:space="preserve">
+    <value>text</value>
+  </data>
+  <data name="Term_Boolean" xml:space="preserve">
+    <value>true or false</value>
+  </data>
+  <data name="Term_List" xml:space="preserve">
+    <value>list</value>
+  </data>
+  <data name="Term_Mapping" xml:space="preserve">
+    <value>group of fields</value>
+  </data>
+  <data name="Term_Name" xml:space="preserve">
+    <value>field name</value>
+  </data>
+  <data name="Term_Reference" xml:space="preserve">
+    <value>parameter number</value>
+  </data>
+  <data name="Term_Condition" xml:space="preserve">
+    <value>condition</value>
+  </data>
+  <data name="Term_FileSize" xml:space="preserve">
+    <value>file size in bytes</value>
+  </data>
+  <data name="Term_Nesting" xml:space="preserve">
+    <value>nesting depth</value>
+  </data>
+  <data name="Term_ItemCount" xml:space="preserve">
+    <value>number of parameters</value>
+  </data>
+  <data name="Term_ReferenceChain" xml:space="preserve">
+    <value>length of a chain of references</value>
+  </data>
+  <data name="Term_SeveralDocuments" xml:space="preserve">
+    <value>it contains several documents</value>
+  </data>
+  <data name="Term_EmptyFile" xml:space="preserve">
+    <value>it is empty</value>
+  </data>
+  <data name="Term_InvalidUtf8" xml:space="preserve">
+    <value>it is not UTF-8 text</value>
+  </data>
+  <data name="Term_InvalidSyntax" xml:space="preserve">
+    <value>invalid syntax; check brackets, quotes and indentation near this place</value>
+  </data>
+  <data name="Term_Parameter" xml:space="preserve">
+    <value>parameter</value>
+  </data>
+  <data name="Term_ParameterWithSubparameters" xml:space="preserve">
+    <value>the parameter has subparameters: add the number of one of them in square brackets</value>
+  </data>
+  <data name="Term_Group" xml:space="preserve">
+    <value>group</value>
+  </data>
+  <data name="Term_OptionList" xml:space="preserve">
+    <value>list of options</value>
+  </data>
+  <data name="Term_ConditionSize" xml:space="preserve">
+    <value>number of parts of a condition</value>
+  </data>
+  <data name="Term_SubparameterSet" xml:space="preserve">
+    <value>set of subparameters</value>
+  </data>
+  <data name="Term_Interface" xml:space="preserve">
+    <value>interface</value>
+  </data>
+  <data name="Term_TabIndentation" xml:space="preserve">
+    <value>the line is indented with a tab; use spaces</value>
+  </data>
+</root>

@@ -1,0 +1,82 @@
+# Fictional device: every access mode, options, special values and data types.
+format: 1
+
+device:
+  id: example.relay1
+  revision: 1
+  name: Example Relay
+  manufacturer: Example
+  author: J. Smith
+  source: "Relay manual, rev. A"
+  verified: false
+
+interfaces:
+  - id: rs485
+    type: modbus-rtu
+    baudRates: [9600]
+    frames: [8N1]
+    factory: { baudRate: 9600, frame: 8N1, address: 1 }
+
+identification: { probe: "1" }
+
+conditions:
+  delayMode: { parameter: "2", equals: 1, text: Only in the delay mode }
+
+parameters:
+  - id: "1"
+    name: Switch-on delay
+    address: { modbus: { area: holding, register: 0 } }
+    type: uint16
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 600
+    step: 0.5
+    default: 1
+    special: [ { value: 0xFFFF, name: Off } ]
+    access: read-write
+    writeIf: delayMode
+  - id: "2"
+    name: Mode
+    address: { modbus: { area: holding, register: 1 } }
+    type: uint16
+    options:
+      - { value: 0, name: Direct }
+      - { value: 1, name: Delay }
+    default: 0
+    access: read-write
+  - id: "1-20"
+    name: Reset counter
+    address: { modbus: { area: coil, register: 5 } }
+    type: bool
+    access: write
+  - id: 010
+    name: Temperature
+    description: |
+      Measured value.
+      Not part of a backup.
+    address: { modbus: { area: input, register: 10 } }
+    type: float32
+    encoding: { wordOrder: little }
+    display: { decimals: 2 }
+    access: read
+    flags: [volatile]
+  - id: "SN"
+    name: Serial number
+    address: { modbus: { area: input, register: 20 } }
+    type: text
+    length: 12
+    access: read
+    flags: [device-specific]
+  - id: "T-low"
+    name: Small value
+    address: { modbus: { area: holding, register: 30, byte: high } }
+    type: int8
+    access: read-write
+    visibleIf: { any: [ delayMode, { parameter: "1", greater: 10 } ] }
+  - id: "ALM"
+    name: Alarm output
+    address: { modbus: { area: holding, register: 31, bit: 3 } }
+    type: bool
+    options: [ { value: 0, name: Open }, { value: 1, name: Closed } ]
+    access: read-write

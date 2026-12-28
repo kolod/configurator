@@ -20,7 +20,11 @@ UTF-8 without a byte order mark. The program writes strict JSON with one value p
 - **Order** of values: as in the description. Order has no meaning when reading.
 - Volatile items are absent. Secret items are in `unread`, or in `values` with the user's consent.
 - Unknown fields and items give a warning and stay in the file, because versions are never rewritten.
-- If `complete` contradicts the content, the version is treated as incomplete, with a warning.
+- If `complete` is `true` but the content is not complete, the version is treated as incomplete, with a
+  warning. `false` is always believed.
+- A known item whose value does not fit its type gives a warning, keeps the value, and counts as missing.
+- On saving, write-only items without a value are recorded in `unread`. A version is not saved if it has an
+  item that the description in the archive lacks (it could be a secret) or a value that does not fit.
 
 ## Raw values
 
@@ -31,7 +35,7 @@ The value as the device holds it, after byte and word order and before scaling.
 | integers, `bits*` | integer |
 | `bool` | `true` / `false` |
 | `float32` | number with up to 9 significant digits |
-| `text` | string, without trailing zero bytes |
+| `text` | string, without trailing zero bytes; half of a surrogate pair is not text |
 | anything these cannot represent exactly (NaN, infinity, negative zero, bytes that are not text) | `{ "hex": "7FC00000" }`, most significant byte first; for text in reading order |
 
 ## Connection
@@ -51,5 +55,9 @@ For `modbus-tcp`: `interface`, `type`, `host`, `port`, `unitId`. `serial` is `nu
 
 **Selection**: an adapter matches when `serial`, `vid` and `pid` are all present and equal. Exactly one
 match is tried first with the saved settings. No match, several matches or no serial number: full search
-by the description. `lastPort` is only a hint shown to the user. After connecting, the device identity is
+by the description. Letter case is ignored. A saved network connection is tried first without this check. The
+interface is found by `interface` and `type`; if the description lacks it, only the search is used. With
+`identification: none` only the saved connection is offered. The search goes through the interfaces in file
+order and the present adapters; the network has one attempt, for which the user enters the host.
+`lastPort` is only a hint shown to the user. After connecting, the device identity is
 compared with `device` and with the description (`match`, firmware range); a difference is reported.

@@ -47,3 +47,20 @@ Every problem is listed with line and column. The format is in
   Notepad.
 - An archive repacked with 7-Zip still opens.
 - A person who knows a manual adds one simple parameter in under 2 minutes by following an example (SC-004).
+
+## Last run: 2026-12-28, Windows 11 x64
+
+| Check | Result |
+|-------|--------|
+| Scenarios 1–12 | passed as automatic tests: 555 tests, as a 64-bit and as a 32-bit process, and with files checked out with CRLF line ends |
+| Archive in Windows Explorer | the ZIP component of Explorer lists and extracts the reference archive |
+| Files readable in Notepad | not opened by hand; JSON is UTF-8 without BOM with CRLF line ends; the description keeps the line ends of its author, and Notepad before Windows 10 1809 shows LF files as one line |
+| Archive repacked with 7-Zip | opens without problems (repacked with the command line of NanaZip, which is based on 7-Zip) |
+
+Not run:
+
+- Windows 7 SP1, 8.1 and 10, and a 32-bit Windows.
+- SC-004: a person who adds a parameter by following an example in under 2 minutes.
+- The workflow `.github/workflows/ci.yml`: the repository has no server yet.
+- Review of the German, French, Spanish and Japanese messages by native speakers.
+- Real devices and adapters; this feature has no communication.
