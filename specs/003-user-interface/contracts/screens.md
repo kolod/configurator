@@ -68,7 +68,7 @@ A command that is not available is disabled, and its tooltip names the missing s
 | Unsaved values | save / discard / cancel | "Cancel" preselected |
 | Choose the other side | two lists, each with the device, the versions of the open file and those of a second one; "Second file…" | two different sources are needed; warns if the second file has another description; another device type is refused |
 | Exchanged frames | time, direction, bytes, hidden bytes as `**`; "Copy" | does not block the main window |
-| About | version, licence, third-party notices | |
+| About | version, author, licence, third-party notices | |
 
 Language: menu View, each language by its own name; applied at once.
 

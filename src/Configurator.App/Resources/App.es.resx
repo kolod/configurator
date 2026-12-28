@@ -233,6 +233,7 @@
   </data>
   <data name="About_Text" xml:space="preserve">
     <value>Configurator {0}
+{1}
 Ajuste, copia de seguridad y restauración de parámetros de dispositivos industriales.
 Software libre con licencia MIT. Componentes de otros autores:</value>
   </data>

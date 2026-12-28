@@ -6,6 +6,9 @@
     <RootNamespace>Configurator.App</RootNamespace>
     <AssemblyName>Configurator</AssemblyName>
     <Version>0.1.0</Version>
+    <!-- As in the file LICENSE; also shown by the window "About the program". -->
+    <Authors>Oleksandr Kolodkin</Authors>
+    <Copyright>Copyright © 2026 Oleksandr Kolodkin</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>

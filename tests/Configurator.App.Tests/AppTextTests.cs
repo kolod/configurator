@@ -70,6 +70,13 @@ namespace Configurator.App.Tests
             Assert.Equal("", string.Join(" ", unused));
         }
 
+        [WindowFact]
+        public void TheAuthorIsNamed() => WindowThread.Run(() =>
+        {
+            using (var dialog = new Forms.AboutDialog())
+                Assert.Contains("Oleksandr Kolodkin", dialog.Heading);
+        });
+
         [Fact]
         public void LanguagesHaveNames() => Assert.Equal(TextTables.Languages, AppText.Languages.Select(l => l.Key));
 

@@ -233,6 +233,7 @@
   </data>
   <data name="About_Text" xml:space="preserve">
     <value>Configurator {0}
+{1}
 産業用機器のパラメーターの設定、バックアップ、復元。
 MIT ライセンスのフリーソフトウェアです。他の作者による部分:</value>
   </data>

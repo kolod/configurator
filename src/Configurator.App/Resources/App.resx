@@ -233,6 +233,7 @@
   </data>
   <data name="About_Text" xml:space="preserve">
     <value>Configurator {0}
+{1}
 Setting, backing up and restoring parameters of industrial devices.
 Free software under the MIT licence. Parts by others:</value>
   </data>
