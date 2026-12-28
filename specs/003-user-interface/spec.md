@@ -22,7 +22,8 @@ the device to the PC, or after a question when going offline.
 
 This feature is the window of the program. It uses the descriptions, versions and archives of
 [feature 001](../001-device-file-format/spec.md) and the reading, search, changes and restore of
-[feature 002](../002-modbus-rtu/spec.md). Their rules apply unchanged and are only referred to here.
+[feature 002](../002-modbus-rtu/spec.md). Their rules apply unchanged and are only referred to here, except those of the
+search, which FR-015a and FR-015c replace.
 
 "File" below means an archive: one device description and the versions of the values. "Row" means one parameter or
 subparameter in the table.
@@ -33,6 +34,19 @@ subparameter in the table.
 
 - Q: Which decimal separators are accepted in entered numbers, and which one is shown? → A: Both the comma and the point
   are accepted, whatever the regional settings are; numbers are shown by the regional settings.
+- Q: Which types of devices does the search of the connection dialog look for? → A: Only the type of one description:
+  that of the open file, or the one chosen before the dialog.
+- Q: When does the search end if a device has been found? → A: After the first answer on a port, the other addresses are
+  tried there with the same speed and frame only, then the next port follows. The search begins with the highest
+  supported speed.
+- Q: When does the device of the previous session appear in the list with its mark? → A: Only after "Scan", if it
+  answers and its identity matches. The search tries the saved settings first; if they are answered, it goes on with the
+  other addresses at the same speed, otherwise with the full search.
+- Q: Which settings does "Connect" use? → A: Only those of the device chosen in the list. The settings beside the list
+  are for the search; "Connect" is not available until a device is chosen.
+- Q: How is a device found whose description does not say what to read during a search? → A: By the usual full search,
+  which reads the first readable parameter of the description. Every device that answers is listed, with a warning that
+  it may have been identified wrongly.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -75,20 +89,24 @@ its registers; the device received only read requests for rows that were visible
 
 **Acceptance Scenarios**:
 
-1. **Given** an open file with a saved connection, **When** the technician connects, **Then** the saved connection
-   is offered first, and after connecting the visible rows show the values of the device.
+1. **Given** an open file with a saved connection, **When** the technician scans, **Then** the saved settings are tried
+   first, the device appears with the mark of the previous session, and after it is chosen and connected the visible
+   rows show its values.
 2. **Given** no open file, **When** the technician connects, **Then** they first choose the description of the
    device.
 3. **Given** the online mode, **When** the table is scrolled, filtered or a parameter is opened, **Then** rows that
    have become visible and have no value yet are read before all others.
 4. **Given** unknown settings of the device, **When** a search is started, **Then** the current attempt and the
-   progress are visible, and the search can be cancelled.
+   progress are visible, every device found appears in the list at once, and the search can be stopped.
 5. **Given** a device that does not match the description or the file, **When** it is connected, **Then** the
    difference is shown, and loading into the device is not possible where feature 002 forbids it.
 6. **Given** the online mode and an open file, **When** the display of both values is switched on, **Then** each
    visible row shows the value of the file and of the device side by side, and rows that differ are marked.
 7. **Given** the online mode, **When** the cable is unplugged, **Then** the program says that the connection is
    lost, and the values read before are marked as no longer present values.
+8. **Given** a description without identification data, **When** the technician scans, **Then** every device that answers
+   is listed as "not identified" with the warning that it may be of another type, and the warning stays visible after
+   connecting.
 
 ---
 
@@ -217,7 +235,9 @@ device and check its registers, the file before and after going offline, and the
 - The versions compared were made by different revisions of the description, or have parameters it does not know.
 - A row is compared that was not read in one of the versions: it is neither equal nor different.
 - No description is available at all, neither shipped nor in the folder of the program.
-- The adapter is unplugged while the connection settings are being chosen.
+- The adapter is unplugged while the connection settings are being chosen, or during the search.
+- A device of another type answers the search for a description without identification data: it is listed as "not
+  identified" with the warning, and its values may be shown wrongly.
 - The connection is lost after values were changed in the device: they can no longer be read completely.
 - A changed value is the scale or the limit of others: their display and validity change too, also while the change is
   not saved.
@@ -274,13 +294,30 @@ device and check its registers, the file before and after going offline, and the
 
 **Connection**
 
-- **FR-014**: The user MUST be able to connect using the saved connection of the file, settings entered by hand, or
-  the search, with the settings and rules of feature 002, including timeout and number of repetitions. If the saved
-  adapter cannot be recognised with certainty, e.g. because it has no serial number, the saved settings MUST be filled
-  in for entry by hand, and the user chooses the port. Only Modbus RTU is offered; if the description has no such
+- **FR-014**: The connection dialog MUST have a list of the devices found, the choice of the protocol with its settings,
+  and the commands "Scan", "Connect" and "Close". "Connect" MUST connect to the device chosen in the list, and MUST NOT
+  be available without one. The settings MUST apply only to the search: port, speed, frame and address are each either
+  left open, which is preselected, or given, and then only this value is tried, also instead of a saved one; timeout
+  and number of repetitions can be changed as well. Only Modbus RTU is offered; if the description has no such
   interface, the user MUST be told.
 - **FR-015**: Without an open file, the user MUST choose a description from the shipped ones, those in the folder of
-  the program, or a description file.
+  the program, or a description file. This is done before the connection dialog; the search looks only for devices of
+  this description, or of that of the open file.
+- **FR-015a**: The search MUST list every device it finds, as soon as it answers, and MUST NOT end with the first one.
+  The saved settings of the previous session are tried first, if there are any; an answer counts as the first one on
+  that port. Otherwise, on each port the speeds of the description are tried from the highest to the lowest. After the
+  first answer on a port, only the remaining addresses are tried there, with the speed and frame of that answer; then
+  the next port follows. The user MUST be able to stop the search at any time; the devices found so far stay in the
+  list. This replaces the search order and the end at the first device of features 001 and 002.
+- **FR-015b**: Opening the connection dialog MUST NOT send anything to a device. A device found by the search whose
+  identity matches the previous session MUST be marked in the list, by a sign and a text, not only by colour. If its
+  identity cannot be read, it MUST NOT be marked.
+- **FR-015c**: If the description has no identification data, the same search MUST be offered, and MUST read only the
+  parameter that the description names as harmless for this purpose or, without one, its first readable parameter. This
+  replaces the rule of feature 001 that no search is offered then. Every device that answers MUST be listed as "not
+  identified", with the warning that it may be of another type. The warning MUST be shown again when such a device is
+  chosen for connecting, and MUST stay visible while it is connected. It does not replace the confirmation of the model
+  that feature 002 requires before writing.
 - **FR-016**: After connecting, the program MUST read the visible rows at once and show each value as soon as it is
   known. Rows that come into view MUST be read before anything else; rows that have left the view before being asked
   MUST NOT be read. A row that is waiting for its value MUST be recognisable.
