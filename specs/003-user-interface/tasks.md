@@ -214,21 +214,88 @@ device and check its registers and the file
 
 ---
 
+Phases 10 to 12 are the second part of [plan.md](plan.md): the new search and the new connection dialog. They replace parts of T023,
+T027, T030 and T032. T066 stays the last task before a release.
+
+---
+
+## Phase 10: User Story 2, second part - Search for several devices (Priority: P2)
+
+**Goal**: the library finds every device of the chosen description, in the new order, and tells which one is known already
+
+**Independent Test**: search on two simulated lines, one with three devices; all are reported at once with their kind, the order of
+the requests is that of research R-17, and nothing is written
+
+The old search and dialog keep working until T080, so that the solution builds after every task.
+
+### Tests
+
+- [ ] T067 [P] [US2] Make a simulated line with several devices of different addresses, speeds and frames in `Tests/Communication/SimulatedLine.cs`, over the present simulated device, with ports that are missing, in use or removed, and usable in `AppTests/`
+- [ ] T068 [P] [US2] Tests of the order in `Tests/Interfaces/SearchPlanTests.cs`, as a list without port and clock: the three rounds; speeds downwards, frames as listed, addresses upwards; only the remaining addresses after an answer in each round; no settings twice, also if the saved ones are the factory ones; ports that have answered first; each given value alone and all together, also outside the description, instead of a saved one and of a factory one; the largest number of attempts left after each answer (FR-014, FR-015a, research R-17)
+- [ ] T069 [P] [US2] Tests in `Tests/Communication/SearchTests.cs`: all devices of T067 are reported once and at once, before the search goes on; each of the four kinds and the rule for the previous session with every line of research R-19; a refusal counts as a device; the item that is read, never a secret one, and `NotSearchable`; repetitions only for saved settings, factory settings and identity; stopping at every attempt keeps the devices; a port in use or removed; the port is released after every end; factory settings on one port within 5 s of virtual time (SC-007 of feature 002); only function 03 (FR-015a to FR-015c, SC-003, research R-18, R-19)
+- [ ] T070 [P] [US2] Tests in `Tests/Workspaces/SearchTests.cs`: a search from Offline and from Lost leaves the state, the values and the rows as they are; one operation at a time; `Cancel`; the list stays after a failed connection and is emptied by another search and by another description; connecting to a found device; `IsIdentified`; a restore to a device that is not identified still needs the confirmation of the model; the previous session comes from the last attempt, the file or the settings file, in this order (FR-015b, FR-015c, research R-19, R-20). In `Tests/Workspaces/ProgramSettingsTests.cs`: the last device is kept, and ignored for another description or if it is damaged
+
+### Implementation
+
+- [ ] T071 [US2] Implement `Core/Workspaces/SearchRequest.cs` with `SearchRequest`, `FoundDevice` and `SearchResult` per [data-model.md](data-model.md) `SearchRequest.speed`, `SearchRequest.frame`, `SearchRequest.address`, `SearchRequest.adapters`, `FoundDevice.kind` and `SearchResult.end`
+- [ ] T072 [US2] Implement the order as an internal class in `Core/Interfaces/SearchPlan.cs`, and `FindSaved` in `Core/Interfaces/ConnectionPlanner.cs` (research R-17) (depends on T068, T071)
+- [ ] T073 [US2] Let `Core/Communication/DeviceSession.cs` identify a device on a port that stays open for others, and implement the new `Find` with the kinds and the choice of the item in `Core/Communication/DeviceFinder.cs` (research R-18, R-19) (depends on T067, T069, T072)
+- [ ] T074 [P] [US2] Add the last device to `Core/Workspaces/ProgramSettings.cs` per [data-model.md](data-model.md) `ProgramSettings.last device`
+- [ ] T075 [US2] Add `Search`, `FoundDevices`, `IsIdentified`, the operation `Searching` and the previous session in `GetProposal` to `Core/Workspaces/Workspace.cs`, `Core/Workspaces/DeviceWorker.cs` and `Core/Workspaces/ConnectionRequest.cs` per [contracts/workspace-api.md](contracts/workspace-api.md) (depends on T070, T073, T074)
+
+**Checkpoint**: the new search works in the tests; the program still has the old dialog.
+
+---
+
+## Phase 11: User Story 2, second part - The connection dialog (Priority: P2)
+
+**Goal**: the dialog of the user's drawing: a list of devices with pictures, the settings of the search, "Scan", "Connect", "Close"
+
+**Independent Test**: with the simulated lines: open (no request), scan, choose the marked device, connect; the visible rows show its
+values
+
+### Tests
+
+- [ ] T076 [P] [US2] Rewrite `AppTests/ConnectionDialogTests.cs` for every rule of "Connecting" in [contracts/screens.md](contracts/screens.md): nothing is sent before "Scan"; "Any" preselected; each value given; "Connect" only with a chosen device, also while searching; "Stop", "Close" and Esc wait for the port; groups and texts of the four kinds; warning of a device that is not identified; ports plugged in and out; several interfaces; nothing found, no port, nothing to read (FR-014 to FR-015c)
+- [ ] T077 [P] [US2] Tests in `AppTests/OnlineTests.cs`: the whole way from "Connect" to the values with the simulated lines; the dialog comes again with its list after a failure; "not identified" in the source line until disconnecting; the settings file remembers the device; the window reacts within 0.2 s while searching a silent line (FR-015c, FR-041, FR-043, SC-009)
+
+### Implementation
+
+- [ ] T078 [P] [US2] Implement the list with pictures drawn in code, groups and accessible names in `App/Controls/DeviceList.cs`: device, heart, question mark, crossed circle, sharp at 100% and 200% (research R-21)
+- [ ] T079 [US2] Rewrite `App/Forms/ConnectionDialog.cs` over `Workspace`, with the settings, progress, longest remaining time and hints, and the texts in `App/Resources/App*.resx` without those no longer used; adapt `App/Forms/IDialogs.cs`, `AppTests/AppFixtures.cs` and `AppTests/LayoutTests.cs`, with devices of all four kinds in the list (depends on T075, T076, T078)
+- [ ] T080 [US2] Use the new dialog in `App/Forms/MainForm.cs`, show "not identified" in the source line, and remember the device; then remove the old search: `ConnectionRequest.Search`, the old `Find` and `FindResult`, `ConnectionPlanner.GetCandidates`, `IInterfaceType.GetSearchAttempts` and `Identification.IsSearchable` in `Core/`, and move what their tests in `Tests/Communication/DeviceFinderTests.cs`, `Tests/Interfaces/ConnectionPlannerTests.cs`, `Tests/Interfaces/ModbusInterfaceTests.cs`, `Tests/Archives/RobustnessTests.cs` and `Tests/Workspaces/ConnectionTests.cs` still have to check to the new ones (depends on T077, T079)
+
+**Checkpoint**: the user can judge the dialog, without a device or with their own one.
+
+---
+
+## Phase 12: Polish of the second part
+
+- [ ] T081 [P] Change the documents of features 001 and 002 as listed in "Consequences for Features 001 and 002" of [plan.md](plan.md), and update `README.md` and `devices/README.md` where they describe the search or `identification`
+- [ ] T082 [P] Compare [contracts/screens.md](contracts/screens.md) and [contracts/workspace-api.md](contracts/workspace-api.md) with the program, and check commands and keys in `AppTests/CommandTests.cs`
+- [ ] T083 Break the rules of FR-014 to FR-015c in a temporary copy of `Core/` and `App/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
+- [ ] T084 Review the search with Principle I (only reads, right device, model still confirmed) and add the result to `specs/003-user-interface/checklists/safety.md`
+- [ ] T085 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status` and the embedded files show nothing private (depends on T080 to T084)
+
+---
+
 ## Dependencies & Execution Order
 
 ```text
 Setup ─> Foundational ─> US1 ─> US2 ─> US3 ─┬─> US4 ─┐
                                             ├─> US5 ─┼─> Polish
                                             └─> US6 ─┘
+Polish ─> Phase 10 (search) ─> Phase 11 (dialog) ─> Phase 12 ─> T066 (release)
 ```
 
 - US3 needs the connection of US2. US4 needs the online values of US2, for its two offline comparisons only US1.
 - US5 and US6 need US3, because saving and its dialogs are made there. The offline half of US6 (T049, T050, T053 to
   T055) needs only US1 and T035 to T038. The order in the list is the recommended one: first everything that only reads.
+- Phases 10 to 12 change only US2; the other stories use its connection and must pass their tests unchanged.
 - T066 needs the user, other computers and a real device, and ends the feature before a release, not before a merge.
 
-Tasks that share files are not parallel: `MainForm.cs` (T014, T019, T032, T038, T042, T048, T059), `Workspace.cs` (T018,
-T029, T036, T041, T045, T055, T056), `DeviceWorker.cs` (T027, T036, T041, T045, T056), `ParameterGrid.cs` (T013, T032, T057),
+Tasks that share files are not parallel: `MainForm.cs` (T014, T019, T032, T038, T042, T048, T059, T080), `Workspace.cs` (T018,
+T029, T036, T041, T045, T055, T056, T075), `DeviceWorker.cs` (T027, T036, T041, T045, T056), `ParameterGrid.cs` (T013, T032, T057),
 `RowTree.cs` and `RowValues.cs` (T009, T010, T026, T040), `Comparison.cs` and `ComparisonTests.cs` (T023, T026, T039, T040), `App*.resx` (every task with texts), `LayoutTests.cs` (every dialog).
 
 ## Parallel Examples
@@ -241,6 +308,10 @@ T029, T036, T041, T045, T055, T056), `DeviceWorker.cs` (T027, T036, T041, T045, 
 - **US5**: T043, T044 together; T046, T047 beside T045
 - **US6**: T049, T050, T051, T052 together; T053, T054, T058 together
 
+- **Phase 10**: T067, T068, T069, T070 together; T074 beside T071 to T073
+- **Phase 11**: T076, T077, T078 together
+- **Phase 12**: T081, T082 together
+
 ## Implementation Strategy
 
 1. **MVP**: phases 1 to 3: a viewer for parameter files. The user can judge the table before more is built on it.
@@ -248,4 +319,6 @@ T029, T036, T041, T045, T055, T056), `DeviceWorker.cs` (T027, T036, T041, T045, 
    anything can be written.
 3. **US3**, **US4**: backup and comparison; still no write.
 4. **US5**, **US6**: writing, each with its safety tests.
-5. After each phase: all tests pass, the new windows are in `LayoutTests.cs`, then a commit when the user asks for it.
+5. **Second part**: phase 10 without any visible change, then phase 11, after which the user judges the dialog. A trial search on the
+   real converter only reads, and only on the port that the user names.
+6. After each phase: all tests pass, the new windows are in `LayoutTests.cs`, then a commit when the user asks for it.
