@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ExchangeKind_Success" xml:space="preserve">
+    <value>El dispositivo respondió.</value>
+  </data>
+  <data name="ExchangeKind_Refused" xml:space="preserve">
+    <value>El dispositivo rechazó la petición: {0}.</value>
+  </data>
+  <data name="ExchangeKind_NoAnswer" xml:space="preserve">
+    <value>El dispositivo no responde. Compruebe el cable, la dirección, la velocidad y el formato.</value>
+  </data>
+  <data name="ExchangeKind_InvalidAnswer" xml:space="preserve">
+    <value>La respuesta está dañada o no corresponde a la petición. Compruebe la velocidad, el formato, el cable y si otro dispositivo tiene la misma dirección.</value>
+  </data>
+  <data name="ExchangeKind_PortError" xml:space="preserve">
+    <value>No se puede usar el puerto.</value>
+  </data>
+  <data name="ExchangeKind_Cancelled" xml:space="preserve">
+    <value>Cancelado.</value>
+  </data>
+  <data name="PortFailureKind_NotFound" xml:space="preserve">
+    <value>El puerto no existe. Compruebe que el adaptador esté conectado.</value>
+  </data>
+  <data name="PortFailureKind_InUse" xml:space="preserve">
+    <value>Otro programa está usando el puerto.</value>
+  </data>
+  <data name="PortFailureKind_AccessDenied" xml:space="preserve">
+    <value>Windows deniega el acceso al puerto. Lo más frecuente es que otro programa lo esté usando.</value>
+  </data>
+  <data name="PortFailureKind_Removed" xml:space="preserve">
+    <value>El adaptador se desconectó durante la comunicación.</value>
+  </data>
+  <data name="PortFailureKind_Other" xml:space="preserve">
+    <value>El puerto notifica el error {0}.</value>
+  </data>
+  <data name="ReadEnd_Finished" xml:space="preserve">
+    <value>La lectura ha terminado.</value>
+  </data>
+  <data name="ReadEnd_Cancelled" xml:space="preserve">
+    <value>La lectura se canceló.</value>
+  </data>
+  <data name="ReadEnd_DeviceLost" xml:space="preserve">
+    <value>El dispositivo dejó de responder, por lo que se detuvo la lectura.</value>
+  </data>
+  <data name="ReadEnd_PortError" xml:space="preserve">
+    <value>El puerto falló, por lo que se detuvo la lectura.</value>
+  </data>
+  <data name="ExclusionReason_ReadOnly" xml:space="preserve">
+    <value>El parámetro es de solo lectura.</value>
+  </data>
+  <data name="ExclusionReason_Volatile" xml:space="preserve">
+    <value>El parámetro muestra un estado momentáneo y no se restaura.</value>
+  </data>
+  <data name="ExclusionReason_Dangerous" xml:space="preserve">
+    <value>El parámetro está marcado como peligroso y no se ha elegido expresamente.</value>
+  </data>
+  <data name="ExclusionReason_Communication" xml:space="preserve">
+    <value>El parámetro es un ajuste de comunicación y no se ha elegido expresamente.</value>
+  </data>
+  <data name="ExclusionReason_DeviceSpecific" xml:space="preserve">
+    <value>El parámetro pertenece a un dispositivo concreto y no se ha elegido expresamente.</value>
+  </data>
+  <data name="ExclusionReason_NoValueInVersion" xml:space="preserve">
+    <value>La versión no contiene ningún valor de este parámetro.</value>
+  </data>
+  <data name="ExclusionReason_PresentValueUnknown" xml:space="preserve">
+    <value>No se pudo leer el valor actual.</value>
+  </data>
+  <data name="ExclusionReason_NotWritableByFunction06" xml:space="preserve">
+    <value>El parámetro no se puede escribir de forma segura con la función Modbus 06, que cambia exactamente un registro completo.</value>
+  </data>
+  <data name="ExclusionReason_InvalidValue" xml:space="preserve">
+    <value>El valor no está permitido: {0}</value>
+  </data>
+  <data name="ExclusionReason_UndeterminedValue" xml:space="preserve">
+    <value>No se puede comprobar el valor: {0}</value>
+  </data>
+  <data name="ExclusionReason_ConditionNotMet" xml:space="preserve">
+    <value>No se cumple la condición para escribir: {0}.</value>
+  </data>
+  <data name="ExclusionReason_UnknownItem" xml:space="preserve">
+    <value>La descripción no contiene este parámetro.</value>
+  </data>
+  <data name="ExclusionReason_Secret" xml:space="preserve">
+    <value>Los parámetros secretos nunca se restauran.</value>
+  </data>
+  <data name="BlockReason_IdentityMismatch" xml:space="preserve">
+    <value>El dispositivo conectado no es del modelo esperado o su firmware no es adecuado.</value>
+  </data>
+  <data name="BlockReason_ReadingInterrupted" xml:space="preserve">
+    <value>Se interrumpió la lectura de los valores actuales.</value>
+  </data>
+  <data name="BlockReason_NothingToWrite" xml:space="preserve">
+    <value>No hay nada que escribir.</value>
+  </data>
+  <data name="BlockReason_UnlockNotPossible" xml:space="preserve">
+    <value>El dispositivo no se puede desbloquear con la función Modbus 06.</value>
+  </data>
+  <data name="BlockReason_OtherDescription" xml:space="preserve">
+    <value>La versión pertenece a otra descripción de dispositivo.</value>
+  </data>
+  <data name="BlockReason_EchoModeUnknown" xml:space="preserve">
+    <value>El dispositivo todavía no ha respondido a ninguna lectura, por lo que no se podría reconocer una escritura aceptada. Lea primero cualquier parámetro.</value>
+  </data>
+  <data name="Decision_ModelConfirmed" xml:space="preserve">
+    <value>No se pudo identificar el dispositivo. Confirme que es el modelo de la descripción.</value>
+  </data>
+  <data name="Decision_OtherDeviceAccepted" xml:space="preserve">
+    <value>La versión es de un dispositivo con otro número de serie u otro firmware. Confirme que los valores son para este dispositivo.</value>
+  </data>
+  <data name="Decision_UnknownConditionsAccepted" xml:space="preserve">
+    <value>No se puede saber si algunos parámetros se pueden escribir ahora, por ejemplo si el equipo está parado. Compruébelo y acepte cada uno de ellos.</value>
+  </data>
+  <data name="Decision_IncompleteCopyAccepted" xml:space="preserve">
+    <value>No se pudieron leer todos los valores actuales, por lo que la copia anterior a la restauración será incompleta.</value>
+  </data>
+  <data name="Decision_CopyDeclined" xml:space="preserve">
+    <value>Sin una copia de los valores actuales no será posible volver a ellos.</value>
+  </data>
+  <data name="Decision_Passwords" xml:space="preserve">
+    <value>El dispositivo necesita una contraseña.</value>
+  </data>
+  <data name="WriteState_NotAttempted" xml:space="preserve">
+    <value>No se intentó.</value>
+  </data>
+  <data name="WriteState_Written" xml:space="preserve">
+    <value>Escrito y verificado.</value>
+  </data>
+  <data name="WriteState_Refused" xml:space="preserve">
+    <value>Rechazado por el dispositivo.</value>
+  </data>
+  <data name="WriteState_Different" xml:space="preserve">
+    <value>El dispositivo contiene un valor distinto del enviado.</value>
+  </data>
+  <data name="WriteState_NotVerified" xml:space="preserve">
+    <value>Aceptado por el dispositivo, pero no verificado.</value>
+  </data>
+  <data name="WriteState_Unknown" xml:space="preserve">
+    <value>El resultado es desconocido: es posible que el valor se haya escrito o que no.</value>
+  </data>
+  <data name="ChangeEnd_Finished" xml:space="preserve">
+    <value>Se realizaron todos los cambios.</value>
+  </data>
+  <data name="ChangeEnd_Cancelled" xml:space="preserve">
+    <value>Se canceló la escritura.</value>
+  </data>
+  <data name="ChangeEnd_DeviceLost" xml:space="preserve">
+    <value>El dispositivo dejó de responder, por lo que se detuvo la escritura.</value>
+  </data>
+  <data name="ChangeEnd_PortError" xml:space="preserve">
+    <value>El puerto dejó de funcionar, por lo que se detuvo la escritura.</value>
+  </data>
+  <data name="ChangeEnd_DeviceChanged" xml:space="preserve">
+    <value>Ahora está conectado otro dispositivo distinto del que se confirmó. No se escribió nada.</value>
+  </data>
+  <data name="ChangeEnd_ValuesChanged" xml:space="preserve">
+    <value>Los valores del dispositivo han cambiado desde que se prepararon los cambios. No se escribió nada; prepare los cambios de nuevo.</value>
+  </data>
+  <data name="ChangeEnd_ConditionFalse" xml:space="preserve">
+    <value>Se detuvo la escritura porque ya no se cumple una condición: {0}.</value>
+  </data>
+  <data name="ChangeEnd_ConditionUnknown" xml:space="preserve">
+    <value>Se detuvo la escritura porque no se puede comprobar una condición: {0}.</value>
+  </data>
+  <data name="ChangeEnd_WriteFailed" xml:space="preserve">
+    <value>Un parámetro no se escribió como estaba previsto, por lo que se detuvo la escritura.</value>
+  </data>
+  <data name="ChangeEnd_CommunicationChanged" xml:space="preserve">
+    <value>El dispositivo no responde tras cambiar sus ajustes de comunicación, por lo que no se escribieron los parámetros restantes.</value>
+  </data>
+  <data name="Reconnection_NotNeeded" xml:space="preserve">
+    <value>La conexión no ha cambiado.</value>
+  </data>
+  <data name="Reconnection_Now" xml:space="preserve">
+    <value>Conéctese de nuevo con los nuevos ajustes de comunicación.</value>
+  </data>
+  <data name="Reconnection_Later" xml:space="preserve">
+    <value>El dispositivo aún usa los ajustes de comunicación anteriores. Los nuevos tendrán efecto más tarde, por ejemplo tras un reinicio.</value>
+  </data>
+  <data name="ValueReason_None" xml:space="preserve">
+    <value>El valor es válido.</value>
+  </data>
+  <data name="ValueReason_WrongKind" xml:space="preserve">
+    <value>La clase del valor no corresponde al parámetro.</value>
+  </data>
+  <data name="ValueReason_NotANumber" xml:space="preserve">
+    <value>El valor no es un número utilizable.</value>
+  </data>
+  <data name="ValueReason_NotAnOption" xml:space="preserve">
+    <value>El parámetro no tiene esa opción.</value>
+  </data>
+  <data name="ValueReason_TextTooLong" xml:space="preserve">
+    <value>El texto es demasiado largo.</value>
+  </data>
+  <data name="ValueReason_OutsideDataType" xml:space="preserve">
+    <value>El dispositivo no puede guardar un número tan grande o tan pequeño.</value>
+  </data>
+  <data name="ValueReason_BetweenDeviceValues" xml:space="preserve">
+    <value>El dispositivo no puede guardar exactamente este número.</value>
+  </data>
+  <data name="ValueReason_BetweenSteps" xml:space="preserve">
+    <value>El valor no se ajusta al paso del parámetro.</value>
+  </data>
+  <data name="ValueReason_BelowMinimum" xml:space="preserve">
+    <value>El valor es inferior al mínimo {0}.</value>
+  </data>
+  <data name="ValueReason_AboveMaximum" xml:space="preserve">
+    <value>El valor es superior al máximo {0}.</value>
+  </data>
+  <data name="ValueReason_LimitsContradict" xml:space="preserve">
+    <value>El mínimo es superior al máximo; véase el parámetro {0}.</value>
+  </data>
+  <data name="ValueReason_LimitUnknown" xml:space="preserve">
+    <value>El límite depende del parámetro {0}, cuyo valor no se conoce.</value>
+  </data>
+  <data name="ValueReason_ScaleUnknown" xml:space="preserve">
+    <value>La escala depende del parámetro {0}, cuyo valor no se conoce.</value>
+  </data>
+  <data name="ValueReason_ScaleUnusable" xml:space="preserve">
+    <value>La escala tomada del parámetro {0} no se puede usar.</value>
+  </data>
+  <data name="BlockReason_CommitNotPossible" xml:space="preserve">
+    <value>El paso que hace que el dispositivo conserve los valores no se puede enviar con la función Modbus 06.</value>
+  </data>
+  <data name="ChangeEnd_CopyFailed" xml:space="preserve">
+    <value>No se pudieron guardar los valores actuales, por lo que no se escribió nada.</value>
+  </data>
+  <data name="ChangeEnd_UnlockFailed" xml:space="preserve">
+    <value>El dispositivo no se desbloqueó, por lo que no se escribió ningún parámetro.</value>
+  </data>
+  <data name="ChangeEnd_CommitFailed" xml:space="preserve">
+    <value>Los parámetros se escribieron, pero no es seguro que el dispositivo los conserve al apagarse.</value>
+  </data>
+  <data name="ChangeEnd_DifferencesFound" xml:space="preserve">
+    <value>Los parámetros se escribieron, pero algunos valores del dispositivo difieren de la versión.</value>
+  </data>
+  <data name="StepsState_NotNeeded" xml:space="preserve">
+    <value>No es necesario.</value>
+  </data>
+  <data name="StepsState_NotSent" xml:space="preserve">
+    <value>No realizado.</value>
+  </data>
+  <data name="StepsState_Done" xml:space="preserve">
+    <value>Realizado.</value>
+  </data>
+  <data name="StepsState_Refused" xml:space="preserve">
+    <value>Rechazado por el dispositivo.</value>
+  </data>
+  <data name="StepsState_Unknown" xml:space="preserve">
+    <value>El resultado es desconocido.</value>
+  </data>
+  <data name="StepsState_OnlyBeforeCommunication" xml:space="preserve">
+    <value>Realizado, pero no para los ajustes de comunicación.</value>
+  </data>
+  <data name="SaveFailure_FileExists" xml:space="preserve">
+    <value>El archivo ya existe.</value>
+  </data>
+  <data name="SaveFailure_TemporaryFileExists" xml:space="preserve">
+    <value>Otro programa está guardando, o un guardado anterior dejó el archivo {0}.</value>
+  </data>
+  <data name="SaveFailure_WrittenFileDiffers" xml:space="preserve">
+    <value>El archivo escrito está dañado. El original no ha cambiado.</value>
+  </data>
+  <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
+    <value>No se pudo reemplazar el archivo de parámetros. El nuevo está en {0}.</value>
+  </data>
+  <data name="RestartNeeded" xml:space="preserve">
+    <value>Reinicie el dispositivo para que todos los cambios tengan efecto.</value>
+  </data>
+  <data name="FindEnd_Found" xml:space="preserve">
+    <value>Un dispositivo responde.</value>
+  </data>
+  <data name="FindEnd_NotFound" xml:space="preserve">
+    <value>Ningún dispositivo respondió. Compruebe el cable, la alimentación del dispositivo y si la comunicación está activada en él.</value>
+  </data>
+  <data name="FindEnd_Cancelled" xml:space="preserve">
+    <value>Se canceló la búsqueda.</value>
+  </data>
+  <data name="FindEnd_NoPort" xml:space="preserve">
+    <value>No hay ningún adaptador que se pueda usar para la búsqueda.</value>
+  </data>
+  <data name="FindEnd_NotSearchable" xml:space="preserve">
+    <value>La descripción no permite la búsqueda. Introduzca los ajustes de conexión.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>código {0}</value>
+  </data>
+</root>

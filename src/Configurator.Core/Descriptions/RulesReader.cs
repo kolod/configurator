@@ -111,7 +111,7 @@ namespace Configurator.Core.Descriptions
                 valueNode = null;
             }
 
-            return new WriteStep(item, address, type, length, value, ask, pause, valueNode);
+            return new WriteStep(item, address, type, length, context.ByteOrder, value, ask, pause, valueNode);
         }
 
         /// <summary>

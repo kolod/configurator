@@ -1,23 +1,16 @@
 using System;
-using System.Collections;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Resources;
 using System.Text.RegularExpressions;
+using Configurator.Core.Resources;
 
 namespace Configurator.Core.Problems
 {
     /// <summary>Localized messages for problems, from the tables embedded in the assembly.</summary>
     public static class ProblemText
     {
-        private const string Default = "en";
-
-        private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, string>> Tables =
-            new ConcurrentDictionary<string, IReadOnlyDictionary<string, string>>();
-
-        public static IReadOnlyList<string> Languages { get; } = new[] { "en", "uk", "de", "fr", "es", "ja" };
+        public static IReadOnlyList<string> Languages => TextTables.Languages;
 
         /// <summary>The contract spelling of a code, e.g. "unknown-field".</summary>
         public static string KeyOf(ProblemCode code) =>
@@ -45,18 +38,7 @@ namespace Configurator.Core.Problems
             return $"{problem.File}{position}: {KeyOf(problem.Code)}: {subject}{Get(problem, language)}";
         }
 
-        internal static IReadOnlyDictionary<string, string> GetTable(string language)
-        {
-            var code = (language ?? Default).Split('-')[0].ToLowerInvariant();
-            return Tables.GetOrAdd(Languages.Contains(code) ? code : Default, Load);
-        }
-
-        private static IReadOnlyDictionary<string, string> Load(string language)
-        {
-            var assembly = typeof(ProblemText).Assembly;
-            using (var stream = assembly.GetManifestResourceStream($"Configurator.Messages.{language}.resources"))
-            using (var reader = new ResourceReader(stream))
-                return reader.Cast<DictionaryEntry>().ToDictionary(e => (string)e.Key, e => (string)e.Value);
-        }
+        internal static IReadOnlyDictionary<string, string> GetTable(string language) =>
+            TextTables.Get(TextTables.Messages, language);
     }
 }

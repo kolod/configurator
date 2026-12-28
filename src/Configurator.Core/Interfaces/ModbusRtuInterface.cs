@@ -56,6 +56,24 @@ namespace Configurator.Core.Interfaces
         public override string ToString() => $"{BaudRate} {Frame} {Address}";
     }
 
+    /// <summary>How a device reports a refusal that is not a Modbus exception: an answer with function 06.</summary>
+    public sealed class ModbusErrorAnswer
+    {
+        internal ModbusErrorAnswer(int register, OptionList codes)
+        {
+            Register = register;
+            _codes = codes;
+        }
+
+        private readonly OptionList _codes;
+
+        /// <summary>The register in the answer, which tells it from the answer to a write.</summary>
+        public int Register { get; }
+
+        /// <summary>The meaning of a code, or null when the description does not explain it.</summary>
+        public LocalizedText FindName(int code) => _codes.Find(RawValue.FromInteger(code))?.Name;
+    }
+
     public sealed class ModbusRtuSettings : InterfaceSettings
     {
         public IReadOnlyList<int> BaudRates { get; internal set; }
@@ -66,6 +84,9 @@ namespace Configurator.Core.Interfaces
         public int TimeoutMs { get; internal set; }
         public int PauseMs { get; internal set; }
         public int MaxRegisters { get; internal set; }
+
+        /// <summary>Null when the device refuses only with standard exceptions.</summary>
+        public ModbusErrorAnswer ErrorAnswer { get; internal set; }
     }
 
     internal sealed class ModbusRtuInterface : IInterfaceType
@@ -103,7 +124,21 @@ namespace Configurator.Core.Interfaces
             var factory = fields.Mapping("factory", true);
             if (factory != null)
                 settings.Factory = ReadFactory(factory, settings);
+
+            var errorAnswer = fields.Mapping("errorAnswer");
+            if (errorAnswer != null)
+                settings.ErrorAnswer = ReadErrorAnswer(errorAnswer);
             return settings;
+        }
+
+        private static ModbusErrorAnswer ReadErrorAnswer(NodeFields fields)
+        {
+            var register = fields.Integer("register", 0, 65535, true);
+            var codes = fields.Has("codes")
+                ? new OptionList(null, DescriptionReader.ReadNamedValues(fields, "codes", false, 0, 65535))
+                : OptionList.Empty;
+            fields.ReportUnknown();
+            return register == null ? null : new ModbusErrorAnswer(register.Value, codes);
         }
 
         private static ModbusRtuConnection ReadFactory(NodeFields fields, ModbusRtuSettings settings)
@@ -160,6 +195,14 @@ namespace Configurator.Core.Interfaces
             json.Write("frame", s.Frame.ToString());
             json.Write("address", s.Address);
         }
+
+        public bool Accepts(ConnectionSettings settings) =>
+            settings is ModbusRtuConnection s && s.BaudRate >= 50 && s.BaudRate <= 4000000 && s.Address >= 1 && s.Address <= 247 &&
+            SerialFrame.TryParse(s.Frame.ToString()) != null;
+
+        public bool IsReserved(InterfaceSettings settings, DeviceAddress address) =>
+            ((ModbusRtuSettings)settings).ErrorAnswer is ModbusErrorAnswer answer && address is ModbusAddress modbus &&
+            modbus.Area == ModbusArea.Holding && modbus.Register == answer.Register;
 
         public IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings)
         {

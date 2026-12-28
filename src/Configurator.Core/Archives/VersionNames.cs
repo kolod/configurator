@@ -19,7 +19,8 @@ namespace Configurator.Core.Archives
             ["invalid-response"] = UnreadReason.InvalidResponse,
             ["cancelled"] = UnreadReason.Cancelled,
             ["write-only"] = UnreadReason.WriteOnly,
-            ["secret"] = UnreadReason.Secret
+            ["secret"] = UnreadReason.Secret,
+            ["unsupported"] = UnreadReason.Unsupported
         };
     }
 }

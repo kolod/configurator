@@ -274,8 +274,9 @@ adapters (same adapter on another port, other adapter, none) and check the order
 
 **Archive and validation**
 
-- **FR-032**: An archive MUST contain exactly one description and one or more versions of one physical
-  device, and MUST be openable without any other file. Saving adds a version and never changes an
+- **FR-032**: An archive MUST contain exactly one description and one or more versions of one
+  device, and MUST be openable without any other file. A replacement device of the same model MAY continue
+  the archive; each version carries the identity of the device it was read from. Saving adds a version and never changes an
   existing one.
 - **FR-033**: All files MUST be readable in an ordinary text editor and independent of the regional
   settings of the computer.
@@ -300,7 +301,7 @@ adapters (same adapter on another port, other adapter, none) and check the order
 - **Condition**: comparison of parameters or the device state with constants.
 - **Version**: values of one physical device at one moment, with identity, connection data and
   completeness.
-- **Archive**: one description and the history of versions of one physical device.
+- **Archive**: one description and the history of versions of one device and its replacements.
 
 ## Success Criteria *(mandatory)*
 
@@ -329,7 +330,8 @@ adapters (same adapter on another port, other adapter, none) and check the order
   parameters in one group.
 - The first interface types are Modbus over a serial line and Modbus over TCP. The OVEN protocol is used
   to check that the structure is extensible, and is not implemented here.
-- One archive belongs to one physical device; identical devices have separate archives.
+- One archive belongs to one device in use, together with its replacements of the same model; identical devices
+  used side by side have separate archives.
 - Many low-cost USB adapters have no unique serial number, so quick connection is a convenience and the
   identity of the device is always checked.
 - Conversions are linear; devices with non-linear scales can be described only with raw values.

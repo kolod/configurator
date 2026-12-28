@@ -38,13 +38,14 @@ namespace Configurator.Core.Descriptions
     /// <summary>One write of a raw value during unlocking or permanent storing.</summary>
     public sealed class WriteStep
     {
-        internal WriteStep(ItemReference item, AddressMap address, DataType? type, int length, RawValue value,
+        internal WriteStep(ItemReference item, AddressMap address, DataType? type, int length, ByteOrder byteOrder, RawValue value,
             LocalizedText ask, int pauseAfterMs, TextNode rawNode)
         {
             Item = item;
             Address = address;
             Type = type;
             Length = length;
+            ByteOrder = byteOrder;
             Value = value;
             Ask = ask;
             PauseAfterMs = pauseAfterMs;
@@ -56,6 +57,9 @@ namespace Configurator.Core.Descriptions
 
         public DataType? Type { get; }
         public int Length { get; }
+
+        /// <summary>Of a step with its own address; an item has its own.</summary>
+        internal ByteOrder ByteOrder { get; }
 
         /// <summary>The raw value; null when the user must be asked.</summary>
         public RawValue Value { get; internal set; }

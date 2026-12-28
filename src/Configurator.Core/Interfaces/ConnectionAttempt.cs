@@ -54,6 +54,23 @@ namespace Configurator.Core.Interfaces
             IsSaved = isSaved;
         }
 
+        /// <summary>
+        /// An attempt with settings entered by the user. They may lie outside the search ranges of the description.
+        /// </summary>
+        /// <exception cref="ArgumentException">The settings or the adapter do not suit the interface.</exception>
+        public static ConnectionAttempt Manual(InterfaceDefinition definition, ConnectionSettings settings, AdapterInfo adapter)
+        {
+            if (definition == null)
+                throw new ArgumentNullException(nameof(definition));
+            if (!definition.IsSupported)
+                throw new ArgumentException("The interface type is not supported.", nameof(definition));
+            if (!definition.Type.Accepts(settings))
+                throw new ArgumentException("The settings do not suit the interface.", nameof(settings));
+            if (definition.Type.UsesAdapter != (adapter != null))
+                throw new ArgumentException("An adapter is needed for a serial interface only.", nameof(adapter));
+            return new ConnectionAttempt(definition, settings, adapter, false);
+        }
+
         public InterfaceDefinition Interface { get; }
 
         /// <summary>For a network without saved data the host is missing and must be asked from the user.</summary>

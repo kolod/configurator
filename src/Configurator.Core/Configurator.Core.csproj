@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- UI-independent core: descriptions, values and archives. Must not reference any UI assembly. -->
+  <!-- UI-independent core: descriptions, values, archives and communication. Must not reference any UI assembly. -->
   <PropertyGroup>
     <RootNamespace>Configurator.Core</RootNamespace>
     <AssemblyName>Configurator.Core</AssemblyName>
@@ -20,6 +20,12 @@
     <EmbeddedResource Update="Resources\Messages.fr.resx" WithCulture="false" LogicalName="Configurator.Messages.fr.resources" />
     <EmbeddedResource Update="Resources\Messages.es.resx" WithCulture="false" LogicalName="Configurator.Messages.es.resources" />
     <EmbeddedResource Update="Resources\Messages.ja.resx" WithCulture="false" LogicalName="Configurator.Messages.ja.resources" />
+    <EmbeddedResource Update="Resources\Device.resx" WithCulture="false" LogicalName="Configurator.Device.en.resources" />
+    <EmbeddedResource Update="Resources\Device.uk.resx" WithCulture="false" LogicalName="Configurator.Device.uk.resources" />
+    <EmbeddedResource Update="Resources\Device.de.resx" WithCulture="false" LogicalName="Configurator.Device.de.resources" />
+    <EmbeddedResource Update="Resources\Device.fr.resx" WithCulture="false" LogicalName="Configurator.Device.fr.resources" />
+    <EmbeddedResource Update="Resources\Device.es.resx" WithCulture="false" LogicalName="Configurator.Device.es.resources" />
+    <EmbeddedResource Update="Resources\Device.ja.resx" WithCulture="false" LogicalName="Configurator.Device.ja.resources" />
   </ItemGroup>
 
 </Project>

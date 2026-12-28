@@ -42,13 +42,18 @@ Common: `id` (req.; must not equal an address family name), `type` (req.), `name
 
 | Type | Address family | Fields |
 |------|----------------|--------|
-| `modbus-rtu` | `modbus` | `baudRates` (req.), `frames` (req.; `8N1`, `8E1`, `8O1`, `8N2`…), `addresses: { min, max }` (default 1–247), `factory: { baudRate, frame, address }` (req.), `timeoutMs` (500), `pauseMs` (0), `maxRegisters` (125) |
+| `modbus-rtu` | `modbus` | `baudRates` (req.), `frames` (req.; `8N1`, `8E1`, `8O1`, `8N2`…), `addresses: { min, max }` (default 1–247), `factory: { baudRate, frame, address }` (req.), `timeoutMs` (500), `pauseMs` (0), `maxRegisters` (125), `errorAnswer` (see below) |
 | `modbus-tcp` | `modbus` | `port` (502), `unitId` (1), `timeoutMs` (1000), `maxRegisters` (125) |
 
 An unknown type gives a warning; its fields and addresses are not checked. Search order: factory
 settings; then all addresses with the factory speed and frame; then the other combinations in the order
 listed. Only the items named in `identification` may be read during a search. With `identification: none`
 no search is offered; the user enters the connection settings.
+
+**`errorAnswer`** describes a device that reports a refused request not by a Modbus exception, but by an answer with
+function 06: `{ register, codes }`. `register` (req.; 0–65535) is the register in such an answer; `codes` is a list
+`[ { value, name } ]` with unique values 0–65535, and an unlisted code is shown as a number. A writable `holding` item, or an
+unlocking or commit step, at the same register is a `field-conflict` error.
 
 **Address**: `address: { <family or interface id>: <address> }`; the interface id wins. For `modbus`:
 

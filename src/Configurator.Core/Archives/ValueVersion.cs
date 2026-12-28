@@ -21,7 +21,18 @@ namespace Configurator.Core.Archives
     }
 
     /// <summary>Why an item has no value in a version.</summary>
-    public enum UnreadReason { Timeout, Rejected, InvalidResponse, Cancelled, WriteOnly, Secret }
+    public enum UnreadReason
+    {
+        Timeout,
+        Rejected,
+        InvalidResponse,
+        Cancelled,
+        WriteOnly,
+        Secret,
+
+        /// <summary>The program cannot reach the item through the interface that was used.</summary>
+        Unsupported
+    }
 
     /// <summary>What a device told about itself, as displayed texts; null where it is not known.</summary>
     public sealed class DeviceIdentity

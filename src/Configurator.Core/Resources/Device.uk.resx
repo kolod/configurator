@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ExchangeKind_Success" xml:space="preserve">
+    <value>Пристрій відповів.</value>
+  </data>
+  <data name="ExchangeKind_Refused" xml:space="preserve">
+    <value>Пристрій відмовив у запиті: {0}.</value>
+  </data>
+  <data name="ExchangeKind_NoAnswer" xml:space="preserve">
+    <value>Пристрій не відповідає. Перевірте кабель, адресу, швидкість і формат кадру.</value>
+  </data>
+  <data name="ExchangeKind_InvalidAnswer" xml:space="preserve">
+    <value>Відповідь пошкоджена або не відповідає запиту. Перевірте швидкість, формат кадру, кабель і чи немає іншого пристрою з тією самою адресою.</value>
+  </data>
+  <data name="ExchangeKind_PortError" xml:space="preserve">
+    <value>Порт недоступний.</value>
+  </data>
+  <data name="ExchangeKind_Cancelled" xml:space="preserve">
+    <value>Скасовано.</value>
+  </data>
+  <data name="PortFailureKind_NotFound" xml:space="preserve">
+    <value>Такого порту немає. Перевірте, чи під’єднано адаптер.</value>
+  </data>
+  <data name="PortFailureKind_InUse" xml:space="preserve">
+    <value>Порт використовує інша програма.</value>
+  </data>
+  <data name="PortFailureKind_AccessDenied" xml:space="preserve">
+    <value>Windows не надає доступу до порту. Найчастіше його використовує інша програма.</value>
+  </data>
+  <data name="PortFailureKind_Removed" xml:space="preserve">
+    <value>Адаптер від’єднано під час обміну.</value>
+  </data>
+  <data name="PortFailureKind_Other" xml:space="preserve">
+    <value>Порт повідомляє про помилку {0}.</value>
+  </data>
+  <data name="ReadEnd_Finished" xml:space="preserve">
+    <value>Читання завершено.</value>
+  </data>
+  <data name="ReadEnd_Cancelled" xml:space="preserve">
+    <value>Читання скасовано.</value>
+  </data>
+  <data name="ReadEnd_DeviceLost" xml:space="preserve">
+    <value>Пристрій перестав відповідати, тому читання припинено.</value>
+  </data>
+  <data name="ReadEnd_PortError" xml:space="preserve">
+    <value>Порт перестав працювати, тому читання припинено.</value>
+  </data>
+  <data name="ExclusionReason_ReadOnly" xml:space="preserve">
+    <value>Параметр лише для читання.</value>
+  </data>
+  <data name="ExclusionReason_Volatile" xml:space="preserve">
+    <value>Параметр показує миттєвий стан, тому його не відновлюють.</value>
+  </data>
+  <data name="ExclusionReason_Dangerous" xml:space="preserve">
+    <value>Параметр позначено як небезпечний, і його не вибрано окремо.</value>
+  </data>
+  <data name="ExclusionReason_Communication" xml:space="preserve">
+    <value>Параметр належить до налаштувань зв’язку, і його не вибрано окремо.</value>
+  </data>
+  <data name="ExclusionReason_DeviceSpecific" xml:space="preserve">
+    <value>Параметр стосується конкретного екземпляра пристрою, і його не вибрано окремо.</value>
+  </data>
+  <data name="ExclusionReason_NoValueInVersion" xml:space="preserve">
+    <value>У версії немає значення цього параметра.</value>
+  </data>
+  <data name="ExclusionReason_PresentValueUnknown" xml:space="preserve">
+    <value>Не вдалося прочитати поточне значення.</value>
+  </data>
+  <data name="ExclusionReason_NotWritableByFunction06" xml:space="preserve">
+    <value>Параметр не можна безпечно записати функцією Modbus 06: вона змінює рівно один цілий регістр.</value>
+  </data>
+  <data name="ExclusionReason_InvalidValue" xml:space="preserve">
+    <value>Значення недопустиме: {0}</value>
+  </data>
+  <data name="ExclusionReason_UndeterminedValue" xml:space="preserve">
+    <value>Значення неможливо перевірити: {0}</value>
+  </data>
+  <data name="ExclusionReason_ConditionNotMet" xml:space="preserve">
+    <value>Умову запису не виконано: {0}.</value>
+  </data>
+  <data name="ExclusionReason_UnknownItem" xml:space="preserve">
+    <value>В описі немає такого параметра.</value>
+  </data>
+  <data name="ExclusionReason_Secret" xml:space="preserve">
+    <value>Секретні параметри ніколи не відновлюються.</value>
+  </data>
+  <data name="BlockReason_IdentityMismatch" xml:space="preserve">
+    <value>Під’єднано пристрій іншої моделі або з невідповідною прошивкою.</value>
+  </data>
+  <data name="BlockReason_ReadingInterrupted" xml:space="preserve">
+    <value>Читання поточних значень було перервано.</value>
+  </data>
+  <data name="BlockReason_NothingToWrite" xml:space="preserve">
+    <value>Записувати нічого.</value>
+  </data>
+  <data name="BlockReason_UnlockNotPossible" xml:space="preserve">
+    <value>Пристрій неможливо розблокувати функцією Modbus 06.</value>
+  </data>
+  <data name="BlockReason_OtherDescription" xml:space="preserve">
+    <value>Версія належить до іншого опису пристрою.</value>
+  </data>
+  <data name="BlockReason_EchoModeUnknown" xml:space="preserve">
+    <value>Пристрій ще не відповів на жодне читання, тому успішний запис неможливо було б розпізнати. Спочатку прочитайте будь-який параметр.</value>
+  </data>
+  <data name="Decision_ModelConfirmed" xml:space="preserve">
+    <value>Пристрій не вдалося розпізнати. Підтвердьте, що це модель з опису.</value>
+  </data>
+  <data name="Decision_OtherDeviceAccepted" xml:space="preserve">
+    <value>Версію створено з пристрою з іншим серійним номером або прошивкою. Підтвердьте, що значення призначені для цього пристрою.</value>
+  </data>
+  <data name="Decision_UnknownConditionsAccepted" xml:space="preserve">
+    <value>Неможливо з’ясувати, чи дозволено зараз записувати деякі параметри, наприклад чи зупинено обладнання. Перевірте це та прийміть кожен із них.</value>
+  </data>
+  <data name="Decision_IncompleteCopyAccepted" xml:space="preserve">
+    <value>Не всі поточні значення вдалося прочитати, тому копія перед відновленням буде неповною.</value>
+  </data>
+  <data name="Decision_CopyDeclined" xml:space="preserve">
+    <value>Без копії поточних значень повернутися до них буде неможливо.</value>
+  </data>
+  <data name="Decision_Passwords" xml:space="preserve">
+    <value>Пристрій потребує пароля.</value>
+  </data>
+  <data name="WriteState_NotAttempted" xml:space="preserve">
+    <value>Запис не виконувався.</value>
+  </data>
+  <data name="WriteState_Written" xml:space="preserve">
+    <value>Записано й перевірено.</value>
+  </data>
+  <data name="WriteState_Refused" xml:space="preserve">
+    <value>Пристрій відмовив.</value>
+  </data>
+  <data name="WriteState_Different" xml:space="preserve">
+    <value>Пристрій має інше значення, ніж було надіслано.</value>
+  </data>
+  <data name="WriteState_NotVerified" xml:space="preserve">
+    <value>Пристрій прийняв значення, але його не перевірено.</value>
+  </data>
+  <data name="WriteState_Unknown" xml:space="preserve">
+    <value>Результат невідомий: значення могло бути записане, а могло й ні.</value>
+  </data>
+  <data name="ChangeEnd_Finished" xml:space="preserve">
+    <value>Усі зміни виконано.</value>
+  </data>
+  <data name="ChangeEnd_Cancelled" xml:space="preserve">
+    <value>Запис скасовано.</value>
+  </data>
+  <data name="ChangeEnd_DeviceLost" xml:space="preserve">
+    <value>Пристрій перестав відповідати, тому запис припинено.</value>
+  </data>
+  <data name="ChangeEnd_PortError" xml:space="preserve">
+    <value>Порт перестав працювати, тому запис припинено.</value>
+  </data>
+  <data name="ChangeEnd_DeviceChanged" xml:space="preserve">
+    <value>Зараз під’єднано інший пристрій, ніж під час підтвердження змін. Нічого не записано.</value>
+  </data>
+  <data name="ChangeEnd_ValuesChanged" xml:space="preserve">
+    <value>Значення у пристрої змінилися після підготовки змін. Нічого не записано; підготуйте зміни знову.</value>
+  </data>
+  <data name="ChangeEnd_ConditionFalse" xml:space="preserve">
+    <value>Запис припинено, бо умова більше не виконується: {0}.</value>
+  </data>
+  <data name="ChangeEnd_ConditionUnknown" xml:space="preserve">
+    <value>Запис припинено, бо умову неможливо перевірити: {0}.</value>
+  </data>
+  <data name="ChangeEnd_WriteFailed" xml:space="preserve">
+    <value>Параметр не вдалося записати належним чином, тому запис припинено.</value>
+  </data>
+  <data name="ChangeEnd_CommunicationChanged" xml:space="preserve">
+    <value>Після зміни налаштувань зв’язку пристрій не відповідає, тому решту параметрів не записано.</value>
+  </data>
+  <data name="Reconnection_NotNeeded" xml:space="preserve">
+    <value>Підключення не змінилося.</value>
+  </data>
+  <data name="Reconnection_Now" xml:space="preserve">
+    <value>Під’єднайтеся знову з новими налаштуваннями зв’язку.</value>
+  </data>
+  <data name="Reconnection_Later" xml:space="preserve">
+    <value>Пристрій ще використовує старі налаштування зв’язку. Нові почнуть діяти пізніше, наприклад після перезапуску.</value>
+  </data>
+  <data name="ValueReason_None" xml:space="preserve">
+    <value>Значення допустиме.</value>
+  </data>
+  <data name="ValueReason_WrongKind" xml:space="preserve">
+    <value>Вид значення не відповідає параметру.</value>
+  </data>
+  <data name="ValueReason_NotANumber" xml:space="preserve">
+    <value>Значення не є придатним числом.</value>
+  </data>
+  <data name="ValueReason_NotAnOption" xml:space="preserve">
+    <value>Параметр не має такого варіанта.</value>
+  </data>
+  <data name="ValueReason_TextTooLong" xml:space="preserve">
+    <value>Текст задовгий.</value>
+  </data>
+  <data name="ValueReason_OutsideDataType" xml:space="preserve">
+    <value>Пристрій не може зберегти таке велике або мале число.</value>
+  </data>
+  <data name="ValueReason_BetweenDeviceValues" xml:space="preserve">
+    <value>Пристрій не може зберегти точно це число.</value>
+  </data>
+  <data name="ValueReason_BetweenSteps" xml:space="preserve">
+    <value>Значення не кратне кроку параметра.</value>
+  </data>
+  <data name="ValueReason_BelowMinimum" xml:space="preserve">
+    <value>Значення менше за мінімум {0}.</value>
+  </data>
+  <data name="ValueReason_AboveMaximum" xml:space="preserve">
+    <value>Значення більше за максимум {0}.</value>
+  </data>
+  <data name="ValueReason_LimitsContradict" xml:space="preserve">
+    <value>Мінімум більший за максимум; див. параметр {0}.</value>
+  </data>
+  <data name="ValueReason_LimitUnknown" xml:space="preserve">
+    <value>Межа залежить від параметра {0}, значення якого невідоме.</value>
+  </data>
+  <data name="ValueReason_ScaleUnknown" xml:space="preserve">
+    <value>Масштаб залежить від параметра {0}, значення якого невідоме.</value>
+  </data>
+  <data name="ValueReason_ScaleUnusable" xml:space="preserve">
+    <value>Масштаб із параметра {0} непридатний.</value>
+  </data>
+  <data name="BlockReason_CommitNotPossible" xml:space="preserve">
+    <value>Крок, після якого пристрій зберігає значення, неможливо надіслати функцією Modbus 06.</value>
+  </data>
+  <data name="ChangeEnd_CopyFailed" xml:space="preserve">
+    <value>Поточні значення не вдалося зберегти, тому нічого не записано.</value>
+  </data>
+  <data name="ChangeEnd_UnlockFailed" xml:space="preserve">
+    <value>Пристрій не розблоковано, тому жодного параметра не записано.</value>
+  </data>
+  <data name="ChangeEnd_CommitFailed" xml:space="preserve">
+    <value>Параметри записано, але немає певності, що пристрій збереже їх після вимкнення живлення.</value>
+  </data>
+  <data name="ChangeEnd_DifferencesFound" xml:space="preserve">
+    <value>Параметри записано, але деякі значення у пристрої відрізняються від версії.</value>
+  </data>
+  <data name="StepsState_NotNeeded" xml:space="preserve">
+    <value>Не потрібно.</value>
+  </data>
+  <data name="StepsState_NotSent" xml:space="preserve">
+    <value>Не виконано.</value>
+  </data>
+  <data name="StepsState_Done" xml:space="preserve">
+    <value>Виконано.</value>
+  </data>
+  <data name="StepsState_Refused" xml:space="preserve">
+    <value>Пристрій відмовив.</value>
+  </data>
+  <data name="StepsState_Unknown" xml:space="preserve">
+    <value>Результат невідомий.</value>
+  </data>
+  <data name="StepsState_OnlyBeforeCommunication" xml:space="preserve">
+    <value>Виконано, але без налаштувань зв’язку.</value>
+  </data>
+  <data name="SaveFailure_FileExists" xml:space="preserve">
+    <value>Файл уже існує.</value>
+  </data>
+  <data name="SaveFailure_TemporaryFileExists" xml:space="preserve">
+    <value>Інша програма саме зберігає архів, або від попереднього збереження залишився файл {0}.</value>
+  </data>
+  <data name="SaveFailure_WrittenFileDiffers" xml:space="preserve">
+    <value>Записаний файл пошкоджено. Оригінал не змінено.</value>
+  </data>
+  <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
+    <value>Архів не вдалося замінити. Новий збережено у файлі {0}.</value>
+  </data>
+  <data name="RestartNeeded" xml:space="preserve">
+    <value>Перезапустіть пристрій, щоб усі зміни почали діяти.</value>
+  </data>
+  <data name="FindEnd_Found" xml:space="preserve">
+    <value>Пристрій відповідає.</value>
+  </data>
+  <data name="FindEnd_NotFound" xml:space="preserve">
+    <value>Жоден пристрій не відповів. Перевірте кабель, живлення пристрою і чи ввімкнено в ньому зв’язок.</value>
+  </data>
+  <data name="FindEnd_Cancelled" xml:space="preserve">
+    <value>Пошук скасовано.</value>
+  </data>
+  <data name="FindEnd_NoPort" xml:space="preserve">
+    <value>Немає адаптера, який можна використати для пошуку.</value>
+  </data>
+  <data name="FindEnd_NotSearchable" xml:space="preserve">
+    <value>Опис не дозволяє пошук. Введіть налаштування підключення.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>код {0}</value>
+  </data>
+</root>

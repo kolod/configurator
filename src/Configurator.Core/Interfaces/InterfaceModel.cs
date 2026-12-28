@@ -77,6 +77,12 @@ namespace Configurator.Core.Interfaces
 
         /// <summary>All combinations worth trying, the most probable first.</summary>
         IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings);
+
+        /// <summary>Whether settings entered by the user can be used with this type at all.</summary>
+        bool Accepts(ConnectionSettings settings);
+
+        /// <summary>The device uses the address for another purpose, so nothing may be written there.</summary>
+        bool IsReserved(InterfaceSettings settings, DeviceAddress address);
     }
 
     internal static class InterfaceTypes

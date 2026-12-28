@@ -77,6 +77,12 @@ namespace Configurator.Core.Interfaces
             json.Write("unitId", s.UnitId);
         }
 
+        public bool Accepts(ConnectionSettings settings) =>
+            settings is ModbusTcpConnection s && !string.IsNullOrWhiteSpace(s.Host) && s.Port >= 1 && s.Port <= 65535 &&
+            s.UnitId >= 0 && s.UnitId <= 255;
+
+        public bool IsReserved(InterfaceSettings settings, DeviceAddress address) => false;
+
         public IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings)
         {
             var s = (ModbusTcpSettings)settings;

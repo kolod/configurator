@@ -10,11 +10,18 @@ A portable Windows program for setting, backing up and restoring the parameters 
 
 ## State
 
-The core library reads and checks descriptions, converts and checks values, keeps versions in archives and
-prepares the connection to a known device. **There is no user interface and no communication with devices
-yet**, so there is nothing to download and run.
+The core library
 
-Not checked so far: Windows 7, 8.1 and 10, real devices and adapters. The German, French, Spanish
+- reads and checks descriptions, converts and checks values, and keeps versions in archives;
+- finds a device on a serial port over Modbus RTU, reads its parameters and saves them as a version;
+- changes single parameters and restores a saved version, after a plan and a confirmation, and reads every
+  written value back.
+
+It uses the Modbus functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
+not written. **There is no user interface yet**, so there is nothing to download and run.
+
+**The communication was tried only with a simulated device**, never with a real adapter or a real device. Not
+checked either: Windows 7, 8.1 and 10. The German, French, Spanish
 and Japanese messages were not reviewed by native speakers.
 
 ## Build and test
@@ -53,6 +60,7 @@ also [devices/README.md](devices/README.md).
 | [Archive](specs/001-device-file-format/contracts/archive.md) | the `.dpar` file and its limits |
 | [Problems](specs/001-device-file-format/contracts/problems.md) | codes of all messages |
 | [Core library](specs/001-device-file-format/contracts/core-api.md) | what the user interface will use |
+| [Communication](specs/002-modbus-rtu/contracts/device-api.md) | reading, search, changes and restore |
 | [Constitution](.specify/memory/constitution.md) | rules of the project; safety of the equipment comes first |
 
 ## License
