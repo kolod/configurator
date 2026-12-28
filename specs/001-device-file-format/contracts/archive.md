@@ -1,0 +1,44 @@
+# Contract: Archive (`*.dpar`), layout 1
+
+```text
+device.yaml          required, exactly one
+values/0001.json     versions; at least 4 digits, numbered from 1
+values/0002.json
+```
+
+- An ordinary ZIP file with Deflate or stored entries, without encryption, ZIP64 or multiple parts.
+- The layout version is the `format` of `device.yaml`; each JSON file has its own `format`.
+- Entry names are compared without regard to case. Any other entry is refused, except the empty directory
+  entry `values/`, which other ZIP tools add. Absolute paths, `..`, `\` and duplicates are therefore
+  refused. Files are never unpacked to disk by their names.
+- The order of versions is their number, not their time. The next number is the highest existing number
+  plus 1; gaps are allowed. Two spellings of one number (`0001`, `00001`) are refused.
+- At least one version is required; a new archive is created together with its first version.
+- `description.id` of a version must equal `device.id`, otherwise the archive is refused.
+
+## Limits
+
+| Limit | Value |
+|-------|-------|
+| archive file | 64 MB |
+| entries | 10,001 |
+| `device.yaml` unpacked | 8 MB |
+| one version unpacked | 8 MB |
+| all entries unpacked | 256 MB |
+| nesting in YAML and JSON | 32 |
+| items per description | 20,000 |
+
+Sizes are counted while unpacking; the sizes stated in the ZIP header are not trusted.
+
+## Reading
+
+1. Check size, central directory and entry names. 2. Unpack each entry with a limit and compare its CRC-32
+with the central directory. 3. Read the description; errors stop the opening. 4. Read the versions; a damaged
+version refuses the whole archive and names the entry.
+
+## Saving
+
+1. Read the archive again from disk and check it. 2. Write `<name>.dpar.tmp` beside it: existing entries with
+the same content, then the new version. 3. Flush, reopen and check. 4. Replace the original. On an error the
+original is unchanged and the temporary file is removed, except when step 4 itself fails; then its path is
+reported. An existing `.tmp` file is reported and not overwritten.

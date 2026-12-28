@@ -1,0 +1,176 @@
+# Contract: Device Description (YAML), format 1
+
+One UTF-8 YAML 1.2 document. Anchors, aliases, tags and duplicate keys are errors. Both block and `{ }`
+styles are allowed. Unknown fields are errors. Numbers are decimal, or hexadecimal with `0x`; the decimal
+separator is a point. *Req.* = required.
+
+## Common forms
+
+- **text**: `Motor` or `{ en: Motor, uk: Двигун }`.
+- **reference**: a parameter number, `"P00.03"`, `"P02.01[2]"`, or `"P02.05[*]"` (same subparameter as the
+  referring item). Numbers are text exactly as printed in the manual, without `[`, `]` or surrounding
+  spaces. Quote them, so that other YAML tools also read them as text.
+- **number or reference**: `400` or `{ parameter: "P00.03" }`.
+- Limits, steps, defaults and condition constants are in **displayed units**. Option values, special
+  values and bit numbers are **raw**.
+
+## Top level
+
+| Field | Req. | Meaning |
+|-------|------|---------|
+| `format` | yes | `1`; a higher number is refused |
+| `device` | yes | see below |
+| `encoding` | no | `{ byteOrder: big\|little, wordOrder: big\|little }`, default `big`, `big` |
+| `interfaces` | yes | list, at least one of a known type |
+| `identification` | yes | rules, a probe, or `none` |
+| `state` | no | `{ running: <condition> }` |
+| `restore` | no | see below |
+| `groups` | no | list of `{ id, name }`, in display order |
+| `options` | no | shared lists: `<id>: [ { value, name } ]` |
+| `sets` | no | shared subparameter names: `<id>: [ { id, name } ]` |
+| `conditions` | no | shared conditions: `<id>: <condition>` |
+| `parameters` | yes | list, in display order |
+
+**`device`**: `id` (req.; letters, digits, `.`, `-`, `_`; one per model), `revision` (req.; integer ≥ 1),
+`name` (req.; text), `manufacturer` (req.), `author` (req.), `source` (req.; manual and its revision),
+`verified` (req.; `true`/`false`), `category`, `firmware: { min, max }`, `license`,
+`changes: [ { revision, text } ]`.
+
+## Interfaces
+
+Common: `id` (req.; must not equal an address family name), `type` (req.), `name`.
+
+| Type | Address family | Fields |
+|------|----------------|--------|
+| `modbus-rtu` | `modbus` | `baudRates` (req.), `frames` (req.; `8N1`, `8E1`, `8O1`, `8N2`…), `addresses: { min, max }` (default 1–247), `factory: { baudRate, frame, address }` (req.), `timeoutMs` (500), `pauseMs` (0), `maxRegisters` (125) |
+| `modbus-tcp` | `modbus` | `port` (502), `unitId` (1), `timeoutMs` (1000), `maxRegisters` (125) |
+
+An unknown type gives a warning; its fields and addresses are not checked. Search order: factory
+settings; then all addresses with the factory speed and frame; then the other combinations in the order
+listed. Only the items named in `identification` may be read during a search. With `identification: none`
+no search is offered; the user enters the connection settings.
+
+**Address**: `address: { <family or interface id>: <address> }`; the interface id wins. For `modbus`:
+
+| Field | Req. | Meaning |
+|-------|------|---------|
+| `area` | yes | `holding`, `input`, `coil`, `discrete` |
+| `register` | yes | 0–65535, zero-based as sent in the request (manual number 40001 = `holding`, 0) |
+| `bit` | for `bool` in a register | 0–15 |
+| `byte` | no | `low` (default) or `high`, for 8-bit types |
+
+## Parameters
+
+| Field | Inherited | Req. | Meaning |
+|-------|-----------|------|---------|
+| `id` | no | yes | parameter number, unique |
+| `name` | yes | yes | text |
+| `description` | yes | no | text |
+| `group` | no | no | group id |
+| `address` | yes | yes, for items | see above |
+| `type` | yes | yes, for items | `bool`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`, `bits8`, `bits16`, `bits32`, `text` |
+| `length` | yes | for `text` | bytes, 1–250 |
+| `encoding` | yes | no | overrides the top-level default |
+| `access` | yes | yes, for items | `read`, `read-write`, `write` |
+| `writeIf` | yes | no | condition; must have a `text` |
+| `visibleIf` | yes | no | condition |
+| `unit` | yes | no | text |
+| `options` | yes | no | list id, or a list `[ { value, name } ]` |
+| `bits` | yes | for `bits*` | `<bit>: text` |
+| `special` | yes | no | `[ { value, name } ]` |
+| `display` | yes | no | see below |
+| `min`, `max` | yes | no | number or reference |
+| `step` | yes | no | number > 0, counted from zero |
+| `default` | yes | no | number, text, option value, or `{ special: <raw> }` |
+| `flags` | yes | no | `dangerous`, `communication`, `device-specific`, `secret`, `volatile` |
+| `order` | yes | no | integer, write order in a restore; default 0, equal numbers in file order |
+| `pauseAfterMs` | yes | no | pause after writing |
+| `sub` | no | no | subparameters |
+
+`unit`, `options` and `bits` exclude each other. `min`, `max`, `step` and `display` are not allowed with
+`options`, `bits`, `bool` or `text`.
+
+**`display`**: `multiplier` (1), `divisor` (1), `offset` (0), `decimals` (0), `scaleByDecimals` (false).
+`multiplier`, `divisor` and `decimals` accept a reference; an unusable referenced value is handled as in
+[data-model.md](../data-model.md) (Conversion). With `scaleByDecimals: true` the value is
+additionally divided by 10 to the power of `decimals`. Constants: absolute value up to 10⁹, not zero for
+multiplier and divisor; decimals 0–9. A constant scale smaller than one unit of the last decimal place is
+an error. `float32` accepts only `decimals`, which affects the display and not the stored value.
+
+**`sub`**, one of:
+
+- list of names: `{ set: motors, addressStep: 0x100 }`
+- count: `{ count: 4, first: 0, addressStep: 1 }` (numbers `first`, `first`+1, …; default `first` is 1)
+- individual: `[ { id: "1", name: …, address: …, … } ]`, with any inherited field
+
+`addressStep` is added to the register for each next subparameter.
+
+## Conditions
+
+```yaml
+conditions:
+  stopped:
+    not: running
+    text: { en: Only while the drive is stopped, uk: Лише коли привід зупинено }
+  vectorAndStopped:
+    all: [ stopped, { parameter: "P05.00[1]", equals: 2 } ]
+```
+
+A condition is a name, `running`, `{ all: [...] }`, `{ any: [...] }`, `{ not: … }`, or a comparison:
+`{ parameter, [bit], equals | notEquals | less | lessOrEqual | greater | greaterOrEqual | in }`. Any object
+form may have `text`. Named conditions and `running` must not refer to each other in a circle. A comparison with an unknown value makes the result unknown, never true.
+
+## Identification and restore
+
+```yaml
+identification:
+  match: [ { parameter: "d00.00", equals: 100 }, { parameter: "d00.03", equals: 15 } ]
+  model: "d00.00"
+  firmware: "d00.01"
+  serial: "d00.04"
+restore:
+  unlock: [ { parameter: "P00.99", ask: { en: Service password, uk: Сервісний пароль }, pauseAfterMs: 100 } ]
+  commit: [ { address: { modbus: { area: holding, register: 0x2000 } }, type: uint16, value: 1, pauseAfterMs: 500 } ]
+  restart: true
+```
+
+`identification` needs `match` or `probe`. `probe: "<item>"` names one item that is harmless to read: any
+valid answer, including an error answer of the protocol, means that a device is present, and the user
+confirms the model. Items used here must be readable. `firmware` of `device` is compared part by part as
+numbers.
+
+`unlock` and `commit` are write steps with **raw** values; `restart: true` means that the user must restart
+the device. An `unlock` step has either `ask` (text; the value is requested from the user each time and is
+not saved) or `value` together with `publicCode: true`, which states that the code is printed in the
+manual. A `value` without `publicCode: true` is a `missing-field` error.
+
+## Smallest valid description
+
+```yaml
+format: 1
+device:
+  id: example.relay1
+  revision: 1
+  name: Example Relay
+  manufacturer: Example
+  author: J. Smith
+  source: "Relay manual, rev. A"
+  verified: false
+interfaces:
+  - id: rs485
+    type: modbus-rtu
+    baudRates: [9600]
+    frames: [8N1]
+    factory: { baudRate: 9600, frame: 8N1, address: 1 }
+identification: { probe: "1" }
+parameters:
+  - id: "1"
+    name: Switch-on delay
+    address: { modbus: { area: holding, register: 0 } }
+    type: uint16
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 600
+    access: read-write
+```

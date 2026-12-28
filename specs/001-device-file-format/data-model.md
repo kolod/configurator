@@ -1,0 +1,71 @@
+# Data Model: Device Description and Value File Format
+
+Field-level syntax is in [contracts/](contracts/). This file describes the model after loading.
+
+## Relations
+
+```text
+Archive 1 ── 1 DeviceDescription 1 ── 1..* Interface
+   │                 ├── 1 Identification
+   │                 ├── 0..* Group, OptionList, SubparameterSet, Condition
+   │                 └── 1..* Parameter 1 ── 0..* Subparameter
+   └── 1..* ValueVersion 1 ── * StoredValue / UnreadValue
+```
+
+A parameter without subparameters and a subparameter are both **items**: the things that have an
+address and a value. A parameter with subparameters is only a container and the source of inherited
+properties.
+
+## Entities
+
+| Entity | Main content |
+|--------|--------------|
+| DeviceDescription | format, id, revision, names, author, source, firmware range, verified, default encoding |
+| Interface | id, type, type-specific settings; an unknown type is kept as unusable with a warning |
+| Identification | expected values and the items holding model, firmware, serial; or "not identifiable" |
+| Parameter | number, group, inheritable properties, subparameters |
+| Item | key (`P02.01` or `P02.01[2]`), effective properties after inheritance |
+| Representation | data type, encoding, scale, decimals, unit or options or bit texts, special values |
+| Limit | constant, or a reference to an item; displayed units |
+| Condition | comparison, `running`, name, `all`, `any`, `not`; explanation text |
+| RestoreRules | unlocking, commit, restart |
+| LocalizedText | one text, or texts by language |
+| ValueVersion | sequence number, time, origin, complete, identity, connection, values, unread |
+| RawValue | integer, 32-bit float, text, or bytes that none of these can represent |
+| VersionDifference | item, kind (different, only in first, only in second, unread in first, unread in second), both values |
+| Problem | severity, code, file, line, column, subject, arguments |
+
+## Rules
+
+- **Inheritance** (FR-023): for each property the subparameter's own value wins as a whole; objects are
+  not merged. `unit`, `options` and `bits` exclude each other: setting one at the subparameter level
+  removes an inherited other.
+- **References** resolve to items. `[*]` means "the same subparameter as mine".
+- **Cycles**: allowed for limits; refused among scale, decimals and visibility, and among named conditions
+  including `running`.
+- **Text fallback**: requested language, English, first language in the file.
+- **Conversion**: displayed = raw × multiplier / divisor + offset, rounded half away from zero to the
+  decimals. An entered value is accepted only if some raw value is displayed exactly as entered;
+  otherwise the nearest valid neighbours are returned. If a referenced multiplier or divisor is unknown or
+  zero, referenced decimals are outside 0–9, or the resulting scale is smaller than one unit of the last
+  decimal place, the raw value is shown and marked, and input is undetermined with the reason.
+- **Order of checks for an entered value**: special value or option → conversion → data type range →
+  step → minimum and maximum. The result is valid, invalid with a reason, or undetermined when a
+  referenced value is not known.
+- **Completeness** (`ValueVersion.complete`): a version is complete when every item of the description that belongs in a backup
+  has a value. Items recorded as `write-only` or `secret` do not make it incomplete.
+- **Secrets**: a value of a `secret` item is replaced by the unread reason `secret` on saving, unless the
+  caller passes the user's consent for this save.
+- **Comparison** uses raw values, so it does not depend on scale or language. Two unread items are not a
+  difference.
+- **Firmware order**: the text is split into its groups of digits, which are compared as numbers; a missing
+  group counts as 0. Text without digits cannot be compared, and the result is "cannot be determined".
+
+## Life cycle of a version
+
+```text
+draft in memory ──save──> stored (sequence number assigned, never changed)
+```
+
+A failed save leaves the draft in memory and the archive as it was. Deleting a version is not part of
+this feature.
