@@ -41,6 +41,8 @@ namespace Configurator.App.Tests
             ["UpdateLast"] = folder => new UpdateLastDialog(SaveDialogTests.CreateOffer(folder), false),
             ["IncompleteReading"] = folder => new IncompleteReadingDialog(SaveDialogTests.CreateOffer(folder), ReadEnd.DeviceLost),
             ["Compare"] = folder => new CompareDialog(CompareTests.CreateOffer(folder), owner => null),
+            ["WritePlan"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder)),
+            ["WriteReport"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder)),
             ["Unsaved"] = folder => new UnsavedDialog(),
             ["FramesWindow"] = folder => new FramesWindow(() => null)
         };
@@ -205,6 +207,11 @@ namespace Configurator.App.Tests
                         break;
                     case Button button:
                         Assert.True(button.PreferredSize.Width <= button.Width && button.PreferredSize.Height <= button.Height, what);
+                        break;
+                    case ButtonBase box:
+                        // Boxes with a text, which may have several lines.
+                        var size = box.GetPreferredSize(new Size(box.Width, 0));
+                        Assert.True(size.Width <= box.Width && size.Height <= box.Height, what + " needs " + size);
                         break;
                     case ToolStrip strip:
                         Assert.All(strip.Items.Cast<ToolStripItem>(), i => Assert.True(strip.ClientRectangle.Contains(i.Bounds) && !i.IsOnOverflow, i.Text));

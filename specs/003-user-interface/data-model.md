@@ -98,8 +98,9 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 - After "connect again" the device is compared with the earlier one; if it differs, the online values are emptied.
 - The question is asked if values were changed singly in the device and not loaded since: load now (Online only) or
   save what is known as an incomplete version (Lost only), go on without it, or stay.
-- After communication settings were changed, `Reconnection.Now` in the report of feature 002 means Lost, with the new
-  settings proposed for "connect again"; `Later` keeps Online and shows a hint.
+- After communication settings were changed, `Reconnection.Now` in the report of feature 002 means Lost. "Connect
+  again" then asks, starting with the former settings, because the description does not tell which parameter holds which
+  setting; the report names the new values. `Later` keeps Online and shows a hint in the report.
 
 ## Saving
 

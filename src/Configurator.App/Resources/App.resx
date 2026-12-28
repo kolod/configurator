@@ -682,4 +682,130 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Compare_NoDifference" xml:space="preserve">
     <value>No difference was found among the rows compared so far.</value>
   </data>
+  <data name="Menu_LoadInto" xml:space="preserve">
+    <value>Load &amp;into device…</value>
+  </data>
+  <data name="Bar_LoadInto" xml:space="preserve">
+    <value>Load &amp;into device…</value>
+  </data>
+  <data name="WorkspaceOperation_Planning" xml:space="preserve">
+    <value>Preparing the changes…</value>
+  </data>
+  <data name="WorkspaceOperation_Writing" xml:space="preserve">
+    <value>Writing into the device…</value>
+  </data>
+  <data name="Write_Title" xml:space="preserve">
+    <value>Load into the device</value>
+  </data>
+  <data name="Write_Device" xml:space="preserve">
+    <value>Device: {0}</value>
+  </data>
+  <data name="Write_Version" xml:space="preserve">
+    <value>Version: {0}</value>
+  </data>
+  <data name="Write_Include" xml:space="preserve">
+    <value>Include</value>
+  </data>
+  <data name="Write_Remark" xml:space="preserve">
+    <value>Remark</value>
+  </data>
+  <data name="Write_Changes" xml:space="preserve">
+    <value>Will be written: {0}</value>
+  </data>
+  <data name="Write_Excluded" xml:space="preserve">
+    <value>Will not be written: {0}</value>
+  </data>
+  <data name="Write_Equal" xml:space="preserve">
+    <value>The device already has these values: {0}</value>
+  </data>
+  <data name="Write_AfterOthers" xml:space="preserve">
+    <value>Becomes possible through the values written before.</value>
+  </data>
+  <data name="Write_ConditionUnknown" xml:space="preserve">
+    <value>It is not known whether the condition is met: {0}</value>
+  </data>
+  <data name="Write_Unlock" xml:space="preserve">
+    <value>Sent before writing, to unlock the device: {0}</value>
+  </data>
+  <data name="Write_Commit" xml:space="preserve">
+    <value>Sent after writing, so that the device keeps the values: {0}</value>
+  </data>
+  <data name="Write_Restart" xml:space="preserve">
+    <value>The device has to be restarted afterwards.</value>
+  </data>
+  <data name="Write_CopyFirst" xml:space="preserve">
+    <value>The present values are saved first, as a further version of the file.</value>
+  </data>
+  <data name="Write_IncludeDangerous" xml:space="preserve">
+    <value>Include all dangerous parameters ({0})</value>
+  </data>
+  <data name="Write_IncludeCommunication" xml:space="preserve">
+    <value>Include all communication settings ({0})</value>
+  </data>
+  <data name="Write_IncludeDeviceSpecific" xml:space="preserve">
+    <value>Include all parameters of one particular device ({0})</value>
+  </data>
+  <data name="Write_ModelConfirmed" xml:space="preserve">
+    <value>The device could not be identified with certainty. I have checked that it is the model of the description.</value>
+  </data>
+  <data name="Write_OtherDevice" xml:space="preserve">
+    <value>The version is of a device with another serial number or firmware. The values are meant for this device.</value>
+  </data>
+  <data name="Write_Condition" xml:space="preserve">
+    <value>The program cannot check this condition: {0} (parameters: {1}). It is met.</value>
+  </data>
+  <data name="Write_IncompleteCopy" xml:space="preserve">
+    <value>Not all present values could be read (missing: {0}). An incomplete copy is enough.</value>
+  </data>
+  <data name="Write_DeclineCopy" xml:space="preserve">
+    <value>Do not save the present values first. Then it is not possible to return to them.</value>
+  </data>
+  <data name="Write_Password" xml:space="preserve">
+    <value>{0}:</value>
+  </data>
+  <data name="Write_Needed" xml:space="preserve">
+    <value>Needed before writing:</value>
+  </data>
+  <data name="Write_Accept" xml:space="preserve">
+    <value>&amp;Write</value>
+  </data>
+  <data name="Write_NotStarted" xml:space="preserve">
+    <value>The connection ended before writing began. Nothing was written.</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>Report of writing</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>The values from before writing are saved as version {0}.</value>
+  </data>
+  <data name="Report_NoCopy" xml:space="preserve">
+    <value>The values from before writing were not saved.</value>
+  </data>
+  <data name="Report_Results" xml:space="preserve">
+    <value>Parameters ({0}):</value>
+  </data>
+  <data name="Report_Result" xml:space="preserve">
+    <value>{0}: {1} → {2}. {3}</value>
+  </data>
+  <data name="Report_Held" xml:space="preserve">
+    <value>The device holds: {0}</value>
+  </data>
+  <data name="Report_Unlock" xml:space="preserve">
+    <value>Unlocking: {0}</value>
+  </data>
+  <data name="Report_Commit" xml:space="preserve">
+    <value>Telling the device to keep the values: {0}</value>
+  </data>
+  <data name="Report_Compared" xml:space="preserve">
+    <value>Read again after writing: no differences from the version.</value>
+  </data>
+  <data name="Report_NotCompared" xml:space="preserve">
+    <value>The values were not all read again after writing.</value>
+  </data>
+  <data name="Report_Differences" xml:space="preserve">
+    <value>Read again after writing, different from the version ({0}):</value>
+  </data>
+  <data name="Report_Difference" xml:space="preserve">
+    <value>{0}: {1} instead of {2}</value>
+  </data>
 </root>

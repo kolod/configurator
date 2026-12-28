@@ -171,6 +171,9 @@ namespace Configurator.Core.Communication
         /// <summary>Why the copy could not be saved, when the file was the reason; otherwise null.</summary>
         public Exception CopyError { get; internal set; }
 
+        /// <summary>Everything was read once more after writing the ordinary values, and compared with the version.</summary>
+        public bool IsCompared { get; internal set; }
+
         /// <summary>
         /// What the last reading found: the first value is that of the version, the second that of the device.
         /// </summary>

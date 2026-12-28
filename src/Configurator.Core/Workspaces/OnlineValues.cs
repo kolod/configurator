@@ -83,6 +83,24 @@ namespace Configurator.Core.Workspaces
             }
         }
 
+        /// <summary>
+        /// The device was written to, so everything has to be read again. Until then a written item has the value that
+        /// was read back, or none.
+        /// </summary>
+        public void ForgetAfter(ChangeReport report)
+        {
+            _isRead.Clear();
+            _unread.Clear();
+            foreach (var result in report.Results.Where(r => r.State != WriteState.NotAttempted))
+            {
+                _old.Remove(result.Write.Item.Key);
+                if (result.ReadBack != null)
+                    _values[result.Write.Item.Key] = result.ReadBack;
+                else
+                    _values.Remove(result.Write.Item.Key);
+            }
+        }
+
         /// <summary>The visible rows wait for their values again.</summary>
         public void ReadAgain() => _isRead.ExceptWith(_visible);
     }

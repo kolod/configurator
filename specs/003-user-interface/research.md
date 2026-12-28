@@ -116,8 +116,9 @@ the repository. Windows Forms documentation was read through Context7.
 
 ## R-13 Closing and unexpected errors
 
-- **Decision**: closing asks about unsaved and online changes first, then cancels the running operation, waits for the
-  current request, shows the report of a stopped writing and only then releases the port. An unexpected error shows a
+- **Decision**: closing first stops a running writing after the current request and shows its report. Then it asks about
+  unsaved and online changes, cancels any other operation and only then releases the port. (The question does not come
+  first, because the report would appear above it, and nothing can be saved while the device is being written.) An unexpected error shows a
   text that can be copied and leaves the program running, so that values can be saved; if it came from the thread of the
   device, the port is released and the state is "connection lost".
 - **Rationale**: killing the thread during a write would leave a result that nobody sees.

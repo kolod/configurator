@@ -56,6 +56,12 @@ namespace Configurator.App.Forms
         /// <param name="openOther">Lets the user choose a second file and gives it, or null.</param>
         (ComparisonSource First, ComparisonSource Second)? AskComparison(IWin32Window owner, ComparisonOffer offer, Func<IWin32Window, Task<ParameterArchive>> openOther);
 
+        /// <summary>The permission to write exactly what is shown, or null.</summary>
+        /// <param name="plan">Without any marked parameter.</param>
+        Confirmation AskWrite(IWin32Window owner, ChangePlan plan);
+
+        void ShowReport(IWin32Window owner, ChangeReport report);
+
         /// <summary>Yes: save first; No: lose the values; Cancel: stay.</summary>
         DialogResult AskUnsaved(IWin32Window owner);
     }
@@ -150,6 +156,18 @@ namespace Configurator.App.Forms
         {
             using (var dialog = new CompareDialog(offer, openOther))
                 return dialog.ShowDialog(owner) == DialogResult.OK ? (dialog.First, dialog.Second) : ((ComparisonSource, ComparisonSource)?)null;
+        }
+
+        public Confirmation AskWrite(IWin32Window owner, ChangePlan plan)
+        {
+            using (var dialog = new WritePlanDialog(plan))
+                return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Confirmation : null;
+        }
+
+        public void ShowReport(IWin32Window owner, ChangeReport report)
+        {
+            using (var dialog = new WriteReportDialog(report))
+                dialog.ShowDialog(owner);
         }
 
         public DialogResult AskUnsaved(IWin32Window owner)

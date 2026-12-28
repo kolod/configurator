@@ -76,6 +76,22 @@ namespace Configurator.App.Tests
         public (ComparisonSource First, ComparisonSource Second)? AskComparison(IWin32Window owner, ComparisonOffer offer, Func<IWin32Window, Task<ParameterArchive>> openOther) =>
             OnCompare(offer, () => openOther(owner));
 
+        /// <summary>Null gives up.</summary>
+        public Func<ChangePlan, Confirmation> OnWrite { get; set; } = plan => null;
+
+        public List<ChangeReport> Reports { get; } = new List<ChangeReport>();
+
+        /// <summary>Called while the report is shown.</summary>
+        public Action OnReport { get; set; } = () => { };
+
+        public Confirmation AskWrite(IWin32Window owner, ChangePlan plan) => OnWrite(plan);
+
+        public void ShowReport(IWin32Window owner, ChangeReport report)
+        {
+            Reports.Add(report);
+            OnReport();
+        }
+
         public DialogResult AskUnsaved(IWin32Window owner)
         {
             UnsavedCount++;

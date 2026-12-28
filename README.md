@@ -20,12 +20,13 @@ The library
 It uses the Modbus functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
 not written.
 
-The program `Configurator.exe` makes backups, but **cannot change a device yet**: it opens archives (parameters as a tree
-with a table, all versions, search, six languages), connects to a device and reads the rows that are visible, also side
-by side with the file. "Load from device" reads all parameters and saves them as a new version, instead of the last one,
-or in a new file. Two versions, two files, or a file and the device can be compared completely. It cannot edit values
-or write to a device yet, and there is no download; after the build below it
-is in `src/Configurator.App/bin/Release/net48`. It contains no descriptions of devices yet: open an archive, put a
+The program `Configurator.exe` makes and restores backups: it opens archives (parameters as a tree with a table, all
+versions, search, six languages), connects to a device and reads the rows that are visible, also side by side with the
+file. "Load from device" reads all parameters and saves them as a new version, instead of the last one, or in a new
+file. "Load into device" shows what would be written, saves the present values as a further version, writes the chosen
+version after a confirmation, and reports every result. Two versions, two files, or a file and the device can be
+compared completely. It cannot edit single values yet, and there is no download; after the build below it is in
+`src/Configurator.App/bin/Release/net48`. It contains no descriptions of devices yet: open an archive, put a
 description into the folder `devices` next to the program, or choose its file when connecting.
 
 **The communication was tried only with a simulated device**, never with a real adapter or a real device. Not

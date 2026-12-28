@@ -682,4 +682,130 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Compare_NoDifference" xml:space="preserve">
     <value>Aucune différence n’a été trouvée parmi les lignes comparées jusqu’ici.</value>
   </data>
+  <data name="Menu_LoadInto" xml:space="preserve">
+    <value>Char&amp;ger dans l’appareil…</value>
+  </data>
+  <data name="Bar_LoadInto" xml:space="preserve">
+    <value>Char&amp;ger dans l’appareil…</value>
+  </data>
+  <data name="WorkspaceOperation_Planning" xml:space="preserve">
+    <value>Préparation des modifications…</value>
+  </data>
+  <data name="WorkspaceOperation_Writing" xml:space="preserve">
+    <value>Écriture dans l’appareil…</value>
+  </data>
+  <data name="Write_Title" xml:space="preserve">
+    <value>Charger dans l’appareil</value>
+  </data>
+  <data name="Write_Device" xml:space="preserve">
+    <value>Appareil : {0}</value>
+  </data>
+  <data name="Write_Version" xml:space="preserve">
+    <value>Version : {0}</value>
+  </data>
+  <data name="Write_Include" xml:space="preserve">
+    <value>Inclure</value>
+  </data>
+  <data name="Write_Remark" xml:space="preserve">
+    <value>Remarque</value>
+  </data>
+  <data name="Write_Changes" xml:space="preserve">
+    <value>Sera écrit : {0}</value>
+  </data>
+  <data name="Write_Excluded" xml:space="preserve">
+    <value>Ne sera pas écrit : {0}</value>
+  </data>
+  <data name="Write_Equal" xml:space="preserve">
+    <value>L’appareil a déjà ces valeurs : {0}</value>
+  </data>
+  <data name="Write_AfterOthers" xml:space="preserve">
+    <value>Devient possible grâce aux valeurs écrites avant.</value>
+  </data>
+  <data name="Write_ConditionUnknown" xml:space="preserve">
+    <value>On ne sait pas si la condition est remplie : {0}</value>
+  </data>
+  <data name="Write_Unlock" xml:space="preserve">
+    <value>Envoyé avant l’écriture, pour déverrouiller l’appareil : {0}</value>
+  </data>
+  <data name="Write_Commit" xml:space="preserve">
+    <value>Envoyé après l’écriture, pour que l’appareil garde les valeurs : {0}</value>
+  </data>
+  <data name="Write_Restart" xml:space="preserve">
+    <value>L’appareil devra ensuite être redémarré.</value>
+  </data>
+  <data name="Write_CopyFirst" xml:space="preserve">
+    <value>Les valeurs actuelles sont d’abord enregistrées comme nouvelle version dans le fichier.</value>
+  </data>
+  <data name="Write_IncludeDangerous" xml:space="preserve">
+    <value>Inclure tous les paramètres dangereux ({0})</value>
+  </data>
+  <data name="Write_IncludeCommunication" xml:space="preserve">
+    <value>Inclure tous les réglages de communication ({0})</value>
+  </data>
+  <data name="Write_IncludeDeviceSpecific" xml:space="preserve">
+    <value>Inclure tous les paramètres propres à un seul appareil ({0})</value>
+  </data>
+  <data name="Write_ModelConfirmed" xml:space="preserve">
+    <value>L’appareil n’a pas pu être identifié avec certitude. J’ai vérifié qu’il s’agit du modèle de la description.</value>
+  </data>
+  <data name="Write_OtherDevice" xml:space="preserve">
+    <value>La version vient d’un appareil avec un autre numéro de série ou micrologiciel. Les valeurs sont destinées à cet appareil.</value>
+  </data>
+  <data name="Write_Condition" xml:space="preserve">
+    <value>Le programme ne peut pas vérifier cette condition : {0} (paramètres : {1}). Elle est remplie.</value>
+  </data>
+  <data name="Write_IncompleteCopy" xml:space="preserve">
+    <value>Toutes les valeurs actuelles n’ont pas pu être lues (manquantes : {0}). Une copie incomplète suffit.</value>
+  </data>
+  <data name="Write_DeclineCopy" xml:space="preserve">
+    <value>Ne pas enregistrer d’abord les valeurs actuelles. Il sera alors impossible d’y revenir.</value>
+  </data>
+  <data name="Write_Password" xml:space="preserve">
+    <value>{0} :</value>
+  </data>
+  <data name="Write_Needed" xml:space="preserve">
+    <value>Nécessaire avant l’écriture :</value>
+  </data>
+  <data name="Write_Accept" xml:space="preserve">
+    <value>&amp;Écrire</value>
+  </data>
+  <data name="Write_NotStarted" xml:space="preserve">
+    <value>La connexion s’est terminée avant le début de l’écriture. Rien n’a été écrit.</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>Rapport d’écriture</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>Les valeurs d’avant l’écriture sont enregistrées comme version {0}.</value>
+  </data>
+  <data name="Report_NoCopy" xml:space="preserve">
+    <value>Les valeurs d’avant l’écriture n’ont pas été enregistrées.</value>
+  </data>
+  <data name="Report_Results" xml:space="preserve">
+    <value>Paramètres ({0}) :</value>
+  </data>
+  <data name="Report_Result" xml:space="preserve">
+    <value>{0} : {1} → {2}. {3}</value>
+  </data>
+  <data name="Report_Held" xml:space="preserve">
+    <value>L’appareil contient : {0}</value>
+  </data>
+  <data name="Report_Unlock" xml:space="preserve">
+    <value>Déverrouillage : {0}</value>
+  </data>
+  <data name="Report_Commit" xml:space="preserve">
+    <value>Commande de garder les valeurs : {0}</value>
+  </data>
+  <data name="Report_Compared" xml:space="preserve">
+    <value>Relu après l’écriture : aucune différence avec la version.</value>
+  </data>
+  <data name="Report_NotCompared" xml:space="preserve">
+    <value>Les valeurs n’ont pas toutes été relues après l’écriture.</value>
+  </data>
+  <data name="Report_Differences" xml:space="preserve">
+    <value>Relu après l’écriture, différent de la version ({0}) :</value>
+  </data>
+  <data name="Report_Difference" xml:space="preserve">
+    <value>{0} : {1} au lieu de {2}</value>
+  </data>
 </root>

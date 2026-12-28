@@ -137,6 +137,19 @@ namespace Configurator.Core.Workspaces
                     Compare(row));
         }
 
+        /// <summary>One value for a list or a report, with its unit; empty without a value.</summary>
+        /// <param name="values">Those that belong together with the value, because they may be its scale.</param>
+        public string Format(Item item, RawValue raw, IValueLookup values)
+        {
+            if (raw == null)
+                return "";
+            if (IsSecret(item))
+                return Mask;
+            var display = item == null ? null : _converter.ToDisplay(item, raw, values);
+            return display == null || display.Kind == DisplayKind.Unknown ? Format(raw) :
+                display.Name == null ? WithUnit(Format(display), item.Representation) : Format(display);
+        }
+
         /// <summary>The result of a row with a value; none without a second source.</summary>
         public RowResult Compare(Row row) =>
             Source == null || SecondSource == null ? RowResult.None : Comparison.Compare(row.Key, row.Item, Source, SecondSource);

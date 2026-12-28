@@ -40,6 +40,7 @@ namespace Configurator.App.Forms
         private readonly Button _open = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
         private readonly Button _save = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
         private readonly Button _load = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
+        private readonly Button _loadInto = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
         private readonly Label _versionLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         private readonly ComboBox _version = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Left };
         private readonly Button _connection = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
@@ -70,6 +71,9 @@ namespace Configurator.App.Forms
         private bool _isClosing;
         private bool _closesAfterSaving;
 
+        /// <summary>Writing into the device, until the user has seen the report; null otherwise.</summary>
+        private Task _writing;
+
         /// <param name="startFile">A file to open at the start, or null.</param>
         /// <param name="workspace">Another one than usual, for tests.</param>
         public MainForm(ProgramSettings settings, IDialogs dialogs, string startFile = null, Workspace workspace = null)
@@ -87,6 +91,7 @@ namespace Configurator.App.Forms
             AddMenu("Menu_Device", _connectItem, _disconnectItem,
                 AddItem("Menu_ReadAgain", Keys.F5, () => _workspace.ReadAgain(), WorkspaceCommand.ReadAgain),
                 AddItem("Menu_Load", Keys.Control | Keys.D, async () => await Load(), WorkspaceCommand.Load),
+                AddItem("Menu_LoadInto", Keys.Control | Keys.U, async () => await LoadInto(), WorkspaceCommand.LoadInto),
                 AddItem("Menu_Frames", Keys.F12, ShowFrames, WorkspaceCommand.ShowFrames));
             _fileAndDevice = AddItem("Menu_FileAndDevice", Keys.Control | Keys.B, ToggleDisplay, WorkspaceCommand.ShowFileAndDevice);
             _onlyDifferences = AddItem("Menu_OnlyDifferences", Keys.None, ShowOnlyDifferences, WorkspaceCommand.OnlyDifferences);
@@ -107,7 +112,7 @@ namespace Configurator.App.Forms
             }
 
             var version = Group(_versionLabel, _version);
-            _bar.Controls.AddRange(new Control[] { _open, _save, version, _connection, _load, Group(_showLabel, _show), Group(_searchLabel, _search) });
+            _bar.Controls.AddRange(new Control[] { _open, _save, version, _connection, _load, _loadInto, Group(_showLabel, _show), Group(_searchLabel, _search) });
             _bar.SetFlowBreak(version, true);
             _split.Panel1.Controls.AddRange(new Control[] { _grid, _hint });
             _split.Panel2.Controls.Add(_details);
@@ -127,6 +132,7 @@ namespace Configurator.App.Forms
             _version.SelectedIndexChanged += async (sender, e) => await SelectVersion();
             _save.Click += async (sender, e) => await Save();
             _load.Click += async (sender, e) => await Load();
+            _loadInto.Click += async (sender, e) => await LoadInto();
             _connection.Click += async (sender, e) => await ToggleConnection();
             _cancel.Click += (sender, e) => _workspace.Cancel();
             _show.SelectedIndexChanged += (sender, e) => SelectDisplay();
@@ -323,6 +329,54 @@ namespace Configurator.App.Forms
             }
         }
 
+        /// <summary>
+        /// Shows what would be written to lead the device to the chosen version, and writes it if the user confirms.
+        /// </summary>
+        internal async Task LoadInto()
+        {
+            if (_isAsking || !Check(WorkspaceCommand.LoadInto))
+                return;
+            _isAsking = true;
+            try
+            {
+                var plan = await _workspace.PlanRestore(Application.ProductVersion);
+                if (_workspace.Operation == WorkspaceOperation.Disconnecting)
+                    await _workspace.Disconnect();
+                if (IsDisposed || _isClosing)
+                    return;
+                if (plan == null || plan.ReadEnd != ReadEnd.Finished)
+                {
+                    if (plan?.ReadEnd != ReadEnd.Cancelled)
+                        _dialogs.ShowMessage(this, DeviceText.Get(plan?.ReadEnd ?? ReadEnd.DeviceLost, AppText.Language));
+                    return;
+                }
+
+                var confirmation = _dialogs.AskWrite(this, plan);
+                // The connection may have been lost during the question.
+                if (confirmation == null || IsDisposed || _isClosing || !Check(WorkspaceCommand.LoadInto))
+                    return;
+                _writing = Write(confirmation);
+                await _writing;
+            }
+            finally
+            {
+                _writing = null;
+                _isAsking = false;
+            }
+        }
+
+        /// <summary>Always ends with the report, also when the window is about to close (FR-034).</summary>
+        private async Task Write(Confirmation confirmation)
+        {
+            var report = await _workspace.Execute(confirmation);
+            if (IsDisposed)
+                return;
+            if (report == null)
+                _dialogs.ShowMessage(this, AppText.Get("Write_NotStarted"));
+            else
+                _dialogs.ShowReport(this, report);
+        }
+
         /// <summary>Asks where to save, again after a failure, until it succeeds or the user gives up. Then the values are kept.</summary>
         /// <param name="newFile">Chosen before, or null.</param>
         internal async Task<bool> Save(string newFile = null)
@@ -412,8 +466,8 @@ namespace Configurator.App.Forms
         }
 
         /// <summary>
-        /// First the question about values that are not saved; then a connection is ended: the present request is
-        /// finished, and the port is released.
+        /// First writing is stopped after the present request, and its report is shown (FR-034). Then follows the question
+        /// about values that are not saved; at last a connection is ended, which releases the port.
         /// </summary>
         protected override async void OnFormClosing(FormClosingEventArgs e)
         {
@@ -421,8 +475,9 @@ namespace Configurator.App.Forms
             if (e.Cancel || e.CloseReason == CloseReason.TaskManagerClosing)
                 return;
             var isSaving = _workspace.Operation == WorkspaceOperation.Saving;
+            var writing = _writing;
             var mustAsk = !_isClosing && _workspace.PendingLoss != PendingLoss.None;
-            if (!isSaving && !mustAsk && (!IsConnected || e.CloseReason == CloseReason.WindowsShutDown))
+            if (!isSaving && writing == null && !mustAsk && (!IsConnected || e.CloseReason == CloseReason.WindowsShutDown))
                 return;
             e.Cancel = true;
             if (_isClosing || _isAskingToClose)
@@ -438,6 +493,16 @@ namespace Configurator.App.Forms
             await Task.Yield();
             try
             {
+                if (writing != null)
+                {
+                    if (_workspace.CanDo(WorkspaceCommand.Cancel) == MissingStep.None)
+                        _workspace.Cancel();
+                    // An error is told by the command itself.
+                    await Task.WhenAny(writing);
+                    if (IsDisposed)
+                        return;
+                }
+
                 if (mustAsk && !await MayLoseValues())
                     return;
             }
@@ -537,6 +602,7 @@ namespace Configurator.App.Forms
             _open.Text = AppText.Get("Bar_Open");
             _save.Text = AppText.Get("Bar_Save");
             _load.Text = AppText.Get("Bar_Load");
+            _loadInto.Text = AppText.Get("Bar_LoadInto");
             _versionLabel.Text = AppText.Get("Bar_Version");
             _searchLabel.Text = AppText.Get("Bar_Search");
             _showLabel.Text = AppText.Get("Bar_Show");
@@ -743,11 +809,12 @@ namespace Configurator.App.Forms
         {
             var comparison = _workspace.IsBusy ? null : _workspace.ComparisonProgress;
             _operation.Visible = _progress.Visible = _workspace.IsBusy || comparison != null;
-            _cancel.Visible = _workspace.Operation == WorkspaceOperation.Connecting || _workspace.Operation == WorkspaceOperation.Loading;
+            var isWithDevice = _workspace.Operation == WorkspaceOperation.Loading || _workspace.Operation == WorkspaceOperation.Planning || _workspace.Operation == WorkspaceOperation.Writing;
+            _cancel.Visible = _workspace.Operation == WorkspaceOperation.Connecting || isWithDevice;
             if (!_workspace.IsBusy && comparison == null)
                 return;
             var progress = comparison ?? _workspace.Progress;
-            var isCounted = (comparison != null || _workspace.Operation == WorkspaceOperation.Loading) && progress?.Total > 0;
+            var isCounted = (comparison != null || isWithDevice) && progress?.Total > 0;
             _progress.Style = isCounted ? ProgressBarStyle.Continuous : ProgressBarStyle.Marquee;
             if (isCounted)
             {
@@ -785,6 +852,7 @@ namespace Configurator.App.Forms
             _open.Enabled = _workspace.CanDo(WorkspaceCommand.Open) == MissingStep.None;
             _save.Enabled = _workspace.CanDo(WorkspaceCommand.Save) == MissingStep.None;
             _load.Enabled = _workspace.CanDo(WorkspaceCommand.Load) == MissingStep.None;
+            _loadInto.Enabled = _workspace.CanDo(WorkspaceCommand.LoadInto) == MissingStep.None;
             Update(_version, _versionLabel, WorkspaceCommand.SelectVersion);
             Update(_search, _searchLabel, WorkspaceCommand.Search);
             _showHidden.Checked = _workspace.Rows?.ShowHidden == true;

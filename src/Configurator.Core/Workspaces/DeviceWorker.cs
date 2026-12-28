@@ -25,7 +25,7 @@ namespace Configurator.Core.Workspaces
 
     /// <summary>
     /// One connection from its beginning to its end. A thread of its own holds the session and reads the visible rows
-    /// in small steps, between which it carries out commands (research R-4, R-6). Nothing here can write.
+    /// in small steps, between which it carries out commands (research R-4, R-6). It writes only what a <see cref="Confirmation"/> permits.
     /// </summary>
     internal sealed class DeviceWorker
     {
@@ -93,23 +93,34 @@ namespace Configurator.Core.Workspaces
             _reading?.Forget(keys.Select(_session.Description.Find).Where(i => i != null).SelectMany(GetNeeded).Select(i => i.Key)));
 
         /// <summary>Reads everything that belongs in a backup. The visible rows wait until this has ended.</summary>
-        public void ReadAll(string program)
+        public void ReadAll(string program) => Start(token =>
         {
-            _operation = CancellationTokenSource.CreateLinkedTokenSource(_cancellation.Token);
-            var token = _operation.Token;
-            Enqueue(() =>
-            {
-                // The end of the connection has been told already.
-                if (_session == null)
-                    return;
-                var outcome = DeviceReader.ReadAll(_session, _access.Clock.Now, program, new Progress(this), token);
-                Post(() => _events.OnLoaded(outcome));
-                if (outcome.End == ReadEnd.PortError)
-                    End(ExchangeResult.Failed(outcome.PortFailure));
-                else if (outcome.End == ReadEnd.DeviceLost)
-                    End(ExchangeResult.NoAnswer);
-            });
-        }
+            var outcome = DeviceReader.ReadAll(_session, _access.Clock.Now, program, new Progress(this), token);
+            Post(() => _events.OnLoaded(outcome));
+            EndAfter(outcome.End, outcome.PortFailure);
+        });
+
+        /// <summary>Reads what is needed for the list of changes that lead to a version.</summary>
+        public void PlanRestore(ValueVersion version, string program) => Start(token =>
+        {
+            var plan = ChangePlanner.PlanRestore(_session, version, _access.Clock.Now, program, null, new Progress(this), token);
+            Post(() => _events.OnPlanned(plan));
+            EndAfter(plan.ReadEnd, plan.PortFailure);
+        });
+
+        /// <summary>Carries out a plan that was made in this connection.</summary>
+        /// <param name="archive">Receives the copy of the present values, unless the user declined it; null for single changes.</param>
+        public void Execute(Confirmation confirmation, ParameterArchive archive) => Start(token =>
+        {
+            var report = ChangeExecutor.Execute(confirmation, archive, new Progress(this), token);
+            // One value may change others, so everything is read again.
+            _reading = _session.StartReading(_cancellation.Token);
+            Post(() => _events.OnExecuted(report));
+            if (report.End == ChangeEnd.PortError)
+                End(ExchangeResult.Failed(report.PortFailure));
+            else if (report.End == ChangeEnd.DeviceLost || report.Reconnection == Reconnection.Now)
+                End(ExchangeResult.NoAnswer);
+        });
 
         /// <summary>Ends the operation after the present request; the connection stays.</summary>
         public void CancelOperation() => _operation?.Cancel();
@@ -202,6 +213,27 @@ namespace Configurator.Core.Workspaces
 
                 action();
             }
+        }
+
+        /// <summary>One operation that can be cancelled without ending the connection.</summary>
+        private void Start(Action<CancellationToken> operation)
+        {
+            _operation = CancellationTokenSource.CreateLinkedTokenSource(_cancellation.Token);
+            var token = _operation.Token;
+            Enqueue(() =>
+            {
+                // Otherwise the end of the connection has been told already.
+                if (_session != null)
+                    operation(token);
+            });
+        }
+
+        private void EndAfter(ReadEnd end, PortFailure failure)
+        {
+            if (end == ReadEnd.PortError)
+                End(ExchangeResult.Failed(failure));
+            else if (end == ReadEnd.DeviceLost)
+                End(ExchangeResult.NoAnswer);
         }
 
         private void Open(ConnectionRequest request)
@@ -311,6 +343,12 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>The answer to <see cref="DeviceWorker.ReadAll"/>, also after an early end.</summary>
         void OnLoaded(ReadOutcome outcome);
+
+        /// <summary>The answer to <see cref="DeviceWorker.PlanRestore"/>, also after an early end.</summary>
+        void OnPlanned(ChangePlan plan);
+
+        /// <summary>The answer to <see cref="DeviceWorker.Execute"/>, after every kind of end.</summary>
+        void OnExecuted(ChangeReport report);
 
         void OnNotConnected(ConnectResult result);
         void OnLost(ExchangeResult failure);

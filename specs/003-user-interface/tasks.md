@@ -160,15 +160,15 @@ were asked for, only function 03 was received
 
 ### Tests for User Story 5
 
-- [ ] T043 [P] [US5] Tests in `Tests/Workspaces/LoadIntoDeviceTests.cs`: not available without file or connection, with the missing step; nothing written before the confirmation; every needed decision left out in turn; including a marked item makes a new plan without any request to the device, equal to that of `PlanRestore`; the copy declined, and the copy that cannot be saved; the loaded version stays chosen; cancellation and loss give a report; the table is read again after writing; `Reconnection.Now` and `Later` (acceptance scenarios 1 to 5, FR-031 to FR-035, SC-006)
-- [ ] T044 [P] [US5] Tests in `AppTests/WriteDialogTests.cs`: "Write" is disabled until every decision is made; "Cancel" is preselected; everything of the plan is shown: device, version, changes, exclusions with reasons, steps; no decision is made in advance, and declining the copy is not ticked; secret values are masked; passwords are masked and not kept; Enter and Esc write nothing (FR-032, FR-033)
+- [X] T043 [P] [US5] Tests in `Tests/Workspaces/LoadIntoDeviceTests.cs`: not available without file or connection, with the missing step; nothing written before the confirmation; every needed decision left out in turn; including a marked item makes a new plan without any request to the device, equal to that of `PlanRestore`; the copy declined, and the copy that cannot be saved; the loaded version stays chosen; cancellation and loss give a report; the table is read again after writing; `Reconnection.Now` and `Later` (acceptance scenarios 1 to 5, FR-031 to FR-035, SC-006)
+- [X] T044 [P] [US5] Tests in `AppTests/WriteDialogTests.cs`: "Write" is disabled until every decision is made; "Cancel" is preselected; everything of the plan is shown: device, version, changes, exclusions with reasons, steps; no decision is made in advance, and declining the copy is not ticked; secret values are masked; passwords are masked and not kept; Enter and Esc write nothing (FR-032, FR-033)
 
 ### Implementation for User Story 5
 
-- [ ] T045 [US5] Add `ChangePlanner.WithIncluded` to `Core/Communication/ChangePlanner.cs` (research R-15), `PlanRestore` and `Execute` to `Core/Workspaces/DeviceWorker.cs`, which takes only a `Confirmation`, and the state of the operation with its report to `Core/Workspaces/Workspace.cs`, one at a time per [data-model.md](data-model.md) `Operation.kind` and `Operation.report`
-- [ ] T046 [P] [US5] Implement `App/Forms/WritePlanDialog.cs` (changes, exclusions with boxes, steps, decisions, declining the copy, passwords)
-- [ ] T047 [P] [US5] Implement `App/Forms/WriteReportDialog.cs` with copying as text (FR-035), and with the cause when the copy could not be saved
-- [ ] T048 [US5] Connect the main window: progress, cancellation, report; closing during writing waits for the present request and shows the report first, in `App/Forms/MainForm.cs` (FR-034, research R-13) (depends on T045, T046, T047)
+- [X] T045 [US5] Add `ChangePlanner.WithIncluded` to `Core/Communication/ChangePlanner.cs` (research R-15), `PlanRestore` and `Execute` to `Core/Workspaces/DeviceWorker.cs`, which takes only a `Confirmation`, and the state of the operation with its report to `Core/Workspaces/Workspace.cs`, one at a time per [data-model.md](data-model.md) `Operation.kind` and `Operation.report`
+- [X] T046 [P] [US5] Implement `App/Forms/WritePlanDialog.cs` (changes, exclusions with boxes, steps, decisions, declining the copy, passwords)
+- [X] T047 [P] [US5] Implement `App/Forms/WriteReportDialog.cs` with copying as text (FR-035), and with the cause when the copy could not be saved
+- [X] T048 [US5] Connect the main window: progress, cancellation, report; closing during writing waits for the present request and shows the report first, in `App/Forms/MainForm.cs` (FR-034, research R-13) (depends on T045, T046, T047)
 
 **Checkpoint**: backup and restore work completely with the simulated device.
 

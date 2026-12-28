@@ -68,17 +68,14 @@ namespace Configurator.Core.Communication
             if (program == null)
                 throw new ArgumentNullException(nameof(program));
 
-            var chosen = new HashSet<ItemKey>(include ?? new ItemKey[0]);
             using (session.Enter())
             {
                 var description = session.Description;
-                var exclusions = new List<Exclusion>();
-                var changes = new Dictionary<Item, RawValue>();
                 if (version.DescriptionId != description.Device.Id)
                 {
                     // The same number may mean something else there.
                     var nothing = new ItemValues(new Dictionary<ItemKey, RawValue>(), new Dictionary<ItemKey, UnreadReason>(), ReadEnd.Finished, null);
-                    return Create(session, changes, exclusions, 0, nothing, version, null);
+                    return Create(session, new Dictionary<Item, RawValue>(), new List<Exclusion>(), 0, nothing, version, null);
                 }
 
                 var needed = DeviceReader.GetKept(description).Concat(description.Items.Where(i => version.Find(i.Key) != null)
@@ -87,27 +84,51 @@ namespace Configurator.Core.Communication
                 session.Identify(reading);
                 reading.Read(needed);
                 var present = reading.GetResult();
-
-                exclusions.AddRange(version.Values.Keys.Where(k => description.Find(k) == null)
-                    .Select(k => new Exclusion(k, null, ExclusionReason.UnknownItem)));
-                var equalCount = 0;
-                foreach (var item in description.Items)
-                {
-                    var value = version.Find(item.Key);
-                    if (value == null && item.Flags.HasFlag(ItemFlags.Volatile))
-                        continue;
-                    var reason = FindReason(session, item, value, chosen);
-                    if (reason == null)
-                        changes.Add(item, value);
-                    else if (value != null && value.Equals(present.Find(item.Key)))
-                        equalCount++;
-                    else
-                        exclusions.Add(new Exclusion(item.Key, item, reason.Value));
-                }
-
-                return Create(session, changes, exclusions, equalCount, present, version,
+                return CreateRestore(session, version, include, present,
                     DeviceReader.CreateVersion(session, present, created, ValueOrigin.BeforeRestore, program));
             }
+        }
+
+        /// <summary>
+        /// The same plan with another choice of dangerous, device-specific and communication items. It is made from the
+        /// values that the first plan has read, so the device is not asked (research R-15 of feature 003). That is safe,
+        /// because <see cref="ChangeExecutor"/> compares the device and all planned items again before the first write.
+        /// </summary>
+        /// <param name="plan">A plan of <see cref="PlanRestore"/>; it can still be used.</param>
+        /// <param name="include">All items that the user has chosen explicitly, not only further ones.</param>
+        public static ChangePlan WithIncluded(ChangePlan plan, IEnumerable<ItemKey> include)
+        {
+            if (plan == null)
+                throw new ArgumentNullException(nameof(plan));
+            if (plan.Kind != ChangeKind.Restore)
+                throw new ArgumentException("Single changes have been chosen explicitly already.", nameof(plan));
+            // Without a copy nothing was read, because the version belongs to another description.
+            return plan.Copy == null ? plan : CreateRestore(plan.Session, plan.Version, include, plan.Present, plan.Copy);
+        }
+
+        private static ChangePlan CreateRestore(DeviceSession session, ValueVersion version, IEnumerable<ItemKey> include, ItemValues present, ValueVersion copy)
+        {
+            var description = session.Description;
+            var chosen = new HashSet<ItemKey>(include ?? new ItemKey[0]);
+            var changes = new Dictionary<Item, RawValue>();
+            var exclusions = version.Values.Keys.Where(k => description.Find(k) == null)
+                .Select(k => new Exclusion(k, null, ExclusionReason.UnknownItem)).ToList();
+            var equalCount = 0;
+            foreach (var item in description.Items)
+            {
+                var value = version.Find(item.Key);
+                if (value == null && item.Flags.HasFlag(ItemFlags.Volatile))
+                    continue;
+                var reason = FindReason(session, item, value, chosen);
+                if (reason == null)
+                    changes.Add(item, value);
+                else if (value != null && value.Equals(present.Find(item.Key)))
+                    equalCount++;
+                else
+                    exclusions.Add(new Exclusion(item.Key, item, reason.Value));
+            }
+
+            return Create(session, changes, exclusions, equalCount, present, version, copy);
         }
 
         /// <summary>Why an item is not restored, whatever its present value is; null when it can be.</summary>

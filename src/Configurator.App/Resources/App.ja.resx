@@ -682,4 +682,130 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Compare_NoDifference" xml:space="preserve">
     <value>これまでに比較した行に相違は見つかりませんでした。</value>
   </data>
+  <data name="Menu_LoadInto" xml:space="preserve">
+    <value>機器へ書き込み(&amp;I)…</value>
+  </data>
+  <data name="Bar_LoadInto" xml:space="preserve">
+    <value>機器へ書き込み(&amp;I)…</value>
+  </data>
+  <data name="WorkspaceOperation_Planning" xml:space="preserve">
+    <value>変更を準備しています…</value>
+  </data>
+  <data name="WorkspaceOperation_Writing" xml:space="preserve">
+    <value>機器に書き込んでいます…</value>
+  </data>
+  <data name="Write_Title" xml:space="preserve">
+    <value>機器への書き込み</value>
+  </data>
+  <data name="Write_Device" xml:space="preserve">
+    <value>機器: {0}</value>
+  </data>
+  <data name="Write_Version" xml:space="preserve">
+    <value>バージョン: {0}</value>
+  </data>
+  <data name="Write_Include" xml:space="preserve">
+    <value>含める</value>
+  </data>
+  <data name="Write_Remark" xml:space="preserve">
+    <value>備考</value>
+  </data>
+  <data name="Write_Changes" xml:space="preserve">
+    <value>書き込む: {0}</value>
+  </data>
+  <data name="Write_Excluded" xml:space="preserve">
+    <value>書き込まない: {0}</value>
+  </data>
+  <data name="Write_Equal" xml:space="preserve">
+    <value>機器がすでに持っている値: {0}</value>
+  </data>
+  <data name="Write_AfterOthers" xml:space="preserve">
+    <value>先に書き込む値によって可能になります。</value>
+  </data>
+  <data name="Write_ConditionUnknown" xml:space="preserve">
+    <value>条件を満たしているか不明です: {0}</value>
+  </data>
+  <data name="Write_Unlock" xml:space="preserve">
+    <value>書き込み前に、機器のロックを解除するために送信: {0}</value>
+  </data>
+  <data name="Write_Commit" xml:space="preserve">
+    <value>書き込み後に、機器が値を保持するために送信: {0}</value>
+  </data>
+  <data name="Write_Restart" xml:space="preserve">
+    <value>その後、機器の再起動が必要です。</value>
+  </data>
+  <data name="Write_CopyFirst" xml:space="preserve">
+    <value>最初に現在の値をファイルの新しいバージョンとして保存します。</value>
+  </data>
+  <data name="Write_IncludeDangerous" xml:space="preserve">
+    <value>危険なパラメーターをすべて含める({0})</value>
+  </data>
+  <data name="Write_IncludeCommunication" xml:space="preserve">
+    <value>通信設定をすべて含める({0})</value>
+  </data>
+  <data name="Write_IncludeDeviceSpecific" xml:space="preserve">
+    <value>個体固有のパラメーターをすべて含める({0})</value>
+  </data>
+  <data name="Write_ModelConfirmed" xml:space="preserve">
+    <value>機器を確実に識別できませんでした。説明と同じ機種であることを確認しました。</value>
+  </data>
+  <data name="Write_OtherDevice" xml:space="preserve">
+    <value>このバージョンはシリアル番号またはファームウェアが異なる機器のものです。値はこの機器に書き込むものです。</value>
+  </data>
+  <data name="Write_Condition" xml:space="preserve">
+    <value>プログラムはこの条件を確認できません: {0}(パラメーター: {1})。条件は満たされています。</value>
+  </data>
+  <data name="Write_IncompleteCopy" xml:space="preserve">
+    <value>現在の値の一部を読み取れませんでした(不足: {0})。不完全なコピーで構いません。</value>
+  </data>
+  <data name="Write_DeclineCopy" xml:space="preserve">
+    <value>現在の値を先に保存しない。元の値に戻すことはできなくなります。</value>
+  </data>
+  <data name="Write_Password" xml:space="preserve">
+    <value>{0}:</value>
+  </data>
+  <data name="Write_Needed" xml:space="preserve">
+    <value>書き込み前に必要な確認:</value>
+  </data>
+  <data name="Write_Accept" xml:space="preserve">
+    <value>書き込む(&amp;W)</value>
+  </data>
+  <data name="Write_NotStarted" xml:space="preserve">
+    <value>書き込みを始める前に接続が終了しました。何も書き込んでいません。</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>書き込みの報告</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>書き込み前の値はバージョン {0} として保存されています。</value>
+  </data>
+  <data name="Report_NoCopy" xml:space="preserve">
+    <value>書き込み前の値は保存されていません。</value>
+  </data>
+  <data name="Report_Results" xml:space="preserve">
+    <value>パラメーター({0}):</value>
+  </data>
+  <data name="Report_Result" xml:space="preserve">
+    <value>{0}: {1} → {2}。{3}</value>
+  </data>
+  <data name="Report_Held" xml:space="preserve">
+    <value>機器の値: {0}</value>
+  </data>
+  <data name="Report_Unlock" xml:space="preserve">
+    <value>ロック解除: {0}</value>
+  </data>
+  <data name="Report_Commit" xml:space="preserve">
+    <value>値を保持する指示: {0}</value>
+  </data>
+  <data name="Report_Compared" xml:space="preserve">
+    <value>書き込み後に再読み取り: バージョンとの相違はありません。</value>
+  </data>
+  <data name="Report_NotCompared" xml:space="preserve">
+    <value>書き込み後にすべての値を再読み取りしてはいません。</value>
+  </data>
+  <data name="Report_Differences" xml:space="preserve">
+    <value>書き込み後に再読み取り、バージョンとの相違({0}):</value>
+  </data>
+  <data name="Report_Difference" xml:space="preserve">
+    <value>{0}: {2} ではなく {1}</value>
+  </data>
 </root>

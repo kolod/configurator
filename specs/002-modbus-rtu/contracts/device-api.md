@@ -16,12 +16,14 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 | `DeviceReader.Read(session, items)` | `ItemValues`: some items, also volatile ones, for conditions and screens |
 | `ChangePlanner.PlanChanges(session, newValues)` | plan for values chosen by the user |
 | `ChangePlanner.PlanRestore(session, version, created, program, include)` | plan for a version; reads all present values, which are also the copy (`created` and `program` are saved with it); `include` names marked items chosen explicitly |
+| `ChangePlanner.WithIncluded(plan, include)` | the same restore with another choice of marked items, made from the values that the plan has read, without a request |
 | `plan.NeededDecisions`, `plan.Blocks` | what the user must decide; why nothing can be written |
 | `plan.Writes`, `plan.Exclusions`, `plan.EqualCount` | what is written, with present and new values; what is not and why; how many values are equal already |
 | `plan.Unlock`, `plan.Commit` | the additional writes of a restore, to be shown before the confirmation |
 | `plan.PresentValues`, `plan.PlannedValues` | lookups for showing present and new values, because a planned value may be the scale of another one |
 | `plan.Confirm(decisions)` | `ConfirmResult`: `Confirmation`, or the missing decisions; a blocked plan throws |
-| `ChangeExecutor.Execute(confirmation, archive)` | carries out the plan and returns `ChangeReport` (end, result of every item, unlocking, commit, copy, differences, reconnection, restart); `archive` receives the copy and may be missing only for single changes or with "copy declined" |
+| `plan.ReadPassword(step, text)` | the entered text as the value of an unlocking step that asks, or null if it cannot be sent |
+| `ChangeExecutor.Execute(confirmation, archive)` | carries out the plan and returns `ChangeReport` (end, result of every item, unlocking, commit, copy, whether everything was read again, differences, reconnection, restart); `archive` receives the copy and may be missing only for single changes or with "copy declined" |
 | `DeviceText.Get(code, language)` | localized text of every result code, exclusion, block, decision, write result and report |
 
 - Errors of the device, line and port are results. Exceptions are for wrong use: a disposed session, a second call at the same time, a used

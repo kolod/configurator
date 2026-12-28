@@ -67,6 +67,7 @@ namespace Configurator.Core.Communication
             private ParameterArchive _saved;
             private IReadOnlyList<Problem> _copyProblems = new Problem[0];
             private Exception _copyError;
+            private bool _isCompared;
             private readonly List<VersionDifference> _differences = new List<VersionDifference>();
 
             public Execution(Confirmation confirmation, ParameterArchive archive, IProgress<OperationProgress> progress, CancellationToken token)
@@ -112,7 +113,7 @@ namespace Configurator.Core.Communication
                 return new ChangeReport(_plan, _end, _results, _stoppedAt, _condition, _portFailure, _reconnection)
                 {
                     Unlock = _unlock, Commit = _commit, StepAnswer = _stepAnswer, Archive = _saved, CopyNumber = _saved?.Versions.Last().Number,
-                    CopyProblems = _copyProblems, CopyError = _copyError, Differences = _differences,
+                    CopyProblems = _copyProblems, CopyError = _copyError, Differences = _differences, IsCompared = _isCompared,
                     IsRestartNeeded = _plan.Kind == ChangeKind.Restore && _plan.Description.Restore.Restart && isWritten
                 };
             }
@@ -204,6 +205,7 @@ namespace Configurator.Core.Communication
                 reading.Read(_plan.Compared);
                 if (StopAfter(reading))
                     return;
+                _isCompared = true;
                 foreach (var item in _plan.Description.Items.Intersect(_plan.Compared))
                 {
                     var expected = _plan.PlannedValues.Find(item.Key);

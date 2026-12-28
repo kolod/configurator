@@ -682,4 +682,130 @@
   <data name="Compare_NoDifference" xml:space="preserve">
     <value>Серед уже порівняних рядків відмінностей не знайдено.</value>
   </data>
+  <data name="Menu_LoadInto" xml:space="preserve">
+    <value>Заван&amp;тажити в пристрій…</value>
+  </data>
+  <data name="Bar_LoadInto" xml:space="preserve">
+    <value>Заван&amp;тажити в пристрій…</value>
+  </data>
+  <data name="WorkspaceOperation_Planning" xml:space="preserve">
+    <value>Підготовка змін…</value>
+  </data>
+  <data name="WorkspaceOperation_Writing" xml:space="preserve">
+    <value>Запис у пристрій…</value>
+  </data>
+  <data name="Write_Title" xml:space="preserve">
+    <value>Завантаження в пристрій</value>
+  </data>
+  <data name="Write_Device" xml:space="preserve">
+    <value>Пристрій: {0}</value>
+  </data>
+  <data name="Write_Version" xml:space="preserve">
+    <value>Версія: {0}</value>
+  </data>
+  <data name="Write_Include" xml:space="preserve">
+    <value>Включити</value>
+  </data>
+  <data name="Write_Remark" xml:space="preserve">
+    <value>Примітка</value>
+  </data>
+  <data name="Write_Changes" xml:space="preserve">
+    <value>Буде записано: {0}</value>
+  </data>
+  <data name="Write_Excluded" xml:space="preserve">
+    <value>Не буде записано: {0}</value>
+  </data>
+  <data name="Write_Equal" xml:space="preserve">
+    <value>Пристрій уже має ці значення: {0}</value>
+  </data>
+  <data name="Write_AfterOthers" xml:space="preserve">
+    <value>Стане можливим завдяки значенням, записаним раніше.</value>
+  </data>
+  <data name="Write_ConditionUnknown" xml:space="preserve">
+    <value>Невідомо, чи виконано умову: {0}</value>
+  </data>
+  <data name="Write_Unlock" xml:space="preserve">
+    <value>Перед записом, щоб розблокувати пристрій: {0}</value>
+  </data>
+  <data name="Write_Commit" xml:space="preserve">
+    <value>Після запису, щоб пристрій зберіг значення: {0}</value>
+  </data>
+  <data name="Write_Restart" xml:space="preserve">
+    <value>Потім пристрій треба перезапустити.</value>
+  </data>
+  <data name="Write_CopyFirst" xml:space="preserve">
+    <value>Спочатку поточні значення зберігаються як ще одна версія у файлі.</value>
+  </data>
+  <data name="Write_IncludeDangerous" xml:space="preserve">
+    <value>Включити всі небезпечні параметри ({0})</value>
+  </data>
+  <data name="Write_IncludeCommunication" xml:space="preserve">
+    <value>Включити всі налаштування зв’язку ({0})</value>
+  </data>
+  <data name="Write_IncludeDeviceSpecific" xml:space="preserve">
+    <value>Включити всі параметри, що стосуються лише одного екземпляра ({0})</value>
+  </data>
+  <data name="Write_ModelConfirmed" xml:space="preserve">
+    <value>Пристрій не вдалося впевнено розпізнати. Модель перевірено: вона відповідає опису.</value>
+  </data>
+  <data name="Write_OtherDevice" xml:space="preserve">
+    <value>Версія належить пристрою з іншим серійним номером або прошивкою. Значення призначені для цього пристрою.</value>
+  </data>
+  <data name="Write_Condition" xml:space="preserve">
+    <value>Програма не може перевірити умову: {0} (параметрів: {1}). Умову виконано.</value>
+  </data>
+  <data name="Write_IncompleteCopy" xml:space="preserve">
+    <value>Не всі поточні значення вдалося прочитати (бракує: {0}). Достатньо неповної копії.</value>
+  </data>
+  <data name="Write_DeclineCopy" xml:space="preserve">
+    <value>Не зберігати спершу поточні значення. Тоді повернутися до них буде неможливо.</value>
+  </data>
+  <data name="Write_Password" xml:space="preserve">
+    <value>{0}:</value>
+  </data>
+  <data name="Write_Needed" xml:space="preserve">
+    <value>Потрібно перед записом:</value>
+  </data>
+  <data name="Write_Accept" xml:space="preserve">
+    <value>&amp;Записати</value>
+  </data>
+  <data name="Write_NotStarted" xml:space="preserve">
+    <value>З’єднання завершилося до початку запису. Нічого не записано.</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>Звіт про запис</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>Значення до запису збережено як версію {0}.</value>
+  </data>
+  <data name="Report_NoCopy" xml:space="preserve">
+    <value>Значення до запису не збережено.</value>
+  </data>
+  <data name="Report_Results" xml:space="preserve">
+    <value>Параметри ({0}):</value>
+  </data>
+  <data name="Report_Result" xml:space="preserve">
+    <value>{0}: {1} → {2}. {3}</value>
+  </data>
+  <data name="Report_Held" xml:space="preserve">
+    <value>У пристрої: {0}</value>
+  </data>
+  <data name="Report_Unlock" xml:space="preserve">
+    <value>Розблокування: {0}</value>
+  </data>
+  <data name="Report_Commit" xml:space="preserve">
+    <value>Команда зберегти значення в пристрої: {0}</value>
+  </data>
+  <data name="Report_Compared" xml:space="preserve">
+    <value>Прочитано ще раз після запису: відмінностей від версії немає.</value>
+  </data>
+  <data name="Report_NotCompared" xml:space="preserve">
+    <value>Після запису не всі значення прочитано ще раз.</value>
+  </data>
+  <data name="Report_Differences" xml:space="preserve">
+    <value>Прочитано ще раз після запису, відрізняється від версії ({0}):</value>
+  </data>
+  <data name="Report_Difference" xml:space="preserve">
+    <value>{0}: {1} замість {2}</value>
+  </data>
 </root>

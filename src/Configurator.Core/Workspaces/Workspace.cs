@@ -25,12 +25,18 @@ namespace Configurator.Core.Workspaces
         Connect,
         Disconnect,
 
-        /// <summary>Ends connecting, so that the state is the one before, or loading, which keeps what was read.</summary>
+        /// <summary>
+        /// Ends connecting, so that the state is the one before, or an operation with the device, which keeps what was
+        /// done so far.
+        /// </summary>
         Cancel,
         ReadAgain,
 
         /// <summary>Reading everything from the device for a backup.</summary>
         Load,
+
+        /// <summary>Writing the chosen version into the device.</summary>
+        LoadInto,
         Save,
 
         /// <summary>The values of the file and of the device side by side.</summary>
@@ -54,7 +60,7 @@ namespace Configurator.Core.Workspaces
     public enum ConnectionState { Offline, Connecting, Online, Lost }
 
     /// <summary>What the program is doing. Reading the visible rows does not count.</summary>
-    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Saving }
+    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving }
 
     public enum WorkspaceDisplay
     {
@@ -146,7 +152,12 @@ namespace Configurator.Core.Workspaces
         private ConnectionRequest _request;
         private TaskCompletionSource<ConnectResult> _connecting;
         private TaskCompletionSource<bool> _disconnecting;
-        private TaskCompletionSource<ReadOutcome> _loading;
+
+        /// <summary>What the device is doing for the user, one at a time.</summary>
+        private DeviceOperation _running;
+
+        /// <summary>The communication settings were changed, so that the ones used last do not fit any more.</summary>
+        private bool _needsNewSettings;
 
         /// <summary>The description by which <see cref="Loaded"/> was read.</summary>
         private DescriptionEntry _loadedBy;
@@ -192,14 +203,14 @@ namespace Configurator.Core.Workspaces
 
         public WorkspaceOperation Operation => _disconnecting != null ? WorkspaceOperation.Disconnecting :
             _connecting != null ? WorkspaceOperation.Connecting :
-            _loading != null ? WorkspaceOperation.Loading :
+            _running != null ? _running.Kind :
             _isSaving ? WorkspaceOperation.Saving :
             _isOpening ? WorkspaceOperation.Opening : WorkspaceOperation.None;
 
         /// <summary>A long operation is running.</summary>
         public bool IsBusy => Operation != WorkspaceOperation.None;
 
-        /// <summary>Of a search or of loading; null otherwise.</summary>
+        /// <summary>Of a search or of an operation with the device; null otherwise.</summary>
         public OperationProgress Progress { get; private set; }
 
         public ConnectionState Connection => _connecting != null ? ConnectionState.Connecting :
@@ -266,10 +277,12 @@ namespace Configurator.Core.Workspaces
                     return _disconnecting != null ? MissingStep.WaitForOperation :
                         Connection == ConnectionState.Offline ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Cancel:
-                    return (Operation == WorkspaceOperation.Connecting || Operation == WorkspaceOperation.Loading) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
+                    return (Operation == WorkspaceOperation.Connecting || Operation == _running?.Kind) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
                 case WorkspaceCommand.ReadAgain:
                 case WorkspaceCommand.Load:
                     return IsBusy ? MissingStep.WaitForOperation : _worker == null ? MissingStep.Connect : MissingStep.None;
+                case WorkspaceCommand.LoadInto:
+                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : _worker == null ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Save:
                     return IsBusy ? MissingStep.WaitForOperation : Loaded == null ? MissingStep.NothingToSave : MissingStep.None;
                 case WorkspaceCommand.ShowFileAndDevice:
@@ -373,13 +386,15 @@ namespace Configurator.Core.Workspaces
         {
             var description = GetEntry() ?? chosen ?? throw new ArgumentNullException(nameof(chosen));
             var saved = new[] { Version }.Concat(File?.Versions.Reverse() ?? new ValueVersion[0]).FirstOrDefault(v => v?.Connection != null)?.Connection;
-            return new ConnectionProposal(description, saved, _request, settings);
+            return new ConnectionProposal(description, saved, _needsNewSettings ? CreateLostRequest() : _request, settings);
         }
 
-        /// <summary>The request that made the lost connection, to connect again; null otherwise.</summary>
-        public ConnectionRequest LostRequest => Connection == ConnectionState.Lost
-            ? ConnectionRequest.Direct(_connected, _session.Attempt, _request.Options)
-            : null;
+        /// <summary>
+        /// The request that made the lost connection, to connect again; null otherwise, and also when the connection was
+        /// lost by writing new communication settings. Then the user has to enter them, because the description does not
+        /// tell which parameter holds which setting.
+        /// </summary>
+        public ConnectionRequest LostRequest => Connection == ConnectionState.Lost && !_needsNewSettings ? CreateLostRequest() : null;
 
         /// <summary>
         /// Connects and begins to read the visible rows. After a failure the state is the one before, so that values
@@ -405,15 +420,15 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>
-        /// Stops connecting or loading after the present request; <see cref="Connect"/> then ends as cancelled, and
-        /// <see cref="Load"/> with what was read so far.
+        /// Stops connecting or the operation with the device after the present request; <see cref="Connect"/> then ends as
+        /// cancelled, <see cref="Load"/> with what was read so far, and <see cref="Execute"/> with a report.
         /// </summary>
         public void Cancel()
         {
             Require(WorkspaceCommand.Cancel);
             _isCancelling = true;
             OnChanged(WorkspaceChange.State);
-            if (_loading != null)
+            if (_running != null)
                 _worker?.CancelOperation();
             else
                 _worker?.Disconnect();
@@ -432,10 +447,42 @@ namespace Configurator.Core.Workspaces
             RequireNoLoss(discard);
             if (program == null)
                 throw new ArgumentNullException(nameof(program));
-            _loading = new TaskCompletionSource<ReadOutcome>();
-            var task = _loading.Task;
-            OnChanged(WorkspaceChange.State);
+            var task = Start<ReadOutcome>(WorkspaceOperation.Loading);
             _worker.ReadAll(program);
+            return task;
+        }
+
+        /// <summary>
+        /// Reads what is needed for the list of changes that lead the device to the chosen version. Nothing is written.
+        /// </summary>
+        /// <param name="program">Version of the program, for the copy of the present values.</param>
+        /// <returns>Null if the connection ended before; a plan whose reading ended early is blocked.</returns>
+        public Task<ChangePlan> PlanRestore(string program)
+        {
+            Require(WorkspaceCommand.LoadInto);
+            if (program == null)
+                throw new ArgumentNullException(nameof(program));
+            var task = Start<ChangePlan>(WorkspaceOperation.Planning);
+            _worker.PlanRestore(Version, program);
+            return task;
+        }
+
+        /// <summary>
+        /// Writes what the user confirmed. The present values are saved in the open file before, unless the user
+        /// declined that; the chosen version stays chosen. Afterwards the rows are read from the device again.
+        /// </summary>
+        /// <returns>Null if the connection ended before; then nothing was written.</returns>
+        public Task<ChangeReport> Execute(Confirmation confirmation)
+        {
+            Require(WorkspaceCommand.LoadInto);
+            if (confirmation == null)
+                throw new ArgumentNullException(nameof(confirmation));
+            if (confirmation.Plan.Session != _session)
+                throw new ArgumentException("The plan was made in another connection.", nameof(confirmation));
+            if (confirmation.Plan.Version != Version)
+                throw new ArgumentException("The plan is for another version.", nameof(confirmation));
+            var task = Start<ChangeReport>(WorkspaceOperation.Writing);
+            _worker.Execute(confirmation, File);
             return task;
         }
 
@@ -639,6 +686,8 @@ namespace Configurator.Core.Workspaces
             _worker = null;
         }
 
+        private ConnectionRequest CreateLostRequest() => ConnectionRequest.Direct(_connected, _session.Attempt, _request.Options);
+
         private static DescriptionEntry CreateEntry(ParameterArchive file) =>
             new DescriptionEntry(DescriptionPlace.Archive, file.Path, file.DescriptionBytes, file.Description, new Problem[0]);
 
@@ -750,6 +799,7 @@ namespace Configurator.Core.Workspaces
                 Display = WorkspaceDisplay.Values;
             _online = null;
             _session = null;
+            _needsNewSettings = false;
             _connected = null;
             LossReason = null;
             var change = WorkspaceChange.Connection | WorkspaceChange.State;
@@ -811,6 +861,7 @@ namespace Configurator.Core.Workspaces
                 _owner._connected = _owner._request.Description;
                 _owner._online = _owner._online ?? new OnlineValues();
                 _owner._online.Connect(isOther);
+                _owner._needsNewSettings = false;
                 _owner.LossReason = null;
                 _owner.Frames = session.Frames;
                 var change = WorkspaceChange.Connection | WorkspaceChange.State;
@@ -860,10 +911,36 @@ namespace Configurator.Core.Workspaces
 
                 // What was read for the backup need not be read again.
                 _owner.SendNeeded();
-                var task = _owner.EndLoading();
+                var operation = _owner.EndRunning();
                 _owner.ShowValues();
                 _owner.OnChanged(WorkspaceChange.Values | WorkspaceChange.State | WorkspaceChange.Connection);
-                task.SetResult(outcome);
+                operation.SetResult(outcome);
+            }
+
+            public void OnPlanned(ChangePlan plan)
+            {
+                var operation = _owner.EndRunning();
+                _owner.OnChanged(WorkspaceChange.State);
+                operation.SetResult(plan);
+            }
+
+            public void OnExecuted(ChangeReport report)
+            {
+                if (report.Archive != null)
+                {
+                    // The copy is the last version now, but the user still works with the chosen one (FR-035).
+                    _owner.File = report.Archive;
+                    _owner.Version = report.Archive.Versions.First(v => v.Number == _owner.Version.Number);
+                    _owner.FollowSaved();
+                }
+
+                _owner._needsNewSettings = report.Reconnection == Reconnection.Now;
+                _owner._online.ForgetAfter(report);
+                _owner.SendNeeded();
+                var operation = _owner.EndRunning();
+                _owner.ShowValues();
+                _owner.OnChanged(WorkspaceChange.Version | WorkspaceChange.Values | WorkspaceChange.State);
+                operation.SetResult(report);
             }
 
             public void OnLost(ExchangeResult failure) => Lose(failure);
@@ -877,9 +954,9 @@ namespace Configurator.Core.Workspaces
                 }
 
                 _owner._worker = null;
-                var loading = _owner.EndLoading();
+                var operation = _owner.EndRunning();
                 _owner.EndDisconnecting();
-                loading?.SetResult(null);
+                operation?.SetResult(null);
             }
 
             public void OnError(Exception error)
@@ -887,11 +964,11 @@ namespace Configurator.Core.Workspaces
                 var task = _owner.EndConnecting();
                 if (task == null)
                 {
-                    var loading = _owner.EndLoading();
+                    var operation = _owner.EndRunning();
                     Lose(null);
-                    if (loading != null)
+                    if (operation != null)
                     {
-                        loading.SetException(error);
+                        operation.SetException(error);
                         return;
                     }
 
@@ -910,18 +987,52 @@ namespace Configurator.Core.Workspaces
             private void Lose(ExchangeResult failure)
             {
                 _owner._worker = null;
-                var loading = _owner.EndLoading();
+                var operation = _owner.EndRunning();
                 if (_owner.EndDisconnecting())
                 {
-                    loading?.SetResult(null);
+                    operation?.SetResult(null);
                     return;
                 }
 
                 _owner._online.Lose();
                 _owner.LossReason = failure;
                 _owner.OnChanged(WorkspaceChange.Connection | WorkspaceChange.State | WorkspaceChange.Values);
-                loading?.SetResult(null);
+                operation?.SetResult(null);
             }
+        }
+
+        private abstract class DeviceOperation
+        {
+            protected DeviceOperation(WorkspaceOperation kind) => Kind = kind;
+
+            public WorkspaceOperation Kind { get; }
+
+            /// <param name="result">Null if the connection ended before.</param>
+            public abstract void SetResult(object result);
+
+            public abstract void SetException(Exception error);
+        }
+
+        private sealed class DeviceOperation<T> : DeviceOperation where T : class
+        {
+            private readonly TaskCompletionSource<T> _source = new TaskCompletionSource<T>();
+
+            public DeviceOperation(WorkspaceOperation kind) : base(kind)
+            {
+            }
+
+            public Task<T> Task => _source.Task;
+
+            public override void SetResult(object result) => _source.SetResult((T)result);
+            public override void SetException(Exception error) => _source.SetException(error);
+        }
+
+        private Task<T> Start<T>(WorkspaceOperation kind) where T : class
+        {
+            var operation = new DeviceOperation<T>(kind);
+            _running = operation;
+            OnChanged(WorkspaceChange.State);
+            return operation.Task;
         }
 
         private TaskCompletionSource<ConnectResult> EndConnecting()
@@ -933,15 +1044,16 @@ namespace Configurator.Core.Workspaces
             return task;
         }
 
-        private TaskCompletionSource<ReadOutcome> EndLoading()
+        /// <summary>The operation that has ended, or null.</summary>
+        private DeviceOperation EndRunning()
         {
-            var task = _loading;
-            if (task == null)
+            var operation = _running;
+            if (operation == null)
                 return null;
-            _loading = null;
+            _running = null;
             _isCancelling = false;
             Progress = null;
-            return task;
+            return operation;
         }
 
         /// <summary>The connection has ended. True if the user wanted that, so that the state is now offline.</summary>

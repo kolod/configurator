@@ -10,6 +10,8 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.Open(path, disconnect, discard)` | opens a file, reading it outside the thread of the window; returns the problems and keeps the old state on failure. A file with another description than the connected device is not opened unless `disconnect` is set; `OpenResult.MustDisconnect` tells that (FR-021) |
 | `Workspace.SelectVersion(number, discard)` | version to show |
 | `Workspace.Load(program, discard)` | reads everything that belongs in a backup, with progress; the result is then in `Loaded` until it is saved, also after a cancellation or loss. If nothing was read, everything stays as it was |
+| `Workspace.PlanRestore(program)` | reads what is needed for the list of changes that lead the device to the chosen version, with progress; writes nothing. Null if the connection ended before |
+| `Workspace.Execute(confirmation)` | carries out exactly the confirmed plan, only in the connection and for the version it was made for, and gives the `ChangeReport` after every kind of end. The copy goes into the open file, the chosen version stays chosen, and all rows are read again. Null if the connection ended before writing began |
 | `Workspace.Loaded` | values from the device that are not saved; offline they stay visible, marked as not saved |
 | `Workspace.GetSaveOffer()` → `SaveOffer` | the possible targets (the first is preselected), the last version, whether there are secrets, `GetLostSecrets(includeSecrets)`, and the missing parameters with reasons |
 | `Workspace.Save(target, path, comment, includeSecrets)` → `SaveResult` | outside the thread of the window; target: new version, update the last, new file; saves edits or loaded values. Afterwards the file is the open one; after a failure everything stays as it was |
@@ -22,13 +24,14 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.ComparisonProgress` | how much of the device has been read for it, or null |
 | `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: settings of the last attempt, of the file, of the program or of the factory |
 | `Workspace.Connect(request)`, `Cancel()`, `Disconnect()` | the request is one attempt or a search, with timeout and repetitions; after a failure or cancellation the state is the one before |
-| `Workspace.LostRequest` | the request to connect again after a loss |
+| `Workspace.LostRequest` | the request to connect again after a loss; null when new communication settings were written, because the former ones are useless then |
 | `Workspace.SetVisible(rows)`, `ReadAgain()` | replaces the list of rows to read; reads the visible ones once more |
 | `Workspace.CompareDevice()` | the device compared with the description and the chosen version |
 | `Workspace.GetAdapters()`, `CheckAdapter(adapters)` | ports of the computer; notices without a request that the adapter in use is gone |
 | `Workspace.SetValue(row, text)` | offline: checks and keeps the edit, or gives the reason; online: gives the change to be planned; never writes |
 | `Workspace.Changed` | what has changed: rows, values, state, progress |
 | `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `ShowHidden`, `OnlyDifferences`, `FindDifference`, `Row.Differences`, `Row.NotComparable` | flat list for the grid |
+| `RowValues.Format(item, raw, values)` | one value with its unit for lists and reports; a secret value only masked |
 | `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
 | `ValueInput.Parse(item, text, values)` | number with a comma or a point, option, special name or text → `InputResult` |
 | `DeviceWorker` | internal, used only by `Workspace`: one for each connection, with a thread of its own from connecting to the end |
@@ -38,7 +41,8 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `DescriptionCatalog.GetAll(folder, embedded)`, `Read(path)` | descriptions with place, revision, problems and their bytes, which a new file needs |
 | `ProgramSettings.Load(path)`, `Save()` | never throws because of the file |
 
-- The window talks only to `Workspace`; `DeviceWorker` calls the operations of feature 002 and adds no way to write. `Execute` takes only a `Confirmation`.
+- The window talks only to `Workspace`; `DeviceWorker` calls the operations of feature 002 and adds no way to write. `Execute` takes only a `Confirmation`; a test checks that nothing else
+  calls the executor.
 - An exception on the thread of the device ends the connection and is handed to the window; it is not swallowed.
 - The namespace is `Configurator.Core.Workspaces`, so that it does not have the name of the class `Workspace`.
 
