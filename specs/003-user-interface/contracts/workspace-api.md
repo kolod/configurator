@@ -7,25 +7,31 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 
 | Member | Responsibility |
 |--------|----------------|
-| `Workspace.Open(path)` | opens a file, reading it outside the thread of the window; tells whether the connection can be kept (FR-021); returns the problems and keeps the old state on failure |
+| `Workspace.Open(path, disconnect)` | opens a file, reading it outside the thread of the window; returns the problems and keeps the old state on failure. A file with another description than the connected device is not opened unless `disconnect` is set; `OpenResult.MustDisconnect` tells that (FR-021) |
 | `Workspace.SelectVersion(number)` | version to show |
 | `Workspace.Save(target, comment, includeSecrets, now)` | outside the thread of the window; target: new version, update the last, new file; saves edits or loaded values |
 | `Workspace.PendingLoss` | set of what would be lost by leaving the present state: offline edits, loaded values, values changed in the device |
 | `Workspace.CanDo(command)` | available or the missing step; the only place with these rules |
 | `Workspace.Show(display)` | values, file and device, comparison of two sources |
+| `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: settings of the last attempt, of the file, of the program or of the factory |
+| `Workspace.Connect(request)`, `Cancel()`, `Disconnect()` | the request is one attempt or a search, with timeout and repetitions; after a failure or cancellation the state is the one before |
+| `Workspace.LostRequest` | the request to connect again after a loss |
+| `Workspace.SetVisible(rows)`, `ReadAgain()` | replaces the list of rows to read; reads the visible ones once more |
+| `Workspace.CompareDevice()` | the device compared with the description and the chosen version |
+| `Workspace.GetAdapters()`, `CheckAdapter(adapters)` | ports of the computer; notices without a request that the adapter in use is gone |
 | `Workspace.SetValue(row, text)` | offline: checks and keeps the edit, or gives the reason; online: gives the change to be planned; never writes |
 | `Workspace.Changed` | what has changed: rows, values, state, progress |
 | `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `ShowHidden`, `OnlyDifferences` | flat list for the grid |
 | `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
 | `ValueInput.Parse(item, text, values)` | number with a comma or a point, option, special name or text → `InputResult` |
-| `DeviceWorker.Connect(request)`, `Disconnect()` | session on the thread of the device; the request is one attempt or a search, with timeout and repetitions |
-| `DeviceWorker.SetVisible(items)`, `SetNeeded(items)` | replaces the lists of rows to read |
+| `DeviceWorker` | internal, used only by `Workspace`: one for each connection, with a thread of its own from connecting to the end |
+| `DeviceWorker.SetNeeded(items)` | a further list of rows to read |
 | `DeviceWorker.ReadAll`, `PlanChange`, `PlanRestore`, `Execute(confirmation, archive)`, `Cancel` | operations; progress and result come back on the thread of the window |
 | `DeviceWorker.RunNext()` | internal: one step, for the thread and the tests |
-| `DescriptionCatalog.GetAll(folder, embedded)` | descriptions with place, revision, problems and their bytes, which a new file needs |
+| `DescriptionCatalog.GetAll(folder, embedded)`, `Read(path)` | descriptions with place, revision, problems and their bytes, which a new file needs |
 | `ProgramSettings.Load(path)`, `Save()` | never throws because of the file |
 
-- `DeviceWorker` calls the operations of feature 002 and adds no way to write. `Execute` takes only a `Confirmation`.
+- The window talks only to `Workspace`; `DeviceWorker` calls the operations of feature 002 and adds no way to write. `Execute` takes only a `Confirmation`.
 - An exception on the thread of the device ends the connection and is handed to the window; it is not swallowed.
 - The namespace is `Configurator.Core.Workspaces`, so that it does not have the name of the class `Workspace`.
 

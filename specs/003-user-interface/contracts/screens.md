@@ -11,7 +11,7 @@ Texts are given in English; the program takes them from resource tables.
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Number        │ Name              │ Value     │ (Device)  │ Unit │ Description           │
 │ [-] Basic settings                │           │           │      │                       │
-│   F0.07       │ Maximum frequency │ 50.00     │ 60.00  ≠  │ Hz   │ …                     │
+│   F0.07       │ Maximum frequency │ 50.00     │ ≠ 60.00   │ Hz   │ …                     │
 │   [+] F1.02   │ Rated current     │           │ 2 differ  │      │                       │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Details of the chosen row: full description, limits, default, options, raw value         │
@@ -32,12 +32,12 @@ Texts are given in English; the program takes them from resource tables.
 | Save | Ctrl+S | offline edits, or loaded values that are not saved yet | nothing to save |
 | Save as | Ctrl+Shift+S | a version is shown | open a file first |
 | Undo entry / all entries | Ctrl+Z / — | offline edits | — |
-| Connect | F9 | offline or lost, no operation | — |
-| Disconnect | F9 | connecting or online | — |
+| Connect | F9 | offline or lost, no operation; when lost, again with the same settings, without the dialog if the port is there | — |
+| Disconnect | F9 (when lost only from the menu) | connecting, online or lost | connect first |
 | Read again | F5 | online, no operation | connect first |
 | Load from device | Ctrl+D | online, no operation | connect first |
 | Load into device | Ctrl+U | online, file open, no operation | open a file first / connect first |
-| File and device | Ctrl+B | online and file open | what is missing |
+| File and device | Ctrl+B | online or lost, and file open | what is missing |
 | Compare | Ctrl+K | a file is open, no operation | open a file first |
 | Next / previous difference | F8 / Shift+F8 | comparison or both values shown | — |
 | Search | Ctrl+F | a description is known | — |
@@ -54,7 +54,7 @@ A command that is not available is disabled, and its tooltip names the missing s
 |--------|---------|-------|
 | Problems of a file | position, message; "Copy" | the file open before stays |
 | Choose a description | name, manufacturer, revision, verified or not, place; "Other file…" | only without an open file |
-| Connection | saved connection / entered settings / search | the saved one is preselected if its adapter is recognised; otherwise its settings are filled in for entry by hand. Entered settings include timeout and repetitions. The list of ports follows adapters that are plugged in and out. The search shows the attempt and can be cancelled |
+| Connection | saved connection / entered settings / search | the saved one is preselected if its adapter is recognised; otherwise its settings are filled in for entry by hand. Entered settings include timeout and repetitions. The list of ports follows adapters that are plugged in and out. The attempt of a search and "Cancel" are in the status line of the main window; after a failure the dialog comes again |
 | Device found | what was compared with the description and the file, with results | shown if something differs or is unknown; otherwise the status line suffices |
 | Save | new version / update the last / new file; comment; "save secret values" if there are any | new version preselected; secrets not ticked, with a warning when updating would lose them |
 | Update the last version | what is lost | "Cancel" preselected |

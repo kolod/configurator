@@ -6,6 +6,7 @@ responsibilities are binding.
 | Member | Responsibility |
 |--------|----------------|
 | `DescriptionReader.Read(Stream, fileName)` → `ReadResult<DeviceDescription>` | description or `null`, and all problems |
+| `ParameterArchive.DescriptionBytes` | a copy of the description as it is stored |
 | `DeviceDescription.Items`, `.Find(key)` | items with effective properties, in display order |
 | `DeviceDescription.Parameters` | rows of the expandable table: `IsContainer` tells whether `Items` are the rows of a nested table |
 | `LocalizedText.Get(language)` | text with the fallback order |

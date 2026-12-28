@@ -50,10 +50,23 @@ namespace Configurator.Core.Communication
 
         public ItemValues GetResult() => new ItemValues(_values, _unread, End, End == ReadEnd.PortError ? LastFailure.PortFailure : null);
 
+        /// <summary>The item has a value or a reason.</summary>
+        public bool IsKnown(ItemKey key) => _values.ContainsKey(key) || _unread.ContainsKey(key);
+
+        /// <summary>The items can be read again. What is known about the device itself stays.</summary>
+        public void Forget(IEnumerable<ItemKey> keys)
+        {
+            foreach (var key in keys)
+            {
+                _values.Remove(key);
+                _unread.Remove(key);
+            }
+        }
+
         /// <summary>Gives every item a value or a reason; items of an earlier step are not read again.</summary>
         public void Read(IEnumerable<Item> items)
         {
-            var missing = items.Where(i => !_values.ContainsKey(i.Key) && !_unread.ContainsKey(i.Key)).Distinct()
+            var missing = items.Where(i => !IsKnown(i.Key)).Distinct()
                 .ToLookup(i => i.Access == Access.Write);
             foreach (var item in missing[true])
                 Fail(item, UnreadReason.WriteOnly);

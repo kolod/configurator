@@ -20,6 +20,17 @@ namespace Configurator.App.Controls
         private static readonly string[] ColumnKeys = { "Column_Number", "Column_Name", "Column_Value", "Column_Unit", "Column_Description" };
         private static readonly double[] DefaultWidths = { 9, 16, 11, 5, 20 };
         private const int ValueColumn = 2;
+        private const int UnitColumn = 3;
+        private const int DescriptionColumn = 4;
+
+        /// <summary>The value of the second source: the last column, but shown behind the first value.</summary>
+        internal const int SecondColumn = 5;
+
+        private string _firstHeader;
+        private string _secondHeader;
+        private int _reportedTop = -1;
+        private int _reportedCount;
+        private IReadOnlyList<Row> _reportedRows;
 
         private RowTree _tree;
         private RowValues _values;
@@ -42,28 +53,44 @@ namespace Configurator.App.Controls
             GridColor = SystemColors.ControlLight;
             BorderStyle = BorderStyle.None;
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            for (var i = 0; i < ColumnKeys.Length; i++)
+            for (var i = 0; i <= SecondColumn; i++)
             {
                 Columns.Add(new DataGridViewColumn(i == 0 ? new TreeCell() : new DataGridViewTextBoxCell())
                 {
                     SortMode = DataGridViewColumnSortMode.NotSortable,
-                    AutoSizeMode = i == ColumnKeys.Length - 1 ? DataGridViewAutoSizeColumnMode.Fill : DataGridViewAutoSizeColumnMode.None
+                    AutoSizeMode = i == DescriptionColumn ? DataGridViewAutoSizeColumnMode.Fill : DataGridViewAutoSizeColumnMode.None
                 });
             }
+
+            Columns[SecondColumn].Visible = false;
+            Columns[SecondColumn].DisplayIndex = ValueColumn + 1;
         }
 
         /// <summary>Another row is chosen, or the chosen one may show something else.</summary>
         public event EventHandler CurrentTreeRowChanged;
 
+        /// <summary>Other rows have come into view, or their list has changed.</summary>
+        public event EventHandler DisplayedRowsChanged;
+
+        /// <summary>The rows in view, from top to bottom, also those that are only partly visible.</summary>
+        public IReadOnlyList<Row> DisplayedRows
+        {
+            get
+            {
+                var top = IsHandleCreated ? FirstDisplayedScrollingRowIndex : -1;
+                return _shown.Skip(Math.Max(0, top)).Take(top < 0 ? 0 : DisplayedRowCount(true)).ToList();
+            }
+        }
+
         public Row CurrentTreeRow => CurrentCell == null ? null : GetRow(CurrentCell.RowIndex);
 
-        /// <summary>The widths of all columns except the last one, which takes the rest.</summary>
+        /// <summary>The widths of all columns except the description, which takes the rest, and the second value.</summary>
         public IReadOnlyList<int> ColumnWidths
         {
-            get => Columns.Cast<DataGridViewColumn>().Take(Columns.Count - 1).Select(c => c.Width).ToList();
+            get => Columns.Cast<DataGridViewColumn>().Take(DescriptionColumn).Select(c => c.Width).ToList();
             set
             {
-                if (value?.Count != Columns.Count - 1)
+                if (value?.Count != DescriptionColumn)
                     return;
                 for (var i = 0; i < value.Count; i++)
                     Columns[i].Width = Math.Max(Columns[i].MinimumWidth, value[i]);
@@ -82,6 +109,31 @@ namespace Configurator.App.Controls
             Reload();
         }
 
+        /// <summary>
+        /// Names the sources of the values.
+        /// </summary>
+        /// <param name="first">Null for the usual text.</param>
+        /// <param name="second">Null hides the column of the second value.</param>
+        public void SetHeaders(string first, string second)
+        {
+            if (first == _firstHeader && second == _secondHeader)
+                return;
+            var isNew = second != null && !Columns[SecondColumn].Visible;
+            _firstHeader = first;
+            _secondHeader = second;
+            ApplyHeaders();
+            Columns[SecondColumn].Visible = second != null;
+            if (isNew)
+                Columns[SecondColumn].Width = Math.Max(Columns[SecondColumn].MinimumWidth, Columns[ValueColumn].Width);
+        }
+
+        /// <summary>The rows are the same, but may show something else.</summary>
+        public void ShowValues()
+        {
+            Invalidate();
+            CurrentTreeRowChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         /// <summary>The row at an index, or null.</summary>
         public Row GetRow(int index) => index >= 0 && index < _shown.Count ? _shown[index] : null;
 
@@ -90,19 +142,28 @@ namespace Configurator.App.Controls
         {
             var em = Font.Height;
             RowTemplate.Height = em + em / 3;
-            for (var i = 0; i < Columns.Count; i++)
+            for (var i = 0; i <= DescriptionColumn; i++)
             {
-                Columns[i].HeaderText = AppText.Get(ColumnKeys[i]);
-                var needed = TextRenderer.MeasureText(Columns[i].HeaderText, Font).Width + em;
-                // A width that the user has chosen stays, unless the header would be cut off.
-                var isNew = Columns[i].MinimumWidth <= 5;
-                Columns[i].MinimumWidth = i == Columns.Count - 1 ? Math.Max(needed, (int)(em * DefaultWidths[i])) : needed;
-                if (isNew && i < Columns.Count - 1)
-                    Columns[i].Width = Math.Max(needed, (int)(em * DefaultWidths[i]));
+                if (Columns[i].MinimumWidth <= 5 && i < DescriptionColumn) // it is shown for the first time
+                    Columns[i].Width = (int)(em * DefaultWidths[i]);
             }
+
+            ApplyHeaders();
 
             // Rows get the height of the template only when they are made.
             Reload(true);
+        }
+
+        /// <summary>A width that the user has chosen stays, unless the header would be cut off.</summary>
+        private void ApplyHeaders()
+        {
+            var em = Font.Height;
+            for (var i = 0; i < Columns.Count; i++)
+            {
+                Columns[i].HeaderText = i == SecondColumn ? _secondHeader ?? "" : i == ValueColumn && _firstHeader != null ? _firstHeader : AppText.Get(ColumnKeys[i]);
+                var needed = TextRenderer.MeasureText(Columns[i].HeaderText, Font).Width + em;
+                Columns[i].MinimumWidth = i == DescriptionColumn ? Math.Max(needed, (int)(em * DefaultWidths[i])) : needed;
+            }
         }
 
         /// <summary>Opens or closes rows by the keyboard; false if the key has its usual meaning.</summary>
@@ -152,7 +213,26 @@ namespace Configurator.App.Controls
         {
             var row = GetRow(e.RowIndex);
             if (row != null)
-                e.ToolTipText = e.ColumnIndex == ValueColumn ? RowText.Explain(row, _values.Get(row)) : GetText(row, e.ColumnIndex);
+                e.ToolTipText = e.ColumnIndex == ValueColumn ? RowText.Explain(row, _values.Get(row)) :
+                    e.ColumnIndex == SecondColumn ? RowText.ExplainSecond(row, _values.Get(row)) : GetText(row, e.ColumnIndex);
+        }
+
+        protected override void OnScroll(ScrollEventArgs e)
+        {
+            base.OnScroll(e);
+            ReportDisplayedRows();
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            ReportDisplayedRows();
+        }
+
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            ReportDisplayedRows();
         }
 
         protected override void OnCurrentCellChanged(EventArgs e)
@@ -193,7 +273,9 @@ namespace Configurator.App.Controls
                     return row.Number.Length > 0 ? RowText.ToOneLine(RowText.GetName(row)) : "";
                 case ValueColumn:
                     return RowText.GetValue(row, _values.Get(row));
-                case 3:
+                case SecondColumn:
+                    return RowText.GetSecond(row, _values.Get(row));
+                case UnitColumn:
                     return _values.Get(row).Unit;
                 default:
                     return RowText.ToOneLine(row.Description?.Get(AppText.Language) ?? "");
@@ -230,6 +312,19 @@ namespace Configurator.App.Controls
             return index;
         }
 
+        private void ReportDisplayedRows()
+        {
+            if (_isReloading || !IsHandleCreated)
+                return;
+            var (top, count) = (FirstDisplayedScrollingRowIndex, DisplayedRowCount(true));
+            if (top == _reportedTop && count == _reportedCount && _reportedRows == _shown)
+                return;
+            _reportedTop = top;
+            _reportedCount = count;
+            _reportedRows = _shown;
+            DisplayedRowsChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         private void OnTreeChanged(object sender, EventArgs e) => Reload();
 
         /// <summary>Takes over the list; the chosen row and the position stay where they were.</summary>
@@ -260,8 +355,8 @@ namespace Configurator.App.Controls
                 _isReloading = false;
             }
 
-            Invalidate();
-            CurrentTreeRowChanged?.Invoke(this, EventArgs.Empty);
+            ShowValues();
+            ReportDisplayedRows();
         }
     }
 }

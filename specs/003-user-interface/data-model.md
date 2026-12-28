@@ -9,7 +9,7 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | Workspace | open file, chosen version, offline edits, connection, online values, display, comparison | changed only on the thread of the window; tells what has changed |
 | OpenFile | archive, chosen version number | the last version is chosen after opening and after the user has saved; loading into the device keeps the chosen one, although it adds a copy |
 | OfflineEdits | item → new raw value | only valid values; a value equal to that of the version is no edit; belongs to one version |
-| OnlineValues | item → value or reason, time read, isOld; items changed in the device | emptied when another device is connected; old after a lost connection |
+| OnlineValues | item → value or reason, isOld for each item; items changed in the device | emptied when another device is connected; old after a lost connection; reasons why a value was not read are forgotten when connecting again |
 | Source | version of the open file, version of the second file, device | has a name for the user |
 | Row | kind (Group, Parameter, Subparameter, Unknown), key, level, isOpen, hasChildren | a parameter with subparameters has no value |
 | RowValue | text, state, marks (edited, dangerous, read-only), second value, result | see below |
@@ -77,10 +77,11 @@ Signs are characters or pictures with a tooltip; colour is only an addition (FR-
 ```text
 Offline ──connect──> Connecting ──ok──> Online ──disconnect──> (question) ──> Offline
    ^                     │                 │  ^
-   └──failed, cancelled──┘                 │  └──connect again──┐
+   └──failed, cancelled*─┘                 │  └──connect again──┐
                                            └──no answer, port──> Lost ──disconnect──> (question) ──> Offline
 ```
 
+- \* After a failure or cancellation the state is the one before, so Lost stays Lost and keeps the old values.
 - Online → operation (loading, changing a value, comparison) → Online or Lost. Visible rows are read between operations.
 - Disconnecting is possible in every state. A running operation is cancelled first; the report of a writing is shown before.
 - The connection is bound to the bytes of its description (FR-021). Another file with the same bytes keeps it; with

@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- As the program embeds its descriptions. -->
+    <EmbeddedResource Include="Fixtures\Devices\drive.yaml;Fixtures\Devices\relay.yaml" LogicalName="Configurator.Devices.%(Filename)%(Extension)" WithCulture="false" />
     <None Include="..\..\specs\001-device-file-format\contracts\*.md" Link="contracts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\devices\**\*.yaml" Link="devices\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

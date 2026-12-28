@@ -96,7 +96,7 @@ namespace Configurator.Core.Workspaces
             Rebuild();
         }
 
-        /// <summary>The list has changed, or the values that decide what is hidden.</summary>
+        /// <summary>The list has changed, or which of its rows count as hidden.</summary>
         public event EventHandler Changed;
 
         /// <summary>What the table shows, from top to bottom.</summary>
@@ -166,27 +166,39 @@ namespace Configurator.Core.Workspaces
 
         public void CloseAll() => SetAll(false);
 
-        /// <summary>Other values: they decide what is hidden and which unknown items there are.</summary>
+        /// <summary>
+        /// Other values: they decide what is hidden and which unknown items there are. The list stays the same
+        /// unless one of both changes.
+        /// </summary>
         /// <param name="keys">All items about which something is known.</param>
         public void SetValues(IValueLookup values, IEnumerable<ItemKey> keys)
         {
-            _unknown.Children.Clear();
-            _unknown.Children.AddRange(keys.Where(k => _description.Find(k) == null).OrderBy(k => k.ToString(), StringComparer.Ordinal).Select(k => new Row(RowKind.Unknown, _unknown, key: k)));
+            var unknown = keys.Where(k => _description.Find(k) == null).OrderBy(k => k.ToString(), StringComparer.Ordinal).ToList();
+            var isChanged = !unknown.SequenceEqual(_unknown.Children.Select(r => r.Key));
+            if (isChanged)
+            {
+                _unknown.Children.Clear();
+                _unknown.Children.AddRange(unknown.Select(k => new Row(RowKind.Unknown, _unknown, key: k)));
+            }
+
             foreach (var root in _roots)
-                SetHidden(root, values);
-            Update();
+                SetHidden(root, values, ref isChanged);
+            if (isChanged)
+                Update();
         }
 
         private IEnumerable<Row> AllRows => _roots.SelectMany(r => r.SelfAndDescendants);
 
-        private bool SetHidden(Row row, IValueLookup values)
+        private bool SetHidden(Row row, IValueLookup values, ref bool isChanged)
         {
             var hidden = 0;
             foreach (var child in row.Children)
-                hidden += SetHidden(child, values) ? 1 : 0;
-            return row.IsHidden = row.HasChildren
+                hidden += SetHidden(child, values, ref isChanged) ? 1 : 0;
+            var isHidden = row.HasChildren
                 ? hidden == row.Children.Count
                 : row.Item?.VisibleIf != null && _evaluator.Evaluate(row.Item.VisibleIf, values, row.Item).State == ConditionState.False;
+            isChanged |= isHidden != row.IsHidden;
+            return row.IsHidden = isHidden;
         }
 
         private void SetAll(bool open)

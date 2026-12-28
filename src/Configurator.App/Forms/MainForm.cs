@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Localization;
 using Configurator.Core.Archives;
+using Configurator.Core.Communication;
+using Configurator.Core.Interfaces;
 using Configurator.Core.Workspaces;
 
 namespace Configurator.App.Forms
@@ -16,7 +19,12 @@ namespace Configurator.App.Forms
     {
         private const string Separator = " · ";
 
-        private readonly Workspace _workspace = new Workspace { Language = AppText.Language };
+        /// <summary>Descriptions next to the program (research R-11).</summary>
+        private const string DescriptionFolder = "devices";
+
+        private static readonly WorkspaceDisplay[] Displays = { WorkspaceDisplay.Values, WorkspaceDisplay.FileAndDevice };
+
+        private readonly Workspace _workspace;
         private readonly ProgramSettings _settings;
         private readonly IDialogs _dialogs;
         private readonly string _startFile;
@@ -25,11 +33,17 @@ namespace Configurator.App.Forms
         private readonly List<ToolStripMenuItem> _items = new List<ToolStripMenuItem>();
         private readonly ToolStripMenuItem _showHidden;
         private readonly ToolStripMenuItem _languages;
+        private readonly ToolStripMenuItem _connectItem;
+        private readonly ToolStripMenuItem _disconnectItem;
+        private readonly ToolStripMenuItem _fileAndDevice;
 
         private readonly FlowLayoutPanel _bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
         private readonly Button _open = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
         private readonly Label _versionLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         private readonly ComboBox _version = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Left };
+        private readonly Button _connection = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
+        private readonly Label _showLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
+        private readonly ComboBox _show = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Anchor = AnchorStyles.Left };
         private readonly Label _searchLabel = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
         private readonly TextBox _search = new TextBox { Anchor = AnchorStyles.Left };
         private readonly ToolTip _toolTip = new ToolTip();
@@ -39,27 +53,39 @@ namespace Configurator.App.Forms
         private readonly TextBox _details = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, BackColor = SystemColors.Window };
         private readonly Label _hint = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, BackColor = SystemColors.Window };
 
-        private readonly TableLayoutPanel _status = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Bottom, ColumnCount = 3, RowCount = 1 };
+        private readonly TableLayoutPanel _status = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Bottom, ColumnCount = 4, RowCount = 1 };
         private readonly Label _source = new Label { AutoSize = true, Dock = DockStyle.Fill, UseMnemonic = false };
-        private readonly Label _operation = new Label { AutoSize = true, Anchor = AnchorStyles.Right };
+        private readonly Label _operation = new Label { AutoSize = true, Anchor = AnchorStyles.Right, UseMnemonic = false };
         private readonly ProgressBar _progress = new ProgressBar { Style = ProgressBarStyle.Marquee, Anchor = AnchorStyles.Right };
+        private readonly Button _cancel = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Right };
 
-        private bool _isFillingVersions;
+        private FramesWindow _frames;
+        private bool _isFillingLists;
+        private bool _isAsking;
+        private bool _isClosing;
 
         /// <param name="startFile">A file to open at the start, or null.</param>
-        public MainForm(ProgramSettings settings, IDialogs dialogs, string startFile = null)
+        /// <param name="workspace">Another one than usual, for tests.</param>
+        public MainForm(ProgramSettings settings, IDialogs dialogs, string startFile = null, Workspace workspace = null)
         {
+            _workspace = workspace ?? new Workspace();
             _settings = settings;
             _dialogs = dialogs;
             _startFile = startFile;
 
             AddMenu("Menu_File", AddItem("Menu_Open", Keys.Control | Keys.O, async () => await ChooseAndOpen(), WorkspaceCommand.Open),
                 AddItem("Menu_Exit", Keys.None, Close));
+            _connectItem = AddItem("Menu_Connect", Keys.None, async () => await Connect(), WorkspaceCommand.Connect);
+            _disconnectItem = AddItem("Menu_Disconnect", Keys.None, async () => await Disconnect(), WorkspaceCommand.Disconnect);
+            AddMenu("Menu_Device", _connectItem, _disconnectItem,
+                AddItem("Menu_ReadAgain", Keys.F5, () => _workspace.ReadAgain(), WorkspaceCommand.ReadAgain),
+                AddItem("Menu_Frames", Keys.F12, ShowFrames, WorkspaceCommand.ShowFrames));
+            _fileAndDevice = AddItem("Menu_FileAndDevice", Keys.Control | Keys.B, ToggleDisplay, WorkspaceCommand.ShowFileAndDevice);
             _showHidden = AddItem("Menu_ShowHidden", Keys.None, ShowHidden, WorkspaceCommand.ChangeRows);
             _languages = AddItem("Menu_Language", Keys.None, null);
             AddMenu("Menu_View", AddItem("Menu_OpenAll", Keys.Control | Keys.Add, () => _workspace.Rows.OpenAll(), WorkspaceCommand.ChangeRows),
                 AddItem("Menu_CloseAll", Keys.Control | Keys.Subtract, () => _workspace.Rows.CloseAll(), WorkspaceCommand.ChangeRows),
-                _showHidden, AddItem("Menu_Search", Keys.Control | Keys.F, StartSearch, WorkspaceCommand.Search), _languages);
+                _showHidden, _fileAndDevice, AddItem("Menu_Search", Keys.Control | Keys.F, StartSearch, WorkspaceCommand.Search), _languages);
             AddMenu("Menu_Help", AddItem("Menu_About", Keys.None, () => _dialogs.ShowAbout(this)));
             foreach (var language in AppText.Languages)
             {
@@ -68,15 +94,18 @@ namespace Configurator.App.Forms
                 _languages.DropDownItems.Add(item);
             }
 
-            _bar.Controls.AddRange(new Control[] { _open, _versionLabel, _version, _searchLabel, _search });
+            var version = Group(_versionLabel, _version);
+            _bar.Controls.AddRange(new Control[] { _open, version, _connection, Group(_showLabel, _show), Group(_searchLabel, _search) });
+            _bar.SetFlowBreak(version, true);
             _split.Panel1.Controls.AddRange(new Control[] { _grid, _hint });
             _split.Panel2.Controls.Add(_details);
             _status.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            _status.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            _status.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            for (var i = 1; i < _status.ColumnCount; i++)
+                _status.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             _status.Controls.Add(_source, 0, 0);
             _status.Controls.Add(_operation, 1, 0);
             _status.Controls.Add(_progress, 2, 0);
+            _status.Controls.Add(_cancel, 3, 0);
             // The first one takes what the others leave.
             Controls.AddRange(new Control[] { _split, _bar, _status, _menu });
             MainMenuStrip = _menu;
@@ -84,10 +113,15 @@ namespace Configurator.App.Forms
 
             _open.Click += async (sender, e) => await ChooseAndOpen();
             _version.SelectedIndexChanged += (sender, e) => SelectVersion();
+            _connection.Click += async (sender, e) => await ToggleConnection();
+            _cancel.Click += (sender, e) => _workspace.Cancel();
+            _show.SelectedIndexChanged += (sender, e) => SelectDisplay();
             _search.TextChanged += (sender, e) => _workspace.Rows?.Search(_search.Text);
             _search.KeyDown += OnSearchKeyDown;
             _grid.CurrentTreeRowChanged += (sender, e) => ShowDetails();
+            _grid.DisplayedRowsChanged += (sender, e) => _workspace.SetVisible(_grid.DisplayedRows);
             _workspace.Changed += OnWorkspaceChanged;
+            DevicesChanged += (sender, e) => CheckAdapter();
 
             PlaceWindow();
             ApplyLanguage();
@@ -99,6 +133,10 @@ namespace Configurator.App.Forms
         internal ParameterGrid Grid => _grid;
         internal ComboBox VersionList => _version;
         internal TextBox SearchBox => _search;
+        internal ComboBox DisplayList => _show;
+        internal Button ConnectionButton => _connection;
+        internal Button CancelOperation => _cancel;
+        internal string OperationText => _operation.Visible ? _operation.Text : "";
         internal string SourceText => _source.Text;
         internal string DetailsText => _details.Text;
         internal bool IsHintShown => _hint.Visible;
@@ -110,8 +148,17 @@ namespace Configurator.App.Forms
                 return;
             var kept = _workspace.File == null ? null : Path.GetFileName(_workspace.File.Path);
             var result = await _workspace.Open(path);
-            if (IsDisposed)
+            if (IsDisposed || _isClosing)
                 return;
+            if (result.MustDisconnect)
+            {
+                if (!_dialogs.AskOtherDescription(this, Path.GetFileName(result.Path)))
+                    return;
+                result = await _workspace.Open(path, true);
+                if (IsDisposed || _isClosing)
+                    return;
+            }
+
             if (result.Succeeded)
             {
                 _settings.Folder = Path.GetDirectoryName(result.Path);
@@ -140,6 +187,78 @@ namespace Configurator.App.Forms
                 await OpenFile(path);
         }
 
+        /// <summary>Asks how to connect, again after a failure, until there is a connection or the user gives up.</summary>
+        internal async Task Connect()
+        {
+            // Looking for descriptions takes a moment.
+            if (_isAsking || !Check(WorkspaceCommand.Connect))
+                return;
+            _isAsking = true;
+            try
+            {
+                DescriptionEntry chosen = null;
+                if (_workspace.Description == null)
+                {
+                    var folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DescriptionFolder);
+                    var entries = await Task.Run(() => DescriptionCatalog.GetAll(folder, Assembly.GetExecutingAssembly()));
+                    if (IsDisposed || _isClosing || _workspace.CanDo(WorkspaceCommand.Connect) != MissingStep.None)
+                        return;
+                    // A file may have been opened meanwhile.
+                    if (_workspace.Description == null)
+                    {
+                        chosen = _dialogs.ChooseDescription(this, entries);
+                        if (chosen == null)
+                            return;
+                    }
+                }
+
+                var request = _workspace.LostRequest;
+                if (request != null && _workspace.GetAdapters().All(a => a.Port != request.Attempt.Adapter.Port))
+                    request = null;
+                while (true)
+                {
+                    if (request == null)
+                    {
+                        var proposal = _workspace.GetProposal(_settings, chosen);
+                        if (proposal.Interfaces.Count == 0)
+                        {
+                            _dialogs.ShowMessage(this, AppText.Get("Connect_NoInterface"));
+                            return;
+                        }
+
+                        request = _dialogs.AskConnection(this, proposal, _workspace.GetAdapters);
+                        if (request == null)
+                            return;
+                    }
+
+                    var result = await _workspace.Connect(request);
+                    if (IsDisposed || _isClosing || result.IsCancelled)
+                        return;
+                    if (result.Succeeded)
+                        break;
+                    _dialogs.ShowMessage(this, result.GetText(AppText.Language));
+                    request = null;
+                }
+            }
+            finally
+            {
+                _isAsking = false;
+            }
+
+            _settings.Port = _workspace.Attempt.Adapter.Port;
+            _settings.Connection = (ModbusRtuConnection)_workspace.Attempt.Settings;
+            _grid.Focus();
+            var device = _workspace.CompareDevice();
+            if (device.State != IdentityState.Match)
+                _dialogs.ShowDevice(this, _workspace.Description, device);
+        }
+
+        internal async Task Disconnect()
+        {
+            if (Check(WorkspaceCommand.Disconnect))
+                await _workspace.Disconnect();
+        }
+
         internal void SelectLanguage(string language)
         {
             _settings.Language = language;
@@ -153,6 +272,21 @@ namespace Configurator.App.Forms
                 await OpenFile(_startFile);
         }
 
+        /// <summary>A connection is ended first: the present request is finished, and the port is released.</summary>
+        protected override async void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (e.Cancel || e.CloseReason == CloseReason.WindowsShutDown || e.CloseReason == CloseReason.TaskManagerClosing ||
+                _workspace.Connection != ConnectionState.Connecting && _workspace.Connection != ConnectionState.Online)
+                return;
+            e.Cancel = true;
+            if (_isClosing)
+                return;
+            _isClosing = true;
+            await _workspace.Disconnect();
+            Close();
+        }
+
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
@@ -160,6 +294,19 @@ namespace Configurator.App.Forms
             _settings.Window = new WindowPlacement(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized);
             _settings.Columns = _grid.ColumnWidths;
             _settings.Save();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _workspace.Changed -= OnWorkspaceChanged;
+                _workspace.Dispose();
+                _frames?.Dispose();
+                _toolTip.Dispose();
+            }
+
+            base.Dispose(disposing);
         }
 
         protected override void OnDragEnter(DragEventArgs e)
@@ -180,6 +327,19 @@ namespace Configurator.App.Forms
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            // One key for two commands.
+            if (keyData == Keys.F9)
+            {
+                BeginInvoke(new Action(async () => await ToggleConnection()));
+                return true;
+            }
+
+            if (keyData == Keys.Escape && _workspace.CanDo(WorkspaceCommand.Cancel) == MissingStep.None)
+            {
+                _workspace.Cancel();
+                return true;
+            }
+
             // The same signs on the main part of the keyboard.
             if (keyData == (Keys.Control | Keys.Oemplus) || keyData == (Keys.Control | Keys.OemMinus))
             {
@@ -204,7 +364,7 @@ namespace Configurator.App.Forms
             foreach (var item in _items)
             {
                 item.Text = AppText.Get(item.Name);
-                item.ShortcutKeyDisplayString = GetKeyText(item.ShortcutKeys);
+                item.ShortcutKeyDisplayString = GetKeyText(item == _connectItem || item == _disconnectItem ? Keys.F9 : item.ShortcutKeys);
             }
 
             foreach (ToolStripMenuItem item in _languages.DropDownItems)
@@ -212,19 +372,28 @@ namespace Configurator.App.Forms
             _open.Text = AppText.Get("Bar_Open");
             _versionLabel.Text = AppText.Get("Bar_Version");
             _searchLabel.Text = AppText.Get("Bar_Search");
-            _hint.Text = AppText.Format("Hint_NoFile", GetKeyText(Keys.Control | Keys.O));
-            _operation.Text = AppText.Get("Status_Opening");
+            _showLabel.Text = AppText.Get("Bar_Show");
+            _cancel.Text = AppText.Get("Button_Cancel");
+            _hint.Text = AppText.Format("Hint_NoFile", GetKeyText(Keys.Control | Keys.O), GetKeyText(Keys.F9));
+            _isFillingLists = true;
+            _show.Items.Clear();
+            _show.Items.AddRange(Displays.Select(d => (object)AppText.Get(d)).ToArray());
+            _isFillingLists = false;
 
-            _version.Width = Em(24);
+            // With its height, because otherwise the panel centres the list as if it had the height of the usual font.
+            _version.Size = new Size(Em(24), _version.PreferredHeight);
             _search.Width = Em(12);
+            _show.Size = new Size(_show.Items.Cast<string>().Max(t => TextRenderer.MeasureText(t, Font).Width) + SystemInformation.VerticalScrollBarWidth + Em(0.5), _show.PreferredHeight);
+            _operation.MaximumSize = new Size(Em(16), 0);
             _progress.Size = new Size(Em(6), Em(0.8));
             _source.Padding = _operation.Padding = new Padding(Em(0.25));
             _bar.Padding = new Padding(Em(0.15));
-            MinimumSize = new Size(Em(30), Em(30));
+            MinimumSize = new Size(Em(36), Em(34));
             _split.Panel1MinSize = Em(8);
             _split.Panel2MinSize = Em(4);
             _grid.ApplyLanguage();
             ShowFile();
+            ShowOperation();
             UpdateCommands();
         }
 
@@ -235,6 +404,14 @@ namespace Configurator.App.Forms
             var key = keys & Keys.KeyCode;
             var name = key == Keys.Add ? "+" : key == Keys.Subtract ? "-" : key.ToString();
             return keys.HasFlag(Keys.Control) ? AppText.Get("Keys_Control") + "+" + name : name;
+        }
+
+        /// <summary>A label that stays with its control when the bar has several lines.</summary>
+        private static Control Group(params Control[] controls)
+        {
+            var group = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Anchor = AnchorStyles.Left, Margin = Padding.Empty };
+            group.Controls.AddRange(controls);
+            return group;
         }
 
         private void AddMenu(string key, params ToolStripItem[] items)
@@ -281,31 +458,42 @@ namespace Configurator.App.Forms
 
         private void OnWorkspaceChanged(object sender, WorkspaceChangedEventArgs e)
         {
-            if (e.Change.HasFlag(WorkspaceChange.File))
+            if (e.Change.HasFlag(WorkspaceChange.Rows))
             {
                 // A search in the file before would hide most of the new one.
                 _search.Text = "";
                 _grid.SetSource(_workspace.Rows, _workspace.Values);
             }
 
-            if (e.Change != WorkspaceChange.State)
+            if ((e.Change & (WorkspaceChange.Rows | WorkspaceChange.Version | WorkspaceChange.Connection)) != 0)
+            {
                 ShowFile();
-            UpdateCommands();
+                _workspace.SetVisible(_grid.DisplayedRows);
+            }
+
+            if ((e.Change & (WorkspaceChange.Version | WorkspaceChange.Connection | WorkspaceChange.Values)) != 0)
+                _grid.ShowValues();
+            ShowOperation();
+            // Values and progress come often and change no command.
+            if ((e.Change & ~(WorkspaceChange.Values | WorkspaceChange.Progress)) != 0)
+                UpdateCommands();
         }
 
         /// <summary>The list of versions and the source of the values.</summary>
         private void ShowFile()
         {
             var file = _workspace.File;
-            _hint.Visible = file == null;
-            _grid.Visible = file != null;
-            Text = file == null ? AppText.Get("AppName") : Path.GetFileName(file.Path) + " – " + AppText.Get("AppName");
-            _source.Text = file == null ? "" : string.Join(Separator, Path.GetFileName(file.Path),
-                AppText.Format("Source_Version", Describe(_workspace.Version)), file.Description.Device.Manufacturer + " " + file.Description.Device.Name.Get(AppText.Language),
-                AppText.Get(file.Description.Device.IsVerified ? "Source_Verified" : "Source_NotVerified"));
+            var isBoth = _workspace.Display == WorkspaceDisplay.FileAndDevice;
+            _grid.SetHeaders(isBoth ? AppText.Get("Source_File") : null, isBoth ? AppText.Get("Source_Device") : null);
+            _hint.Visible = _workspace.Rows == null;
+            _grid.Visible = _workspace.Rows != null;
+            var name = file != null ? Path.GetFileName(file.Path) : _workspace.Description == null ? null : GetDeviceName();
+            Text = (name == null ? "" : name + " – ") + AppText.Get("AppName");
+            _source.Text = GetSourceText();
             _toolTip.SetToolTip(_source, file?.Path ?? "");
 
-            _isFillingVersions = true;
+            _isFillingLists = true;
+            _show.SelectedIndex = Array.IndexOf(Displays, _workspace.Display);
             _version.BeginUpdate();
             _version.Items.Clear();
             if (file != null)
@@ -320,8 +508,58 @@ namespace Configurator.App.Forms
             }
 
             _version.EndUpdate();
-            _isFillingVersions = false;
+            _isFillingLists = false;
             ShowDetails();
+        }
+
+        private string GetDeviceName()
+        {
+            var device = _workspace.Description.Device;
+            return device.Manufacturer + " " + device.Name.Get(AppText.Language);
+        }
+
+        /// <summary>Where the values come from: the connection with its device, and the file.</summary>
+        private string GetSourceText()
+        {
+            var parts = new List<string>();
+            var state = AppText.Get(_workspace.Connection);
+            parts.Add(_workspace.LossReason == null ? state : AppText.Format("Detail_Line", state, DeviceText.Get(_workspace.LossReason, null, AppText.Language)));
+            if (_workspace.Description != null)
+                parts.Add(GetDeviceName());
+            if (_workspace.Attempt != null)
+            {
+                var device = _workspace.Device;
+                parts.AddRange(new[] { device?.Model, device?.Firmware, device?.Serial }.Where(t => !string.IsNullOrWhiteSpace(t)));
+                var settings = (ModbusRtuConnection)_workspace.Attempt.Settings;
+                parts.Add(AppText.Format("Connection_Settings", _workspace.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address));
+                parts.Add(AppText.Format("Source_Identity", AppText.Get(_workspace.CompareDevice().State)));
+            }
+
+            if (_workspace.File != null)
+            {
+                parts.Add(Path.GetFileName(_workspace.File.Path));
+                // Together with a device there is no room for the details; the list of versions has them.
+                parts.Add(AppText.Format("Source_Version", _workspace.Connection == ConnectionState.Offline ? Describe(_workspace.Version) : _workspace.Version.Number.ToString()));
+            }
+
+            if (_workspace.Description != null)
+                parts.Add(AppText.Get(_workspace.Description.Device.IsVerified ? "Source_Verified" : "Source_NotVerified"));
+            return string.Join(Separator, parts);
+        }
+
+        /// <summary>What the program is doing, with the attempt of a search.</summary>
+        private void ShowOperation()
+        {
+            _operation.Visible = _progress.Visible = _workspace.IsBusy;
+            _cancel.Visible = _workspace.Operation == WorkspaceOperation.Connecting;
+            if (!_workspace.IsBusy)
+                return;
+            var progress = _workspace.Progress;
+            var text = AppText.Get(_workspace.Operation);
+            if (progress?.Attempt?.Settings is ModbusRtuConnection settings)
+                text = AppText.Format("Status_Attempt", Math.Min(progress.Done + 1, progress.Total), progress.Total) + Environment.NewLine +
+                       AppText.Format("Connection_Settings", progress.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address);
+            _operation.Text = text;
         }
 
         /// <summary>Number, time, origin, completeness, device and comment of a version.</summary>
@@ -339,7 +577,10 @@ namespace Configurator.App.Forms
         private void ShowDetails()
         {
             var row = _workspace.Rows == null ? null : _grid.CurrentTreeRow;
-            _details.Text = row == null ? "" : RowText.GetDetails(row, _workspace.Values);
+            var text = row == null ? "" : RowText.GetDetails(row, _workspace.Values);
+            // Setting the same text would move the cursor and the scroll position.
+            if (text != _details.Text)
+                _details.Text = text;
         }
 
         private void UpdateCommands()
@@ -355,7 +596,11 @@ namespace Configurator.App.Forms
             Update(_version, _versionLabel, WorkspaceCommand.SelectVersion);
             Update(_search, _searchLabel, WorkspaceCommand.Search);
             _showHidden.Checked = _workspace.Rows?.ShowHidden == true;
-            _operation.Visible = _progress.Visible = _workspace.IsBusy;
+            Update(_show, _showLabel, WorkspaceCommand.ShowFileAndDevice);
+            _fileAndDevice.Checked = _workspace.Display == WorkspaceDisplay.FileAndDevice;
+            _cancel.Enabled = _workspace.CanDo(WorkspaceCommand.Cancel) == MissingStep.None;
+            _connection.Text = AppText.Get(IsConnected ? "Bar_Disconnect" : _workspace.Connection == ConnectionState.Lost ? "Bar_ConnectAgain" : "Bar_Connect");
+            _connection.Enabled = _workspace.CanDo(IsConnected ? WorkspaceCommand.Disconnect : WorkspaceCommand.Connect) == MissingStep.None;
 
             void Update(Control control, Label label, WorkspaceCommand command)
             {
@@ -379,9 +624,38 @@ namespace Configurator.App.Forms
 
         private void SelectVersion()
         {
-            if (_isFillingVersions || _version.SelectedIndex < 0)
+            if (_isFillingLists || _version.SelectedIndex < 0)
                 return;
             _workspace.SelectVersion(_workspace.File.Versions[_workspace.File.Versions.Count - 1 - _version.SelectedIndex].Number);
+        }
+
+        private bool IsConnected => _workspace.Connection == ConnectionState.Online || _workspace.Connection == ConnectionState.Connecting;
+
+        private Task ToggleConnection() => IsConnected ? Disconnect() : Connect();
+
+        private void SelectDisplay()
+        {
+            if (!_isFillingLists && _show.SelectedIndex >= 0)
+                _workspace.Show(Displays[_show.SelectedIndex]);
+        }
+
+        private void ToggleDisplay() =>
+            _workspace.Show(_workspace.Display == WorkspaceDisplay.Values ? WorkspaceDisplay.FileAndDevice : WorkspaceDisplay.Values);
+
+        private void ShowFrames()
+        {
+            if (_frames == null || _frames.IsDisposed)
+                _frames = new FramesWindow(() => _workspace.Frames);
+            if (_frames.Visible)
+                _frames.Activate();
+            else
+                _frames.Show(this);
+        }
+
+        private void CheckAdapter()
+        {
+            if (_workspace.Connection == ConnectionState.Online)
+                _workspace.CheckAdapter(_workspace.GetAdapters());
         }
 
         private void ShowHidden()

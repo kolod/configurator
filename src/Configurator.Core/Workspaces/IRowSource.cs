@@ -11,6 +11,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>Why there is no value, or null when no reason is known.</summary>
         UnreadReason? FindUnread(ItemKey key);
 
+        /// <summary>There may be a value that was not read, so nothing can be said about it.</summary>
+        bool IsUnread(ItemKey key);
+
         /// <summary>The value has been asked for and will come.</summary>
         bool IsWaiting(ItemKey key);
 
@@ -30,6 +33,7 @@ namespace Configurator.Core.Workspaces
 
         public RawValue Find(ItemKey key) => _version.Find(key);
         public UnreadReason? FindUnread(ItemKey key) => _version.Unread.TryGetValue(key, out var reason) ? reason : (UnreadReason?)null;
+        public bool IsUnread(ItemKey key) => _version.Unread.ContainsKey(key);
         public bool IsWaiting(ItemKey key) => false;
         public bool IsOld(ItemKey key) => false;
         public bool IsEdited(ItemKey key) => false;

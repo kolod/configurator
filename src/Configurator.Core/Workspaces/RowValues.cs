@@ -35,13 +35,16 @@ namespace Configurator.Core.Workspaces
     /// <summary>What the table shows in one row.</summary>
     public sealed class RowValue
     {
-        public RowValue(RowState state, string text = "", RowMarks marks = RowMarks.None, string unit = "", string reason = null)
+        public RowValue(RowState state, string text = "", RowMarks marks = RowMarks.None, string unit = "", string reason = null,
+            RowValue second = null, RowResult result = RowResult.None)
         {
             State = state;
             Text = text;
             Marks = marks;
             Unit = unit;
             Reason = reason;
+            Second = second;
+            Result = result;
         }
 
         public string Text { get; }
@@ -53,6 +56,12 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>Why only the raw value is shown, or null.</summary>
         public string Reason { get; }
+
+        /// <summary>The value of the second source, or null when there is only one.</summary>
+        public RowValue Second { get; }
+
+        /// <summary>How the two values compare.</summary>
+        public RowResult Result { get; }
     }
 
     public enum DetailKind
@@ -110,6 +119,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>Null when there are no values yet.</summary>
         public IRowSource Source { get; set; }
 
+        /// <summary>Shown beside the first one and compared with it; null for one column of values.</summary>
+        public IRowSource SecondSource { get; set; }
+
         /// <summary>For names, units and reasons.</summary>
         public string Language { get; set; } = "en";
 
@@ -118,28 +130,39 @@ namespace Configurator.Core.Workspaces
 
         public RowValue Get(Row row)
         {
+            var first = Get(row, Source);
+            return SecondSource == null || row.Key == null
+                ? first
+                : new RowValue(first.State, first.Text, first.Marks, first.Unit, first.Reason, Get(row, SecondSource),
+                    Source == null ? RowResult.None : Comparison.Compare(row.Key, row.Item, Source, SecondSource));
+        }
+
+        private RowValue Get(Row row, IRowSource source)
+        {
             if (row.Key == null)
                 return new RowValue(RowState.NoValue);
             var item = row.Item;
-            var marks = GetMarks(row);
+            var marks = GetMarks(row, source);
             var unit = item?.Representation.Unit?.Get(Language) ?? "";
-            var raw = Source?.Find(row.Key);
+            // A value that is being read again still decides what is hidden, but is not shown any more.
+            if (source?.IsWaiting(row.Key) == true)
+                return new RowValue(RowState.Waiting, WaitingText, marks, unit);
+            var raw = source?.Find(row.Key);
             if (raw == null)
             {
-                var reason = Source?.FindUnread(row.Key);
-                return Source?.IsWaiting(row.Key) == true ? new RowValue(RowState.Waiting, WaitingText, marks, unit) :
-                    reason != null ? new RowValue(RowState.Unread, DeviceText.Get(reason.Value, Language), marks) :
+                var reason = source?.FindUnread(row.Key);
+                return reason != null ? new RowValue(RowState.Unread, DeviceText.Get(reason.Value, Language), marks) :
                     new RowValue(RowState.NotRead, "", marks, unit);
             }
 
             if (IsSecret(item))
                 return new RowValue(RowState.Masked, Mask, marks, unit);
-            var isOld = Source.IsOld(row.Key);
+            var isOld = source.IsOld(row.Key);
             if (item == null)
                 return new RowValue(isOld ? RowState.Old : RowState.RawOnly, Format(raw), marks);
-            var display = _converter.ToDisplay(item, raw, Source);
+            var display = _converter.ToDisplay(item, raw, source);
             if (display.Kind == DisplayKind.Unknown)
-                return new RowValue(isOld ? RowState.Old : RowState.RawOnly, Format(raw), marks, reason: GetReason(item, display));
+                return new RowValue(isOld ? RowState.Old : RowState.RawOnly, Format(raw), marks, reason: GetReason(item, display, source));
             return new RowValue(isOld ? RowState.Old : RowState.Normal, Format(display), marks, display.Name == null ? unit : "");
         }
 
@@ -148,7 +171,7 @@ namespace Configurator.Core.Workspaces
         {
             var details = new List<RowDetail>();
             Add(DetailKind.Description, row.Description?.Get(Language));
-            var raw = row.Key == null ? null : Source?.Find(row.Key);
+            var raw = row.Key == null || Source?.IsWaiting(row.Key) == true ? null : Source?.Find(row.Key);
             if (raw != null && !IsSecret(row.Item))
                 Add(DetailKind.RawValue, Format(raw));
             if (row.Item == null)
@@ -183,18 +206,18 @@ namespace Configurator.Core.Workspaces
 
         private static bool IsSecret(Item item) => item != null && item.Flags.HasFlag(ItemFlags.Secret);
 
-        private RowMarks GetMarks(Row row) =>
-            (Source?.IsEdited(row.Key) == true ? RowMarks.Edited : RowMarks.None) |
+        private static RowMarks GetMarks(Row row, IRowSource source) =>
+            (source?.IsEdited(row.Key) == true ? RowMarks.Edited : RowMarks.None) |
             (row.Item?.Flags.HasFlag(ItemFlags.Dangerous) == true ? RowMarks.Dangerous : RowMarks.None) |
             (row.Item == null || row.Item.Access == Access.Read ? RowMarks.ReadOnly : RowMarks.None);
 
         /// <summary>Names the parameter that is missing for the scale, as the check of an entry does.</summary>
-        private string GetReason(Item item, DisplayValue display)
+        private string GetReason(Item item, DisplayValue display, IRowSource source)
         {
             if (display.Reason != ValueReason.ScaleUnknown && display.Reason != ValueReason.ScaleUnusable)
                 return DeviceText.Get(display.Reason, Language);
-            _converter.ResolveLine(item, new ReferencedValues(_converter, Source), out var reason, out var source);
-            return DeviceText.Get(InputResult.Undetermined(reason, source), Language);
+            _converter.ResolveLine(item, new ReferencedValues(_converter, source), out var reason, out var related);
+            return DeviceText.Get(InputResult.Undetermined(reason, related), Language);
         }
 
         private string Format(DisplayValue value)

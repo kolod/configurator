@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Configurator.App.Localization;
 using Configurator.Core.Archives;
+using Configurator.Core.Interfaces;
 using Configurator.Core.Resources;
 using Configurator.Core.Tests.Descriptions;
 using Configurator.Core.Workspaces;
@@ -21,7 +22,14 @@ namespace Configurator.App.Tests
         private static readonly Enum[] Codes = Enum.GetValues(typeof(ValueOrigin)).Cast<Enum>()
             .Concat(Enum.GetValues(typeof(DetailKind)).Cast<Enum>())
             .Concat(Enum.GetValues(typeof(MissingStep)).Cast<Enum>().Where(m => !m.Equals(MissingStep.None)))
+            .Concat(Enum.GetValues(typeof(RowResult)).Cast<Enum>().Where(r => !r.Equals(RowResult.None)))
+            .Concat(new[] { typeof(ConnectionState), typeof(WorkspaceDisplay), typeof(IdentityProperty), typeof(IdentityState) }.SelectMany(t => Enum.GetValues(t).Cast<Enum>()))
+            .Concat(Enum.GetValues(typeof(WorkspaceOperation)).Cast<Enum>().Where(o => !o.Equals(WorkspaceOperation.None)))
+            .Concat(new Enum[] { DescriptionPlace.Shipped })
             .Concat(Enum.GetValues(typeof(RowState)).Cast<Enum>().Where(s => !s.Equals(RowState.Normal) && !s.Equals(RowState.NoValue))).ToArray();
+
+        /// <summary>Not texts of a language: formats of times, frames as in "8N1", the folder next to the program.</summary>
+        private static readonly string[] Literals = { "g", "HH:mm:ss.fff", "8N1", "8E1", "8O1", "8N2", "8E2", "8O2", "devices" };
 
         [Theory]
         [MemberData(nameof(Languages))]
@@ -94,7 +102,7 @@ namespace Configurator.App.Tests
                     var literal = match.Groups[2].Value;
                     // Without places and escape sequences.
                     var words = Regex.Replace(match.Groups[1].Value == "$" ? Regex.Replace(literal, @"\{[^}]*\}", "") : literal, @"\\.", "");
-                    if (words != "g" && words.Any(char.IsLetter) && !keys.Contains(literal))
+                    if (!Literals.Contains(words) && words.Any(char.IsLetter) && !keys.Contains(literal))
                         found.Add(name + ": " + literal);
                 }
             }

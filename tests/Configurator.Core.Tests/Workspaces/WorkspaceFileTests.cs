@@ -145,7 +145,7 @@ namespace Configurator.Core.Tests.Workspaces
             await workspace.Open(ArchivePath);
             Assert.Equal(MissingStep.WaitForOperation, whileBusy);
             await Assert.ThrowsAsync<InvalidOperationException>(() => second);
-            foreach (WorkspaceCommand command in Enum.GetValues(typeof(WorkspaceCommand)))
+            foreach (var command in new[] { WorkspaceCommand.Open, WorkspaceCommand.SelectVersion, WorkspaceCommand.Search, WorkspaceCommand.ChangeRows, WorkspaceCommand.Connect })
                 Assert.Equal(MissingStep.None, workspace.CanDo(command));
         }
 

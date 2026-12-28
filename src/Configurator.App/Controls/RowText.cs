@@ -32,6 +32,19 @@ namespace Configurator.App.Controls
             return string.Join(" ", signs);
         }
 
+        /// <summary>The value of the second source, with a sign if it differs.</summary>
+        public static string GetSecond(Row row, RowValue value)
+        {
+            if (value.Second == null)
+                return "";
+            var differs = value.Result == RowResult.Different || value.Result == RowResult.OnlyFirst || value.Result == RowResult.OnlySecond;
+            return (differs ? "≠ " : "") + GetValue(row, value.Second);
+        }
+
+        public static string ExplainSecond(Row row, RowValue value) => value.Second == null
+            ? ""
+            : string.Join(Environment.NewLine, new[] { value.Result == RowResult.None ? "" : AppText.Get(value.Result), Explain(row, value.Second) }.Where(l => l.Length > 0));
+
         /// <summary>What the signs mean, one line for each; empty for a normal value.</summary>
         public static string Explain(Row row, RowValue value)
         {
@@ -62,6 +75,12 @@ namespace Configurator.App.Controls
             if (value.State != RowState.NoValue)
                 lines.Add(AppText.Format("Detail_Line", AppText.Get("Column_Value"), (GetValue(row, value) + " " + value.Unit).Trim()));
             lines.Add(Explain(row, value));
+            if (value.Second != null)
+            {
+                lines.Add(AppText.Format("Detail_Line", AppText.Get("Source_Device"), (GetValue(row, value.Second) + " " + value.Second.Unit).Trim()));
+                lines.Add(ExplainSecond(row, value));
+            }
+
             if (value.Marks.HasFlag(RowMarks.Dangerous))
                 lines.Add(AppText.Get("Mark_Dangerous"));
             if (row.Item != null && value.Marks.HasFlag(RowMarks.ReadOnly))

@@ -25,6 +25,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="Configurator.THIRD-PARTY-NOTICES.md" />
+    <!-- Only this folder: a subfolder may hold private descriptions (research R-11). -->
+    <EmbeddedResource Include="..\..\devices\*.yaml" LogicalName="Configurator.Devices.%(Filename)%(Extension)" WithCulture="false" />
     <EmbeddedResource Update="Resources\App.resx" WithCulture="false" LogicalName="Configurator.App.en.resources" />
     <EmbeddedResource Update="Resources\App.uk.resx" WithCulture="false" LogicalName="Configurator.App.uk.resources" />
     <EmbeddedResource Update="Resources\App.de.resx" WithCulture="false" LogicalName="Configurator.App.de.resources" />

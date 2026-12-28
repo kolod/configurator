@@ -1,0 +1,270 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using Configurator.Core.Archives;
+using Configurator.Core.Communication;
+using Configurator.Core.Communication.Ports;
+using Configurator.Core.Descriptions;
+using Configurator.Core.Interfaces;
+
+namespace Configurator.Core.Workspaces
+{
+    /// <summary>The way to the devices; tests put a simulated one here.</summary>
+    internal sealed class DeviceAccess
+    {
+        public static readonly DeviceAccess Default = new DeviceAccess();
+
+        public Func<string, ModbusRtuConnection, IByteChannel> OpenPort { get; set; } = Win32SerialPort.Open;
+        public Func<IReadOnlyList<AdapterInfo>> GetAdapters { get; set; } = SerialAdapters.GetPresent;
+        public IClock Clock { get; set; } = SystemClock.Instance;
+
+        /// <summary>False when a test calls <see cref="DeviceWorker.RunNext"/> itself.</summary>
+        public bool HasThread { get; set; } = true;
+    }
+
+    /// <summary>
+    /// One connection from its beginning to its end. A thread of its own holds the session and reads the visible rows
+    /// in small steps, between which it carries out commands (research R-4, R-6). Nothing here can write.
+    /// </summary>
+    internal sealed class DeviceWorker
+    {
+        private const int RowsPerStep = 4;
+
+        private readonly DeviceAccess _access;
+        private readonly IWorkerEvents _events;
+        private readonly SynchronizationContext _window;
+        private readonly CancellationTokenSource _cancellation = new CancellationTokenSource();
+
+        // Shared by both threads; the lock is held only for moments.
+        private readonly object _lock = new object();
+        private readonly Queue<Action> _commands = new Queue<Action>();
+        private IReadOnlyList<ItemKey> _visible = new ItemKey[0];
+        private bool _isAbandoned;
+
+        // Only for the thread of the device.
+        private DeviceSession _session;
+        private ItemReading _reading;
+        private bool _isFinished;
+
+        /// <param name="events">Told on the thread that calls this constructor.</param>
+        public DeviceWorker(DeviceAccess access, IWorkerEvents events)
+        {
+            _access = access;
+            _events = events;
+            if (!access.HasThread)
+                return;
+            _window = SynchronizationContext.Current ?? throw new InvalidOperationException("A thread that processes messages is needed.");
+            new Thread(Run) { IsBackground = true, Name = nameof(DeviceWorker) }.Start();
+        }
+
+        /// <summary>To be called once.</summary>
+        public void Connect(ConnectionRequest request) => Enqueue(() => Open(request));
+
+        /// <summary>Replaces the list of rows to read, the first ones first.</summary>
+        public void SetVisible(IReadOnlyList<ItemKey> keys)
+        {
+            lock (_lock)
+            {
+                _visible = keys;
+                Monitor.Pulse(_lock);
+            }
+        }
+
+        /// <summary>Forgets the values of some rows and of everything they depend on, so that they are read again.</summary>
+        public void ReadAgain(IReadOnlyList<ItemKey> keys) => Enqueue(() =>
+            _reading?.Forget(keys.Select(_session.Description.Find).Where(i => i != null).SelectMany(GetNeeded).Select(i => i.Key)));
+
+        /// <summary>The adapter has gone, although nothing is being read now.</summary>
+        public void Lose(PortFailure failure) => Enqueue(() =>
+        {
+            if (_session != null)
+                End(ExchangeResult.Failed(failure));
+        });
+
+        /// <summary>Cancels what is running and releases the port after the present request.</summary>
+        public void Disconnect()
+        {
+            Enqueue(() =>
+            {
+                Finish();
+                Post(_events.OnClosed);
+            });
+            _cancellation.Cancel();
+        }
+
+        /// <summary>The same, but nobody is told any more.</summary>
+        public void Abandon()
+        {
+            lock (_lock)
+                _isAbandoned = true;
+            Disconnect();
+        }
+
+        /// <summary>Does one step: a command, or reading a few rows. False when there is nothing to do.</summary>
+        internal bool RunNext()
+        {
+            try
+            {
+                Action command;
+                lock (_lock)
+                    command = _commands.Count > 0 ? _commands.Dequeue() : null;
+                if (command == null)
+                    return ReadRows();
+                command();
+            }
+            catch (Exception e)
+            {
+                // The connection cannot be trusted any more. The window tells the user about the error.
+                Finish();
+                Post(() => _events.OnError(e));
+            }
+
+            return true;
+        }
+
+        private void Run()
+        {
+            while (!_isFinished)
+            {
+                if (RunNext())
+                    continue;
+                lock (_lock)
+                {
+                    if (_commands.Count == 0 && FindUnread().Count == 0)
+                        Monitor.Wait(_lock);
+                }
+            }
+        }
+
+        private void Enqueue(Action command)
+        {
+            lock (_lock)
+            {
+                _commands.Enqueue(command);
+                Monitor.Pulse(_lock);
+            }
+        }
+
+        private void Post(Action action)
+        {
+            if (_window == null)
+                Tell(null);
+            else
+                _window.Post(Tell, null);
+
+            void Tell(object state)
+            {
+                lock (_lock)
+                {
+                    if (_isAbandoned)
+                        return;
+                }
+
+                action();
+            }
+        }
+
+        private void Open(ConnectionRequest request)
+        {
+            var description = request.Description.Description;
+            ConnectResult result;
+            if (request.Attempt != null)
+            {
+                var opened = DeviceSession.Open(description, request.Attempt, request.Options, _cancellation.Token, _access.OpenPort, _access.Clock);
+                _session = opened.Session;
+                result = new ConnectResult(opened);
+            }
+            else
+            {
+                var found = DeviceFinder.Find(description, request.Saved, request.Adapters, request.Options, new Progress(this), _cancellation.Token,
+                    _access.OpenPort, _access.Clock);
+                _session = found.Session;
+                result = new ConnectResult(found);
+            }
+
+            if (_session == null)
+            {
+                Finish();
+                Post(() => _events.OnNotConnected(result));
+                return;
+            }
+
+            _reading = _session.StartReading(_cancellation.Token);
+            var session = _session;
+            Post(() => _events.OnConnected(session, result));
+        }
+
+        private bool ReadRows()
+        {
+            IReadOnlyList<Item> rows;
+            lock (_lock)
+                rows = FindUnread();
+            if (rows.Count == 0)
+                return false;
+            var items = rows.SelectMany(GetNeeded).Distinct().Where(i => !_reading.IsKnown(i.Key)).ToList();
+            using (_session.Enter())
+                _reading.Read(items);
+
+            var isFinished = _reading.End == ReadEnd.Finished;
+            var keys = new HashSet<ItemKey>(items.Select(i => i.Key));
+            var read = new ItemValues(_reading.Values.Where(v => keys.Contains(v.Key)).ToDictionary(v => v.Key, v => v.Value),
+                // After an early end the reason stands for the whole connection and not for the row.
+                _reading.Unread.Where(u => isFinished && keys.Contains(u.Key)).ToDictionary(u => u.Key, u => u.Value), _reading.End, null);
+            Post(() => _events.OnRead(read));
+            if (_reading.End == ReadEnd.DeviceLost || _reading.End == ReadEnd.PortError)
+                End(_reading.LastFailure);
+            return true;
+        }
+
+        /// <summary>The first visible rows without a value or a reason; none while there is no connection.</summary>
+        private IReadOnlyList<Item> FindUnread() => _reading == null || _reading.End != ReadEnd.Finished
+            ? new Item[0]
+            : (IReadOnlyList<Item>)_visible.Where(k => !_reading.IsKnown(k)).Select(_session.Description.Find).Where(i => i != null).Take(RowsPerStep).ToList();
+
+        /// <summary>The row and what is needed to show it (research R-5).</summary>
+        private IEnumerable<Item> GetNeeded(Item item) =>
+            ItemDependencies.OfVisibility(_session.Description, item).Concat(ItemDependencies.WithScales(_session.Description, new[] { item }));
+
+        private void End(ExchangeResult failure)
+        {
+            Finish();
+            Post(() => _events.OnLost(failure));
+        }
+
+        private void Finish()
+        {
+            _session?.Dispose();
+            _session = null;
+            _reading = null;
+            _isFinished = true;
+        }
+
+        private sealed class Progress : IProgress<OperationProgress>
+        {
+            private readonly DeviceWorker _worker;
+
+            public Progress(DeviceWorker worker) => _worker = worker;
+
+            public void Report(OperationProgress value) => _worker.Post(() => _worker._events.OnProgress(value));
+        }
+    }
+
+    /// <summary>
+    /// What a worker tells; always on the thread of the window. After one of the last four nothing more comes, also no
+    /// answer to a request to disconnect.
+    /// </summary>
+    internal interface IWorkerEvents
+    {
+        void OnProgress(OperationProgress progress);
+        void OnConnected(DeviceSession session, ConnectResult result);
+        void OnRead(ItemValues read);
+        void OnNotConnected(ConnectResult result);
+        void OnLost(ExchangeResult failure);
+
+        /// <summary>The answer to <see cref="DeviceWorker.Disconnect"/>.</summary>
+        void OnClosed();
+
+        void OnError(Exception error);
+    }
+}

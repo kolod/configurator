@@ -26,6 +26,7 @@ namespace Configurator.Core.Tests.Workspaces
 
             public RawValue Find(ItemKey key) => _values.TryGetValue(key, out var value) ? value : null;
             public UnreadReason? FindUnread(ItemKey key) => key.ToString() == Unread ? UnreadReason.Timeout : (UnreadReason?)null;
+            public bool IsUnread(ItemKey key) => FindUnread(key) != null;
             public bool IsWaiting(ItemKey key) => key.ToString() == Waiting;
             public bool IsOld(ItemKey key) => AreOld;
             public bool IsEdited(ItemKey key) => key.ToString() == Edited;

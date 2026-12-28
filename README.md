@@ -20,9 +20,11 @@ The library
 It uses the Modbus functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
 not written.
 
-The program `Configurator.exe` has a window that **so far only opens and shows archives**: parameters as a tree with a
-table, all versions, search, six languages. It cannot connect, compare, edit or save yet, and there is no download;
-after the build below it is in `src/Configurator.App/bin/Release/net48`.
+The program `Configurator.exe` has a window that **so far only shows values**: it opens archives (parameters as a tree
+with a table, all versions, search, six languages), connects to a device and reads the rows that are visible, also side
+by side with the file. It cannot edit, save or write to a device yet, and there is no download; after the build below it
+is in `src/Configurator.App/bin/Release/net48`. It contains no descriptions of devices yet: open an archive, put a
+description into the folder `devices` next to the program, or choose its file when connecting.
 
 **The communication was tried only with a simulated device**, never with a real adapter or a real device. Not
 checked either: Windows 7, 8.1 and 10. The German, French, Spanish

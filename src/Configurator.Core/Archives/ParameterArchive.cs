@@ -20,9 +20,12 @@ namespace Configurator.Core.Archives
         private const string TemporaryExtension = ".tmp";
 
         private readonly IArchiveFiles _files;
+        private readonly byte[] _descriptionBytes;
 
-        private ParameterArchive(string path, IArchiveFiles files, DeviceDescription description, IReadOnlyList<ValueVersion> versions)
+        private ParameterArchive(string path, IArchiveFiles files, byte[] descriptionBytes, DeviceDescription description,
+            IReadOnlyList<ValueVersion> versions)
         {
+            _descriptionBytes = descriptionBytes;
             Path = path;
             _files = files;
             Description = description;
@@ -31,6 +34,9 @@ namespace Configurator.Core.Archives
 
         public string Path { get; }
         public DeviceDescription Description { get; }
+
+        /// <summary>A copy of the description as it is stored, for another file and for comparing.</summary>
+        public byte[] DescriptionBytes => (byte[])_descriptionBytes.Clone();
 
         /// <summary>Ordered by number, which is the order in which they were saved.</summary>
         public IReadOnlyList<ValueVersion> Versions { get; }
@@ -230,7 +236,7 @@ namespace Configurator.Core.Archives
             }
 
             return new ReadResult<ParameterArchive>(
-                errorCount > 0 ? null : new ParameterArchive(path, files, description.Value, versions), all);
+                errorCount > 0 ? null : new ParameterArchive(path, files, entries[0].Content, description.Value, versions), all);
         }
     }
 }

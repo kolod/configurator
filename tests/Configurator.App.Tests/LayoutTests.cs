@@ -9,8 +9,10 @@ using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Interfaces;
 using Configurator.Core.Resources;
 using Configurator.Core.Tests.Archives;
+using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Workspaces;
 using Xunit;
@@ -27,7 +29,13 @@ namespace Configurator.App.Tests
             ["Main"] = folder => new MainForm(ProgramSettings.Load(Path.Combine(folder, ProgramSettings.FileName)), new TestDialogs()),
             ["Problems"] = folder => new ProblemsDialog(OpenDamaged(folder), "a-long-name-of-a-file-that-is-still-open.dpar"),
             ["Error"] = folder => new ErrorDialog(ErrorDialog.Describe(new InvalidOperationException("Example"))),
-            ["About"] = folder => new AboutDialog()
+            ["About"] = folder => new AboutDialog(),
+            ["Connection"] = folder => new ConnectionDialog(new Workspace().GetProposal(null, OnlineFixtures.Describe(OnlineFixtures.DriveYaml)),
+                () => new[] { DriveFixtures.Adapter, new AdapterInfo("COM8", null, "0403", "6001") }),
+            ["ChooseDescription"] = folder => new ChooseDescriptionDialog(new[] { OnlineFixtures.Describe(OnlineFixtures.DriveYaml), DescriptionCatalog.Read(folder) }, owner => null),
+            ["DeviceFound"] = folder => new DeviceFoundDialog(DriveFixtures.Drive, OnlineTests.CompareWithOther()),
+            ["OtherDescription"] = folder => new OtherDescriptionDialog("a-long-name-of-a-file-with-another-description.dpar"),
+            ["FramesWindow"] = folder => new FramesWindow(() => null)
         };
 
         public static IEnumerable<object[]> Cases =>
@@ -58,7 +66,7 @@ namespace Configurator.App.Tests
         [Fact]
         public void EveryWindowIsTested() => Assert.Equal(
             typeof(MainForm).Assembly.GetTypes().Where(t => typeof(Form).IsAssignableFrom(t) && !t.IsAbstract).Select(t => t.Name).OrderBy(n => n),
-            Windows.Keys.Select(k => k == "Main" ? "MainForm" : k + "Dialog").OrderBy(n => n));
+            Windows.Keys.Select(k => k == "Main" ? "MainForm" : k == "FramesWindow" ? k : k + "Dialog").OrderBy(n => n));
 
         [WindowTheory]
         [MemberData(nameof(Cases))]
@@ -94,6 +102,45 @@ namespace Configurator.App.Tests
                     Assert.True(form.Workspace.IsBusy);
                     Check(form);
                     await opening;
+                    Check(form);
+                }
+                finally
+                {
+                    UiFont.Scale = 1;
+                    AppText.SetLanguage("en");
+                }
+            }
+        });
+
+        [WindowTheory]
+        [InlineData("uk", 1)]
+        [InlineData("es", 2)]
+        [InlineData("ja", 1)]
+        public void NoTextIsCutOffWithADevice(string language, int scale) => WindowThread.Run(async () =>
+        {
+            var device = DriveFixtures.Create();
+            OnlineFixtures.WriteDriveFile(ArchivePath, device);
+            var dialogs = new TestDialogs { OnConnect = proposal => OnlineFixtures.Direct(proposal.Description) };
+            var adapters = new[] { DriveFixtures.Adapter };
+            using (var form = AppFixtures.CreateMain(Folder, dialogs, workspace: OnlineFixtures.Create(device, true, () => adapters)))
+            {
+                form.Show();
+                try
+                {
+                    UiFont.Scale = scale;
+                    AppText.SetLanguage(language);
+                    form.Size = form.MinimumSize;
+                    await form.OpenFile(ArchivePath);
+                    var connecting = form.Connect();
+                    Assert.True(form.Workspace.IsBusy);
+                    Check(form);
+                    await connecting;
+                    form.Workspace.Show(WorkspaceDisplay.FileAndDevice);
+                    Check(form);
+                    form.Workspace.CheckAdapter(new AdapterInfo[0]);
+                    for (var i = 0; i < 500 && form.Workspace.Connection != ConnectionState.Lost; i++)
+                        await Task.Delay(10);
+                    Assert.Equal(ConnectionState.Lost, form.Workspace.Connection);
                     Check(form);
                 }
                 finally

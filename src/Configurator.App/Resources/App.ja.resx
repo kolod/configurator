@@ -82,10 +82,7 @@
     <value>不明なパラメーター</value>
   </data>
   <data name="Hint_NoFile" xml:space="preserve">
-    <value>パラメーターファイルを開く({0})か、このウィンドウにドロップしてください。</value>
-  </data>
-  <data name="Status_Opening" xml:space="preserve">
-    <value>ファイルを開いています…</value>
+    <value>パラメーターファイルを開く({0})かこのウィンドウにドロップするか、機器に接続してください({1})。</value>
   </data>
   <data name="ValueOrigin_Device" xml:space="preserve">
     <value>機器から読み取り</value>
@@ -244,5 +241,274 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   </data>
   <data name="FileType_All" xml:space="preserve">
     <value>すべてのファイル</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>機器(&amp;D)</value>
+  </data>
+  <data name="Menu_Connect" xml:space="preserve">
+    <value>接続(&amp;C)…</value>
+  </data>
+  <data name="Menu_Disconnect" xml:space="preserve">
+    <value>切断(&amp;D)</value>
+  </data>
+  <data name="Menu_ReadAgain" xml:space="preserve">
+    <value>再読み取り(&amp;R)</value>
+  </data>
+  <data name="Menu_Frames" xml:space="preserve">
+    <value>送受信フレーム(&amp;E)</value>
+  </data>
+  <data name="Menu_FileAndDevice" xml:space="preserve">
+    <value>ファイルと機器(&amp;F)</value>
+  </data>
+  <data name="Bar_Connect" xml:space="preserve">
+    <value>接続(&amp;C)</value>
+  </data>
+  <data name="Bar_ConnectAgain" xml:space="preserve">
+    <value>再接続(&amp;C)</value>
+  </data>
+  <data name="Bar_Disconnect" xml:space="preserve">
+    <value>切断(&amp;N)</value>
+  </data>
+  <data name="Bar_Show" xml:space="preserve">
+    <value>表示(&amp;W):</value>
+  </data>
+  <data name="WorkspaceDisplay_Values" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="WorkspaceDisplay_FileAndDevice" xml:space="preserve">
+    <value>ファイルと機器</value>
+  </data>
+  <data name="Source_File" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Source_Device" xml:space="preserve">
+    <value>機器</value>
+  </data>
+  <data name="Source_Identity" xml:space="preserve">
+    <value>照合: {0}</value>
+  </data>
+  <data name="ConnectionState_Offline" xml:space="preserve">
+    <value>オフライン</value>
+  </data>
+  <data name="ConnectionState_Connecting" xml:space="preserve">
+    <value>接続中</value>
+  </data>
+  <data name="ConnectionState_Online" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="ConnectionState_Lost" xml:space="preserve">
+    <value>接続が切れました</value>
+  </data>
+  <data name="WorkspaceOperation_Opening" xml:space="preserve">
+    <value>ファイルを開いています…</value>
+  </data>
+  <data name="WorkspaceOperation_Connecting" xml:space="preserve">
+    <value>接続しています…</value>
+  </data>
+  <data name="WorkspaceOperation_Disconnecting" xml:space="preserve">
+    <value>切断しています…</value>
+  </data>
+  <data name="Status_Attempt" xml:space="preserve">
+    <value>検索中、試行 {0} / {1}</value>
+  </data>
+  <data name="MissingStep_Connect" xml:space="preserve">
+    <value>先に機器に接続してください。</value>
+  </data>
+  <data name="MissingStep_Disconnect" xml:space="preserve">
+    <value>先に機器を切断してください。</value>
+  </data>
+  <data name="Connect_NoInterface" xml:space="preserve">
+    <value>この機器の説明には Modbus RTU インターフェイスがないため、接続できません。</value>
+  </data>
+  <data name="RowResult_Equal" xml:space="preserve">
+    <value>値は同じです。</value>
+  </data>
+  <data name="RowResult_Different" xml:space="preserve">
+    <value>値が異なります。</value>
+  </data>
+  <data name="RowResult_OnlyFirst" xml:space="preserve">
+    <value>最初のソースにだけ値があります。</value>
+  </data>
+  <data name="RowResult_OnlySecond" xml:space="preserve">
+    <value>2 番目のソースにだけ値があります。</value>
+  </data>
+  <data name="RowResult_NotComparable" xml:space="preserve">
+    <value>一方の値が不明なため、比較できません。</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Button_Connect" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="Button_Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="OtherDescription_Title" xml:space="preserve">
+    <value>別の機器</value>
+  </data>
+  <data name="OtherDescription_Question" xml:space="preserve">
+    <value>ファイル「{0}」の説明は、接続中の機器のものと異なります。開くには機器を切断する必要があります。</value>
+  </data>
+  <data name="OtherDescription_Accept" xml:space="preserve">
+    <value>切断して開く</value>
+  </data>
+  <data name="DeviceFound_Title" xml:space="preserve">
+    <value>接続した機器</value>
+  </data>
+  <data name="DeviceFound_Mismatch" xml:space="preserve">
+    <value>接続した機器は想定したものと異なります。</value>
+  </data>
+  <data name="DeviceFound_Unknown" xml:space="preserve">
+    <value>接続した機器が想定したものかどうか確認できません。</value>
+  </data>
+  <data name="DeviceFound_NoChecks" xml:space="preserve">
+    <value>説明に機器の識別方法がありません。</value>
+  </data>
+  <data name="DeviceFound_Check" xml:space="preserve">
+    <value>{0}: {1}
+    想定: {2}
+    機器: {3}</value>
+  </data>
+  <data name="IdentityProperty_Rule" xml:space="preserve">
+    <value>説明の条件</value>
+  </data>
+  <data name="IdentityProperty_FirmwareRange" xml:space="preserve">
+    <value>説明の対象ファームウェア</value>
+  </data>
+  <data name="IdentityProperty_Model" xml:space="preserve">
+    <value>型式</value>
+  </data>
+  <data name="IdentityProperty_Firmware" xml:space="preserve">
+    <value>ファームウェア</value>
+  </data>
+  <data name="IdentityProperty_Serial" xml:space="preserve">
+    <value>シリアル番号</value>
+  </data>
+  <data name="IdentityState_Match" xml:space="preserve">
+    <value>一致</value>
+  </data>
+  <data name="IdentityState_Mismatch" xml:space="preserve">
+    <value>不一致</value>
+  </data>
+  <data name="IdentityState_Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Frames_Title" xml:space="preserve">
+    <value>送受信フレーム</value>
+  </data>
+  <data name="Frames_Time" xml:space="preserve">
+    <value>時刻</value>
+  </data>
+  <data name="Frames_Direction" xml:space="preserve">
+    <value>方向</value>
+  </data>
+  <data name="Frames_Bytes" xml:space="preserve">
+    <value>バイト</value>
+  </data>
+  <data name="Frames_Sent" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="Frames_Received" xml:space="preserve">
+    <value>受信</value>
+  </data>
+  <data name="Connection_Title" xml:space="preserve">
+    <value>機器に接続</value>
+  </data>
+  <data name="Connection_Saved" xml:space="preserve">
+    <value>ファイルの接続設定</value>
+  </data>
+  <data name="Connection_Manual" xml:space="preserve">
+    <value>設定を入力</value>
+  </data>
+  <data name="Connection_Search" xml:space="preserve">
+    <value>機器を検索</value>
+  </data>
+  <data name="Connection_Interface" xml:space="preserve">
+    <value>インターフェイス:</value>
+  </data>
+  <data name="Connection_Port" xml:space="preserve">
+    <value>ポート:</value>
+  </data>
+  <data name="Connection_Speed" xml:space="preserve">
+    <value>通信速度 (bit/s):</value>
+  </data>
+  <data name="Connection_Frame" xml:space="preserve">
+    <value>文字形式:</value>
+  </data>
+  <data name="Connection_Address" xml:space="preserve">
+    <value>アドレス:</value>
+  </data>
+  <data name="Connection_SearchPort" xml:space="preserve">
+    <value>検索するポート:</value>
+  </data>
+  <data name="Connection_Timeout" xml:space="preserve">
+    <value>応答待ち時間 (ms):</value>
+  </data>
+  <data name="Connection_Repetitions" xml:space="preserve">
+    <value>再試行回数:</value>
+  </data>
+  <data name="Connection_NoSaved" xml:space="preserve">
+    <value>接続設定のあるファイルはありません。</value>
+  </data>
+  <data name="Connection_Settings" xml:space="preserve">
+    <value>{0}, {1} {2}, アドレス {3}</value>
+  </data>
+  <data name="Connection_NotRecognised" xml:space="preserve">
+    <value>ファイルのアダプター(前回は {0})を認識できません。設定は下に入力済みです。ポートを選んでください。</value>
+  </data>
+  <data name="Connection_NoPorts" xml:space="preserve">
+    <value>シリアルポートがありません。アダプターを接続してください。</value>
+  </data>
+  <data name="Connection_ChoosePort" xml:space="preserve">
+    <value>ポートを選んでください。</value>
+  </data>
+  <data name="Connection_WrongSpeed" xml:space="preserve">
+    <value>通信速度は {0} から {1} までの整数にしてください。</value>
+  </data>
+  <data name="Connection_SearchHint" xml:space="preserve">
+    <value>説明で許可された設定を順に試します。数分かかることがあります。同じ回線の他の機器にも要求が届きますが、読み取りだけを行います。</value>
+  </data>
+  <data name="Connection_AllPorts" xml:space="preserve">
+    <value>すべてのポート</value>
+  </data>
+  <data name="Description_Title" xml:space="preserve">
+    <value>機器の選択</value>
+  </data>
+  <data name="Description_Heading" xml:space="preserve">
+    <value>どの機器に接続しますか?</value>
+  </data>
+  <data name="Description_None" xml:space="preserve">
+    <value>機器の説明がありません。説明ファイルを選ぶか、パラメーターファイルを開いてください。</value>
+  </data>
+  <data name="Description_Other" xml:space="preserve">
+    <value>他のファイル…</value>
+  </data>
+  <data name="Description_Manufacturer" xml:space="preserve">
+    <value>メーカー</value>
+  </data>
+  <data name="Description_Revision" xml:space="preserve">
+    <value>改訂</value>
+  </data>
+  <data name="Description_Verified" xml:space="preserve">
+    <value>実機での検証</value>
+  </data>
+  <data name="Description_Place" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="Description_Damaged" xml:space="preserve">
+    <value>エラーあり</value>
+  </data>
+  <data name="Description_IsVerified" xml:space="preserve">
+    <value>検証済み</value>
+  </data>
+  <data name="Description_IsNotVerified" xml:space="preserve">
+    <value>未検証</value>
+  </data>
+  <data name="DescriptionPlace_Shipped" xml:space="preserve">
+    <value>プログラム内</value>
+  </data>
+  <data name="FileType_Descriptions" xml:space="preserve">
+    <value>機器の説明</value>
   </data>
 </root>

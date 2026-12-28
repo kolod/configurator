@@ -82,10 +82,7 @@
     <value>Невідомі параметри</value>
   </data>
   <data name="Hint_NoFile" xml:space="preserve">
-    <value>Відкрийте файл параметрів ({0}) або перетягніть його в це вікно.</value>
-  </data>
-  <data name="Status_Opening" xml:space="preserve">
-    <value>Відкриття файлу…</value>
+    <value>Відкрийте файл параметрів ({0}) чи перетягніть його в це вікно або з’єднайтеся з пристроєм ({1}).</value>
   </data>
   <data name="ValueOrigin_Device" xml:space="preserve">
     <value>прочитано з пристрою</value>
@@ -244,5 +241,274 @@
   </data>
   <data name="FileType_All" xml:space="preserve">
     <value>Усі файли</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>П&amp;ристрій</value>
+  </data>
+  <data name="Menu_Connect" xml:space="preserve">
+    <value>&amp;З’єднати…</value>
+  </data>
+  <data name="Menu_Disconnect" xml:space="preserve">
+    <value>&amp;Роз’єднати</value>
+  </data>
+  <data name="Menu_ReadAgain" xml:space="preserve">
+    <value>Прочитати &amp;ще раз</value>
+  </data>
+  <data name="Menu_Frames" xml:space="preserve">
+    <value>&amp;Обмін з пристроєм</value>
+  </data>
+  <data name="Menu_FileAndDevice" xml:space="preserve">
+    <value>&amp;Файл і пристрій</value>
+  </data>
+  <data name="Bar_Connect" xml:space="preserve">
+    <value>&amp;З’єднати</value>
+  </data>
+  <data name="Bar_ConnectAgain" xml:space="preserve">
+    <value>&amp;З’єднати знову</value>
+  </data>
+  <data name="Bar_Disconnect" xml:space="preserve">
+    <value>Роз’&amp;єднати</value>
+  </data>
+  <data name="Bar_Show" xml:space="preserve">
+    <value>Показ&amp;увати:</value>
+  </data>
+  <data name="WorkspaceDisplay_Values" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="WorkspaceDisplay_FileAndDevice" xml:space="preserve">
+    <value>Файл і пристрій</value>
+  </data>
+  <data name="Source_File" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="Source_Device" xml:space="preserve">
+    <value>Пристрій</value>
+  </data>
+  <data name="Source_Identity" xml:space="preserve">
+    <value>відповідність: {0}</value>
+  </data>
+  <data name="ConnectionState_Offline" xml:space="preserve">
+    <value>Офлайн</value>
+  </data>
+  <data name="ConnectionState_Connecting" xml:space="preserve">
+    <value>З’єднання</value>
+  </data>
+  <data name="ConnectionState_Online" xml:space="preserve">
+    <value>Онлайн</value>
+  </data>
+  <data name="ConnectionState_Lost" xml:space="preserve">
+    <value>Зв’язок втрачено</value>
+  </data>
+  <data name="WorkspaceOperation_Opening" xml:space="preserve">
+    <value>Відкриття файлу…</value>
+  </data>
+  <data name="WorkspaceOperation_Connecting" xml:space="preserve">
+    <value>З’єднання…</value>
+  </data>
+  <data name="WorkspaceOperation_Disconnecting" xml:space="preserve">
+    <value>Роз’єднання…</value>
+  </data>
+  <data name="Status_Attempt" xml:space="preserve">
+    <value>Пошук, спроба {0} з {1}</value>
+  </data>
+  <data name="MissingStep_Connect" xml:space="preserve">
+    <value>Спочатку з’єднайтеся з пристроєм.</value>
+  </data>
+  <data name="MissingStep_Disconnect" xml:space="preserve">
+    <value>Спочатку роз’єднайтеся з пристроєм.</value>
+  </data>
+  <data name="Connect_NoInterface" xml:space="preserve">
+    <value>В описі цього пристрою немає інтерфейсу Modbus RTU, тому програма не може з ним з’єднатися.</value>
+  </data>
+  <data name="RowResult_Equal" xml:space="preserve">
+    <value>Значення однакові.</value>
+  </data>
+  <data name="RowResult_Different" xml:space="preserve">
+    <value>Значення відрізняються.</value>
+  </data>
+  <data name="RowResult_OnlyFirst" xml:space="preserve">
+    <value>Значення є лише в першому джерелі.</value>
+  </data>
+  <data name="RowResult_OnlySecond" xml:space="preserve">
+    <value>Значення є лише в другому джерелі.</value>
+  </data>
+  <data name="RowResult_NotComparable" xml:space="preserve">
+    <value>Значення неможливо порівняти, бо одне з них невідоме.</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Button_Connect" xml:space="preserve">
+    <value>З’єднати</value>
+  </data>
+  <data name="Button_Next" xml:space="preserve">
+    <value>Далі</value>
+  </data>
+  <data name="OtherDescription_Title" xml:space="preserve">
+    <value>Інший пристрій</value>
+  </data>
+  <data name="OtherDescription_Question" xml:space="preserve">
+    <value>Файл «{0}» має інший опис, ніж під’єднаний пристрій. Щоб відкрити його, треба роз’єднатися з пристроєм.</value>
+  </data>
+  <data name="OtherDescription_Accept" xml:space="preserve">
+    <value>Роз’єднати й відкрити</value>
+  </data>
+  <data name="DeviceFound_Title" xml:space="preserve">
+    <value>Під’єднаний пристрій</value>
+  </data>
+  <data name="DeviceFound_Mismatch" xml:space="preserve">
+    <value>Під’єднано не той пристрій, який очікувався.</value>
+  </data>
+  <data name="DeviceFound_Unknown" xml:space="preserve">
+    <value>Немає певності, що під’єднано саме той пристрій, який очікувався.</value>
+  </data>
+  <data name="DeviceFound_NoChecks" xml:space="preserve">
+    <value>В описі не вказано, як розпізнати пристрій.</value>
+  </data>
+  <data name="DeviceFound_Check" xml:space="preserve">
+    <value>{0}: {1}
+    очікувалося: {2}
+    пристрій: {3}</value>
+  </data>
+  <data name="IdentityProperty_Rule" xml:space="preserve">
+    <value>Правило опису</value>
+  </data>
+  <data name="IdentityProperty_FirmwareRange" xml:space="preserve">
+    <value>Версії прошивки за описом</value>
+  </data>
+  <data name="IdentityProperty_Model" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="IdentityProperty_Firmware" xml:space="preserve">
+    <value>Прошивка</value>
+  </data>
+  <data name="IdentityProperty_Serial" xml:space="preserve">
+    <value>Серійний номер</value>
+  </data>
+  <data name="IdentityState_Match" xml:space="preserve">
+    <value>збігається</value>
+  </data>
+  <data name="IdentityState_Mismatch" xml:space="preserve">
+    <value>відрізняється</value>
+  </data>
+  <data name="IdentityState_Unknown" xml:space="preserve">
+    <value>не визначено</value>
+  </data>
+  <data name="Frames_Title" xml:space="preserve">
+    <value>Обмін з пристроєм</value>
+  </data>
+  <data name="Frames_Time" xml:space="preserve">
+    <value>Час</value>
+  </data>
+  <data name="Frames_Direction" xml:space="preserve">
+    <value>Напрямок</value>
+  </data>
+  <data name="Frames_Bytes" xml:space="preserve">
+    <value>Байти</value>
+  </data>
+  <data name="Frames_Sent" xml:space="preserve">
+    <value>надіслано</value>
+  </data>
+  <data name="Frames_Received" xml:space="preserve">
+    <value>отримано</value>
+  </data>
+  <data name="Connection_Title" xml:space="preserve">
+    <value>З’єднання з пристроєм</value>
+  </data>
+  <data name="Connection_Saved" xml:space="preserve">
+    <value>З’єднання з файлу</value>
+  </data>
+  <data name="Connection_Manual" xml:space="preserve">
+    <value>Ввести налаштування</value>
+  </data>
+  <data name="Connection_Search" xml:space="preserve">
+    <value>Шукати пристрій</value>
+  </data>
+  <data name="Connection_Interface" xml:space="preserve">
+    <value>Інтерфейс:</value>
+  </data>
+  <data name="Connection_Port" xml:space="preserve">
+    <value>Порт:</value>
+  </data>
+  <data name="Connection_Speed" xml:space="preserve">
+    <value>Швидкість, біт/с:</value>
+  </data>
+  <data name="Connection_Frame" xml:space="preserve">
+    <value>Формат символу:</value>
+  </data>
+  <data name="Connection_Address" xml:space="preserve">
+    <value>Адреса:</value>
+  </data>
+  <data name="Connection_SearchPort" xml:space="preserve">
+    <value>Порт для пошуку:</value>
+  </data>
+  <data name="Connection_Timeout" xml:space="preserve">
+    <value>Час на відповідь, мс:</value>
+  </data>
+  <data name="Connection_Repetitions" xml:space="preserve">
+    <value>Повтори:</value>
+  </data>
+  <data name="Connection_NoSaved" xml:space="preserve">
+    <value>Немає файлу зі збереженим з’єднанням.</value>
+  </data>
+  <data name="Connection_Settings" xml:space="preserve">
+    <value>{0}, {1} {2}, адреса {3}</value>
+  </data>
+  <data name="Connection_NotRecognised" xml:space="preserve">
+    <value>Адаптер з файлу (востаннє на {0}) не розпізнано. Його налаштування вписано нижче; виберіть порт.</value>
+  </data>
+  <data name="Connection_NoPorts" xml:space="preserve">
+    <value>Немає послідовного порту. Під’єднайте адаптер.</value>
+  </data>
+  <data name="Connection_ChoosePort" xml:space="preserve">
+    <value>Виберіть порт.</value>
+  </data>
+  <data name="Connection_WrongSpeed" xml:space="preserve">
+    <value>Швидкість має бути цілим числом від {0} до {1}.</value>
+  </data>
+  <data name="Connection_SearchHint" xml:space="preserve">
+    <value>Налаштування, дозволені описом, перевіряються по черзі. Це може тривати кілька хвилин. Інші пристрої на тій самій лінії теж отримують запити, які лише читають.</value>
+  </data>
+  <data name="Connection_AllPorts" xml:space="preserve">
+    <value>Усі порти</value>
+  </data>
+  <data name="Description_Title" xml:space="preserve">
+    <value>Вибір пристрою</value>
+  </data>
+  <data name="Description_Heading" xml:space="preserve">
+    <value>Який пристрій буде під’єднано?</value>
+  </data>
+  <data name="Description_None" xml:space="preserve">
+    <value>Програма не має описів пристроїв. Виберіть файл з описом або відкрийте файл параметрів.</value>
+  </data>
+  <data name="Description_Other" xml:space="preserve">
+    <value>Інший файл…</value>
+  </data>
+  <data name="Description_Manufacturer" xml:space="preserve">
+    <value>Виробник</value>
+  </data>
+  <data name="Description_Revision" xml:space="preserve">
+    <value>Редакція</value>
+  </data>
+  <data name="Description_Verified" xml:space="preserve">
+    <value>На справжньому пристрої</value>
+  </data>
+  <data name="Description_Place" xml:space="preserve">
+    <value>Розташування</value>
+  </data>
+  <data name="Description_Damaged" xml:space="preserve">
+    <value>має помилки</value>
+  </data>
+  <data name="Description_IsVerified" xml:space="preserve">
+    <value>перевірено</value>
+  </data>
+  <data name="Description_IsNotVerified" xml:space="preserve">
+    <value>не перевірено</value>
+  </data>
+  <data name="DescriptionPlace_Shipped" xml:space="preserve">
+    <value>у програмі</value>
+  </data>
+  <data name="FileType_Descriptions" xml:space="preserve">
+    <value>Описи пристроїв</value>
   </data>
 </root>

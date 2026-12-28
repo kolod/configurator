@@ -82,10 +82,7 @@
     <value>Parámetros desconocidos</value>
   </data>
   <data name="Hint_NoFile" xml:space="preserve">
-    <value>Abra un archivo de parámetros ({0}) o arrástrelo a esta ventana.</value>
-  </data>
-  <data name="Status_Opening" xml:space="preserve">
-    <value>Abriendo el archivo…</value>
+    <value>Abra un archivo de parámetros ({0}) o arrástrelo a esta ventana, o conecte un dispositivo ({1}).</value>
   </data>
   <data name="ValueOrigin_Device" xml:space="preserve">
     <value>leído del dispositivo</value>
@@ -244,5 +241,274 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   </data>
   <data name="FileType_All" xml:space="preserve">
     <value>Todos los archivos</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>&amp;Dispositivo</value>
+  </data>
+  <data name="Menu_Connect" xml:space="preserve">
+    <value>&amp;Conectar…</value>
+  </data>
+  <data name="Menu_Disconnect" xml:space="preserve">
+    <value>&amp;Desconectar</value>
+  </data>
+  <data name="Menu_ReadAgain" xml:space="preserve">
+    <value>&amp;Leer de nuevo</value>
+  </data>
+  <data name="Menu_Frames" xml:space="preserve">
+    <value>&amp;Tramas intercambiadas</value>
+  </data>
+  <data name="Menu_FileAndDevice" xml:space="preserve">
+    <value>&amp;Archivo y dispositivo</value>
+  </data>
+  <data name="Bar_Connect" xml:space="preserve">
+    <value>C&amp;onectar</value>
+  </data>
+  <data name="Bar_ConnectAgain" xml:space="preserve">
+    <value>Volver a c&amp;onectar</value>
+  </data>
+  <data name="Bar_Disconnect" xml:space="preserve">
+    <value>Desco&amp;nectar</value>
+  </data>
+  <data name="Bar_Show" xml:space="preserve">
+    <value>&amp;Mostrar:</value>
+  </data>
+  <data name="WorkspaceDisplay_Values" xml:space="preserve">
+    <value>Valores</value>
+  </data>
+  <data name="WorkspaceDisplay_FileAndDevice" xml:space="preserve">
+    <value>Archivo y dispositivo</value>
+  </data>
+  <data name="Source_File" xml:space="preserve">
+    <value>Archivo</value>
+  </data>
+  <data name="Source_Device" xml:space="preserve">
+    <value>Dispositivo</value>
+  </data>
+  <data name="Source_Identity" xml:space="preserve">
+    <value>identidad: {0}</value>
+  </data>
+  <data name="ConnectionState_Offline" xml:space="preserve">
+    <value>Sin conexión</value>
+  </data>
+  <data name="ConnectionState_Connecting" xml:space="preserve">
+    <value>Conectando</value>
+  </data>
+  <data name="ConnectionState_Online" xml:space="preserve">
+    <value>En línea</value>
+  </data>
+  <data name="ConnectionState_Lost" xml:space="preserve">
+    <value>Conexión perdida</value>
+  </data>
+  <data name="WorkspaceOperation_Opening" xml:space="preserve">
+    <value>Abriendo el archivo…</value>
+  </data>
+  <data name="WorkspaceOperation_Connecting" xml:space="preserve">
+    <value>Conectando…</value>
+  </data>
+  <data name="WorkspaceOperation_Disconnecting" xml:space="preserve">
+    <value>Desconectando…</value>
+  </data>
+  <data name="Status_Attempt" xml:space="preserve">
+    <value>Búsqueda, intento {0} de {1}</value>
+  </data>
+  <data name="MissingStep_Connect" xml:space="preserve">
+    <value>Conecte primero el dispositivo.</value>
+  </data>
+  <data name="MissingStep_Disconnect" xml:space="preserve">
+    <value>Desconecte primero el dispositivo.</value>
+  </data>
+  <data name="Connect_NoInterface" xml:space="preserve">
+    <value>La descripción de este dispositivo no tiene una interfaz Modbus RTU, por lo que el programa no puede conectarse a él.</value>
+  </data>
+  <data name="RowResult_Equal" xml:space="preserve">
+    <value>Los valores son iguales.</value>
+  </data>
+  <data name="RowResult_Different" xml:space="preserve">
+    <value>Los valores son diferentes.</value>
+  </data>
+  <data name="RowResult_OnlyFirst" xml:space="preserve">
+    <value>Solo la primera fuente tiene un valor.</value>
+  </data>
+  <data name="RowResult_OnlySecond" xml:space="preserve">
+    <value>Solo la segunda fuente tiene un valor.</value>
+  </data>
+  <data name="RowResult_NotComparable" xml:space="preserve">
+    <value>Los valores no se pueden comparar porque uno de ellos no se conoce.</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Button_Connect" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="Button_Next" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="OtherDescription_Title" xml:space="preserve">
+    <value>Otro dispositivo</value>
+  </data>
+  <data name="OtherDescription_Question" xml:space="preserve">
+    <value>El archivo «{0}» tiene una descripción distinta de la del dispositivo conectado. Para abrirlo hay que desconectar el dispositivo.</value>
+  </data>
+  <data name="OtherDescription_Accept" xml:space="preserve">
+    <value>Desconectar y abrir</value>
+  </data>
+  <data name="DeviceFound_Title" xml:space="preserve">
+    <value>Dispositivo conectado</value>
+  </data>
+  <data name="DeviceFound_Mismatch" xml:space="preserve">
+    <value>El dispositivo conectado no es el esperado.</value>
+  </data>
+  <data name="DeviceFound_Unknown" xml:space="preserve">
+    <value>No es seguro que el dispositivo conectado sea el esperado.</value>
+  </data>
+  <data name="DeviceFound_NoChecks" xml:space="preserve">
+    <value>La descripción no indica cómo reconocer el dispositivo.</value>
+  </data>
+  <data name="DeviceFound_Check" xml:space="preserve">
+    <value>{0}: {1}
+    esperado: {2}
+    dispositivo: {3}</value>
+  </data>
+  <data name="IdentityProperty_Rule" xml:space="preserve">
+    <value>Regla de la descripción</value>
+  </data>
+  <data name="IdentityProperty_FirmwareRange" xml:space="preserve">
+    <value>Versiones de firmware de la descripción</value>
+  </data>
+  <data name="IdentityProperty_Model" xml:space="preserve">
+    <value>Modelo</value>
+  </data>
+  <data name="IdentityProperty_Firmware" xml:space="preserve">
+    <value>Firmware</value>
+  </data>
+  <data name="IdentityProperty_Serial" xml:space="preserve">
+    <value>Número de serie</value>
+  </data>
+  <data name="IdentityState_Match" xml:space="preserve">
+    <value>coincide</value>
+  </data>
+  <data name="IdentityState_Mismatch" xml:space="preserve">
+    <value>difiere</value>
+  </data>
+  <data name="IdentityState_Unknown" xml:space="preserve">
+    <value>no segura</value>
+  </data>
+  <data name="Frames_Title" xml:space="preserve">
+    <value>Tramas intercambiadas</value>
+  </data>
+  <data name="Frames_Time" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="Frames_Direction" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="Frames_Bytes" xml:space="preserve">
+    <value>Bytes</value>
+  </data>
+  <data name="Frames_Sent" xml:space="preserve">
+    <value>enviada</value>
+  </data>
+  <data name="Frames_Received" xml:space="preserve">
+    <value>recibida</value>
+  </data>
+  <data name="Connection_Title" xml:space="preserve">
+    <value>Conectar el dispositivo</value>
+  </data>
+  <data name="Connection_Saved" xml:space="preserve">
+    <value>Conexión del archivo</value>
+  </data>
+  <data name="Connection_Manual" xml:space="preserve">
+    <value>Introducir los ajustes</value>
+  </data>
+  <data name="Connection_Search" xml:space="preserve">
+    <value>Buscar el dispositivo</value>
+  </data>
+  <data name="Connection_Interface" xml:space="preserve">
+    <value>Interfaz:</value>
+  </data>
+  <data name="Connection_Port" xml:space="preserve">
+    <value>Puerto:</value>
+  </data>
+  <data name="Connection_Speed" xml:space="preserve">
+    <value>Velocidad, bit/s:</value>
+  </data>
+  <data name="Connection_Frame" xml:space="preserve">
+    <value>Formato de carácter:</value>
+  </data>
+  <data name="Connection_Address" xml:space="preserve">
+    <value>Dirección:</value>
+  </data>
+  <data name="Connection_SearchPort" xml:space="preserve">
+    <value>Puerto de búsqueda:</value>
+  </data>
+  <data name="Connection_Timeout" xml:space="preserve">
+    <value>Tiempo de respuesta, ms:</value>
+  </data>
+  <data name="Connection_Repetitions" xml:space="preserve">
+    <value>Repeticiones:</value>
+  </data>
+  <data name="Connection_NoSaved" xml:space="preserve">
+    <value>No hay ningún archivo con una conexión.</value>
+  </data>
+  <data name="Connection_Settings" xml:space="preserve">
+    <value>{0}, {1} {2}, dirección {3}</value>
+  </data>
+  <data name="Connection_NotRecognised" xml:space="preserve">
+    <value>No se reconoce el adaptador del archivo (última vez en {0}). Sus ajustes están rellenados abajo; elija el puerto.</value>
+  </data>
+  <data name="Connection_NoPorts" xml:space="preserve">
+    <value>No hay ningún puerto serie. Conecte el adaptador.</value>
+  </data>
+  <data name="Connection_ChoosePort" xml:space="preserve">
+    <value>Elija el puerto.</value>
+  </data>
+  <data name="Connection_WrongSpeed" xml:space="preserve">
+    <value>La velocidad debe ser un número entero de {0} a {1}.</value>
+  </data>
+  <data name="Connection_SearchHint" xml:space="preserve">
+    <value>Se prueban uno tras otro los ajustes que permite la descripción. Puede tardar varios minutos. Los demás dispositivos de la misma línea también reciben las peticiones, que solo leen.</value>
+  </data>
+  <data name="Connection_AllPorts" xml:space="preserve">
+    <value>Todos los puertos</value>
+  </data>
+  <data name="Description_Title" xml:space="preserve">
+    <value>Elegir el dispositivo</value>
+  </data>
+  <data name="Description_Heading" xml:space="preserve">
+    <value>¿Qué dispositivo se conectará?</value>
+  </data>
+  <data name="Description_None" xml:space="preserve">
+    <value>El programa no tiene descripciones de dispositivos. Elija un archivo con una descripción o abra un archivo de parámetros.</value>
+  </data>
+  <data name="Description_Other" xml:space="preserve">
+    <value>Otro archivo…</value>
+  </data>
+  <data name="Description_Manufacturer" xml:space="preserve">
+    <value>Fabricante</value>
+  </data>
+  <data name="Description_Revision" xml:space="preserve">
+    <value>Revisión</value>
+  </data>
+  <data name="Description_Verified" xml:space="preserve">
+    <value>En un dispositivo real</value>
+  </data>
+  <data name="Description_Place" xml:space="preserve">
+    <value>Ubicación</value>
+  </data>
+  <data name="Description_Damaged" xml:space="preserve">
+    <value>tiene errores</value>
+  </data>
+  <data name="Description_IsVerified" xml:space="preserve">
+    <value>verificada</value>
+  </data>
+  <data name="Description_IsNotVerified" xml:space="preserve">
+    <value>no verificada</value>
+  </data>
+  <data name="DescriptionPlace_Shipped" xml:space="preserve">
+    <value>en el programa</value>
+  </data>
+  <data name="FileType_Descriptions" xml:space="preserve">
+    <value>Descripciones de dispositivos</value>
   </data>
 </root>

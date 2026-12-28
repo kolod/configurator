@@ -1,10 +1,15 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Communication;
+using Configurator.Core.Descriptions;
+using Configurator.Core.Interfaces;
 using Configurator.Core.Workspaces;
+using OpenResult = Configurator.Core.Workspaces.OpenResult;
 
 namespace Configurator.App.Tests
 {
@@ -15,6 +20,26 @@ namespace Configurator.App.Tests
         public string AskedFolder { get; private set; }
         public List<string> Messages { get; } = new List<string>();
         public List<(OpenResult Result, string KeptFile)> Problems { get; } = new List<(OpenResult, string)>();
+
+        /// <summary>Null gives up.</summary>
+        public Func<IReadOnlyList<DescriptionEntry>, DescriptionEntry> OnChoose { get; set; } = entries => null;
+
+        /// <summary>Null gives up.</summary>
+        public Func<ConnectionProposal, ConnectionRequest> OnConnect { get; set; } = proposal => null;
+
+        public List<IdentityResult> Devices { get; } = new List<IdentityResult>();
+        public bool Disconnects { get; set; }
+        public List<string> OtherDescriptions { get; } = new List<string>();
+
+        public DescriptionEntry ChooseDescription(IWin32Window owner, IReadOnlyList<DescriptionEntry> entries) => OnChoose(entries);
+        public ConnectionRequest AskConnection(IWin32Window owner, ConnectionProposal proposal, Func<IReadOnlyList<AdapterInfo>> getAdapters) => OnConnect(proposal);
+        public void ShowDevice(IWin32Window owner, DeviceDescription description, IdentityResult result) => Devices.Add(result);
+
+        public bool AskOtherDescription(IWin32Window owner, string file)
+        {
+            OtherDescriptions.Add(file);
+            return Disconnects;
+        }
 
         public string ChooseFile(IWin32Window owner, string folder)
         {
@@ -30,10 +55,10 @@ namespace Configurator.App.Tests
     internal static class AppFixtures
     {
         /// <summary>The main window outside the screen, in English.</summary>
-        public static MainForm CreateMain(string folder, IDialogs dialogs = null, string startFile = null)
+        public static MainForm CreateMain(string folder, IDialogs dialogs = null, string startFile = null, Workspace workspace = null)
         {
             AppText.SetLanguage("en");
-            return Place(new MainForm(ProgramSettings.Load(Path.Combine(folder, ProgramSettings.FileName)), dialogs ?? new TestDialogs(), startFile));
+            return Place(new MainForm(ProgramSettings.Load(Path.Combine(folder, ProgramSettings.FileName)), dialogs ?? new TestDialogs(), startFile, workspace));
         }
 
         public static T Place<T>(T form) where T : Form
