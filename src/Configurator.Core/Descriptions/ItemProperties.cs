@@ -40,6 +40,9 @@ namespace Configurator.Core.Descriptions
         public int? Order { get; set; }
         public int? PauseAfterMs { get; set; }
 
+        /// <summary>Type, options, scale, limits, step or default had an error.</summary>
+        public bool IsRepresentationBroken { get; set; }
+
         public bool Has(string field) => Names.ContainsKey(field);
     }
 }

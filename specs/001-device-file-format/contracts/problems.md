@@ -20,7 +20,7 @@ ends the checking of its file.
 | `unknown-reference` | error | parameter, group, list, set or condition does not exist |
 | `reference-cycle` | error | scale, visibility or a named condition depends on itself |
 | `invalid-limits` | error | constant minimum above maximum |
-| `invalid-default` | error | default is outside limits, options or step |
+| `invalid-default` | error | default is outside the data type, limits, options, special values or step |
 | `lossy-display` | error | too few decimals for the scale |
 | `no-usable-interface` | error | no known interface type, or an item without an address for one |
 | `same-address` | warning | two writable items share an address |

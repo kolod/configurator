@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Configurator.Core.Values;
 
 namespace Configurator.Core.Descriptions
@@ -22,16 +23,30 @@ namespace Configurator.Core.Descriptions
 
     public sealed class OptionList
     {
-        internal OptionList(string id, IReadOnlyList<NamedValue> values)
+        private readonly Dictionary<RawValue, NamedValue> _byValue;
+
+        internal OptionList(string id, IReadOnlyList<NamedValue> values, bool isBroken = false)
         {
             Id = id;
             Values = values;
+            IsBroken = isBroken;
+            _byValue = values.ToDictionary(v => v.Value);
         }
 
         /// <summary>Null for a list that belongs to one parameter.</summary>
         public string Id { get; }
 
         public IReadOnlyList<NamedValue> Values { get; }
+
+        /// <summary>Some options were refused while reading, so a missing one is not a new mistake.</summary>
+        internal bool IsBroken { get; }
+
+        /// <summary>The option of a raw value (0 and 1 for a boolean), or null.</summary>
+        public NamedValue Find(RawValue raw)
+        {
+            var key = raw.Kind == RawValueKind.Boolean ? RawValue.FromInteger(raw.Boolean ? 1 : 0) : raw;
+            return _byValue.TryGetValue(key, out var option) ? option : null;
+        }
     }
 
     /// <summary>displayed = raw * multiplier / divisor + offset, shown with the given decimals.</summary>
@@ -91,6 +106,7 @@ namespace Configurator.Core.Descriptions
             Max = p.Max;
             Step = p.Step;
             Default = p.Default;
+            IsBroken = p.IsRepresentationBroken || p.Options?.IsBroken == true;
         }
 
         public DataType Type => TypeOrNull.GetValueOrDefault();
@@ -112,5 +128,11 @@ namespace Configurator.Core.Descriptions
         public NumberOrReference Max { get; }
         public decimal? Step { get; }
         public DefaultValue Default { get; }
+
+        /// <summary>A part was refused while reading; checks that need all parts are skipped.</summary>
+        internal bool IsBroken { get; }
+
+        /// <summary>The special value with this raw value, or null.</summary>
+        public NamedValue FindSpecial(RawValue raw) => Special.FirstOrDefault(s => s.Value.Equals(raw));
     }
 }

@@ -212,7 +212,9 @@ namespace Configurator.Core.Descriptions
             {
                 var id = entry.Key.Value;
                 lists.Subject = "options." + id;
-                context.OptionLists.Add(id, new OptionList(id, ReadNamedValues(lists, id, false)));
+                var errorsBefore = context.Problems.ErrorCount;
+                var values = ReadNamedValues(lists, id, false);
+                context.OptionLists.Add(id, new OptionList(id, values, context.Problems.ErrorCount > errorsBefore));
             }
         }
 

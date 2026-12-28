@@ -100,18 +100,18 @@ between steps are refused.
 
 ### Tests for User Story 2
 
-- [ ] T031 [P] [US2] Conversion tests in `Tests/Values/ValueConverterTests.cs`: scenarios 1, 2, 4, 5; offset, negative values, special values outside the limits, `float32` without scale; referenced scale unknown, zero, too fine, or decimals over 9; every raw value of the 16-bit fixture items returns unchanged; the same results under `uk-UA` and `ja-JP`
-- [ ] T032 [P] [US2] Limit tests in `Tests/Values/LimitTests.cs`: scenario 3, unread limiting item gives "undetermined", minimum above maximum after resolution is refused, mutual limits allowed, order of checks as in `data-model.md`
-- [ ] T033 [P] [US2] Condition tests in `Tests/Values/ConditionEvaluatorTests.cs`: all operators, `bit`, `all`, `any`, `not`, `running`, unknown never becomes true (FR-012, FR-013, FR-020)
-- [ ] T034 [P] [US2] Add bad fixtures for `lossy-display` and `invalid-default` to `Tests/Fixtures/BadDescriptions/`
+- [X] T031 [P] [US2] Conversion tests in `Tests/Values/ValueConverterTests.cs`: scenarios 1, 2, 4, 5; offset, negative values, special values outside the limits, `float32` without scale; referenced scale unknown, zero, too fine, or decimals over 9; every raw value of the 16-bit fixture items returns unchanged; the same results under `uk-UA` and `ja-JP`
+- [X] T032 [P] [US2] Limit tests in `Tests/Values/LimitTests.cs`: scenario 3, unread limiting item gives "undetermined", minimum above maximum after resolution is refused, mutual limits allowed, order of checks as in `data-model.md`
+- [X] T033 [P] [US2] Condition tests in `Tests/Values/ConditionEvaluatorTests.cs`: all operators, `bit`, `all`, `any`, `not`, `running`, unknown never becomes true (FR-012, FR-013, FR-020)
+- [X] T034 [P] [US2] Add bad fixtures for `lossy-display` and `invalid-default` to `Tests/Fixtures/BadDescriptions/`
 
 ### Implementation for User Story 2
 
-- [ ] T035 [P] [US2] Create `IValueLookup`, `DisplayValue`, `InputResult` (valid, invalid with reason and neighbours, undetermined) in `Core/Values/`
-- [ ] T036 [US2] Implement `ValueConverter` in `Core/Values/ValueConverter.cs` by `data-model.md` "Conversion" and "Order of checks", using `Representation.scale`, `Representation.decimals` and `Representation.special values` (depends on T035)
-- [ ] T037 [US2] Implement `LimitResolver` in `Core/Values/LimitResolver.cs`, resolving `data-model.md` `Limit` in displayed units, and use it in `ValueConverter` (depends on T036)
-- [ ] T038 [US2] Implement `ConditionEvaluator` in `Core/Values/ConditionEvaluator.cs` for `data-model.md` `Condition` (depends on T036)
-- [ ] T039 [US2] Add the `lossy-display` and `invalid-default` checks to `Core/Descriptions/ReferenceChecker.cs` (depends on T037)
+- [X] T035 [P] [US2] Create `IValueLookup`, `DisplayValue`, `InputResult` (valid, invalid with reason and neighbours, undetermined) in `Core/Values/`
+- [X] T036 [US2] Implement `ValueConverter` in `Core/Values/ValueConverter.cs` by `data-model.md` "Conversion" and "Order of checks", using `Representation.scale`, `Representation.decimals` and `Representation.special values` (depends on T035)
+- [X] T037 [US2] Implement `LimitResolver` in `Core/Values/LimitResolver.cs`, resolving `data-model.md` `Limit` in displayed units, and use it in `ValueConverter` (depends on T036)
+- [X] T038 [US2] Implement `ConditionEvaluator` in `Core/Values/ConditionEvaluator.cs` for `data-model.md` `Condition` (depends on T036)
+- [X] T039 [US2] Add the `lossy-display` and `invalid-default` checks to `Core/Descriptions/ReferenceChecker.cs` (depends on T037)
 
 **Checkpoint**: quickstart scenarios 4 and 5 pass.
 

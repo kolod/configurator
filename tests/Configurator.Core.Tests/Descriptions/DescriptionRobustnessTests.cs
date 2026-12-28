@@ -81,7 +81,7 @@ namespace Configurator.Core.Tests.Descriptions
             {
                 case "options":
                     head.Append("options:\n  big: [").Append(string.Join(", ", Enumerable.Range(0, 60000).Select(i => $"{{ value: {i}, name: N }}"))).Append("]\n");
-                    extra = "options: big";
+                    extra = "options: big, default: 59999";
                     break;
                 case "conditions":
                     head.Append("  many: { text: T, any: [").Append(string.Join(", ", Enumerable.Range(0, 60000).Select(i => "{ parameter: \"2\", equals: 1 }"))).Append("] }\n");

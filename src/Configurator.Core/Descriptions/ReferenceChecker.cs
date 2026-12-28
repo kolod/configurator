@@ -13,11 +13,13 @@ namespace Configurator.Core.Descriptions
     {
         private readonly DescriptionContext _context;
         private readonly Dictionary<string, Condition> _conditions;
+        private readonly ValueConverter _converter;
         private readonly HashSet<AddressMap.Entry> _reportedAddresses = new HashSet<AddressMap.Entry>();
 
         private ReferenceChecker(DescriptionContext context)
         {
             _context = context;
+            _converter = new ValueConverter(key => context.Items.TryGetValue(key, out var item) ? item : null);
             _conditions = context.Conditions.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
             if (context.HasRunning)
                 _conditions[NamedCondition.Running] = context.Running;
@@ -46,10 +48,65 @@ namespace Configurator.Core.Descriptions
                 _context.Report(ProblemCode.MissingField, item.WriteIf.Position, subject, "text");
 
             var r = item.Representation;
+            var areReferencesValid = true;
             foreach (var number in new[] { r.Min, r.Max, r.Display.Multiplier, r.Display.Divisor, r.Display.Decimals })
-                CheckNumber(number, subject);
+                areReferencesValid &= CheckNumber(number, subject);
             if (r.Min?.Constant > r.Max?.Constant)
                 _context.Report(ProblemCode.InvalidLimits, r.Max.Position, subject, r.Min, r.Max);
+            else if (r.TypeOrNull != null && !r.IsBroken && CheckDisplay(r, subject) && areReferencesValid)
+                CheckDefault(item, subject);
+        }
+
+        /// <summary>False when device values would look the same; a referenced scale is checked when it is used.</summary>
+        private bool CheckDisplay(Representation r, string subject)
+        {
+            var display = r.Display;
+            if (!r.Type.IsInteger() || display.Multiplier.Constant == null || display.Divisor.Constant == null ||
+                (display.Decimals.Constant == null && !display.ScaleByDecimals))
+                return true;
+            if (NumberLine.IsUsable(display.Multiplier.Constant.Value, display.Divisor.Constant.Value,
+                (int)(display.Decimals.Constant ?? 0), display.ScaleByDecimals))
+                return true;
+            // A constant that the file does not contain has no position.
+            var part = new[] { display.Decimals, display.Divisor, display.Multiplier }.First(p => p.Position.Line > 0);
+            _context.Report(ProblemCode.LossyDisplay, part.Position, subject, display.Decimals);
+            return false;
+        }
+
+        /// <summary>A default that depends on values of the device cannot be checked and is accepted.</summary>
+        private void CheckDefault(Item item, string subject)
+        {
+            var r = item.Representation;
+            if (r.Default == null)
+                return;
+            var constant = r.Default.Constant;
+            bool isValid;
+            if (constant == null)
+            {
+                isValid = r.FindSpecial(r.Default.Special) != null;
+            }
+            else if (r.Type == DataType.Text)
+            {
+                isValid = RawValue.FromText(constant.Text).Fits(DataType.Text, r.Length);
+            }
+            else if (r.Type == DataType.Bool && constant.Boolean != null)
+            {
+                isValid = r.Options == null || r.Options.Find(RawValue.FromBoolean(constant.Boolean.Value)) != null;
+            }
+            else if (constant.Number == null || (r.Type == DataType.Bool && r.Options == null))
+            {
+                _context.Report(ProblemCode.WrongType, r.Default.Position, subject, "default",
+                    r.Type == DataType.Bool ? Term.Boolean : Term.Number);
+                return;
+            }
+            else
+            {
+                isValid = _converter.ToRawWithoutNeighbours(item, constant.Number.Value, ValueLookup.Empty).Status != InputStatus.Invalid;
+            }
+
+            if (!isValid)
+                _context.Report(ProblemCode.InvalidDefault, r.Default.Position, subject,
+                    constant?.Text ?? r.Default.Special.ToString());
         }
 
         /// <summary>The referenced item, or null with a problem.</summary>
@@ -61,13 +118,18 @@ namespace Configurator.Core.Descriptions
             return null;
         }
 
-        private void CheckNumber(NumberOrReference number, string subject)
+        /// <summary>False when the number refers to no item or to one that is not a number.</summary>
+        private bool CheckNumber(NumberOrReference number, string subject)
         {
             if (number?.Reference == null)
-                return;
-            var type = Resolve(number.Reference, subject)?.Representation.TypeOrNull;
-            if (type != null && !type.Value.IsNumeric())
-                _context.Report(ProblemCode.WrongType, number.Reference.Position, subject, number, Term.Number);
+                return true;
+            var item = Resolve(number.Reference, subject);
+            if (item == null)
+                return false;
+            if (item.Representation.TypeOrNull?.IsNumeric() != false)
+                return true;
+            _context.Report(ProblemCode.WrongType, number.Reference.Position, subject, number, Term.Number);
+            return false;
         }
 
         private void CheckCondition(Condition condition, string subject)

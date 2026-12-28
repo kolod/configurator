@@ -48,10 +48,17 @@ properties.
   decimals. An entered value is accepted only if some raw value is displayed exactly as entered;
   otherwise the nearest valid neighbours are returned. If a referenced multiplier or divisor is unknown or
   zero, referenced decimals are outside 0–9, or the resulting scale is smaller than one unit of the last
-  decimal place, the raw value is shown and marked, and input is undetermined with the reason.
-- **Order of checks for an entered value**: special value or option → conversion → data type range →
+  decimal place, the raw value is shown and marked, and input is undetermined with the reason. Factors
+  outside 10⁻⁹–10⁹ are treated like zero.
+- **Referenced numbers** are the displayed number of the other item, or the raw number if it has options. A
+  special value (e.g. "no limit") is not a number: a limit or scale taken from it is unknown.
+- **Order of checks for an entered value**: special value or option → data type range → conversion →
   step → minimum and maximum. The result is valid, invalid with a reason, or undetermined when a
-  referenced value is not known.
+  referenced value is not known. A known limit is applied even when the other one is unknown. The same
+  checks apply to a raw value, e.g. from a backup.
+- **Conditions** compare displayed numbers (raw for options and bits). Unknown are: an unread value, a value
+  without a number, "less" or "greater" for a text, a boolean or a special value. `all` is false if one part
+  is false, `any` is true if one part is true; otherwise one unknown part makes the result unknown.
 - **Completeness** (`ValueVersion.complete`): a version is complete when every item of the description that belongs in a backup
   has a value. Items recorded as `write-only` or `secret` do not make it incomplete.
 - **Secrets**: a value of a `secret` item is replaced by the unread reason `secret` on saving, unless the

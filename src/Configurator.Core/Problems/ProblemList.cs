@@ -13,12 +13,16 @@ namespace Configurator.Core.Problems
 
         public string File { get; }
         public IReadOnlyList<Problem> Items => _items;
-        public bool HasErrors { get; private set; }
+        public bool HasErrors => ErrorCount > 0;
+
+        /// <summary>All errors, including those beyond <see cref="MaxItems"/>.</summary>
+        public int ErrorCount { get; private set; }
 
         public void Add(Severity severity, ProblemCode code, int? line, int? column, string subject,
             params object[] arguments)
         {
-            HasErrors |= severity == Severity.Error;
+            if (severity == Severity.Error)
+                ErrorCount++;
             if (_items.Count < MaxItems)
                 _items.Add(new Problem(severity, code, File, line, column, subject, arguments));
         }

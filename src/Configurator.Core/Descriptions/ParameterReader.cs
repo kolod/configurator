@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Configurator.Core.Problems;
 using Configurator.Core.Text;
@@ -10,7 +11,7 @@ namespace Configurator.Core.Descriptions
     /// <summary>Reads "parameters" and checks the fields of each item against each other.</summary>
     internal static class ParameterReader
     {
-        private const decimal MaxScale = 1000000000m;
+        private const decimal MaxScale = NumberLine.MaxFactor;
 
         private static readonly Dictionary<string, Access> AccessNames = new Dictionary<string, Access>
         {
@@ -90,8 +91,10 @@ namespace Configurator.Core.Descriptions
             p.Name = fields.Localized("name");
             p.Description = fields.Localized("description");
             p.Address = context.ReadAddress(fields);
+            var errorsBefore = fields.Problems.ErrorCount;
             p.Type = fields.Choice("type", DataTypes.Names);
             p.Length = fields.Integer("length", 1, 250);
+            p.IsRepresentationBroken = fields.Problems.ErrorCount > errorsBefore;
             DescriptionReader.ReadEncoding(fields, out var byteOrder, out var wordOrder);
             p.ByteOrder = byteOrder;
             p.WordOrder = wordOrder;
@@ -99,6 +102,7 @@ namespace Configurator.Core.Descriptions
             p.WriteIf = ConditionReader.Read(fields, "writeIf");
             p.VisibleIf = ConditionReader.Read(fields, "visibleIf");
             p.Unit = fields.Localized("unit");
+            errorsBefore = fields.Problems.ErrorCount;
             p.Options = ReadOptions(fields, context);
             p.Bits = ReadBits(fields);
             if (fields.Has("special"))
@@ -108,6 +112,7 @@ namespace Configurator.Core.Descriptions
             p.Max = NumberOrReference.Read(fields, "max", decimal.MinValue, decimal.MaxValue);
             p.Step = ReadStep(fields);
             p.Default = ReadDefault(fields, p);
+            p.IsRepresentationBroken |= fields.Problems.ErrorCount > errorsBefore;
             p.Flags = ReadFlags(fields);
             p.Order = fields.Integer("order", -1000000, 1000000);
             p.PauseAfterMs = fields.Integer("pauseAfterMs", 0, 600000);
@@ -158,7 +163,7 @@ namespace Configurator.Core.Descriptions
             var multiplier = ReadScale(display, "multiplier");
             var divisor = ReadScale(display, "divisor");
             var offset = display.Number("offset", -MaxScale, MaxScale) ?? 0;
-            var decimals = NumberOrReference.Read(display, "decimals", 0, 9, true);
+            var decimals = NumberOrReference.Read(display, "decimals", 0, NumberLine.MaxDecimals, true);
             var byDecimals = display.Boolean("scaleByDecimals") ?? false;
             display.ReportUnknown();
             return new DisplayFormat(multiplier, divisor, offset, decimals, byDecimals);
@@ -167,9 +172,11 @@ namespace Configurator.Core.Descriptions
         private static NumberOrReference ReadScale(NodeFields display, string name)
         {
             var result = NumberOrReference.Read(display, name, -MaxScale, MaxScale);
-            if (result?.Constant != 0)
+            if (result?.Constant == null || NumberLine.IsFactor(result.Constant.Value))
                 return result;
-            display.OutOfRange(display.ValueNode(name), name, "0", "≠ 0");
+            display.OutOfRange(display.ValueNode(name), name, result.ToString(),
+                "≥ " + NumberLine.MinFactor.ToString(CultureInfo.InvariantCulture) + ", ≤ -" +
+                NumberLine.MinFactor.ToString(CultureInfo.InvariantCulture));
             return null;
         }
 
@@ -197,8 +204,14 @@ namespace Configurator.Core.Descriptions
             var inner = NodeFields.Open(node, fields.Problems, fields.Subject, "default");
             var special = inner.ValueNode("special", true);
             inner.ReportUnknown();
-            if (special == null || p.Type == null || !p.Type.Value.IsNumeric())
+            if (special == null || p.Type == null)
                 return null;
+            if (!p.Type.Value.IsNumeric())
+            {
+                fields.Report(ProblemCode.InvalidDefault, special, special.Value ?? "special");
+                return null;
+            }
+
             var raw = RulesReader.ReadRaw(special, "special", p.Type.Value, 0, inner);
             return raw == null ? null : new DefaultValue(null, raw, position);
         }
@@ -228,7 +241,12 @@ namespace Configurator.Core.Descriptions
 
             context.CheckAddress(p.Address, p.Type, p.Length ?? 0, p.Access, fields.Subject);
             if (p.Type != null)
+            {
+                var errorsBefore = context.Problems.ErrorCount;
                 CheckType(p, p.Type.Value, fields, context);
+                p.IsRepresentationBroken |= context.Problems.ErrorCount > errorsBefore;
+            }
+
             return new Representation(p, p.Type, p.ByteOrder ?? context.ByteOrder, p.WordOrder ?? context.WordOrder);
         }
 

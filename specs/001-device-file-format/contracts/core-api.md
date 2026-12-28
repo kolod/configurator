@@ -10,7 +10,8 @@ responsibilities are binding.
 | `DeviceDescription.Parameters` | containers and items for the expandable table |
 | `LocalizedText.Get(language)` | text with the fallback order |
 | `ValueConverter.ToDisplay(item, raw, values)` | displayed value and text, option or special name, or "unknown value" with the raw value |
-| `ValueConverter.ToRaw(item, decimal or text, values)` | valid raw value; or invalid with reason, limiting item and nearest neighbours; or undetermined |
+| `ValueConverter.ToRaw(item, decimal or text, values)` | valid raw value; or invalid with reason, limiting item and nearest neighbours; or undetermined. Text is only for `text` items; the screen reads numbers in the user's format |
+| `ValueConverter.Check(item, raw, values)` | the same result for a raw value: a chosen option or special value, or a value of a backup |
 | `ConditionEvaluator.Evaluate(condition, values)` | true, false or unknown, and the explanation text |
 | `ParameterArchive.Create(path, descriptionBytes, version, includeSecrets = false)` | new archive; refuses an existing file |
 | `ParameterArchive.Open(path)` → `ReadResult<ParameterArchive>` | checked content |

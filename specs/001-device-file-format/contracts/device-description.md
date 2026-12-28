@@ -81,7 +81,7 @@ no search is offered; the user enters the connection settings.
 | `display` | yes | no | see below |
 | `min`, `max` | yes | no | number or reference |
 | `step` | yes | no | number > 0, counted from zero |
-| `default` | yes | no | number, text, option value, or `{ special: <raw> }` |
+| `default` | yes | no | number, text, `true`/`false` for `bool`, option value, or `{ special: <raw> }` with a value listed in `special` |
 | `flags` | yes | no | `dangerous`, `communication`, `device-specific`, `secret`, `volatile` |
 | `order` | yes | no | integer, write order in a restore; default 0, equal numbers in file order |
 | `pauseAfterMs` | yes | no | pause after writing |
@@ -94,8 +94,8 @@ no search is offered; the user enters the connection settings.
 **`display`**: `multiplier` (1), `divisor` (1), `offset` (0), `decimals` (0), `scaleByDecimals` (false).
 `multiplier`, `divisor` and `decimals` accept a reference; an unusable referenced value is handled as in
 [data-model.md](../data-model.md) (Conversion). With `scaleByDecimals: true` the value is
-additionally divided by 10 to the power of `decimals`. Constants: absolute value up to 10⁹, not zero for
-multiplier and divisor; decimals 0–9. A constant scale smaller than one unit of the last decimal place is
+additionally divided by 10 to the power of `decimals`. Constants: absolute value up to 10⁹, and at least
+10⁻⁹ for multiplier and divisor; decimals 0–9. A constant scale smaller than one unit of the last decimal place is
 an error. `float32` accepts only `decimals`, which affects the display and not the stored value.
 
 **`sub`**, one of:
