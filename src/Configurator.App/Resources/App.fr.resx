@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator</value>
+  </data>
+  <data name="Keys_Control" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>&amp;Fichier</value>
+  </data>
+  <data name="Menu_Open" xml:space="preserve">
+    <value>&amp;Ouvrir…</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>&amp;Quitter</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>&amp;Affichage</value>
+  </data>
+  <data name="Menu_OpenAll" xml:space="preserve">
+    <value>&amp;Développer toutes les lignes</value>
+  </data>
+  <data name="Menu_CloseAll" xml:space="preserve">
+    <value>&amp;Réduire toutes les lignes</value>
+  </data>
+  <data name="Menu_ShowHidden" xml:space="preserve">
+    <value>Afficher les paramètres &amp;masqués</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>Rec&amp;hercher</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>&amp;Langue</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>&amp;?</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>À &amp;propos…</value>
+  </data>
+  <data name="Bar_Open" xml:space="preserve">
+    <value>&amp;Ouvrir…</value>
+  </data>
+  <data name="Bar_Version" xml:space="preserve">
+    <value>&amp;Version :</value>
+  </data>
+  <data name="Bar_Search" xml:space="preserve">
+    <value>&amp;Rechercher :</value>
+  </data>
+  <data name="Column_Number" xml:space="preserve">
+    <value>Numéro</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Column_Value" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="Column_Unit" xml:space="preserve">
+    <value>Unité</value>
+  </data>
+  <data name="Column_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Row_Other" xml:space="preserve">
+    <value>Autres</value>
+  </data>
+  <data name="Row_Unknown" xml:space="preserve">
+    <value>Paramètres inconnus</value>
+  </data>
+  <data name="Hint_NoFile" xml:space="preserve">
+    <value>Ouvrez un fichier de paramètres ({0}) ou déposez-le dans cette fenêtre.</value>
+  </data>
+  <data name="Status_Opening" xml:space="preserve">
+    <value>Ouverture du fichier…</value>
+  </data>
+  <data name="ValueOrigin_Device" xml:space="preserve">
+    <value>lu depuis l’appareil</value>
+  </data>
+  <data name="ValueOrigin_Manual" xml:space="preserve">
+    <value>modifié à la main</value>
+  </data>
+  <data name="ValueOrigin_BeforeRestore" xml:space="preserve">
+    <value>copie faite avant l’écriture</value>
+  </data>
+  <data name="Version_Complete" xml:space="preserve">
+    <value>complète</value>
+  </data>
+  <data name="Version_Incomplete" xml:space="preserve">
+    <value>incomplète</value>
+  </data>
+  <data name="Source_Version" xml:space="preserve">
+    <value>version {0}</value>
+  </data>
+  <data name="Source_Verified" xml:space="preserve">
+    <value>description vérifiée sur un appareil réel</value>
+  </data>
+  <data name="Source_NotVerified" xml:space="preserve">
+    <value>description non vérifiée sur un appareil réel</value>
+  </data>
+  <data name="RowState_RawOnly" xml:space="preserve">
+    <value>La valeur brute est affichée.</value>
+  </data>
+  <data name="RowState_Waiting" xml:space="preserve">
+    <value>La valeur est en cours de lecture.</value>
+  </data>
+  <data name="RowState_NotRead" xml:space="preserve">
+    <value>La valeur n’est pas connue.</value>
+  </data>
+  <data name="RowState_Unread" xml:space="preserve">
+    <value>Il n’y a pas de valeur.</value>
+  </data>
+  <data name="RowState_Old" xml:space="preserve">
+    <value>La valeur a été lue avant la perte de la connexion.</value>
+  </data>
+  <data name="RowState_Masked" xml:space="preserve">
+    <value>La valeur est secrète.</value>
+  </data>
+  <data name="Row_UnknownItem" xml:space="preserve">
+    <value>La description ne contient pas ce paramètre.</value>
+  </data>
+  <data name="Row_Hidden" xml:space="preserve">
+    <value>Le paramètre n’est pas utilisé avec les valeurs actuelles.</value>
+  </data>
+  <data name="Mark_Edited" xml:space="preserve">
+    <value>Modifié et non enregistré.</value>
+  </data>
+  <data name="Mark_Dangerous" xml:space="preserve">
+    <value>Une modification peut être dangereuse.</value>
+  </data>
+  <data name="Mark_ReadOnly" xml:space="preserve">
+    <value>Lecture seule.</value>
+  </data>
+  <data name="ItemFlags_Communication" xml:space="preserve">
+    <value>Fait partie des réglages de communication.</value>
+  </data>
+  <data name="ItemFlags_DeviceSpecific" xml:space="preserve">
+    <value>Propre à cet exemplaire de l’appareil.</value>
+  </data>
+  <data name="ItemFlags_Volatile" xml:space="preserve">
+    <value>Valeur mesurée, absente des sauvegardes.</value>
+  </data>
+  <data name="DetailKind_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="DetailKind_RawValue" xml:space="preserve">
+    <value>Valeur brute</value>
+  </data>
+  <data name="DetailKind_BitsSet" xml:space="preserve">
+    <value>Bits à 1</value>
+  </data>
+  <data name="DetailKind_Minimum" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="DetailKind_Maximum" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="DetailKind_Step" xml:space="preserve">
+    <value>Pas</value>
+  </data>
+  <data name="DetailKind_Default" xml:space="preserve">
+    <value>Valeur par défaut</value>
+  </data>
+  <data name="DetailKind_Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="DetailKind_SpecialValues" xml:space="preserve">
+    <value>Valeurs particulières</value>
+  </data>
+  <data name="DetailKind_Bits" xml:space="preserve">
+    <value>Bits</value>
+  </data>
+  <data name="DetailKind_VisibleIf" xml:space="preserve">
+    <value>Utilisé</value>
+  </data>
+  <data name="DetailKind_WriteIf" xml:space="preserve">
+    <value>Modifiable</value>
+  </data>
+  <data name="Detail_Line" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="MissingStep_WaitForOperation" xml:space="preserve">
+    <value>Attendez la fin de l’opération en cours.</value>
+  </data>
+  <data name="MissingStep_OpenFile" xml:space="preserve">
+    <value>Ouvrez d’abord un fichier.</value>
+  </data>
+  <data name="Problems_Title" xml:space="preserve">
+    <value>Problèmes du fichier</value>
+  </data>
+  <data name="Problems_NotOpened" xml:space="preserve">
+    <value>Le fichier « {0} » ne peut pas être ouvert.</value>
+  </data>
+  <data name="Problems_Kept" xml:space="preserve">
+    <value>Le fichier « {0} » reste ouvert.</value>
+  </data>
+  <data name="Problems_Opened" xml:space="preserve">
+    <value>Le fichier « {0} » est ouvert, mais son contenu n’est pas entièrement conforme.</value>
+  </data>
+  <data name="Open_OneFile" xml:space="preserve">
+    <value>Un seul fichier peut être ouvert à la fois.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Utilisation : {0} [fichier{1}]</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Copier</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Le presse-papiers est utilisé par un autre programme. Réessayez.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Erreur inattendue</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Une erreur inattendue s’est produite. Si le programme est encore ouvert, vous pouvez continuer. Copiez ce texte et envoyez-le à l’auteur.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>À propos du programme</value>
+  </data>
+  <data name="About_Text" xml:space="preserve">
+    <value>Configurator {0}
+Réglage, sauvegarde et restauration des paramètres d’appareils industriels.
+Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
+  </data>
+  <data name="FileType_Parameters" xml:space="preserve">
+    <value>Fichiers de paramètres</value>
+  </data>
+  <data name="FileType_All" xml:space="preserve">
+    <value>Tous les fichiers</value>
+  </data>
+</root>

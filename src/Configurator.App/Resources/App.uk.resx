@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator</value>
+  </data>
+  <data name="Keys_Control" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>&amp;Файл</value>
+  </data>
+  <data name="Menu_Open" xml:space="preserve">
+    <value>&amp;Відкрити…</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Ви&amp;йти</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>&amp;Вигляд</value>
+  </data>
+  <data name="Menu_OpenAll" xml:space="preserve">
+    <value>Розкрити &amp;всі рядки</value>
+  </data>
+  <data name="Menu_CloseAll" xml:space="preserve">
+    <value>&amp;Згорнути всі рядки</value>
+  </data>
+  <data name="Menu_ShowHidden" xml:space="preserve">
+    <value>Показувати &amp;приховані параметри</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>По&amp;шук</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>&amp;Мова</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>&amp;Довідка</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>&amp;Про програму…</value>
+  </data>
+  <data name="Bar_Open" xml:space="preserve">
+    <value>В&amp;ідкрити…</value>
+  </data>
+  <data name="Bar_Version" xml:space="preserve">
+    <value>В&amp;ерсія:</value>
+  </data>
+  <data name="Bar_Search" xml:space="preserve">
+    <value>&amp;Пошук:</value>
+  </data>
+  <data name="Column_Number" xml:space="preserve">
+    <value>Номер</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Column_Value" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="Column_Unit" xml:space="preserve">
+    <value>Одиниці</value>
+  </data>
+  <data name="Column_Description" xml:space="preserve">
+    <value>Опис</value>
+  </data>
+  <data name="Row_Other" xml:space="preserve">
+    <value>Інші</value>
+  </data>
+  <data name="Row_Unknown" xml:space="preserve">
+    <value>Невідомі параметри</value>
+  </data>
+  <data name="Hint_NoFile" xml:space="preserve">
+    <value>Відкрийте файл параметрів ({0}) або перетягніть його в це вікно.</value>
+  </data>
+  <data name="Status_Opening" xml:space="preserve">
+    <value>Відкриття файлу…</value>
+  </data>
+  <data name="ValueOrigin_Device" xml:space="preserve">
+    <value>прочитано з пристрою</value>
+  </data>
+  <data name="ValueOrigin_Manual" xml:space="preserve">
+    <value>змінено вручну</value>
+  </data>
+  <data name="ValueOrigin_BeforeRestore" xml:space="preserve">
+    <value>копія перед записом</value>
+  </data>
+  <data name="Version_Complete" xml:space="preserve">
+    <value>повна</value>
+  </data>
+  <data name="Version_Incomplete" xml:space="preserve">
+    <value>неповна</value>
+  </data>
+  <data name="Source_Version" xml:space="preserve">
+    <value>версія {0}</value>
+  </data>
+  <data name="Source_Verified" xml:space="preserve">
+    <value>опис перевірено на справжньому пристрої</value>
+  </data>
+  <data name="Source_NotVerified" xml:space="preserve">
+    <value>опис не перевірено на справжньому пристрої</value>
+  </data>
+  <data name="RowState_RawOnly" xml:space="preserve">
+    <value>Показано необроблене значення.</value>
+  </data>
+  <data name="RowState_Waiting" xml:space="preserve">
+    <value>Значення читається.</value>
+  </data>
+  <data name="RowState_NotRead" xml:space="preserve">
+    <value>Значення невідоме.</value>
+  </data>
+  <data name="RowState_Unread" xml:space="preserve">
+    <value>Значення немає.</value>
+  </data>
+  <data name="RowState_Old" xml:space="preserve">
+    <value>Значення прочитано до втрати зв’язку.</value>
+  </data>
+  <data name="RowState_Masked" xml:space="preserve">
+    <value>Значення секретне.</value>
+  </data>
+  <data name="Row_UnknownItem" xml:space="preserve">
+    <value>В описі немає цього параметра.</value>
+  </data>
+  <data name="Row_Hidden" xml:space="preserve">
+    <value>За поточних значень параметр не використовується.</value>
+  </data>
+  <data name="Mark_Edited" xml:space="preserve">
+    <value>Змінено й не збережено.</value>
+  </data>
+  <data name="Mark_Dangerous" xml:space="preserve">
+    <value>Зміна може бути небезпечною.</value>
+  </data>
+  <data name="Mark_ReadOnly" xml:space="preserve">
+    <value>Лише для читання.</value>
+  </data>
+  <data name="ItemFlags_Communication" xml:space="preserve">
+    <value>Належить до налаштувань зв’язку.</value>
+  </data>
+  <data name="ItemFlags_DeviceSpecific" xml:space="preserve">
+    <value>Стосується лише цього екземпляра пристрою.</value>
+  </data>
+  <data name="ItemFlags_Volatile" xml:space="preserve">
+    <value>Виміряна величина, не входить до резервної копії.</value>
+  </data>
+  <data name="DetailKind_Description" xml:space="preserve">
+    <value>Опис</value>
+  </data>
+  <data name="DetailKind_RawValue" xml:space="preserve">
+    <value>Необроблене значення</value>
+  </data>
+  <data name="DetailKind_BitsSet" xml:space="preserve">
+    <value>Встановлені біти</value>
+  </data>
+  <data name="DetailKind_Minimum" xml:space="preserve">
+    <value>Мінімум</value>
+  </data>
+  <data name="DetailKind_Maximum" xml:space="preserve">
+    <value>Максимум</value>
+  </data>
+  <data name="DetailKind_Step" xml:space="preserve">
+    <value>Крок</value>
+  </data>
+  <data name="DetailKind_Default" xml:space="preserve">
+    <value>Типове значення</value>
+  </data>
+  <data name="DetailKind_Options" xml:space="preserve">
+    <value>Варіанти</value>
+  </data>
+  <data name="DetailKind_SpecialValues" xml:space="preserve">
+    <value>Особливі значення</value>
+  </data>
+  <data name="DetailKind_Bits" xml:space="preserve">
+    <value>Біти</value>
+  </data>
+  <data name="DetailKind_VisibleIf" xml:space="preserve">
+    <value>Використовується</value>
+  </data>
+  <data name="DetailKind_WriteIf" xml:space="preserve">
+    <value>Можна змінювати</value>
+  </data>
+  <data name="Detail_Line" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="MissingStep_WaitForOperation" xml:space="preserve">
+    <value>Зачекайте, доки закінчиться поточна операція.</value>
+  </data>
+  <data name="MissingStep_OpenFile" xml:space="preserve">
+    <value>Спочатку відкрийте файл.</value>
+  </data>
+  <data name="Problems_Title" xml:space="preserve">
+    <value>Проблеми файлу</value>
+  </data>
+  <data name="Problems_NotOpened" xml:space="preserve">
+    <value>Файл «{0}» неможливо відкрити.</value>
+  </data>
+  <data name="Problems_Kept" xml:space="preserve">
+    <value>Файл «{0}» залишається відкритим.</value>
+  </data>
+  <data name="Problems_Opened" xml:space="preserve">
+    <value>Файл «{0}» відкрито, але не все в ньому так, як очікувалося.</value>
+  </data>
+  <data name="Open_OneFile" xml:space="preserve">
+    <value>Одночасно можна відкрити лише один файл.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Використання: {0} [файл{1}]</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Копіювати</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Буфер обміну зайнятий іншою програмою. Спробуйте ще раз.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Неочікувана помилка</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Сталася неочікувана помилка. Якщо програма ще відкрита, можна продовжувати роботу. Скопіюйте цей текст і надішліть його автору.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Про програму</value>
+  </data>
+  <data name="About_Text" xml:space="preserve">
+    <value>Configurator {0}
+Налаштування, резервне копіювання та відновлення параметрів промислових пристроїв.
+Вільна програма за ліцензією MIT. Компоненти інших авторів:</value>
+  </data>
+  <data name="FileType_Parameters" xml:space="preserve">
+    <value>Файли параметрів</value>
+  </data>
+  <data name="FileType_All" xml:space="preserve">
+    <value>Усі файли</value>
+  </data>
+</root>

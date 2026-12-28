@@ -294,6 +294,27 @@
   <data name="FindEnd_NotSearchable" xml:space="preserve">
     <value>La descripción no permite la búsqueda. Introduzca los ajustes de conexión.</value>
   </data>
+  <data name="UnreadReason_Timeout" xml:space="preserve">
+    <value>sin respuesta</value>
+  </data>
+  <data name="UnreadReason_Rejected" xml:space="preserve">
+    <value>rechazado por el dispositivo</value>
+  </data>
+  <data name="UnreadReason_InvalidResponse" xml:space="preserve">
+    <value>respuesta no válida</value>
+  </data>
+  <data name="UnreadReason_Cancelled" xml:space="preserve">
+    <value>no leído: cancelado</value>
+  </data>
+  <data name="UnreadReason_WriteOnly" xml:space="preserve">
+    <value>solo escritura</value>
+  </data>
+  <data name="UnreadReason_Secret" xml:space="preserve">
+    <value>secreto, no guardado</value>
+  </data>
+  <data name="UnreadReason_Unsupported" xml:space="preserve">
+    <value>no accesible por esta conexión</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>código {0}</value>
   </data>

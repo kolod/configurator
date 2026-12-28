@@ -1,0 +1,267 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using Configurator.App.Localization;
+using Configurator.Core.Workspaces;
+
+namespace Configurator.App.Controls
+{
+    /// <summary>
+    /// The table with the tree. The grid knows only the number of rows and asks for the texts of the visible ones
+    /// (virtual mode); <see cref="RowTree"/> holds the list.
+    /// </summary>
+    internal sealed class ParameterGrid : DataGridView
+    {
+        /// <summary>Removing more rows than this is much faster by clearing all (research R-1).</summary>
+        private const int MaxRemovedOneByOne = 50;
+
+        private static readonly string[] ColumnKeys = { "Column_Number", "Column_Name", "Column_Value", "Column_Unit", "Column_Description" };
+        private static readonly double[] DefaultWidths = { 9, 16, 11, 5, 20 };
+        private const int ValueColumn = 2;
+
+        private RowTree _tree;
+        private RowValues _values;
+        private IReadOnlyList<Row> _shown = new Row[0];
+        private bool _isReloading;
+
+        public ParameterGrid()
+        {
+            DoubleBuffered = true;
+            VirtualMode = true;
+            ReadOnly = true;
+            MultiSelect = false;
+            StandardTab = true;
+            AllowUserToAddRows = false;
+            AllowUserToDeleteRows = false;
+            AllowUserToResizeRows = false;
+            RowHeadersVisible = false;
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            BackgroundColor = SystemColors.Window;
+            GridColor = SystemColors.ControlLight;
+            BorderStyle = BorderStyle.None;
+            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            for (var i = 0; i < ColumnKeys.Length; i++)
+            {
+                Columns.Add(new DataGridViewColumn(i == 0 ? new TreeCell() : new DataGridViewTextBoxCell())
+                {
+                    SortMode = DataGridViewColumnSortMode.NotSortable,
+                    AutoSizeMode = i == ColumnKeys.Length - 1 ? DataGridViewAutoSizeColumnMode.Fill : DataGridViewAutoSizeColumnMode.None
+                });
+            }
+        }
+
+        /// <summary>Another row is chosen, or the chosen one may show something else.</summary>
+        public event EventHandler CurrentTreeRowChanged;
+
+        public Row CurrentTreeRow => CurrentCell == null ? null : GetRow(CurrentCell.RowIndex);
+
+        /// <summary>The widths of all columns except the last one, which takes the rest.</summary>
+        public IReadOnlyList<int> ColumnWidths
+        {
+            get => Columns.Cast<DataGridViewColumn>().Take(Columns.Count - 1).Select(c => c.Width).ToList();
+            set
+            {
+                if (value?.Count != Columns.Count - 1)
+                    return;
+                for (var i = 0; i < value.Count; i++)
+                    Columns[i].Width = Math.Max(Columns[i].MinimumWidth, value[i]);
+            }
+        }
+
+        /// <summary>Shows other rows; null for none.</summary>
+        public void SetSource(RowTree tree, RowValues values)
+        {
+            if (_tree != null)
+                _tree.Changed -= OnTreeChanged;
+            _tree = tree;
+            _values = values;
+            if (_tree != null)
+                _tree.Changed += OnTreeChanged;
+            Reload();
+        }
+
+        /// <summary>The row at an index, or null.</summary>
+        public Row GetRow(int index) => index >= 0 && index < _shown.Count ? _shown[index] : null;
+
+        /// <summary>Texts and sizes for the present language and font.</summary>
+        public void ApplyLanguage()
+        {
+            var em = Font.Height;
+            RowTemplate.Height = em + em / 3;
+            for (var i = 0; i < Columns.Count; i++)
+            {
+                Columns[i].HeaderText = AppText.Get(ColumnKeys[i]);
+                var needed = TextRenderer.MeasureText(Columns[i].HeaderText, Font).Width + em;
+                // A width that the user has chosen stays, unless the header would be cut off.
+                var isNew = Columns[i].MinimumWidth <= 5;
+                Columns[i].MinimumWidth = i == Columns.Count - 1 ? Math.Max(needed, (int)(em * DefaultWidths[i])) : needed;
+                if (isNew && i < Columns.Count - 1)
+                    Columns[i].Width = Math.Max(needed, (int)(em * DefaultWidths[i]));
+            }
+
+            // Rows get the height of the template only when they are made.
+            Reload(true);
+        }
+
+        /// <summary>Opens or closes rows by the keyboard; false if the key has its usual meaning.</summary>
+        internal bool HandleKey(Keys key)
+        {
+            var row = CurrentTreeRow;
+            if (row == null)
+                return false;
+            if (key == Keys.Right && row.HasChildren && !row.IsOpen)
+            {
+                _tree.Toggle(row);
+                return true;
+            }
+
+            if (key != Keys.Left || CurrentCell.ColumnIndex != 0)
+                return false;
+            if (row.HasChildren && row.IsOpen)
+                _tree.Toggle(row);
+            else if (row.Parent != null)
+                CurrentCell = this[0, IndexOf(row.Parent)];
+            return true;
+        }
+
+        protected override bool ProcessDataGridViewKey(KeyEventArgs e) => e.Modifiers == Keys.None && HandleKey(e.KeyCode) || base.ProcessDataGridViewKey(e);
+
+        protected override void OnCellMouseDown(DataGridViewCellMouseEventArgs e)
+        {
+            base.OnCellMouseDown(e);
+            if (e.Button == MouseButtons.Left && IsBox(e))
+                _tree.Toggle(GetRow(e.RowIndex));
+        }
+
+        protected override void OnCellMouseDoubleClick(DataGridViewCellMouseEventArgs e)
+        {
+            base.OnCellMouseDoubleClick(e);
+            if (e.Button == MouseButtons.Left && GetRow(e.RowIndex)?.HasChildren == true && !IsBox(e))
+                _tree.Toggle(GetRow(e.RowIndex));
+        }
+
+        protected override void OnCellValueNeeded(DataGridViewCellValueEventArgs e)
+        {
+            var row = GetRow(e.RowIndex);
+            e.Value = row == null ? "" : GetText(row, e.ColumnIndex);
+        }
+
+        protected override void OnCellToolTipTextNeeded(DataGridViewCellToolTipTextNeededEventArgs e)
+        {
+            var row = GetRow(e.RowIndex);
+            if (row != null)
+                e.ToolTipText = e.ColumnIndex == ValueColumn ? RowText.Explain(row, _values.Get(row)) : GetText(row, e.ColumnIndex);
+        }
+
+        protected override void OnCurrentCellChanged(EventArgs e)
+        {
+            base.OnCurrentCellChanged(e);
+            if (!_isReloading)
+                CurrentTreeRowChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>The name of a heading runs over all columns.</summary>
+        protected override void OnRowPostPaint(DataGridViewRowPostPaintEventArgs e)
+        {
+            base.OnRowPostPaint(e);
+            var row = GetRow(e.RowIndex);
+            if (row == null || row.Key != null || row.Parameter != null)
+                return;
+            var left = TreeCell.GetTextLeft(row, Font, e.RowBounds.Height);
+            var bounds = new Rectangle(e.RowBounds.Left + left - HorizontalScrollingOffset, e.RowBounds.Top, Columns.GetColumnsWidth(DataGridViewElementStates.Visible) - left, e.RowBounds.Height);
+            TextRenderer.DrawText(e.Graphics, RowText.GetName(row), Font, bounds,
+                e.State.HasFlag(DataGridViewElementStates.Selected) ? DefaultCellStyle.SelectionForeColor : DefaultCellStyle.ForeColor,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && _tree != null)
+                _tree.Changed -= OnTreeChanged;
+            base.Dispose(disposing);
+        }
+
+        private string GetText(Row row, int column)
+        {
+            switch (column)
+            {
+                case 0:
+                    return row.Number.Length > 0 ? row.Number : RowText.GetName(row);
+                case 1:
+                    return row.Number.Length > 0 ? RowText.ToOneLine(RowText.GetName(row)) : "";
+                case ValueColumn:
+                    return RowText.GetValue(row, _values.Get(row));
+                case 3:
+                    return _values.Get(row).Unit;
+                default:
+                    return RowText.ToOneLine(row.Description?.Get(AppText.Language) ?? "");
+            }
+        }
+
+        private bool IsBox(DataGridViewCellMouseEventArgs e)
+        {
+            var row = e.ColumnIndex == 0 ? GetRow(e.RowIndex) : null;
+            if (row?.HasChildren != true)
+                return false;
+            // The whole height counts, and a little more on both sides, so that it is easy to hit.
+            var box = TreeCell.GetBox(row, Font, Rows.SharedRow(e.RowIndex).Height);
+            return e.X >= box.Left - box.Width / 2 && e.X < box.Right + box.Width / 2;
+        }
+
+        private int IndexOf(Row row)
+        {
+            for (var i = 0; i < _shown.Count; i++)
+            {
+                if (_shown[i] == row)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        /// <summary>The place of a row, or of the nearest row above it in the tree that is shown.</summary>
+        private int IndexOfNearest(Row row)
+        {
+            var index = -1;
+            for (; row != null && index < 0; row = row.Parent)
+                index = IndexOf(row);
+            return index;
+        }
+
+        private void OnTreeChanged(object sender, EventArgs e) => Reload();
+
+        /// <summary>Takes over the list; the chosen row and the position stay where they were.</summary>
+        private void Reload(bool makeAllRowsAgain = false)
+        {
+            var current = CurrentTreeRow;
+            var column = CurrentCell?.ColumnIndex ?? 0;
+            var top = GetRow(FirstDisplayedScrollingRowIndex);
+            _isReloading = true;
+            try
+            {
+                var rows = _tree?.Rows ?? new Row[0];
+                if (makeAllRowsAgain || RowCount - rows.Count > MaxRemovedOneByOne)
+                    Rows.Clear();
+                _shown = rows;
+                RowCount = rows.Count;
+                var index = IndexOfNearest(current);
+                if (index < 0 && rows.Count > 0)
+                    index = 0;
+                if (index >= 0)
+                    CurrentCell = this[column, index];
+                var topIndex = IndexOfNearest(top);
+                if (topIndex >= 0 && DisplayedRowCount(false) > 0)
+                    FirstDisplayedScrollingRowIndex = topIndex;
+            }
+            finally
+            {
+                _isReloading = false;
+            }
+
+            Invalidate();
+            CurrentTreeRowChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+}

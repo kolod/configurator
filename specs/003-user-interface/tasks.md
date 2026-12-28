@@ -26,10 +26,10 @@ code of their phase and must fail first.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `App/Configurator.App.csproj` (`WinExe`, `Configurator.exe`, AnyCPU without prefer 32-bit), `App/app.manifest` (`asInvoker`, Windows 7 to 11, DPI awareness "system", common controls 6) and a minimal `App/Program.cs`; add it to `Configurator.slnx`. The project is not named in `InternalsVisibleTo` of `Core/Configurator.Core.csproj` (FR-043, research R-9)
-- [ ] T002 Embed `Configurator.Core.dll`, `YamlDotNet.dll` and `THIRD-PARTY-NOTICES.md` in the executable, and load the libraries by `AssemblyResolve` in `App/EmbeddedLibraries.cs` before any method that uses them (research R-3) (depends on T001)
-- [ ] T003 Create `AppTests/Configurator.App.Tests.csproj` with a runner for tests on an STA thread in `AppTests/WindowThread.cs` that skips with a reason where no windows can be created; make the simulated device of `Tests/Communication/` usable there; add the project to `Configurator.slnx` and to `.github/workflows/ci.yml` (research R-14) (depends on T001)
-- [ ] T004 [P] Create the fixture maker `Tests/Workspaces/WorkspaceFixtures.cs`: archives with groups, parameters with and without subparameters, several versions, unread, unknown and secret items, a visibility condition, and a large file of 2,000 parameters with 50 versions
+- [X] T001 Create `App/Configurator.App.csproj` (`WinExe`, `Configurator.exe`, AnyCPU without prefer 32-bit), `App/app.manifest` (`asInvoker`, Windows 7 to 11, DPI awareness "system", common controls 6) and a minimal `App/Program.cs`; add it to `Configurator.slnx`. The project is not named in `InternalsVisibleTo` of `Core/Configurator.Core.csproj` (FR-043, research R-9)
+- [X] T002 Embed `Configurator.Core.dll`, `YamlDotNet.dll` and `THIRD-PARTY-NOTICES.md` in the executable, and load the libraries by `AssemblyResolve` in `App/EmbeddedLibraries.cs` before any method that uses them (research R-3) (depends on T001)
+- [X] T003 Create `AppTests/Configurator.App.Tests.csproj` with a runner for tests on an STA thread in `AppTests/WindowThread.cs` that skips with a reason where no windows can be created; make the simulated device of `Tests/Communication/` usable there; add the project to `Configurator.slnx` and to `.github/workflows/ci.yml` (research R-14) (depends on T001)
+- [X] T004 [P] Create the fixture maker `Tests/Workspaces/WorkspaceFixtures.cs`: archives with groups, parameters with and without subparameters, several versions, unread, unknown and secret items, a visibility condition, and a large file of 2,000 parameters with 50 versions
 
 **Checkpoint**: the solution builds without warnings; an empty window starts from the executable alone.
 
@@ -41,20 +41,20 @@ code of their phase and must fail first.
 
 ### Tests
 
-- [ ] T005 [P] Tests of the rows in `Tests/Workspaces/RowTreeTests.cs`: every rule of "Rows" in [data-model.md](data-model.md): order, levels, "Other" and "Unknown parameters", opening one and all, search with parents and restoring, hidden rows and unknown conditions (FR-007, FR-010, FR-011)
-- [ ] T006 [P] Tests of shown values in `Tests/Workspaces/RowValuesTests.cs`: every row of "State of a value" in [data-model.md](data-model.md); decimal comma and point by regional settings, no separators of thousands; a secret value appears in no text, details included (FR-008, FR-009, FR-040)
-- [ ] T007 [P] Tests of the settings in `Tests/Workspaces/ProgramSettingsTests.cs`: missing, damaged, unwritable file; unusable values give defaults; nothing is written without a change (FR-043, research R-12)
+- [X] T005 [P] Tests of the rows in `Tests/Workspaces/RowTreeTests.cs`: every rule of "Rows" in [data-model.md](data-model.md): order, levels, "Other" and "Unknown parameters", opening one and all, search with parents and restoring, hidden rows and unknown conditions (FR-007, FR-010, FR-011)
+- [X] T006 [P] Tests of shown values in `Tests/Workspaces/RowValuesTests.cs`: every row of "State of a value" in [data-model.md](data-model.md); decimal comma and point by regional settings, no separators of thousands; a secret value appears in no text, details included (FR-008, FR-009, FR-040)
+- [X] T007 [P] Tests of the settings in `Tests/Workspaces/ProgramSettingsTests.cs`: missing, damaged, unwritable file; unusable values give defaults; nothing is written without a change (FR-043, research R-12)
 
 ### Implementation
 
-- [ ] T008 [P] Make `Core/Resources/TextTables.cs` public and able to read tables of another assembly, and add the items of a visibility condition to `Core/Communication/ItemDependencies.cs` per [contracts/workspace-api.md](contracts/workspace-api.md)
-- [ ] T009 Implement `Core/Workspaces/RowTree.cs` per [data-model.md](data-model.md) `Row.kind` and `Row.hasChildren` (depends on T004)
-- [ ] T010 Implement `Core/Workspaces/RowValues.cs` per [data-model.md](data-model.md) `RowValue.state` and `RowValue.marks` (depends on T009)
-- [ ] T011 [P] Implement `Core/Workspaces/ProgramSettings.cs` per [data-model.md](data-model.md) `ProgramSettings`
-- [ ] T012 Implement languages and fonts in `App/Localization/AppText.cs` and `App/Localization/UiFont.cs` with the tables `App/Resources/App[.uk|.de|.fr|.es|.ja].resx`, English for a system language that is not supported, change at runtime, and the base class `App/Forms/LocalizedForm.cs`; test in `AppTests/AppTextTests.cs` that all languages have the same keys and places for details, and that no text stands in the code of `App/Forms/` and `App/Controls/` (FR-042, research R-9) (depends on T003, T008)
-- [ ] T013 Implement the table in `App/Controls/ParameterGrid.cs` and `App/Controls/TreeCell.cs`: virtual mode, [+] and [-] by mouse and keyboard, signs with tooltips, position kept when rows are opened and closed (research R-1); test in `AppTests/ParameterGridTests.cs` with 2,000 parameters: scrolling under 0.1 s, opening and closing all (SC-001) (depends on T009, T010)
-- [ ] T014 Implement `App/Forms/MainForm.cs` with menus, tool bar, details of the chosen row and status line per [contracts/screens.md](contracts/screens.md), `App/Forms/AboutDialog.cs`, and the handling of unexpected errors with a text that can be copied in `App/Forms/ErrorDialog.cs` and `App/Program.cs` (FR-044) (depends on T002, T011, T012, T013)
-- [ ] T015 Test in `AppTests/LayoutTests.cs` that opens every window in six languages at normal and double font size and finds cut texts; every later dialog is added to its list (SC-010) (depends on T014)
+- [X] T008 [P] Make `Core/Resources/TextTables.cs` public and able to read tables of another assembly, and add the items of a visibility condition to `Core/Communication/ItemDependencies.cs` per [contracts/workspace-api.md](contracts/workspace-api.md)
+- [X] T009 Implement `Core/Workspaces/RowTree.cs` per [data-model.md](data-model.md) `Row.kind` and `Row.hasChildren` (depends on T004)
+- [X] T010 Implement `Core/Workspaces/RowValues.cs` per [data-model.md](data-model.md) `RowValue.state` and `RowValue.marks` (depends on T009)
+- [X] T011 [P] Implement `Core/Workspaces/ProgramSettings.cs` per [data-model.md](data-model.md) `ProgramSettings`
+- [X] T012 Implement languages and fonts in `App/Localization/AppText.cs` and `App/Localization/UiFont.cs` with the tables `App/Resources/App[.uk|.de|.fr|.es|.ja].resx`, English for a system language that is not supported, change at runtime, and the base class `App/Forms/LocalizedForm.cs`; test in `AppTests/AppTextTests.cs` that all languages have the same keys and places for details, and that no text stands in the code of `App/Forms/` and `App/Controls/` (FR-042, research R-9) (depends on T003, T008)
+- [X] T013 Implement the table in `App/Controls/ParameterGrid.cs` and `App/Controls/TreeCell.cs`: virtual mode, [+] and [-] by mouse and keyboard, signs with tooltips, position kept when rows are opened and closed (research R-1); test in `AppTests/ParameterGridTests.cs` with 2,000 parameters: scrolling under 0.1 s, opening and closing all (SC-001) (depends on T009, T010)
+- [X] T014 Implement `App/Forms/MainForm.cs` with menus, tool bar, details of the chosen row and status line per [contracts/screens.md](contracts/screens.md), `App/Forms/AboutDialog.cs`, and the handling of unexpected errors with a text that can be copied in `App/Forms/ErrorDialog.cs` and `App/Program.cs` (FR-044) (depends on T002, T011, T012, T013)
+- [X] T015 Test in `AppTests/LayoutTests.cs` that opens every window in six languages at normal and double font size and finds cut texts; every later dialog is added to its list (SC-010) (depends on T014)
 
 **Checkpoint**: the main window opens in six languages with an empty table.
 
@@ -68,15 +68,15 @@ code of their phase and must fail first.
 
 ### Tests for User Story 1
 
-- [ ] T016 [P] [US1] Tests in `Tests/Workspaces/WorkspaceFileTests.cs`: the last version is chosen, another can be chosen, a damaged or newer file keeps the open one and gives all problems, items unknown to the description, large file within 3 s, read outside the calling thread (acceptance scenarios 1 to 5, FR-001, FR-002, FR-005, SC-001)
-- [ ] T017 [P] [US1] Tests in `AppTests/OpenFileTests.cs`: opening by argument, by dropping and by dialog service; more than one file refused; versions listed with time, origin, comment, device and completeness; the source of the values and "not verified" are always visible (FR-001, FR-005, FR-012); the window reacts within 0.2 s while the large file is opened (FR-041, SC-009)
+- [X] T016 [P] [US1] Tests in `Tests/Workspaces/WorkspaceFileTests.cs`: the last version is chosen, another can be chosen, a damaged or newer file keeps the open one and gives all problems, items unknown to the description, large file within 3 s, read outside the calling thread (acceptance scenarios 1 to 5, FR-001, FR-002, FR-005, SC-001)
+- [X] T017 [P] [US1] Tests in `AppTests/OpenFileTests.cs`: opening by argument, by dropping and by dialog service; more than one file refused; versions listed with time, origin, comment, device and completeness; the source of the values and "not verified" are always visible (FR-001, FR-005, FR-012); the window reacts within 0.2 s while the large file is opened (FR-041, SC-009)
 
 ### Implementation for User Story 1
 
-- [ ] T018 [US1] Implement `Core/Workspaces/Workspace.cs` with `Open` (reading outside the thread of the window), `SelectVersion`, `Changed` and `CanDo` for the commands of this story, per [data-model.md](data-model.md) `Workspace` and `OpenFile.chosen version number`
-- [ ] T019 [US1] Connect the main window: open, drop, argument, version list, search, opening and closing rows, hidden rows, details, in `App/Forms/MainForm.cs` and `App/Program.cs` (depends on T018)
-- [ ] T020 [P] [US1] Implement `App/Forms/ProblemsDialog.cs` with positions and copying as text (FR-002)
-- [ ] T021 [US1] Test in `AppTests/SingleFileTests.cs`: only the executable in an empty folder starts with a file, shows it, ends, and has written nothing except the settings (FR-043) (depends on T019)
+- [X] T018 [US1] Implement `Core/Workspaces/Workspace.cs` with `Open` (reading outside the thread of the window), `SelectVersion`, `Changed` and `CanDo` for the commands of this story, per [data-model.md](data-model.md) `Workspace` and `OpenFile.chosen version number`
+- [X] T019 [US1] Connect the main window: open, drop, argument, version list, search, opening and closing rows, hidden rows, details, in `App/Forms/MainForm.cs` and `App/Program.cs` (depends on T018)
+- [X] T020 [P] [US1] Implement `App/Forms/ProblemsDialog.cs` with positions and copying as text (FR-002)
+- [X] T021 [US1] Test in `AppTests/SingleFileTests.cs`: only the executable in an empty folder starts with a file, shows it, ends, and has written nothing except the settings (FR-043) (depends on T019)
 
 **Checkpoint**: the program is useful as a viewer and can be shown to the user.
 

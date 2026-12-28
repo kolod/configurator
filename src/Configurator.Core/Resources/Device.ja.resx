@@ -294,6 +294,27 @@
   <data name="FindEnd_NotSearchable" xml:space="preserve">
     <value>記述ファイルは検索を許可していません。接続設定を入力してください。</value>
   </data>
+  <data name="UnreadReason_Timeout" xml:space="preserve">
+    <value>応答なし</value>
+  </data>
+  <data name="UnreadReason_Rejected" xml:space="preserve">
+    <value>機器が拒否</value>
+  </data>
+  <data name="UnreadReason_InvalidResponse" xml:space="preserve">
+    <value>無効な応答</value>
+  </data>
+  <data name="UnreadReason_Cancelled" xml:space="preserve">
+    <value>未読取(中止)</value>
+  </data>
+  <data name="UnreadReason_WriteOnly" xml:space="preserve">
+    <value>書き込み専用</value>
+  </data>
+  <data name="UnreadReason_Secret" xml:space="preserve">
+    <value>非公開のため未保存</value>
+  </data>
+  <data name="UnreadReason_Unsupported" xml:space="preserve">
+    <value>この接続では読取不可</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>コード {0}</value>
   </data>

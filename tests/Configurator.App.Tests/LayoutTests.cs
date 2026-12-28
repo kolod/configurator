@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Configurator.App.Controls;
+using Configurator.App.Forms;
+using Configurator.App.Localization;
+using Configurator.Core.Resources;
+using Configurator.Core.Tests.Archives;
+using Configurator.Core.Tests.Workspaces;
+using Configurator.Core.Workspaces;
+using Xunit;
+
+namespace Configurator.App.Tests
+{
+    /// <summary>No text is cut off in any language, at normal and at double size, also in the smallest window (SC-010).</summary>
+    [Collection(nameof(WindowTests))]
+    public class LayoutTests : TemporaryFolder
+    {
+        /// <summary>Every window of the program; a new one is added here.</summary>
+        private static readonly Dictionary<string, Func<string, Form>> Windows = new Dictionary<string, Func<string, Form>>
+        {
+            ["Main"] = folder => new MainForm(ProgramSettings.Load(Path.Combine(folder, ProgramSettings.FileName)), new TestDialogs()),
+            ["Problems"] = folder => new ProblemsDialog(OpenDamaged(folder), "a-long-name-of-a-file-that-is-still-open.dpar"),
+            ["Error"] = folder => new ErrorDialog(ErrorDialog.Describe(new InvalidOperationException("Example"))),
+            ["About"] = folder => new AboutDialog()
+        };
+
+        public static IEnumerable<object[]> Cases =>
+            from window in Windows.Keys from language in TextTables.Languages from scale in new[] { 1, 2 } select new object[] { window, language, scale };
+
+        private static OpenResult OpenDamaged(string folder)
+        {
+            var path = Path.Combine(folder, "damaged file with a long name.dpar");
+            File.WriteAllText(path, "nothing");
+            return Task.Run(() => new Workspace().Open(path)).GetAwaiter().GetResult();
+        }
+
+        private static void With(string language, int scale, Action action)
+        {
+            try
+            {
+                UiFont.Scale = scale;
+                AppText.SetLanguage(language);
+                action();
+            }
+            finally
+            {
+                UiFont.Scale = 1;
+                AppText.SetLanguage("en");
+            }
+        }
+
+        [Fact]
+        public void EveryWindowIsTested() => Assert.Equal(
+            typeof(MainForm).Assembly.GetTypes().Where(t => typeof(Form).IsAssignableFrom(t) && !t.IsAbstract).Select(t => t.Name).OrderBy(n => n),
+            Windows.Keys.Select(k => k == "Main" ? "MainForm" : k + "Dialog").OrderBy(n => n));
+
+        [WindowTheory]
+        [MemberData(nameof(Cases))]
+        public void NoTextIsCutOff(string window, string language, int scale) => WindowThread.Run(() => With(language, scale, () =>
+        {
+            using (var form = AppFixtures.Place(Windows[window](Folder)))
+            {
+                form.Show();
+                Assert.NotEmpty(form.Text);
+                Check(form);
+                form.Size = form.MinimumSize;
+                Check(form);
+            }
+        }));
+
+        [WindowTheory]
+        [InlineData("de", 1)]
+        [InlineData("fr", 2)]
+        [InlineData("ja", 2)]
+        public void NoTextIsCutOffWithAFile(string language, int scale) => WindowThread.Run(async () =>
+        {
+            WorkspaceFixtures.WritePanelFile(ArchivePath);
+            using (var form = AppFixtures.CreateMain(Folder))
+            {
+                form.Show();
+                try
+                {
+                    // The language is changed in the open window.
+                    UiFont.Scale = scale;
+                    AppText.SetLanguage(language);
+                    form.Size = form.MinimumSize;
+                    var opening = form.OpenFile(ArchivePath);
+                    Assert.True(form.Workspace.IsBusy);
+                    Check(form);
+                    await opening;
+                    Check(form);
+                }
+                finally
+                {
+                    UiFont.Scale = 1;
+                    AppText.SetLanguage("en");
+                }
+            }
+        });
+
+        [WindowTheory]
+        [InlineData("en")]
+        [InlineData("uk")]
+        [InlineData("de")]
+        [InlineData("fr")]
+        [InlineData("es")]
+        [InlineData("ja")]
+        public void EveryAccessKeyIsUsedOnce(string language) => WindowThread.Run(() => With(language, 1, () =>
+        {
+            using (var form = Windows["Main"](Folder))
+            {
+                var menu = Descendants(form).OfType<MenuStrip>().Single();
+                AssertUnique(menu.Items.Cast<ToolStripItem>().Select(i => i.Text)
+                    .Concat(Descendants(form).Where(c => c is Button || c is Label && ((Label)c).UseMnemonic).Select(c => c.Text)));
+                foreach (ToolStripMenuItem item in menu.Items)
+                    AssertUnique(item.DropDownItems.Cast<ToolStripItem>().Select(i => i.Text));
+            }
+        }));
+
+        private static void AssertUnique(IEnumerable<string> texts)
+        {
+            var keys = texts.Select(t => Regex.Match(t, "&(.)").Groups[1].Value.ToUpperInvariant()).Where(k => k.Length > 0).ToList();
+            Assert.True(keys.Distinct().Count() == keys.Count, string.Join(" ", keys));
+        }
+
+        private static IEnumerable<Control> Descendants(Control control) =>
+            control.Controls.Cast<Control>().SelectMany(c => new[] { c }.Concat(Descendants(c)));
+
+        private static void Check(Form form)
+        {
+            form.PerformLayout();
+            Application.DoEvents();
+            foreach (var control in Descendants(form).Where(c => c.Visible && (c.Text.Length > 0 || c is ToolStrip || c is ParameterGrid)))
+            {
+                var what = $"{control.GetType().Name} “{control.Text}” {control.Bounds} in {control.Parent.ClientRectangle}";
+                switch (control)
+                {
+                    case Label label:
+                        // The size with line breaks at the width that the label has.
+                        var needed = label.GetPreferredSize(new Size(label.Width, 0));
+                        Assert.True(needed.Width <= label.Width && needed.Height <= label.Height, what + " needs " + needed);
+                        break;
+                    case Button button:
+                        Assert.True(button.PreferredSize.Width <= button.Width && button.PreferredSize.Height <= button.Height, what);
+                        break;
+                    case ToolStrip strip:
+                        Assert.All(strip.Items.Cast<ToolStripItem>(), i => Assert.True(strip.ClientRectangle.Contains(i.Bounds) && !i.IsOnOverflow, i.Text));
+                        break;
+                    case ParameterGrid grid:
+                        Assert.All(grid.Columns.Cast<DataGridViewColumn>(), c =>
+                            Assert.True(TextRenderer.MeasureText(c.HeaderText, grid.Font).Width < c.Width, c.HeaderText));
+                        Assert.True(TextRenderer.MeasureText("Äg", grid.Font).Height <= grid.RowTemplate.Height);
+                        break;
+                }
+
+                for (var c = control; c != form; c = c.Parent)
+                    Assert.True(c.Parent.ClientRectangle.Contains(c.Bounds), what + " is outside of " + c.Parent.GetType().Name);
+            }
+        }
+    }
+}

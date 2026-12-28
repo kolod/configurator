@@ -39,7 +39,10 @@ Signs are characters or pictures with a tooltip; colour is only an addition (FR-
 - Hidden is an item whose visibility condition is false for the values shown; an unknown condition does not hide. A
   parameter is hidden when all its items are, a group when all its parameters are.
 - A search keeps rows whose number, name or description contains the text without regard to case, and their parents,
-  which are shown opened. Clearing it restores what was open before.
+  which are shown opened. What is below a found row stays reachable: a found group or parameter with subparameters is
+  closed and can be opened, unless something below it was found by a text of its own. Clearing the search restores what
+  was open before.
+- At first groups are open, and parameters with subparameters are closed.
 - With two values in a row the visibility follows the first source.
 
 ## Comparison result of a row

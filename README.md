@@ -10,7 +10,7 @@ A portable Windows program for setting, backing up and restoring the parameters 
 
 ## State
 
-The core library
+The library
 
 - reads and checks descriptions, converts and checks values, and keeps versions in archives;
 - finds a device on a serial port over Modbus RTU, reads its parameters and saves them as a version;
@@ -18,7 +18,11 @@ The core library
   written value back.
 
 It uses the Modbus functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
-not written. **There is no user interface yet**, so there is nothing to download and run.
+not written.
+
+The program `Configurator.exe` has a window that **so far only opens and shows archives**: parameters as a tree with a
+table, all versions, search, six languages. It cannot connect, compare, edit or save yet, and there is no download;
+after the build below it is in `src/Configurator.App/bin/Release/net48`.
 
 **The communication was tried only with a simulated device**, never with a real adapter or a real device. Not
 checked either: Windows 7, 8.1 and 10. The German, French, Spanish
@@ -31,6 +35,7 @@ Needs Windows and the .NET SDK named in [global.json](global.json). The first bu
 ```powershell
 dotnet build Configurator.slnx -c Release
 dotnet test tests/Configurator.Core.Tests -c Release --no-build
+dotnet test tests/Configurator.App.Tests -c Release --no-build
 ```
 
 The program targets .NET Framework 4.8 and is meant for Windows 7 SP1 to Windows 11.

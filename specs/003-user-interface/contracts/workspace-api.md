@@ -16,7 +16,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.SetValue(row, text)` | offline: checks and keeps the edit, or gives the reason; online: gives the change to be planned; never writes |
 | `Workspace.Changed` | what has changed: rows, values, state, progress |
 | `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `ShowHidden`, `OnlyDifferences` | flat list for the grid |
-| `RowValues.Get(row)` | text, state, marks, second value and result for display |
+| `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
 | `ValueInput.Parse(item, text, values)` | number with a comma or a point, option, special name or text → `InputResult` |
 | `DeviceWorker.Connect(request)`, `Disconnect()` | session on the thread of the device; the request is one attempt or a search, with timeout and repetitions |
 | `DeviceWorker.SetVisible(items)`, `SetNeeded(items)` | replaces the lists of rows to read |
@@ -37,6 +37,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `ParameterArchive.DescriptionBytes` | the description as stored, for "Save as" and for creating a file |
 | `ChangePlanner.WithIncluded(plan, include)` | a new restore plan from the present values of an existing one, without reading; nothing else differs from `PlanRestore`. The executor checks identity and the planned items again before the first write, as always |
 | `ItemDependencies` | also the items of a visibility condition; stays internal |
+| `DeviceText` | also the reasons why a value was not read (`UnreadReason`) |
 | `TextTables` | can read tables of another assembly; public |
 
 The contracts [archive.md](../../001-device-file-format/contracts/archive.md) (section Saving) and

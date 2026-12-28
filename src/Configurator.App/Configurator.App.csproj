@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The window. It uses only public members of the library, so that it cannot reach the methods that write. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Configurator.App</RootNamespace>
+    <AssemblyName>Configurator</AssemblyName>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Everything has to work without a second file, so a Configurator.exe.config is not made. -->
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <!-- Texts are embedded in the main assembly. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <ProjectReference Include="..\Configurator.Core\Configurator.Core.csproj" />
+    <InternalsVisibleTo Include="Configurator.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="Configurator.THIRD-PARTY-NOTICES.md" />
+    <EmbeddedResource Update="Resources\App.resx" WithCulture="false" LogicalName="Configurator.App.en.resources" />
+    <EmbeddedResource Update="Resources\App.uk.resx" WithCulture="false" LogicalName="Configurator.App.uk.resources" />
+    <EmbeddedResource Update="Resources\App.de.resx" WithCulture="false" LogicalName="Configurator.App.de.resources" />
+    <EmbeddedResource Update="Resources\App.fr.resx" WithCulture="false" LogicalName="Configurator.App.fr.resources" />
+    <EmbeddedResource Update="Resources\App.es.resx" WithCulture="false" LogicalName="Configurator.App.es.resources" />
+    <EmbeddedResource Update="Resources\App.ja.resx" WithCulture="false" LogicalName="Configurator.App.ja.resources" />
+  </ItemGroup>
+
+  <!-- The libraries go into the executable (EmbeddedLibraries.cs) and not next to it. -->
+  <Target Name="EmbedLibraries" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <EmbeddedLibrary Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll'" />
+      <EmbeddedResource Include="@(EmbeddedLibrary)" LogicalName="Configurator.Libraries.%(Filename)%(Extension)" WithCulture="false" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

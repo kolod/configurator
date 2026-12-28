@@ -26,11 +26,18 @@ namespace Configurator.Core.Communication
             WithScales(description, new[] { item }.Concat(Resolve(description, item, item.Representation.Min, item.Representation.Max)));
 
         /// <summary>What the write condition of the item needs.</summary>
-        public static IReadOnlyList<Item> OfCondition(DeviceDescription description, Item item)
+        public static IReadOnlyList<Item> OfCondition(DeviceDescription description, Item item) =>
+            OfCondition(description, item, item.WriteIf);
+
+        /// <summary>What decides whether the item is shown.</summary>
+        public static IReadOnlyList<Item> OfVisibility(DeviceDescription description, Item item) =>
+            OfCondition(description, item, item.VisibleIf);
+
+        private static IReadOnlyList<Item> OfCondition(DeviceDescription description, Item item, Condition condition)
         {
             var items = new List<Item>();
             var names = new HashSet<string>();
-            var open = new Stack<Condition>(new[] { item.WriteIf });
+            var open = new Stack<Condition>(new[] { condition });
             while (open.Count > 0)
             {
                 foreach (var part in open.Pop().SelfAndInner())

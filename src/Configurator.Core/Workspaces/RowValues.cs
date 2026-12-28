@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Configurator.Core.Communication;
+using Configurator.Core.Descriptions;
+using Configurator.Core.Values;
+
+namespace Configurator.Core.Workspaces
+{
+    /// <summary>See "State of a value" in data-model.md.</summary>
+    public enum RowState
+    {
+        Normal,
+
+        /// <summary>The value has no meaning by the description, so the raw value is shown.</summary>
+        RawOnly,
+        Waiting,
+
+        /// <summary>Nothing is known about the value, not even why.</summary>
+        NotRead,
+
+        /// <summary>The text is the reason why there is no value.</summary>
+        Unread,
+        Old,
+        Masked,
+
+        /// <summary>The row is a heading.</summary>
+        NoValue
+    }
+
+    [Flags]
+    public enum RowMarks { None = 0, Edited = 1, Dangerous = 2, ReadOnly = 4 }
+
+    /// <summary>What the table shows in one row.</summary>
+    public sealed class RowValue
+    {
+        public RowValue(RowState state, string text = "", RowMarks marks = RowMarks.None, string unit = "", string reason = null)
+        {
+            State = state;
+            Text = text;
+            Marks = marks;
+            Unit = unit;
+            Reason = reason;
+        }
+
+        public string Text { get; }
+        public RowState State { get; }
+        public RowMarks Marks { get; }
+
+        /// <summary>Empty when the text is not a value in this unit.</summary>
+        public string Unit { get; }
+
+        /// <summary>Why only the raw value is shown, or null.</summary>
+        public string Reason { get; }
+    }
+
+    public enum DetailKind
+    {
+        Description,
+
+        /// <summary>The value as the device holds it.</summary>
+        RawValue,
+
+        /// <summary>The names of the bits that are set.</summary>
+        BitsSet,
+        Minimum,
+        Maximum,
+        Step,
+        Default,
+        Options,
+        SpecialValues,
+        Bits,
+        VisibleIf,
+        WriteIf
+    }
+
+    public sealed class RowDetail
+    {
+        internal RowDetail(DetailKind kind, string text)
+        {
+            Kind = kind;
+            Text = text;
+        }
+
+        public DetailKind Kind { get; }
+
+        /// <summary>May have several lines.</summary>
+        public string Text { get; }
+    }
+
+    /// <summary>
+    /// The texts of the rows. The value of a secret parameter leaves this class only as <see cref="Mask"/>.
+    /// </summary>
+    public sealed class RowValues
+    {
+        public const string Mask = "•••";
+        private const string WaitingText = "…";
+        private const string UnknownNumber = "?";
+
+        private readonly DeviceDescription _description;
+        private readonly ValueConverter _converter;
+
+        public RowValues(DeviceDescription description)
+        {
+            _description = description ?? throw new ArgumentNullException(nameof(description));
+            _converter = new ValueConverter(description);
+        }
+
+        /// <summary>Null when there are no values yet.</summary>
+        public IRowSource Source { get; set; }
+
+        /// <summary>For names, units and reasons.</summary>
+        public string Language { get; set; } = "en";
+
+        /// <summary>The regional settings, for the decimal separator; independent of the language.</summary>
+        public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
+
+        public RowValue Get(Row row)
+        {
+            if (row.Key == null)
+                return new RowValue(RowState.NoValue);
+            var item = row.Item;
+            var marks = GetMarks(row);
+            var unit = item?.Representation.Unit?.Get(Language) ?? "";
+            var raw = Source?.Find(row.Key);
+            if (raw == null)
+            {
+                var reason = Source?.FindUnread(row.Key);
+                return Source?.IsWaiting(row.Key) == true ? new RowValue(RowState.Waiting, WaitingText, marks, unit) :
+                    reason != null ? new RowValue(RowState.Unread, DeviceText.Get(reason.Value, Language), marks) :
+                    new RowValue(RowState.NotRead, "", marks, unit);
+            }
+
+            if (IsSecret(item))
+                return new RowValue(RowState.Masked, Mask, marks, unit);
+            var isOld = Source.IsOld(row.Key);
+            if (item == null)
+                return new RowValue(isOld ? RowState.Old : RowState.RawOnly, Format(raw), marks);
+            var display = _converter.ToDisplay(item, raw, Source);
+            if (display.Kind == DisplayKind.Unknown)
+                return new RowValue(isOld ? RowState.Old : RowState.RawOnly, Format(raw), marks, reason: GetReason(item, display));
+            return new RowValue(isOld ? RowState.Old : RowState.Normal, Format(display), marks, display.Name == null ? unit : "");
+        }
+
+        /// <summary>Everything about the row that the table has no place for, in the order of display.</summary>
+        public IReadOnlyList<RowDetail> GetDetails(Row row)
+        {
+            var details = new List<RowDetail>();
+            Add(DetailKind.Description, row.Description?.Get(Language));
+            var raw = row.Key == null ? null : Source?.Find(row.Key);
+            if (raw != null && !IsSecret(row.Item))
+                Add(DetailKind.RawValue, Format(raw));
+            if (row.Item == null)
+                return details;
+
+            var r = row.Item.Representation;
+            if (r.Bits != null)
+            {
+                if (raw?.Kind == RawValueKind.Integer && !IsSecret(row.Item))
+                    Add(DetailKind.BitsSet, string.Join(Environment.NewLine, r.Bits.Where(b => (raw.Integer >> b.Key & 1) != 0).Select(Format)));
+                Add(DetailKind.Bits, string.Join(Environment.NewLine, r.Bits.Select(Format)));
+            }
+
+            var values = new ReferencedValues(_converter, Source ?? ValueLookup.Empty);
+            var limits = LimitResolver.Resolve(row.Item, values);
+            Add(DetailKind.Minimum, Format(limits.Min, r));
+            Add(DetailKind.Maximum, Format(limits.Max, r));
+            Add(DetailKind.Step, r.Step == null ? null : WithUnit(Format(r.Step.Value), r));
+            Add(DetailKind.Default, Format(r.Default, r));
+            Add(DetailKind.Options, r.Options == null ? null : Format(r.Options.Values));
+            Add(DetailKind.SpecialValues, Format(r.Special));
+            Add(DetailKind.VisibleIf, _description.GetText(row.Item.VisibleIf)?.Get(Language));
+            Add(DetailKind.WriteIf, _description.GetText(row.Item.WriteIf)?.Get(Language));
+            return details;
+
+            void Add(DetailKind kind, string text)
+            {
+                if (!string.IsNullOrWhiteSpace(text))
+                    details.Add(new RowDetail(kind, text.Trim()));
+            }
+        }
+
+        private static bool IsSecret(Item item) => item != null && item.Flags.HasFlag(ItemFlags.Secret);
+
+        private RowMarks GetMarks(Row row) =>
+            (Source?.IsEdited(row.Key) == true ? RowMarks.Edited : RowMarks.None) |
+            (row.Item?.Flags.HasFlag(ItemFlags.Dangerous) == true ? RowMarks.Dangerous : RowMarks.None) |
+            (row.Item == null || row.Item.Access == Access.Read ? RowMarks.ReadOnly : RowMarks.None);
+
+        /// <summary>Names the parameter that is missing for the scale, as the check of an entry does.</summary>
+        private string GetReason(Item item, DisplayValue display)
+        {
+            if (display.Reason != ValueReason.ScaleUnknown && display.Reason != ValueReason.ScaleUnusable)
+                return DeviceText.Get(display.Reason, Language);
+            _converter.ResolveLine(item, new ReferencedValues(_converter, Source), out var reason, out var source);
+            return DeviceText.Get(InputResult.Undetermined(reason, source), Language);
+        }
+
+        private string Format(DisplayValue value)
+        {
+            if (value.Name != null)
+                return value.Name.Get(Language);
+            return value.Number?.ToString("F" + value.Decimals, Culture) ?? Format(value.Raw);
+        }
+
+        private string Format(RawValue raw)
+        {
+            switch (raw.Kind)
+            {
+                case RawValueKind.Boolean:
+                    return raw.Boolean ? "1" : "0";
+                case RawValueKind.Float:
+                    return raw.Float.ToString("G9", Culture);
+                default:
+                    return raw.ToString();
+            }
+        }
+
+        private string Format(decimal number) => number.ToString("0.#############################", Culture);
+
+        private string Format(ResolvedLimit limit, Representation r)
+        {
+            if (limit.Source == null)
+                return limit.Value == null ? null : WithUnit(Format(limit.Value.Value), r);
+            var value = IsSecret(limit.Source) ? Mask : limit.Value == null ? UnknownNumber : WithUnit(Format(limit.Value.Value), r);
+            return $"{value} ({limit.Source.Key})";
+        }
+
+        private string Format(DefaultValue value, Representation r)
+        {
+            if (value == null)
+                return null;
+            if (value.Special != null)
+                return r.FindSpecial(value.Special)?.Name.Get(Language) ?? Format(value.Special);
+            var constant = value.Constant;
+            var raw = constant.Boolean != null ? RawValue.FromBoolean(constant.Boolean.Value) :
+                constant.Number is decimal n && n == decimal.Truncate(n) && Math.Abs(n) < long.MaxValue ? RawValue.FromInteger((long)n) : null;
+            var option = raw == null ? null : r.Options?.Find(raw);
+            return option != null ? option.Name.Get(Language) :
+                constant.Boolean != null ? Format(raw) :
+                constant.Number != null && r.Type != DataType.Text ? WithUnit(Format(constant.Number.Value), r) : constant.Text;
+        }
+
+        private string Format(IEnumerable<NamedValue> values) =>
+            string.Join(Environment.NewLine, values.Select(v => $"{Format(v.Value)} – {v.Name.Get(Language)}"));
+
+        private string Format(KeyValuePair<int, LocalizedText> bit) => $"{bit.Key} – {bit.Value.Get(Language)}";
+
+        private string WithUnit(string number, Representation r) => r.Unit == null ? number : number + " " + r.Unit.Get(Language);
+    }
+}

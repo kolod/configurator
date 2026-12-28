@@ -294,6 +294,27 @@
   <data name="FindEnd_NotSearchable" xml:space="preserve">
     <value>Опис не дозволяє пошук. Введіть налаштування підключення.</value>
   </data>
+  <data name="UnreadReason_Timeout" xml:space="preserve">
+    <value>немає відповіді</value>
+  </data>
+  <data name="UnreadReason_Rejected" xml:space="preserve">
+    <value>пристрій відмовив</value>
+  </data>
+  <data name="UnreadReason_InvalidResponse" xml:space="preserve">
+    <value>хибна відповідь</value>
+  </data>
+  <data name="UnreadReason_Cancelled" xml:space="preserve">
+    <value>не прочитано: скасовано</value>
+  </data>
+  <data name="UnreadReason_WriteOnly" xml:space="preserve">
+    <value>лише для запису</value>
+  </data>
+  <data name="UnreadReason_Secret" xml:space="preserve">
+    <value>секретне, не збережено</value>
+  </data>
+  <data name="UnreadReason_Unsupported" xml:space="preserve">
+    <value>недоступне через це підключення</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>код {0}</value>
   </data>

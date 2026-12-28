@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Configurator.App.Localization;
+using Configurator.Core.Descriptions;
+using Configurator.Core.Workspaces;
+
+namespace Configurator.App.Controls
+{
+    /// <summary>
+    /// Signs and explanations of a row. A value that is not a normal one always has a sign or a text of its own;
+    /// colour is never the only difference (FR-009). The signs are in the fonts of every Windows since 7.
+    /// </summary>
+    internal static class RowText
+    {
+        /// <summary>What stands in the column of the values.</summary>
+        public static string GetValue(Row row, RowValue value)
+        {
+            var signs = new List<string>();
+            if (value.Marks.HasFlag(RowMarks.Edited))
+                signs.Add("*");
+            if (row.IsHidden && row.Key != null)
+                signs.Add("◊");
+            if (value.State == RowState.Old)
+                signs.Add("◄");
+            if (value.State == RowState.RawOnly || value.Reason != null)
+                signs.Add("?");
+            if (value.State == RowState.NotRead || value.State == RowState.Unread)
+                signs.Add("–");
+            if (value.Text.Length > 0)
+                signs.Add(ToOneLine(value.Text));
+            return string.Join(" ", signs);
+        }
+
+        /// <summary>What the signs mean, one line for each; empty for a normal value.</summary>
+        public static string Explain(Row row, RowValue value)
+        {
+            var lines = new List<string>();
+            if (value.State == RowState.RawOnly || value.Reason != null)
+                lines.Add(AppText.Get(RowState.RawOnly));
+            if (value.State != RowState.Normal && value.State != RowState.NoValue && value.State != RowState.RawOnly)
+                lines.Add(AppText.Get(value.State));
+            if (value.Reason != null)
+                lines.Add(value.Reason);
+            if (row.Kind == RowKind.Unknown && row.Key != null)
+                lines.Add(AppText.Get("Row_UnknownItem"));
+            if (row.IsHidden)
+                lines.Add(AppText.Get("Row_Hidden"));
+            if (value.Marks.HasFlag(RowMarks.Edited))
+                lines.Add(AppText.Get("Mark_Edited"));
+            return string.Join(Environment.NewLine, lines);
+        }
+
+        public static string GetName(Row row) => row.Name?.Get(AppText.Language) ??
+            (row.Key != null ? "" : AppText.Get(row.Kind == RowKind.Group ? "Row_Other" : "Row_Unknown"));
+
+        /// <summary>Everything about a row, for reading and copying.</summary>
+        public static string GetDetails(Row row, RowValues values)
+        {
+            var value = values.Get(row);
+            var lines = new List<string> { (row.Number + "  " + GetName(row)).Trim() };
+            if (value.State != RowState.NoValue)
+                lines.Add(AppText.Format("Detail_Line", AppText.Get("Column_Value"), (GetValue(row, value) + " " + value.Unit).Trim()));
+            lines.Add(Explain(row, value));
+            if (value.Marks.HasFlag(RowMarks.Dangerous))
+                lines.Add(AppText.Get("Mark_Dangerous"));
+            if (row.Item != null && value.Marks.HasFlag(RowMarks.ReadOnly))
+                lines.Add(AppText.Get("Mark_ReadOnly"));
+            foreach (var flag in new[] { ItemFlags.Communication, ItemFlags.DeviceSpecific, ItemFlags.Volatile })
+            {
+                if (row.Item?.Flags.HasFlag(flag) == true)
+                    lines.Add(AppText.Get(flag));
+            }
+
+            lines.AddRange(values.GetDetails(row).Select(d => d.Text.Contains("\n")
+                ? AppText.Format("Detail_Line", AppText.Get(d.Kind), "") + Environment.NewLine + Indent(d.Text)
+                : AppText.Format("Detail_Line", AppText.Get(d.Kind), d.Text)));
+            return string.Join(Environment.NewLine, lines.Where(l => l.Length > 0));
+        }
+
+        public static string ToOneLine(string text) => string.Join(" ", text.Split(new[] { '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries));
+
+        private static string Indent(string text) =>
+            string.Join(Environment.NewLine, text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => "    " + l));
+    }
+}
