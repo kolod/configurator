@@ -125,7 +125,7 @@ namespace Configurator.Core.Tests.Workspaces
                 var result = plan.Confirm(decisions);
                 Assert.Null(result.Confirmation);
                 Assert.Equal(new[] { missing }, result.Missing);
-                await Assert.ThrowsAsync<ArgumentNullException>(() => workspace.Execute(result.Confirmation));
+                await AssertRefused<ArgumentNullException>(() => workspace.Execute(result.Confirmation));
             }
 
             Assert.Empty(_device.Writes);
@@ -380,12 +380,12 @@ namespace Configurator.Core.Tests.Workspaces
             using (var session = DriveFixtures.Open(_device))
             {
                 var foreign = ChangeFixtures.Confirm(ChangeFixtures.PlanRestore(session, workspace.Version), ChangeFixtures.Decide());
-                await Assert.ThrowsAsync<ArgumentException>(() => workspace.Execute(foreign));
+                await AssertRefused<ArgumentException>(() => workspace.Execute(foreign));
             }
 
             await Execute(workspace, confirmation.Plan);
             workspace.SelectVersion(2);
-            await Assert.ThrowsAsync<ArgumentException>(() => workspace.Execute(confirmation));
+            await AssertRefused<ArgumentException>(() => workspace.Execute(confirmation));
             Assert.Equal(WorkspaceOperation.None, workspace.Operation);
         }
 

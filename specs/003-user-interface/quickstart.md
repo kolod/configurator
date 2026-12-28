@@ -9,7 +9,8 @@ dotnet test tests/Configurator.App.Tests -c Release
 src/Configurator.App/bin/Release/net48/Configurator.exe
 ```
 
-Expected: no warnings; all tests pass; only tests that need the private capture are skipped.
+Expected: no warnings; all tests pass; only tests that need the private capture are skipped. One test compares the descriptions in the
+program with those that git knows, so it fails while `devices/` holds a description that is not added to git.
 
 ## Automatic
 
@@ -25,6 +26,15 @@ Expected: no warnings; all tests pass; only tests that need the private capture 
 | Device does not answer | the window reacts within 0.2 s | SC-009 |
 | Every window in six languages, normal and double font size | no cut text | SC-010 |
 | Only the executable in an empty folder | starts and shows a file; writes nothing except the settings | FR-043 |
+
+The tests run as 64-bit processes; the same as 32-bit ones, as on an old computer:
+
+```powershell
+dotnet test tests/Configurator.Core.Tests -c Release -- RunConfiguration.TargetPlatform=x86
+dotnet test tests/Configurator.App.Tests -c Release -- RunConfiguration.TargetPlatform=x86
+```
+
+Last run: 2026-12-28 on Windows 11, all scenarios as expected with both.
 
 ## By hand, before the first release
 

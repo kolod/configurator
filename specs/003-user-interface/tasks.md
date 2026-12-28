@@ -204,12 +204,12 @@ device and check its registers and the file
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T060 [P] Compare the commands, keys and dialogs of the program with [contracts/screens.md](contracts/screens.md) and reach every function by the keyboard, with a test in `AppTests/CommandTests.cs` for availability and tooltips (FR-010, FR-031, FR-041)
-- [ ] T061 [P] Compare [contracts/workspace-api.md](contracts/workspace-api.md) and `specs/001-device-file-format/contracts/core-api.md` with the public members, and update `README.md`: how to start the program, pictures, what has not been checked
-- [ ] T062 [P] Test in `AppTests/ReferenceTests.cs` that the executable uses no internal members and no registry, network or other forbidden classes, and that its size is under 5 MB (Principles I and IV)
-- [ ] T063 Break the rules for writing, saving and asking in a temporary copy of `Core/Workspaces/` and `App/Forms/` and confirm that a test fails for each row of "Where the rules are tested" in [data-model.md](data-model.md)
-- [ ] T064 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes; confirm that `git status` and the embedded files show nothing of `devices/GMTCNT/`
-- [ ] T065 Review the write paths with the Principle I checklist of `.specify/memory/constitution.md` and record the result in `specs/003-user-interface/checklists/safety.md`
+- [X] T060 [P] Compare the commands, keys and dialogs of the program with [contracts/screens.md](contracts/screens.md) and reach every function by the keyboard, with a test in `AppTests/CommandTests.cs` for availability and tooltips (FR-010, FR-031, FR-041)
+- [X] T061 [P] Compare [contracts/workspace-api.md](contracts/workspace-api.md) and `specs/001-device-file-format/contracts/core-api.md` with the public members, and update `README.md`: how to start the program, pictures, what has not been checked
+- [X] T062 [P] Test in `AppTests/ReferenceTests.cs` that the executable uses no internal members and no registry, network or other forbidden classes, and that its size is under 5 MB (Principles I and IV)
+- [X] T063 Break the rules for writing, saving and asking in a temporary copy of `Core/Workspaces/` and `App/Forms/` and confirm that a test fails for each row of "Where the rules are tested" in [data-model.md](data-model.md)
+- [X] T064 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes; confirm that `git status` and the embedded files show nothing of `devices/GMTCNT/`
+- [X] T065 Review the write paths with the Principle I checklist of `.specify/memory/constitution.md` and record the result in `specs/003-user-interface/checklists/safety.md`
 - [ ] T066 With the user: carry out "By hand, before the first release" of [quickstart.md](quickstart.md) on Windows 7 SP1, 8.1, 10 and 11 and on a real converter, and record the results there; measure SC-004 on the way (SC-004, SC-011, SC-012)
 
 ---

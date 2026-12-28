@@ -137,3 +137,7 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 | FR-027, FR-029 | all three kinds of comparison; agreement with `VersionComparer` |
 | FR-031, FR-032, FR-037 | availability of commands; every needed decision left out once |
 | FR-041 | in `Configurator.App.Tests`: the window reacts while the device does not answer, and while a large file is opened |
+
+Confirmed on 2026-12-28 by breaking the rules in a temporary copy: 55 violations, at least one for each requirement of the table; each of
+them makes a test fail. Some rules of the window (questions before leaving, decisions in the dialogs, disabled commands) are tested in
+`Configurator.App.Tests`.

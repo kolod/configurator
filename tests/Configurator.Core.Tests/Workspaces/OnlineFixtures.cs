@@ -59,6 +59,14 @@ namespace Configurator.Core.Tests.Workspaces
             return steps;
         }
 
+        /// <summary>The call throws. If it does not, the test fails instead of waiting for steps that nobody does.</summary>
+        public static Task AssertRefused<T>(Func<Task> call) where T : Exception => Assert.ThrowsAsync<T>(async () =>
+        {
+            var task = call();
+            if (await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(20))) == task)
+                await task;
+        });
+
         /// <summary>Connects without a file.</summary>
         public static async Task Connect(Workspace workspace, ConnectionRequest request = null)
         {

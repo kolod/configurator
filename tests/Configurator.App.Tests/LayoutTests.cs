@@ -26,7 +26,7 @@ namespace Configurator.App.Tests
     public class LayoutTests : TemporaryFolder
     {
         /// <summary>Every window of the program; a new one is added here.</summary>
-        private static readonly Dictionary<string, Func<string, Form>> Windows = new Dictionary<string, Func<string, Form>>
+        internal static readonly Dictionary<string, Func<string, Form>> Windows = new Dictionary<string, Func<string, Form>>
         {
             ["Main"] = folder => new MainForm(ProgramSettings.Load(Path.Combine(folder, ProgramSettings.FileName)), new TestDialogs()),
             ["Problems"] = folder => new ProblemsDialog(OpenDamaged(folder), "a-long-name-of-a-file-that-is-still-open.dpar"),
@@ -190,7 +190,7 @@ namespace Configurator.App.Tests
             Assert.True(keys.Distinct().Count() == keys.Count, string.Join(" ", keys));
         }
 
-        private static IEnumerable<Control> Descendants(Control control) =>
+        internal static IEnumerable<Control> Descendants(Control control) =>
             control.Controls.Cast<Control>().SelectMany(c => new[] { c }.Concat(Descendants(c)));
 
         private static void Check(Form form)

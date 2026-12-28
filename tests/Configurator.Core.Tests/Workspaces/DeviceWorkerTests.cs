@@ -224,7 +224,7 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Equal(MissingStep.WaitForOperation, workspace.CanDo(WorkspaceCommand.Open));
             Assert.Equal(MissingStep.WaitForOperation, workspace.CanDo(WorkspaceCommand.Connect));
             Assert.Equal(MissingStep.None, workspace.CanDo(WorkspaceCommand.Cancel));
-            await Assert.ThrowsAsync<InvalidOperationException>(() => workspace.Connect(request));
+            await AssertRefused<InvalidOperationException>(() => workspace.Connect(request));
             await Assert.ThrowsAsync<InvalidOperationException>(() => workspace.Open("other"));
             Run(workspace);
             Assert.True((await connecting).Succeeded);

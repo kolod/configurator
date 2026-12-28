@@ -146,6 +146,12 @@ namespace Configurator.App.Forms
             MainMenuStrip = _menu;
             AllowDrop = true;
 
+            _bar.MouseMove += (sender, e) =>
+            {
+                var text = GetBarToolTip(e.Location);
+                if (text != _toolTip.GetToolTip(_bar))
+                    _toolTip.SetToolTip(_bar, text);
+            };
             _open.Click += async (sender, e) => await ChooseAndOpen();
             _version.SelectedIndexChanged += async (sender, e) => await SelectVersion();
             _save.Click += async (sender, e) => await Save();
@@ -763,7 +769,7 @@ namespace Configurator.App.Forms
             // The same signs on the main part of the keyboard.
             if (keyData == (Keys.Control | Keys.Oemplus) || keyData == (Keys.Control | Keys.OemMinus))
             {
-                if (_workspace.CanDo(WorkspaceCommand.ChangeRows) == MissingStep.None)
+                if (_workspace.CanDo(WorkspaceCommand.ChangeRows) == MissingStep.None && FinishEntry())
                 {
                     if (keyData == (Keys.Control | Keys.Oemplus))
                         _workspace.Rows.OpenAll();
@@ -846,7 +852,15 @@ namespace Configurator.App.Forms
         {
             var item = new ToolStripMenuItem { Name = key, ShortcutKeys = keys, Tag = command };
             if (action != null)
-                item.Click += (sender, e) => action();
+            {
+                item.Click += (sender, e) =>
+                {
+                    // The reason is in the status line, or the question about the entry comes first.
+                    if (command == null || FinishEntry())
+                        action();
+                };
+            }
+
             _items.Add(item);
             return item;
         }
@@ -1107,6 +1121,20 @@ namespace Configurator.App.Forms
                 // A disabled control shows no tooltip.
                 _toolTip.SetToolTip(label, GetText(missing));
             }
+        }
+
+        /// <summary>
+        /// What is missing for the button at this place of the bar. A disabled button gets no message of the mouse and
+        /// shows no tooltip; the bar does it for the button.
+        /// </summary>
+        internal string GetBarToolTip(Point place)
+        {
+            var button = _bar.GetChildAtPoint(place) as Button;
+            if (button == null || button.Enabled)
+                return "";
+            return GetText(_workspace.CanDo(button == _open ? WorkspaceCommand.Open : button == _save ? WorkspaceCommand.Save :
+                button == _load ? WorkspaceCommand.Load : button == _loadInto ? WorkspaceCommand.LoadInto :
+                IsConnected ? WorkspaceCommand.Disconnect : WorkspaceCommand.Connect));
         }
 
         private void UpdateEditItem()

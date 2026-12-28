@@ -6,7 +6,6 @@ responsibilities are binding.
 | Member | Responsibility |
 |--------|----------------|
 | `DescriptionReader.Read(Stream, fileName)` → `ReadResult<DeviceDescription>` | description or `null`, and all problems |
-| `ParameterArchive.DescriptionBytes` | a copy of the description as it is stored |
 | `DeviceDescription.Items`, `.Find(key)` | items with effective properties, in display order |
 | `DeviceDescription.Parameters` | rows of the expandable table: `IsContainer` tells whether `Items` are the rows of a nested table |
 | `LocalizedText.Get(language)` | text with the fallback order |
@@ -18,7 +17,7 @@ responsibilities are binding.
 | `ParameterArchive.Open(path)` → `ReadResult<ParameterArchive>` | checked content; the object is the state of the file at that moment |
 | `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the new state of the archive, whose last version is the added one, or the problems; `includeSecrets` only with the user's consent. A failure of the file itself is an `ArchiveSaveException` or another I/O exception |
 | `ParameterArchive.ReplaceLast(expected, version, includeSecrets = false)` | the same, but deletes the last version in the same save; refused (`SaveFailure.LastVersionChanged`) if the last version in the file is no longer the expected one. Only after a confirmation by the user |
-| `ParameterArchive.DescriptionBytes` | the description as stored |
+| `ParameterArchive.Path`, `.Description`, `.Versions`, `.DescriptionBytes` | file, description, versions in order of their numbers, and a copy of the description as stored |
 | `VersionComparer.Compare(description, first, second)` | differences in display order, items unknown to the description last |
 | `ConnectionPlanner.GetCandidates(description, connection, adapters)` | ordered attempts: quick connection, then the search |
 | `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |
@@ -27,9 +26,11 @@ responsibilities are binding.
 | `IInterfaceType` | name, address family, reading of settings and addresses, address step, search attempts |
 
 Communication with devices (sessions, reading, search, changes and restore) is described in the
-[library surface for devices](../../002-modbus-rtu/contracts/device-api.md).
+[library surface for devices](../../002-modbus-rtu/contracts/device-api.md), and the state of an open file and a connection in
+the [library surface for the window](../../003-user-interface/contracts/workspace-api.md).
 
 - `values` is a read-only lookup from item to raw value; a missing item is unknown.
+- Classes that only carry data, such as `Item` or `ValueVersion`, and enumerations are not listed.
 - Models are immutable after reading and may be used from several threads.
 - The current time and the program version are passed in by the caller.
 - The description is stored in the archive byte for byte as it was supplied, including comments.

@@ -8,31 +8,54 @@ A portable Windows program for setting, backing up and restoring the parameters 
 - Values are saved in an archive (`.dpar`, an ordinary ZIP file) with the description and one JSON file for
   each saved version. A saved version is never changed; only the last one can be replaced, after a confirmation.
 
+![Main window: a tree of parameters with the values of the file and of the device side by side](docs/window.png)
+
+*A fictional converter, played by the simulated device of the tests.*
+
 ## State
 
-The library
+The program
 
-- reads and checks descriptions, converts and checks values, and keeps versions in archives;
-- finds a device on a serial port over Modbus RTU, reads its parameters and saves them as a version;
-- changes single parameters and restores a saved version, after a plan and a confirmation, and reads every
-  written value back.
+- opens archives: parameters as a tree with a table, all versions, search, six languages;
+- connects to a device over Modbus RTU, finds it if its settings are unknown, and reads the rows that are visible, also
+  side by side with the file;
+- loads all parameters from the device into a new version, instead of the last one, or into a new file;
+- loads a version into the device: it shows what would be written, saves the present values as a further version, writes
+  after a confirmation, reads every value back and reports every result;
+- compares two versions, two files, or a file and the device;
+- changes single values: without a device they are kept until they are saved; with a device each one is written after its
+  own confirmation.
 
 It uses the Modbus functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
 not written.
 
-The program `Configurator.exe` makes and restores backups: it opens archives (parameters as a tree with a table, all
-versions, search, six languages), connects to a device and reads the rows that are visible, also side by side with the
-file. "Load from device" reads all parameters and saves them as a new version, instead of the last one, or in a new
-file. "Load into device" shows what would be written, saves the present values as a further version, writes the chosen
-version after a confirmation, and reports every result. Two versions, two files, or a file and the device can be
-compared completely. Single values are changed in the table: without a device they are kept until they are saved, with
-a device each one is written after its own confirmation. There is no download; after the build below it is in
-`src/Configurator.App/bin/Release/net48`. It contains no descriptions of devices yet: open an archive, put a
-description into the folder `devices` next to the program, or choose its file when connecting.
+### Not checked yet
 
-**The communication was tried only with a simulated device**, never with a real adapter or a real device. Not
-checked either: Windows 7, 8.1 and 10. The German, French, Spanish
-and Japanese messages were not reviewed by native speakers.
+- **The communication was tried only with a simulated device**, never with a real adapter or a real device. Do not use the
+  program on equipment whose wrong settings could do harm.
+- Windows 7 SP1, 8.1 and 10; only Windows 11 was used.
+- The German, French, Spanish and Japanese texts were not reviewed by native speakers.
+- The writing of parameters was not reviewed by an independent person; see the
+  [safety review](specs/003-user-interface/checklists/safety.md).
+
+What is due before a first release is listed in the [quickstart](specs/003-user-interface/quickstart.md#by-hand-before-the-first-release).
+
+## Start the program
+
+1. There is no download yet: [build it](#build-and-test). The program is the single file
+   `src/Configurator.App/bin/Release/net48/Configurator.exe`; it can be copied anywhere, also to a USB stick. It needs
+   .NET Framework 4.8, which Windows 10 (1903) and 11 have, and no administrator rights. It writes only the files you save
+   and its settings, `Configurator.ini` next to it.
+2. Start it, or give it a file: `Configurator.exe backup.dpar`. A file can also be dropped on the window.
+3. To connect, press F9. With an open file its description is used. Otherwise the program asks for one, because it contains
+   no descriptions of devices yet: put a [description](#describe-a-device) into the folder `devices` next to the program,
+   or choose its file.
+4. "Load from device" (Ctrl+D) makes a backup, "Load into device" (Ctrl+U) restores the chosen version. Before anything is
+   written, the program shows the device, every change, and what is left out with the reason:
+
+   ![Question before writing: changes, parameters left out with reasons, and the needed decisions](docs/write.png)
+
+Every command is in the menu with its key; the tooltip of a disabled one says what is missing.
 
 ## Build and test
 
@@ -70,8 +93,10 @@ also [devices/README.md](devices/README.md).
 | [Values](specs/001-device-file-format/contracts/values-json.md) | the JSON format of one version |
 | [Archive](specs/001-device-file-format/contracts/archive.md) | the `.dpar` file and its limits |
 | [Problems](specs/001-device-file-format/contracts/problems.md) | codes of all messages |
-| [Core library](specs/001-device-file-format/contracts/core-api.md) | what the user interface will use |
+| [Core library](specs/001-device-file-format/contracts/core-api.md) | descriptions, values and archives |
 | [Communication](specs/002-modbus-rtu/contracts/device-api.md) | reading, search, changes and restore |
+| [Workspace](specs/003-user-interface/contracts/workspace-api.md) | what the window uses |
+| [Screens](specs/003-user-interface/contracts/screens.md) | commands, keys and dialogs |
 | [Constitution](.specify/memory/constitution.md) | rules of the project; safety of the equipment comes first |
 
 ## License

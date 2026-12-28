@@ -9,6 +9,9 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 |--------|----------------|
 | `Workspace.Open(path, disconnect, discard)` | opens a file, reading it outside the thread of the window; returns the problems and keeps the old state on failure. A file with another description than the connected device is not opened unless `disconnect` is set; `OpenResult.MustDisconnect` tells that (FR-021) |
 | `Workspace.SelectVersion(number, discard)` | version to show |
+| `Workspace.File`, `Version`, `Description`, `Rows`, `Values`, `Display`, `FirstSource`, `SecondSource` | what is open and shown |
+| `Workspace.Connection`, `Attempt`, `Device`, `LossReason`, `Frames` | the connection, what the device tells about itself, why the connection was lost, and the exchanged frames |
+| `Workspace.Operation`, `IsBusy`, `Progress` | the present operation; only one at a time |
 | `Workspace.Load(program, discard)` | reads everything that belongs in a backup, with progress; the result is then in `Loaded` until it is saved, also after a cancellation or loss. If nothing was read, everything stays as it was |
 | `Workspace.PlanRestore(program)` | reads what is needed for the list of changes that lead the device to the chosen version, with progress; writes nothing. Null if the connection ended before |
 | `Workspace.Execute(confirmation)` | carries out exactly the confirmed plan, only in the connection and for the version it was made for, and gives the `ChangeReport` after every kind of end. The copy goes into the open file, the chosen version stays chosen, and all rows are read again. Null if the connection ended before writing began. A single change needs no file and does not change it; afterwards only the rows that depend on it are read again |
@@ -24,6 +27,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.ComparisonProgress` | how much of the device has been read for it, or null |
 | `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: settings of the last attempt, of the file, of the program or of the factory |
 | `Workspace.Connect(request)`, `Cancel()`, `Disconnect(discard)` | the request is one attempt or a search, with timeout and repetitions; after a failure or cancellation the state is the one before. `Disconnect` refuses without `discard` while only the device has some changed values |
+| `ConnectionRequest.Direct(description, attempt, options)`, `Search(description, saved, adapters, options)` | one attempt, or the saved connection and then a search |
 | `Workspace.LostRequest` | the request to connect again after a loss; null when new communication settings were written, because the former ones are useless then |
 | `Workspace.SetVisible(rows)`, `ReadAgain()` | replaces the list of rows to read; reads the visible ones once more |
 | `Workspace.CompareDevice()` | the device compared with the description and the chosen version |
@@ -36,9 +40,10 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.PlanChange(row, value)` | reads what the user has to know before one value is written; writes nothing. Null if the connection ended before |
 | `Workspace.GetChangedInDevice()` | what was changed singly in the device and not loaded since; secrets masked |
 | `Workspace.KeepKnown(discard)` | after a loss: takes what is known about the device as values to save, although they are incomplete |
+| `Workspace.Language` | language of the texts of the library; changes them at once |
 | `Workspace.Program` | name of the program version for saved versions |
 | `Workspace.Changed` | what has changed: rows, values, state, progress |
-| `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `ShowHidden`, `OnlyDifferences`, `FindDifference`, `Row.Differences`, `Row.NotComparable` | flat list for the grid |
+| `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `Reveal`, `ShowHidden`, `OnlyDifferences`, `FindDifference`, `Row.Differences`, `Row.NotComparable` | flat list for the grid |
 | `RowValues.Format(item, raw, values)` | one value with its unit for lists and reports; a secret value only masked |
 | `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
 | `new ValueInput(description).Parse(item, text, values)` | number with a comma or a point, name or number of an option, special name in any language, or text → `InputResult`; never rounded |
@@ -49,6 +54,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `DescriptionCatalog.GetAll(folder, embedded)`, `Read(path)` | descriptions with place, revision, problems and their bytes, which a new file needs |
 | `ProgramSettings.Load(path)`, `Save()` | never throws because of the file |
 
+- Classes that only carry data, such as `RowValue` or `ConnectionProposal`, and enumerations are not listed.
 - The window talks only to `Workspace`; `DeviceWorker` calls the operations of feature 002 and adds no way to write. `Execute` takes only a `Confirmation`; a test checks that nothing else
   calls the executor.
 - An exception on the thread of the device ends the connection and is handed to the window; it is not swallowed.

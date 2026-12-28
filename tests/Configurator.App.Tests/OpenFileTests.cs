@@ -242,7 +242,8 @@ namespace Configurator.App.Tests
                         Application.DoEvents();
                         var watch = Stopwatch.StartNew();
                         var opening = form.OpenFile(ArchivePath);
-                        long last = 0;
+                        // Otherwise a file opened without any message in between would give no pause at all.
+                        var last = pause = watch.ElapsedMilliseconds;
                         while (!opening.IsCompleted || form.Workspace.IsBusy)
                         {
                             await Task.Delay(1);
@@ -250,6 +251,7 @@ namespace Configurator.App.Tests
                             last = watch.ElapsedMilliseconds;
                         }
 
+                        pause = Math.Max(pause, watch.ElapsedMilliseconds - last);
                         form.Update();
                         total = watch.ElapsedMilliseconds;
                         Assert.Equal(2020, form.Grid.RowCount);

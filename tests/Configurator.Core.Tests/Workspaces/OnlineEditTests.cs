@@ -343,6 +343,27 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Equal((11L, PendingLoss.ChangedInDevice, "F1.02=12"), (workspace.Version.Find(ArchiveFixtures.Key("F1.01")).Integer, workspace.PendingLoss, Changed(workspace)));
         }
 
+        /// <summary>What was not reached is still only in the device.</summary>
+        [Fact]
+        public async Task ACancelledLoadingForgetsOnlyWhatItHasRead()
+        {
+            var workspace = await Start("F1.01");
+            await Change(workspace, "F1.01", "11");
+            await Change(workspace, "F9.01", "12");
+            _device.Requests.Clear();
+            _device.OnRequest = number =>
+            {
+                if (_device.Requests.Count == 12)
+                    workspace.Cancel();
+            };
+            var loading = workspace.Load("1");
+            Run(workspace);
+            Assert.Equal(ReadEnd.Cancelled, (await loading).End);
+            Assert.Equal(11, workspace.Loaded.Find(ArchiveFixtures.Key("F1.01")).Integer);
+            Assert.Null(workspace.Loaded.Find(ArchiveFixtures.Key("F9.01")));
+            Assert.Equal((PendingLoss.LoadedValues | PendingLoss.ChangedInDevice, "F9.01=12"), (workspace.PendingLoss, Changed(workspace)));
+        }
+
         [Fact]
         public async Task LoadingTheFileIntoTheDeviceEndsTheDifference()
         {
@@ -427,10 +448,10 @@ namespace Configurator.Core.Tests.Workspaces
             var plan = await Plan(workspace, "F1.01", "11");
             await Assert.ThrowsAsync<ArgumentNullException>(() => workspace.PlanChange(Find(workspace, "F1.01"), null));
             await Disconnect(workspace);
-            await Assert.ThrowsAsync<InvalidOperationException>(() => workspace.Execute(ChangeFixtures.Confirm(plan)));
+            await AssertRefused<InvalidOperationException>(() => workspace.Execute(ChangeFixtures.Confirm(plan)));
             await Connect(workspace, Direct(workspace.GetProposal(null).Description));
             // The plan belongs to the connection before.
-            await Assert.ThrowsAsync<ArgumentException>(() => workspace.Execute(ChangeFixtures.Confirm(plan)));
+            await AssertRefused<ArgumentException>(() => workspace.Execute(ChangeFixtures.Confirm(plan)));
             Assert.Empty(_device.Writes);
         }
     }

@@ -289,7 +289,10 @@ namespace Configurator.Core.Tests.Workspaces
                 difference == "comment" ? "# note\n" + y : y.Replace("example.drive22", "example.drive23"));
             var workspace = await OpenDrive();
             var file = workspace.File;
-            var result = await workspace.Open(other);
+            var refused = workspace.Open(other);
+            // It must not wait for the device to be disconnected.
+            Assert.Same(refused, await Task.WhenAny(refused, Task.Delay(20000)));
+            var result = await refused;
             Assert.True(result.MustDisconnect);
             Assert.False(result.Succeeded);
             Assert.Same(file, workspace.File);
@@ -324,7 +327,7 @@ namespace Configurator.Core.Tests.Workspaces
         public async Task TheRequestMustHaveTheDescriptionOfTheFile()
         {
             var workspace = await OpenDrive(false);
-            await Assert.ThrowsAsync<ArgumentException>(() => workspace.Connect(Direct(Describe("# note\n" + DriveYaml))));
+            await AssertRefused<ArgumentException>(() => workspace.Connect(Direct(Describe("# note\n" + DriveYaml))));
             Assert.Equal(WorkspaceOperation.None, workspace.Operation);
             await Connect(workspace);
         }

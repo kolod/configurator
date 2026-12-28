@@ -124,16 +124,18 @@ namespace Configurator.App.Tests
             using (var form = Create())
             using (var gate = new ManualResetEventSlim(true))
             {
-                _device.OnRequest = number => gate.Wait();
+                // Not for ever, so that a window that waits for the device fails the test.
+                _device.OnRequest = number => gate.Wait(5000);
                 await form.Connect();
                 await Wait(() => IsRead(form));
                 gate.Reset();
                 var before = _device.Requests.Count;
+                var watch = Stopwatch.StartNew();
                 form.Workspace.ReadAgain();
+                var pause = watch.ElapsedMilliseconds;
                 await Wait(() => _device.Requests.Count > before);
 
-                var watch = Stopwatch.StartNew();
-                long last = 0, pause = 0;
+                var last = watch.ElapsedMilliseconds;
                 for (var i = 0; i < 40; i++)
                 {
                     form.Grid.FirstDisplayedScrollingRowIndex = i % form.Grid.RowCount;
