@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Configurator.Core.Descriptions
 {
@@ -15,6 +16,19 @@ namespace Configurator.Core.Descriptions
         public LocalizedText Text { get; }
 
         internal SourcePosition Position { get; }
+    }
+
+    internal static class ConditionParts
+    {
+        /// <summary>The condition and everything written inside it; the depth is limited by the YAML reader.</summary>
+        public static IEnumerable<Condition> SelfAndInner(this Condition condition)
+        {
+            if (condition == null)
+                return Enumerable.Empty<Condition>();
+            var inner = condition is NotCondition not ? new[] { not.Inner } :
+                condition is GroupCondition group ? group.Parts : new Condition[0];
+            return new[] { condition }.Concat(inner.SelectMany(SelfAndInner));
+        }
     }
 
     /// <summary>Refers to a shared condition or to the running state.</summary>

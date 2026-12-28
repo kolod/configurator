@@ -168,7 +168,7 @@ namespace Configurator.Core.Values
             var parts = new[] { r.Display.Multiplier, r.Display.Divisor, r.Display.Decimals };
             for (var i = 0; i < parts.Length; i++)
             {
-                var part = parts[i].Reference == null ? null : values.FindItem(parts[i].Reference);
+                var part = parts[i].Reference == null ? null : values.FindItem(parts[i].Reference, item);
                 source = source ?? part;
                 var number = part == null ? parts[i].Constant : values.FindNumber(part);
                 if (number == null)
@@ -184,7 +184,7 @@ namespace Configurator.Core.Values
             reason = ValueReason.ScaleUnusable;
             if (numbers[2] < 0 || numbers[2] > NumberLine.MaxDecimals || numbers[2] != decimal.Truncate(numbers[2]))
             {
-                source = r.Display.Decimals.Reference == null ? source : values.FindItem(r.Display.Decimals.Reference);
+                source = r.Display.Decimals.Reference == null ? source : values.FindItem(r.Display.Decimals.Reference, item);
                 return null;
             }
 

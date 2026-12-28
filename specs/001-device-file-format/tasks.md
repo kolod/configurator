@@ -158,14 +158,14 @@ items and values.
 
 ### Tests for User Story 4
 
-- [ ] T055 [P] [US4] Tests in `Tests/Descriptions/SubparameterTests.cs`: scenarios 1–3; all three forms of `sub`; address step past 65535; own unit removes inherited options; `[*]` in limits; brackets in numbers refused; second level refused; values saved and opened by item
-- [ ] T056 [P] [US4] Create `Tests/Fixtures/Devices/block.yaml`, extend `converter.yaml` with motor sets, and add bad fixtures for unknown set, duplicate and nested subparameters
+- [X] T055 [P] [US4] Tests in `Tests/Descriptions/SubparameterTests.cs`: scenarios 1–3; all three forms of `sub`; address step past 65535; own unit removes inherited options; `[*]` in limits; brackets in numbers refused; second level refused; values saved and opened by item
+- [X] T056 [P] [US4] Create `Tests/Fixtures/Devices/block.yaml`, extend `converter.yaml` with motor sets, and add bad fixtures for unknown set, duplicate and nested subparameters
 
 ### Implementation for User Story 4
 
-- [ ] T057 [US4] Read `sets` and the three forms of `sub` in `Core/Descriptions/SubparameterReader.cs`, creating `data-model.md` `Item.key` for each subparameter, with the address step through `IInterfaceType` (depends on T028)
-- [ ] T058 [US4] Implement inheritance in `Core/Descriptions/PropertyInheritance.cs` by `data-model.md` "Inheritance" and `Item.effective properties` (depends on T057)
-- [ ] T059 [US4] Support `[*]` in `Core/Descriptions/ReferenceChecker.cs` and `Core/Values/LimitResolver.cs`, and expose containers with their items for the nested table in `Core/Descriptions/DeviceDescription.cs` (FR-025) (depends on T058)
+- [X] T057 [US4] Read `sets` and the three forms of `sub` in `Core/Descriptions/SubparameterReader.cs`, creating `data-model.md` `Item.key` for each subparameter, with the address step through `IInterfaceType` (depends on T028)
+- [X] T058 [US4] Implement inheritance in `Core/Descriptions/PropertyInheritance.cs` by `data-model.md` "Inheritance" and `Item.effective properties` (depends on T057)
+- [X] T059 [US4] Support `[*]` in `Core/Descriptions/ReferenceChecker.cs` and `Core/Values/LimitResolver.cs`, and expose containers with their items for the nested table in `Core/Descriptions/DeviceDescription.cs` (FR-025) (depends on T058)
 
 **Checkpoint**: the three kinds of devices of SC-001 are read.
 

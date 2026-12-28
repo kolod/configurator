@@ -1,0 +1,84 @@
+# Fictional device, registers and values.
+format: 1
+
+device:
+  id: example.block-7
+  revision: 1
+  name: { en: Example Block 7, uk: Приклад Block 7 }
+  manufacturer: Example Drives
+  author: J. Smith
+  source: "Block 7 Function Manual, rev. A"
+  verified: false
+
+interfaces:
+  - id: lan
+    type: modbus-tcp
+
+identification: { probe: "r0002" }
+
+options:
+  source:
+    - { value: 0, name: { en: Panel, uk: Панель } }
+    - { value: 1, name: { en: Terminals, uk: Клеми } }
+
+parameters:
+  - id: "r0002"
+    name: { en: State, uk: Стан }
+    address: { modbus: { area: input, register: 2 } }
+    type: uint16
+    access: read
+  # Every subparameter differs; what they have in common is written once.
+  - id: "p2200"
+    name: { en: Local control, uk: Місцеве керування }
+    description: { en: Settings of the local control panel., uk: Налаштування місцевої панелі керування. }
+    type: uint16
+    unit: { en: s, uk: с }
+    access: read-write
+    pauseAfterMs: 10
+    sub:
+      - id: "0"
+        name: { en: Command source, uk: Джерело команд }
+        address: { modbus: { area: holding, register: 2200 } }
+        options: source
+        default: 0
+      - id: "1"
+        name: { en: Acceleration time, uk: Час розгону }
+        address: { modbus: { area: holding, register: 2201 } }
+        type: uint32
+        display: { divisor: 10, decimals: 1 }
+        min: 0
+        max: 3600
+        default: 10
+      - id: "2"
+        name: { en: Deceleration time, uk: Час гальмування }
+        description: { en: Zero means that the motor coasts., uk: Нуль означає вибіг двигуна. }
+        address: { modbus: { area: holding, register: 2203 } }
+        special:
+          - { value: 0, name: { en: Coast, uk: Вибіг } }
+        default: { special: 0 }
+      - id: "3"
+        name: { en: Minimum speed, uk: Мінімальна швидкість }
+        address: { modbus: { area: holding, register: 2204 } }
+        type: float32
+        unit: { en: rpm, uk: об/хв }
+        display: { decimals: 1 }
+        max: { parameter: "p2200[4]" }
+      - id: "4"
+        name: { en: Maximum speed, uk: Максимальна швидкість }
+        address: { modbus: { area: holding, register: 2206 } }
+        type: float32
+        unit: { en: rpm, uk: об/хв }
+        display: { decimals: 1 }
+        min: { parameter: "p2200[3]" }
+      - id: "5"
+        name: { en: Panel functions, uk: Функції панелі }
+        address: { modbus: { area: holding, register: 2208 } }
+        type: bits16
+        bits:
+          0: { en: Reverse, uk: Реверс }
+          1: { en: Reset, uk: Скидання }
+      - id: "6"
+        name: { en: Panel locked, uk: Панель заблоковано }
+        address: { modbus: { area: input, register: 2209, bit: 0 } }
+        type: bool
+        access: read

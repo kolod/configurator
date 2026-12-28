@@ -14,6 +14,10 @@ namespace Configurator.Core.Descriptions
         private readonly DescriptionContext _context;
         private readonly Dictionary<string, Condition> _conditions;
         private readonly ValueConverter _converter;
+
+        /// <summary>Uniform subparameters share one representation.</summary>
+        private readonly HashSet<Representation> _checkedRepresentations = new HashSet<Representation>();
+
         private readonly HashSet<AddressMap.Entry> _reportedAddresses = new HashSet<AddressMap.Entry>();
 
         private ReferenceChecker(DescriptionContext context)
@@ -29,7 +33,7 @@ namespace Configurator.Core.Descriptions
         {
             var checker = new ReferenceChecker(context);
             foreach (var condition in checker._conditions)
-                checker.CheckCondition(condition.Value,
+                checker.CheckCondition(condition.Value, null,
                     condition.Key == NamedCondition.Running ? "state" : "conditions." + condition.Key);
             foreach (var item in context.Items.Values)
                 checker.CheckItem(item);
@@ -42,18 +46,18 @@ namespace Configurator.Core.Descriptions
         private void CheckItem(Item item)
         {
             var subject = item.Key.ToString();
-            CheckCondition(item.WriteIf, subject);
-            CheckCondition(item.VisibleIf, subject);
+            CheckCondition(item.WriteIf, item, subject);
+            CheckCondition(item.VisibleIf, item, subject);
             if (item.WriteIf != null && !HasText(item.WriteIf))
                 _context.Report(ProblemCode.MissingField, item.WriteIf.Position, subject, "text");
 
             var r = item.Representation;
             var areReferencesValid = true;
             foreach (var number in new[] { r.Min, r.Max, r.Display.Multiplier, r.Display.Divisor, r.Display.Decimals })
-                areReferencesValid &= CheckNumber(number, subject);
+                areReferencesValid &= CheckNumber(number, item, subject);
             if (r.Min?.Constant > r.Max?.Constant)
                 _context.Report(ProblemCode.InvalidLimits, r.Max.Position, subject, r.Min, r.Max);
-            else if (r.TypeOrNull != null && !r.IsBroken && CheckDisplay(r, subject) && areReferencesValid)
+            else if (_checkedRepresentations.Add(r) && r.TypeOrNull != null && !r.IsBroken && CheckDisplay(r, subject) && areReferencesValid)
                 CheckDefault(item, subject);
         }
 
@@ -109,21 +113,29 @@ namespace Configurator.Core.Descriptions
                     constant?.Text ?? r.Default.Special.ToString());
         }
 
-        /// <summary>The referenced item, or null with a problem.</summary>
-        private Item Resolve(ItemReference reference, string subject)
+        /// <param name="referring">The item that contains the reference; null for a section of the file.</param>
+        private Item Find(ItemReference reference, Item referring)
         {
-            if (_context.Items.TryGetValue(reference.Key, out var item))
-                return item;
-            _context.Report(ProblemCode.UnknownReference, reference.Position, subject, reference, Term.Parameter);
-            return null;
+            var key = reference.GetKey(referring);
+            return key != null && _context.Items.TryGetValue(key, out var item) ? item : null;
+        }
+
+        /// <summary>The referenced item, or null with a problem.</summary>
+        private Item Resolve(ItemReference reference, Item referring, string subject)
+        {
+            var item = Find(reference, referring);
+            if (item == null && !_context.IncompleteContainers.Contains(reference.Key.Number))
+                _context.Report(ProblemCode.UnknownReference, reference.Position, subject,
+                    reference.GetKey(referring) ?? reference.Key, Term.Parameter);
+            return item;
         }
 
         /// <summary>False when the number refers to no item or to one that is not a number.</summary>
-        private bool CheckNumber(NumberOrReference number, string subject)
+        private bool CheckNumber(NumberOrReference number, Item referring, string subject)
         {
             if (number?.Reference == null)
                 return true;
-            var item = Resolve(number.Reference, subject);
+            var item = Resolve(number.Reference, referring, subject);
             if (item == null)
                 return false;
             if (item.Representation.TypeOrNull?.IsNumeric() != false)
@@ -132,7 +144,7 @@ namespace Configurator.Core.Descriptions
             return false;
         }
 
-        private void CheckCondition(Condition condition, string subject)
+        private void CheckCondition(Condition condition, Item referring, string subject)
         {
             switch (condition)
             {
@@ -140,21 +152,21 @@ namespace Configurator.Core.Descriptions
                     _context.Report(ProblemCode.UnknownReference, named.Position, subject, named.Name, Term.Condition);
                     break;
                 case NotCondition not:
-                    CheckCondition(not.Inner, subject);
+                    CheckCondition(not.Inner, referring, subject);
                     break;
                 case GroupCondition group:
                     foreach (var part in group.Parts)
-                        CheckCondition(part, subject);
+                        CheckCondition(part, referring, subject);
                     break;
                 case ComparisonCondition comparison:
-                    CheckComparison(comparison, subject);
+                    CheckComparison(comparison, referring, subject);
                     break;
             }
         }
 
-        private void CheckComparison(ComparisonCondition comparison, string subject)
+        private void CheckComparison(ComparisonCondition comparison, Item referring, string subject)
         {
-            var type = Resolve(comparison.Item, subject)?.Representation.TypeOrNull;
+            var type = Resolve(comparison.Item, referring, subject)?.Representation.TypeOrNull;
             if (type == null)
                 return;
             if (comparison.Bit != null)
@@ -195,7 +207,7 @@ namespace Configurator.Core.Descriptions
             var identification = _context.Identification;
             foreach (var comparison in identification.Match)
             {
-                CheckComparison(comparison, subject);
+                CheckComparison(comparison, null, subject);
                 CheckReadable(comparison.Item, false);
             }
 
@@ -207,9 +219,9 @@ namespace Configurator.Core.Descriptions
 
             void CheckReadable(ItemReference reference, bool reportUnknown)
             {
-                if (!reportUnknown && !_context.Items.ContainsKey(reference.Key))
+                if (!reportUnknown && Find(reference, null) == null)
                     return;
-                if (Resolve(reference, subject)?.AccessOrNull == Access.Write)
+                if (Resolve(reference, null, subject)?.AccessOrNull == Access.Write)
                     _context.Report(ProblemCode.FieldConflict, reference.Position, subject, reference, "access: write");
             }
         }
@@ -219,7 +231,7 @@ namespace Configurator.Core.Descriptions
             foreach (var step in _context.Restore.Unlock.Concat(_context.Restore.Commit).Where(s => s.Item != null))
             {
                 const string subject = "restore";
-                var item = Resolve(step.Item, subject);
+                var item = Resolve(step.Item, null, subject);
                 if (item == null)
                     continue;
                 if (item.AccessOrNull == Access.Read)
@@ -239,12 +251,12 @@ namespace Configurator.Core.Descriptions
             var names = _context.Conditions.Select(c => c.Key).ToList();
             if (_context.HasRunning)
                 names.Add(NamedCondition.Running);
-            var areNamesValid = Check(names, n => Parts(_conditions[n]).OfType<NamedCondition>()
+            var areNamesValid = Check(names, n => _conditions[n].SelfAndInner().OfType<NamedCondition>()
                 .Where(p => _conditions.ContainsKey(p.Name))
                 .Select(p => new KeyValuePair<string, SourcePosition>(p.Name, p.Position)).ToList(), n => "conditions." + n);
 
             var items = _context.Items.Values.ToList();
-            Check(items, i => References(i.Representation.Display).ToList(), i => i.Key.ToString());
+            Check(items, i => References(i).ToList(), i => i.Key.ToString());
 
             // Items and shared conditions are nodes of one graph, so that each condition is visited once.
             if (areNamesValid)
@@ -262,11 +274,12 @@ namespace Configurator.Core.Descriptions
                 ? string.Join(" → ", cycle)
                 : string.Join(" → ", cycle.Take(8)) + " → … → " + cycle[cycle.Count - 1];
 
-        private IEnumerable<KeyValuePair<Item, SourcePosition>> References(DisplayFormat display)
+        private IEnumerable<KeyValuePair<Item, SourcePosition>> References(Item item)
         {
+            var display = item.Representation.Display;
             foreach (var number in new[] { display.Multiplier, display.Divisor, display.Decimals })
             {
-                if (number.Reference != null && _context.Items.TryGetValue(number.Reference.Key, out var target))
+                if (number.Reference != null && Find(number.Reference, item) is Item target)
                     yield return new KeyValuePair<Item, SourcePosition>(target, number.Reference.Position);
             }
         }
@@ -274,23 +287,13 @@ namespace Configurator.Core.Descriptions
         /// <param name="node">An item, or the name of a shared condition.</param>
         private IEnumerable<KeyValuePair<object, SourcePosition>> VisibilityReferences(object node)
         {
-            foreach (var part in Parts(node is Item item ? item.VisibleIf : _conditions[(string)node]))
+            foreach (var part in (node is Item item ? item.VisibleIf : _conditions[(string)node]).SelfAndInner())
             {
                 if (part is NamedCondition named && _conditions.ContainsKey(named.Name))
                     yield return new KeyValuePair<object, SourcePosition>(named.Name, named.Position);
-                if (part is ComparisonCondition comparison && _context.Items.TryGetValue(comparison.Item.Key, out var target))
+                if (part is ComparisonCondition comparison && Find(comparison.Item, node as Item) is Item target)
                     yield return new KeyValuePair<object, SourcePosition>(target, comparison.Item.Position);
             }
-        }
-
-        /// <summary>The condition and everything inside it; the depth is limited by the YAML reader.</summary>
-        private static IEnumerable<Condition> Parts(Condition condition)
-        {
-            if (condition == null)
-                return Enumerable.Empty<Condition>();
-            var inner = condition is NotCondition not ? new[] { not.Inner } :
-                condition is GroupCondition group ? group.Parts : new Condition[0];
-            return new[] { condition }.Concat(inner.SelectMany(Parts));
         }
 
         private void CheckSameAddresses()

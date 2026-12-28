@@ -31,19 +31,17 @@ namespace Configurator.Core.Descriptions
 
         private static readonly string[] NumericFields = { "display", "min", "max", "step" };
 
+        private static readonly string[] DisplayFields = { "multiplier", "divisor", "offset", "decimals", "scaleByDecimals" };
+
         public static void ReadAll(NodeFields root, DescriptionContext context)
         {
             foreach (var node in root.List("parameters", true))
             {
-                if (context.Items.Count >= ReadLimits.MaxItems)
-                {
-                    root.Report(ProblemCode.LimitExceeded, node, Term.ItemCount, ReadLimits.MaxItems);
-                    return;
-                }
-
                 var fields = NodeFields.Open(node, context.Problems, null, "parameters");
                 if (fields != null)
                     ReadParameter(fields, context);
+                if (context.IsItemLimitExceeded)
+                    return;
             }
         }
 
@@ -62,26 +60,41 @@ namespace Configurator.Core.Descriptions
             if (groupId != null && !context.GroupsById.TryGetValue(groupId, out group))
                 fields.Report(ProblemCode.UnknownReference, fields.ValueNode("group"), groupId, Term.Group);
 
-            var properties = ReadProperties(fields, context);
-            fields.ReportUnknown();
-            var representation = CheckItem(properties, fields, context);
-            if (number == null)
-                return;
-
-            var parameter = new Parameter(number, properties.Name, properties.Description, group);
-            var item = new Item(new ItemKey(number), parameter, properties, representation);
-            parameter.Items = new[] { item };
-            if (context.Items.ContainsKey(item.Key))
-            {
+            var isKept = number != null && context.ParameterNumbers.Add(number);
+            if (number != null && !isKept)
                 fields.Report(ProblemCode.Duplicate, fields.ValueNode("id"), number);
-                return;
+
+            var properties = ReadProperties(fields, context);
+            var sub = fields.ValueNode("sub");
+            fields.ReportUnknown();
+            if (!properties.Has("name"))
+                fields.Report(ProblemCode.MissingField, fields.Node, "name");
+            var parameter = new Parameter(number, properties.Name, properties.Description, group) { IsContainer = fields.Has("sub") };
+            if (parameter.IsContainer)
+            {
+                parameter.Items = SubparameterReader.ReadItems(sub, parameter, properties, fields, context);
+            }
+            else
+            {
+                if (!context.CountItem(fields.Node, number))
+                    return;
+                properties.ReadTypedFields();
+                var representation = CheckItem(properties, fields, context);
+                if (number != null)
+                    parameter.Items = new[] { new Item(new ItemKey(number), parameter, properties, representation) };
             }
 
-            context.Items.Add(item.Key, item);
+            if (!isKept)
+                return;
             context.Parameters.Add(parameter);
+            foreach (var item in parameter.Items)
+                context.Items.Add(item.Key, item);
         }
 
-        /// <summary>Reads the inheritable fields of one level, without requiring any of them.</summary>
+        /// <summary>
+        /// Reads the inheritable fields of one level, without requiring any of them. "special" and "default" follow
+        /// in <see cref="ItemProperties.ReadTypedFields"/>.
+        /// </summary>
         public static ItemProperties ReadProperties(NodeFields fields, DescriptionContext context)
         {
             var p = new ItemProperties();
@@ -99,24 +112,36 @@ namespace Configurator.Core.Descriptions
             p.ByteOrder = byteOrder;
             p.WordOrder = wordOrder;
             p.Access = fields.Choice("access", AccessNames);
-            p.WriteIf = ConditionReader.Read(fields, "writeIf");
-            p.VisibleIf = ConditionReader.Read(fields, "visibleIf");
+            p.WriteIf = ReadCondition(fields, "writeIf");
+            p.VisibleIf = ReadCondition(fields, "visibleIf");
             p.Unit = fields.Localized("unit");
             errorsBefore = fields.Problems.ErrorCount;
             p.Options = ReadOptions(fields, context);
             p.Bits = ReadBits(fields);
-            if (fields.Has("special"))
-                p.Special = DescriptionReader.ReadNamedValues(fields, "special", p.Type == DataType.Float32);
+            if (fields.ValueNode("special") != null)
+                p.SpecialField = new TypedField<OptionList>(fields.Problems, type => new OptionList(null,
+                    DescriptionReader.ReadNamedValues(fields, "special", type == null || type == DataType.Float32)));
             p.Display = ReadDisplay(fields, p);
             p.Min = NumberOrReference.Read(fields, "min", decimal.MinValue, decimal.MaxValue);
             p.Max = NumberOrReference.Read(fields, "max", decimal.MinValue, decimal.MaxValue);
             p.Step = ReadStep(fields);
-            p.Default = ReadDefault(fields, p);
+            if (fields.ValueNode("default") != null)
+                p.DefaultField = new TypedField<DefaultValue>(fields.Problems, type => ReadDefault(fields, type));
             p.IsRepresentationBroken |= fields.Problems.ErrorCount > errorsBefore;
             p.Flags = ReadFlags(fields);
             p.Order = fields.Integer("order", -1000000, 1000000);
             p.PauseAfterMs = fields.Integer("pauseAfterMs", 0, 600000);
             return p;
+        }
+
+        /// <summary>The size is limited, because the condition is checked for each subparameter that inherits it.</summary>
+        private static Condition ReadCondition(NodeFields fields, string name)
+        {
+            var condition = ConditionReader.Read(fields, name);
+            if (condition == null || condition.SelfAndInner().Sum(p => 1 + ((p as ComparisonCondition)?.Constants.Count ?? 0)) <= ReadLimits.MaxConditionSize)
+                return condition;
+            fields.Report(ProblemCode.LimitExceeded, fields.ValueNode(name), Term.ConditionSize, ReadLimits.MaxConditionSize);
+            return null;
         }
 
         private static OptionList ReadOptions(NodeFields fields, DescriptionContext context)
@@ -158,7 +183,7 @@ namespace Configurator.Core.Descriptions
             var display = fields.Mapping("display");
             if (display == null)
                 return null;
-            foreach (var entry in display.Node.Entries)
+            foreach (var entry in display.Node.Entries.Where(e => DisplayFields.Contains(e.Key.Value)))
                 p.DisplayNames[entry.Key.Value] = entry.Key;
             var multiplier = ReadScale(display, "multiplier");
             var divisor = ReadScale(display, "divisor");
@@ -189,7 +214,7 @@ namespace Configurator.Core.Descriptions
             return null;
         }
 
-        private static DefaultValue ReadDefault(NodeFields fields, ItemProperties p)
+        private static DefaultValue ReadDefault(NodeFields fields, DataType? type)
         {
             var node = fields.ValueNode("default");
             if (node == null)
@@ -204,15 +229,15 @@ namespace Configurator.Core.Descriptions
             var inner = NodeFields.Open(node, fields.Problems, fields.Subject, "default");
             var special = inner.ValueNode("special", true);
             inner.ReportUnknown();
-            if (special == null || p.Type == null)
+            if (special == null || type == null)
                 return null;
-            if (!p.Type.Value.IsNumeric())
+            if (!type.Value.IsNumeric())
             {
                 fields.Report(ProblemCode.InvalidDefault, special, special.Value ?? "special");
                 return null;
             }
 
-            var raw = RulesReader.ReadRaw(special, "special", p.Type.Value, 0, inner);
+            var raw = RulesReader.ReadRaw(special, "special", type.Value, 0, inner);
             return raw == null ? null : new DefaultValue(null, raw, position);
         }
 
@@ -227,7 +252,7 @@ namespace Configurator.Core.Descriptions
         /// <summary>Checks the effective properties of an item against each other.</summary>
         public static Representation CheckItem(ItemProperties p, NodeFields fields, DescriptionContext context)
         {
-            foreach (var name in new[] { "name", "address", "type", "access" }.Where(n => !p.Has(n)))
+            foreach (var name in new[] { "address", "type", "access" }.Where(n => !p.Has(n)))
                 fields.Report(ProblemCode.MissingField, fields.Node, name);
 
             void Conflict(string name, string other) =>
@@ -299,9 +324,9 @@ namespace Configurator.Core.Descriptions
                         Check(option, "options", min, max);
                 }
 
-                if (type != DataType.Bool)
+                if (type != DataType.Bool && p.Special != null && context.CheckedOptions.Add(Tuple.Create(p.Special, type)))
                 {
-                    foreach (var special in p.Special ?? Array.Empty<NamedValue>())
+                    foreach (var special in p.Special.Values)
                         Check(special, "special", min, max);
                 }
             }

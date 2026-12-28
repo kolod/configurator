@@ -39,8 +39,9 @@ properties.
 
 - **Inheritance** (FR-023): for each property the subparameter's own value wins as a whole; objects are
   not merged. `unit`, `options` and `bits` exclude each other: setting one at the subparameter level
-  removes an inherited other.
-- **References** resolve to items. `[*]` means "the same subparameter as mine".
+  removes an inherited other. `special` and `default` are read for the data type of the subparameter.
+- **References** resolve to items. `[*]` means "the same subparameter as mine"; without a subparameter it
+  resolves to nothing.
 - **Cycles**: allowed for limits; refused among scale, decimals and visibility, and among named conditions
   including `running`.
 - **Text fallback**: requested language, English, first language in the file.

@@ -19,11 +19,14 @@ namespace Configurator.Core.Descriptions
         public List<Group> Groups { get; } = new List<Group>();
         public Dictionary<string, Group> GroupsById { get; } = new Dictionary<string, Group>(StringComparer.Ordinal);
 
-        /// <summary>Lists already checked for a data type, so that a shared list is checked once.</summary>
+        /// <summary>Options and special values already checked for a data type, so that a shared list is checked once.</summary>
         public HashSet<Tuple<OptionList, Values.DataType>> CheckedOptions { get; } = new HashSet<Tuple<OptionList, Values.DataType>>();
 
         /// <summary>Shared lists by id; a list with errors is present, so that using it is not an error too.</summary>
         public Dictionary<string, OptionList> OptionLists { get; } = new Dictionary<string, OptionList>(StringComparer.Ordinal);
+
+        /// <summary>Shared names of subparameters by id.</summary>
+        public Dictionary<string, SubparameterSet> Sets { get; } = new Dictionary<string, SubparameterSet>(StringComparer.Ordinal);
 
         /// <summary>Shared conditions in file order; the value is null when the condition has errors.</summary>
         public List<KeyValuePair<string, Condition>> Conditions { get; } = new List<KeyValuePair<string, Condition>>();
@@ -34,8 +37,32 @@ namespace Configurator.Core.Descriptions
         public RestoreRules Restore { get; set; } = RestoreRules.None;
         public List<Parameter> Parameters { get; } = new List<Parameter>();
 
+        public HashSet<string> ParameterNumbers { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Containers with reported errors, whose missing subparameters are not new mistakes.</summary>
+        public HashSet<string> IncompleteContainers { get; } = new HashSet<string>(StringComparer.Ordinal);
+
         /// <summary>All items in file order, including incomplete ones.</summary>
         public Dictionary<ItemKey, Item> Items { get; } = new Dictionary<ItemKey, Item>();
+
+        /// <summary>Items read so far, including those that are not kept because of errors.</summary>
+        public int ItemCount { get; private set; }
+
+        public bool IsItemLimitExceeded { get; private set; }
+
+        /// <summary>To be called before each item; false, with a problem, when there are too many.</summary>
+        public bool CountItem(TextNode node, string subject)
+        {
+            if (ItemCount < ReadLimits.MaxItems)
+            {
+                ItemCount++;
+                return true;
+            }
+
+            IsItemLimitExceeded = true;
+            Report(ProblemCode.LimitExceeded, new SourcePosition(node), subject, Term.ItemCount, ReadLimits.MaxItems);
+            return false;
+        }
 
         public void Report(ProblemCode code, SourcePosition position, string subject, params object[] arguments) =>
             Problems.Add(Severity.Error, code, position.Line, position.Column, subject, arguments);

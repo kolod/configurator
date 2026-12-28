@@ -23,6 +23,8 @@ namespace Configurator.Core.Descriptions
 
     public sealed class OptionList
     {
+        internal static readonly OptionList Empty = new OptionList(null, new NamedValue[0]);
+
         private readonly Dictionary<RawValue, NamedValue> _byValue;
 
         internal OptionList(string id, IReadOnlyList<NamedValue> values, bool isBroken = false)
@@ -91,6 +93,8 @@ namespace Configurator.Core.Descriptions
     /// <summary>How a raw value is encoded, shown and limited. At most one of unit, options and bits is set.</summary>
     public sealed class Representation
     {
+        private readonly OptionList _special;
+
         internal Representation(ItemProperties p, DataType? type, ByteOrder byteOrder, ByteOrder wordOrder)
         {
             TypeOrNull = type;
@@ -100,7 +104,7 @@ namespace Configurator.Core.Descriptions
             Unit = p.Unit;
             Options = p.Options;
             Bits = p.Bits;
-            Special = p.Special ?? new NamedValue[0];
+            _special = p.Special ?? OptionList.Empty;
             Display = p.Display ?? DisplayFormat.Default;
             Min = p.Min;
             Max = p.Max;
@@ -122,7 +126,7 @@ namespace Configurator.Core.Descriptions
         public LocalizedText Unit { get; }
         public OptionList Options { get; }
         public IReadOnlyDictionary<int, LocalizedText> Bits { get; }
-        public IReadOnlyList<NamedValue> Special { get; }
+        public IReadOnlyList<NamedValue> Special => _special.Values;
         public DisplayFormat Display { get; }
         public NumberOrReference Min { get; }
         public NumberOrReference Max { get; }
@@ -133,6 +137,6 @@ namespace Configurator.Core.Descriptions
         internal bool IsBroken { get; }
 
         /// <summary>The special value with this raw value, or null.</summary>
-        public NamedValue FindSpecial(RawValue raw) => Special.FirstOrDefault(s => s.Value.Equals(raw));
+        public NamedValue FindSpecial(RawValue raw) => _special.Find(raw);
     }
 }

@@ -165,6 +165,12 @@
   <data name="Term_OptionList" xml:space="preserve">
     <value>Optionsliste</value>
   </data>
+  <data name="Term_ConditionSize" xml:space="preserve">
+    <value>Anzahl der Teile einer Bedingung</value>
+  </data>
+  <data name="Term_SubparameterSet" xml:space="preserve">
+    <value>Satz von Unterparametern</value>
+  </data>
   <data name="Term_Interface" xml:space="preserve">
     <value>Schnittstelle</value>
   </data>

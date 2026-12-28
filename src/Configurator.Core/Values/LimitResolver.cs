@@ -43,7 +43,7 @@ namespace Configurator.Core.Values
             {
                 if (limit?.Reference == null)
                     return new ResolvedLimit(limit?.Constant, null);
-                var source = values.FindItem(limit.Reference);
+                var source = values.FindItem(limit.Reference, item);
                 return new ResolvedLimit(values.FindNumber(source), source);
             }
         }

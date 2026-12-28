@@ -19,6 +19,12 @@ namespace Configurator.Core.Descriptions
             Sub = sub;
         }
 
+        private ItemKey(ItemKey parameter, string sub)
+        {
+            Number = parameter.Number;
+            Sub = sub;
+        }
+
         public string Number { get; }
 
         /// <summary>The subparameter number, or null.</summary>
@@ -48,6 +54,9 @@ namespace Configurator.Core.Descriptions
             key = new ItemKey(number, sub);
             return true;
         }
+
+        /// <summary>The same parameter with a subparameter number that is known to be valid.</summary>
+        internal ItemKey WithSub(string sub) => new ItemKey(this, sub);
 
         public bool Equals(ItemKey other) => other != null && Number == other.Number && Sub == other.Sub;
         public override bool Equals(object obj) => Equals(obj as ItemKey);

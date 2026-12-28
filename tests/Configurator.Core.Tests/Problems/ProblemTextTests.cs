@@ -60,11 +60,33 @@ namespace Configurator.Core.Tests.Problems
         public void ListIsLimitedButRemembersErrors()
         {
             var list = new ProblemList("f");
-            for (var i = 0; i < 300; i++)
-                list.Add(Severity.Warning, ProblemCode.SameAddress, 1, 1, null);
+            for (var i = 1; i <= 300; i++)
+                list.Add(Severity.Warning, ProblemCode.SameAddress, i, 1, null);
             list.Add(Severity.Error, ProblemCode.Syntax, 1, 1, null);
             Assert.Equal(ProblemList.MaxItems, list.Items.Count);
             Assert.True(list.HasErrors);
+        }
+
+        [Fact]
+        public void TheSameMistakeAtOnePlaceIsListedOnce()
+        {
+            var list = new ProblemList("f");
+            list.Add(Severity.Error, ProblemCode.UnknownField, 1, 1, "P[1]", "x");
+            list.Add(Severity.Error, ProblemCode.UnknownField, 1, 1, "P[2]", "x");
+            Assert.Equal("P[1]", Assert.Single(list.Items).Subject);
+            Assert.Equal(2, list.ErrorCount);
+            list.Add(Severity.Error, ProblemCode.UnknownField, 1, 1, "P[2]", "y");
+            list.Add(Severity.Error, ProblemCode.UnknownField, 1, 2, "P[2]", "x");
+            Assert.Equal(3, list.Items.Count);
+        }
+
+        [Fact]
+        public void ProblemsWithoutAPositionAreAllListed()
+        {
+            var list = new ProblemList("f");
+            list.Add(Severity.Error, ProblemCode.NoVersions, null, null, "a");
+            list.Add(Severity.Error, ProblemCode.NoVersions, null, null, "b");
+            Assert.Equal(2, list.Items.Count);
         }
     }
 }

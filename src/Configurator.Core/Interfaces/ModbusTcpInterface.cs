@@ -53,6 +53,8 @@ namespace Configurator.Core.Interfaces
 
         public DeviceAddress ReadAddress(TextNode node, NodeFields owner) => ModbusAddress.Read(node, owner);
 
+        public DeviceAddress MoveAddress(DeviceAddress address, int offset) => ((ModbusAddress)address).Move(offset);
+
         public void CheckAddress(DeviceAddress address, DataType type, int length, Access access,
             Action<ProblemCode, object[]> report) => ((ModbusAddress)address).Check(type, length, access, report);
 

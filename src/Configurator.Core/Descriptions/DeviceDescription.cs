@@ -72,13 +72,13 @@ namespace Configurator.Core.Descriptions
         public Identification Identification { get; }
         public RestoreRules Restore { get; }
 
-        /// <summary>Rows of the parameter table, in display order.</summary>
+        /// <summary>Rows of the parameter table, in display order; a container has a nested table of its items.</summary>
         public IReadOnlyList<Parameter> Parameters { get; }
 
         /// <summary>Everything with an address and a value, in display order.</summary>
         public IReadOnlyList<Item> Items { get; }
 
-        /// <summary>The item, or null.</summary>
+        /// <summary>The item, or null; a container is not an item.</summary>
         public Item Find(ItemKey key) => _items.TryGetValue(key, out var item) ? item : null;
 
         public Item Find(string key) => ItemKey.TryParse(key, out var parsed) ? Find(parsed) : null;

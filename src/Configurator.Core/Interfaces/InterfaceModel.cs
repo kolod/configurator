@@ -60,6 +60,9 @@ namespace Configurator.Core.Interfaces
         /// <summary>Null when the address has problems, which are reported.</summary>
         DeviceAddress ReadAddress(TextNode node, NodeFields owner);
 
+        /// <summary>The address moved on by a number of registers or the like; <see cref="CheckAddress"/> checks its range.</summary>
+        DeviceAddress MoveAddress(DeviceAddress address, int offset);
+
         /// <summary>Checks the address together with the type, length and access of the item.</summary>
         void CheckAddress(DeviceAddress address, DataType type, int length, Access access,
             Action<ProblemCode, object[]> report);
@@ -97,6 +100,15 @@ namespace Configurator.Core.Interfaces
 
         public void Add(string key, DeviceAddress address, IInterfaceType type, SourcePosition position) =>
             _entries.Add(key, new Entry(address, type, position));
+
+        /// <summary>The same addresses moved on for a further subparameter.</summary>
+        public AddressMap Move(int offset)
+        {
+            var result = new AddressMap(Position) { IsBroken = IsBroken };
+            foreach (var entry in _entries)
+                result.Add(entry.Key, entry.Value.Type.MoveAddress(entry.Value.Address, offset), entry.Value.Type, entry.Value.Position);
+            return result;
+        }
 
         public DeviceAddress Get(InterfaceDefinition definition) => Find(definition)?.Address;
 

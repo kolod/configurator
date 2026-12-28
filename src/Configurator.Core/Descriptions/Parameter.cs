@@ -47,6 +47,12 @@ namespace Configurator.Core.Descriptions
         /// <summary>Null when the parameter has no group.</summary>
         public Group Group { get; }
 
+        /// <summary>
+        /// The parameter has subparameters: it has no value itself, and its items are the rows of a nested table.
+        /// </summary>
+        public bool IsContainer { get; internal set; }
+
+        /// <summary>The subparameters in display order, or the parameter itself as the only item.</summary>
         public IReadOnlyList<Item> Items { get; internal set; }
     }
 

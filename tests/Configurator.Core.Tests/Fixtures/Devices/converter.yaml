@@ -60,6 +60,13 @@ options:
     - { value: 0, name: { en: V/f, uk: Скалярне (V/f) } }
     - { value: 2, name: { en: Vector, uk: Векторне } }
 
+sets:
+  motors:
+    - { id: "1", name: { en: Motor 1, uk: Двигун 1 } }
+    - { id: "2", name: { en: Motor 2, uk: Двигун 2 } }
+    - { id: "3", name: { en: Motor 3, uk: Двигун 3 } }
+    - { id: "4", name: { en: Motor 4, uk: Двигун 4 } }
+
 conditions:
   stopped:
     not: running
@@ -145,6 +152,42 @@ parameters:
     writeIf: { all: [ stopped, { parameter: "P05.00", in: [0, 2] } ], text: Stopped and a known mode }
     flags: [dangerous]
     pauseAfterMs: 20
+  - id: "P03.01"
+    group: motor
+    name: { en: Motor current, uk: Струм двигуна }
+    description: { en: One value for each motor data set., uk: Окреме значення для кожного набору даних двигуна. }
+    address: { modbus: { area: holding, register: 0x3001 }, lan: { area: holding, register: 0x7001 } }
+    type: uint16
+    unit: A
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 20
+    default: 3.8
+    access: read-write
+    writeIf: stopped
+    flags: [dangerous]
+    sub: { set: motors, addressStep: 0x100 }
+  - id: "P03.02"
+    group: motor
+    name: { en: Overload current, uk: Струм перевантаження }
+    address: { modbus: { area: holding, register: 0x3002 } }
+    type: uint16
+    unit: A
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: { parameter: "P03.01[*]" }
+    visibleIf: { parameter: "P03.01[*]", greater: 0 }
+    access: read-write
+    sub: { set: motors, addressStep: 0x100 }
+  - id: "P04.00"
+    group: control
+    name: { en: Fixed speed, uk: Фіксована швидкість }
+    address: { modbus: { area: holding, register: 0x4000 } }
+    type: uint16
+    unit: { en: Hz, uk: Гц }
+    display: { divisor: 100, decimals: 2 }
+    access: read-write
+    sub: { count: 8, first: 0, addressStep: 1 }
   - id: "P05.00"
     group: control
     name: { en: Control mode, uk: Режим керування }

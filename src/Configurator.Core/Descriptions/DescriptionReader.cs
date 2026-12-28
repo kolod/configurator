@@ -59,6 +59,7 @@ namespace Configurator.Core.Descriptions
             ReadGroups(root, context);
             ReadOptionLists(root, context);
 
+            SubparameterReader.ReadSets(root, context);
             RulesReader.ReadConditions(root, context);
             ParameterReader.ReadAll(root, context);
             RulesReader.ReadIdentification(root, context);

@@ -104,7 +104,16 @@ an error. `float32` accepts only `decimals`, which affects the display and not t
 - count: `{ count: 4, first: 0, addressStep: 1 }` (numbers `first`, `first`+1, …; default `first` is 1)
 - individual: `[ { id: "1", name: …, address: …, … } ]`, with any inherited field
 
-`addressStep` is added to the register for each next subparameter.
+`addressStep` (req. for the first two forms; 1–65535) is added to the register for each next subparameter, on
+every interface. `count` is 1–20,000. With `set` each subparameter has the name from the set, with `count`
+the name of the parameter. A subparameter number is unique in its parameter and must not be `*`.
+
+A parameter with `sub` has no value itself: it needs `id` and `name`, and a reference must name one of its
+subparameters. A subparameter cannot have `group` or `sub`. An inherited property cannot be removed, only
+replaced (see "Inheritance" in [data-model.md](../data-model.md)); so `min` at the parameter does not go
+together with `options` at a subparameter.
+
+A mistake in an inherited property is listed once, for the first subparameter it concerns.
 
 ## Conditions
 
@@ -119,7 +128,10 @@ conditions:
 
 A condition is a name, `running`, `{ all: [...] }`, `{ any: [...] }`, `{ not: … }`, or a comparison:
 `{ parameter, [bit], equals | notEquals | less | lessOrEqual | greater | greaterOrEqual | in }`. Any object
-form may have `text`. Named conditions and `running` must not refer to each other in a circle. A comparison with an unknown value makes the result unknown, never true.
+form may have `text`. A reference with `[*]`
+is allowed only in `writeIf` and `visibleIf` of a subparameter, not in shared conditions, `state`,
+`identification` or `restore`. A condition written in a parameter has at most 200 parts and constants.
+Named conditions and `running` must not refer to each other in a circle. A comparison with an unknown value makes the result unknown, never true.
 
 ## Identification and restore
 

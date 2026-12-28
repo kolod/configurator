@@ -56,6 +56,7 @@ namespace Configurator.Core.Problems
         Nesting,
         ItemCount,
         ReferenceChain,
+        ConditionSize,
         SeveralDocuments,
         EmptyFile,
         InvalidUtf8,
@@ -64,6 +65,7 @@ namespace Configurator.Core.Problems
         Parameter,
         Group,
         OptionList,
+        SubparameterSet,
         Interface
     }
 

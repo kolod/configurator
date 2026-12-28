@@ -6,14 +6,31 @@ namespace Configurator.Core.Descriptions
     /// <summary>A reference to an item by its number.</summary>
     public sealed class ItemReference
     {
+        /// <summary>In "P02.05[*]": the same subparameter as that of the referring item.</summary>
+        internal const string SameSubparameter = "*";
+
         private ItemReference(ItemKey key, SourcePosition position)
         {
             Key = key;
             Position = position;
         }
 
+        /// <summary>As written; use <see cref="GetKey"/> to find the item.</summary>
         public ItemKey Key { get; }
+
         internal SourcePosition Position { get; }
+
+        /// <summary>
+        /// The key of the item that is meant when <paramref name="referring"/> refers to it; null for "[*]" in a
+        /// place without a subparameter.
+        /// </summary>
+        public ItemKey GetKey(Item referring)
+        {
+            if (Key.Sub != SameSubparameter)
+                return Key;
+            var sub = referring?.Key.Sub;
+            return sub == null ? null : Key.WithSub(sub);
+        }
 
         public override string ToString() => Key.ToString();
 

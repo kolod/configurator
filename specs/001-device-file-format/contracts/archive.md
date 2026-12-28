@@ -29,6 +29,7 @@ values/0002.json
 | items per description, and per version | 20,000 |
 | interfaces per description | 32 |
 | chain of references (conditions, scale, visibility) | 32 |
+| parts and constants of a condition written in a parameter | 200 |
 
 Sizes are counted while unpacking; the sizes stated in the ZIP header are not trusted.
 

@@ -62,7 +62,7 @@ namespace Configurator.Core.Values
                 case RawValueKind.Float:
                     return type == DataType.Float32;
                 case RawValueKind.Text:
-                    return type == DataType.Text && IsValidText && Encoding.UTF8.GetByteCount(_text) <= length;
+                    return type == DataType.Text && _text.Length <= length && IsValidText && Encoding.UTF8.GetByteCount(_text) <= length;
                 default:
                     return type == DataType.Text && _bytes.Length <= length;
             }

@@ -117,7 +117,8 @@ namespace Configurator.Core.Tests.Descriptions
             Assert.Equal(new[]
             {
                 ProblemCode.WrongType, ProblemCode.OutOfRange, ProblemCode.UnknownReference,
-                ProblemCode.UnknownReference, ProblemCode.UnknownReference
+                ProblemCode.UnknownReference, ProblemCode.UnknownReference,
+                ProblemCode.UnknownReference, ProblemCode.UnknownReference // three parameters are in the group
             }.OrderBy(c => c), codes.OrderBy(c => c));
         }
 

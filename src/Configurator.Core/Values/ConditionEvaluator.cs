@@ -33,11 +33,14 @@ namespace Configurator.Core.Values
         }
 
         /// <param name="condition">Null means that there is no condition, which is true.</param>
-        public ConditionResult Evaluate(Condition condition, IValueLookup values)
+        /// <param name="item">
+        /// The item whose condition it is, for references to the same subparameter; without it they are unknown.
+        /// </param>
+        public ConditionResult Evaluate(Condition condition, IValueLookup values, Item item = null)
         {
             if (condition == null)
                 return new ConditionResult(ConditionState.True, null);
-            var state = new Evaluation(_description, new ReferencedValues(_converter, values)).Evaluate(condition);
+            var state = new Evaluation(_description, new ReferencedValues(_converter, values), item).Evaluate(condition);
             return new ConditionResult(state, _description.GetText(condition));
         }
 
@@ -45,14 +48,16 @@ namespace Configurator.Core.Values
         {
             private readonly DeviceDescription _description;
             private readonly ReferencedValues _values;
+            private readonly Item _item;
 
             // Shared conditions can refer to each other many times, so each is evaluated once.
             private readonly Dictionary<string, ConditionState> _named = new Dictionary<string, ConditionState>();
 
-            public Evaluation(DeviceDescription description, ReferencedValues values)
+            public Evaluation(DeviceDescription description, ReferencedValues values, Item item)
             {
                 _description = description;
                 _values = values;
+                _item = item;
             }
 
             public ConditionState Evaluate(Condition condition)
@@ -90,7 +95,9 @@ namespace Configurator.Core.Values
 
             private ConditionState Compare(ComparisonCondition comparison)
             {
-                var item = _values.FindItem(comparison.Item);
+                if (comparison.Item.GetKey(_item) == null)
+                    return ConditionState.Unknown;
+                var item = _values.FindItem(comparison.Item, _item);
                 var raw = _values.FindRaw(item);
                 if (raw == null)
                     return ConditionState.Unknown;

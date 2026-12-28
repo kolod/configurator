@@ -19,7 +19,8 @@ namespace Configurator.Core.Values
             _values = values;
         }
 
-        public Item FindItem(ItemReference reference) => _converter.FindItem(reference.Key);
+        /// <param name="referring">The item that contains the reference.</param>
+        public Item FindItem(ItemReference reference, Item referring) => _converter.FindItem(reference.GetKey(referring));
 
         /// <summary>The raw value, or null when it is unknown or does not fit its item.</summary>
         public RawValue FindRaw(Item item)

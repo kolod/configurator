@@ -69,6 +69,8 @@ namespace Configurator.Core.Interfaces
             return new ModbusAddress(area.Value, register.Value, bit, high == true, high != null);
         }
 
+        internal ModbusAddress Move(int offset) => new ModbusAddress(Area, Register + offset, Bit, IsHighByte, _hasByte);
+
         internal void Check(DataType type, int length, Access access, Action<ProblemCode, object[]> report)
         {
             void Conflict(string first, string second) => report(ProblemCode.FieldConflict, new object[] { first, second });
