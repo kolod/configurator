@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -45,7 +46,11 @@ namespace Configurator.Core.Resources
         {
             using (var stream = assembly.GetManifestResourceStream(resource))
             using (var reader = new ResourceReader(stream))
-                return reader.Cast<DictionaryEntry>().ToDictionary(e => (string)e.Key, e => (string)e.Value);
+            {
+                // The files of the tables may have either line end, depending on the computer that built the program.
+                return reader.Cast<DictionaryEntry>().ToDictionary(e => (string)e.Key,
+                    e => ((string)e.Value).Replace("\r\n", "\n").Replace("\n", Environment.NewLine));
+            }
         }
     }
 }

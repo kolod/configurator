@@ -48,7 +48,7 @@ namespace Configurator.App.Forms
                 expected = Signs[check.Rule.Operator] + string.Join(", ", check.Rule.Constants.Select(c => c.Text));
             }
 
-            return AppText.Format("DeviceFound_Check", name, AppText.Get(check.State), expected, check.Actual ?? "?").Replace("\n", Environment.NewLine);
+            return AppText.Format("DeviceFound_Check", name, AppText.Get(check.State), expected, check.Actual ?? "?");
         }
     }
 }

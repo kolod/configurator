@@ -49,6 +49,16 @@ namespace Configurator.App.Tests
             }
         }
 
+        /// <summary>The line ends of the tables depend on how git has checked them out.</summary>
+        [Theory]
+        [MemberData(nameof(Languages))]
+        public void LineEndsAreThoseOfWindows(string language)
+        {
+            var texts = AppText.GetTable(language).Values.Where(t => t.Contains("\n")).ToList();
+            Assert.NotEmpty(texts);
+            Assert.All(texts, t => Assert.DoesNotMatch("(?<!\r)\n|\r\r", t));
+        }
+
         private static IEnumerable<string> Places(string text) =>
             Regex.Matches(text, @"\{\d\}").Cast<Match>().Select(m => m.Value).OrderBy(m => m);
 

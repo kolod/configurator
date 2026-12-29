@@ -1,6 +1,7 @@
 # Quickstart: Checking the Feature
 
-Prerequisites: Windows, .NET SDK 11 as in `global.json`. The automatic part needs no serial port and no device.
+Prerequisites: Windows, .NET SDK 11 as in `global.json`. The automatic part needs no serial port and no device, but a screen of at
+least 1920 × 1080, because the windows are also tested with the double font size.
 
 ```powershell
 dotnet build Configurator.slnx -c Release
@@ -43,7 +44,7 @@ dotnet test tests/Configurator.App.Tests -c Release -- RunConfiguration.TargetPl
 ```
 
 Last run: 2026-12-29 on Windows 11, all scenarios as expected with both, also those of the third part (FR-009a to FR-009d, FR-022a, FR-027a):
-1,690 tests. The one that compares the descriptions with git failed in the working folder, because a description there is not added to git,
+1,696 tests. The one that compares the descriptions with git failed in the working folder, because a description there is not added to git,
 and passed in a fresh clone. The program built there contains no description of a device.
 
 ## By hand, before the first release

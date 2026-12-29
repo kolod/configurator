@@ -37,6 +37,18 @@ jobs:
           --logger "trx;LogFileName=results.trx"
           --results-directory "${{ runner.temp }}/test-results"
 
+      # The runner has 1024 x 768, and Windows makes no window larger than the screen; the tests also use the double font size.
+      - name: Set a usual screen size
+        if: success() || failure()
+        shell: powershell
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Start-Sleep -Seconds 2
+          Add-Type -AssemblyName System.Windows.Forms
+          $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Size
+          "Screen: $size"
+          if ($size.Width -lt 1920) { throw "The screen size was not changed." }
+
       - name: Test the windows
         if: success() || failure()
         run: >
