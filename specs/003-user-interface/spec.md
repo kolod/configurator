@@ -23,10 +23,11 @@ the device to the PC, or after a question when going offline.
 This feature is the window of the program. It uses the descriptions, versions and archives of
 [feature 001](../001-device-file-format/spec.md) and the reading, search, changes and restore of
 [feature 002](../002-modbus-rtu/spec.md). Their rules apply unchanged and are only referred to here, except those of the
-search, which FR-015a and FR-015c replace.
+search, which FR-015a and FR-015c replace, and the rule that measured values are not saved, which FR-022a replaces.
 
 "File" below means an archive: one device description and the versions of the values. "Row" means one parameter or
-subparameter in the table.
+subparameter in the table. "Diagnostic value" means the value of a parameter that can only be read, or that the
+description marks as measured; all others are "settings".
 
 ## Clarifications
 
@@ -49,6 +50,21 @@ subparameter in the table.
   it may have been identified wrongly.
 - Q: Are the factory settings of the description tried before the long search, although it begins with the highest speed?
   → A: Yes, once on each port, after the saved settings.
+
+### Session 2026-12-29
+
+- Q: How are several properties of one row shown by colour at the same time? → A: Each has a place of its own: the
+  background of the row for a difference between file and device, the text of the value for a difference from the default
+  value, the text of number and name for the access.
+- Q: Which parameters count as "restricted writing"? → A: Only those with a write condition in the description, whether it
+  is fulfilled at the moment or not.
+- Q: When does the background show a difference between file and device? → A: Always when there is a connection and an open
+  file, whatever the table shows; also for the differences of a comparison.
+- Q: Can the user switch the colours off? → A: No, they are always on; the details of the chosen row explain them.
+- Q: Which measured values are saved in the file for diagnosis? → A: All that can be read: the record of faults, counters and
+  momentary readings, as a snapshot of the time when the version was read.
+- Q: Do parameters that can only be read count as differences? → A: Not for the background while online. A comparison has
+  two modes: "settings", which leaves them out, and "everything", which counts them like the others.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -75,6 +91,9 @@ compare the shown rows with the content of the file.
    or the raw value is visible, and it cannot be mistaken for a normal value.
 5. **Given** a damaged file or one of a newer format, **When** it is opened, **Then** all problems are listed, and
    the file that was open before stays open.
+6. **Given** a file in which one value differs from its default, one parameter is read-only and one has a write condition,
+   **When** it is shown, **Then** each of the three is emphasised in its own way, all other rows look as usual, and the
+   details of each say what the emphasis means.
 
 ---
 
@@ -103,7 +122,9 @@ its registers; the device received only read requests for rows that were visible
 5. **Given** a device that does not match the description or the file, **When** it is connected, **Then** the
    difference is shown, and loading into the device is not possible where feature 002 forbids it.
 6. **Given** the online mode and an open file, **When** the display of both values is switched on, **Then** each
-   visible row shows the value of the file and of the device side by side, and rows that differ are marked.
+   visible row shows the value of the file and of the device side by side, and rows that differ are marked. **When** only
+   the values of the device are shown, **Then** these rows still have the background of a difference, and the details of
+   the row tell the value of the file.
 7. **Given** the online mode, **When** the cable is unplugged, **Then** the program says that the connection is
    lost, and the values read before are marked as no longer present values.
 8. **Given** a description without identification data, **When** the technician scans, **Then** every device that answers
@@ -161,6 +182,9 @@ known differences are shown.
    only the visible ones, and a parameter that is not read yet is never shown as equal.
 5. **Given** files of different device types, **When** they are chosen, **Then** the comparison is refused with the
    reason.
+6. **Given** two versions between which the device had a new fault, but no setting was changed, **When** they are compared,
+   **Then** no difference is counted; **When** the mode "everything" is chosen, **Then** the rows of the record of
+   faults are marked as different.
 
 ---
 
@@ -252,6 +276,12 @@ device and check its registers, the file before and after going offline, and the
 - Values are changed offline, and then the technician goes online.
 - The version that is changed is not the last one, so updating the last one would replace something else.
 - A secret value or a password must not appear on the screen by accident.
+- A parameter with a write condition differs from the file and from its default value: all three emphases are visible together.
+- A row that is emphasised is chosen, or Windows uses a high-contrast theme: the row stays readable, and the details still
+  tell the meaning.
+- The device refuses a measured value, or a file was saved by an earlier version of the program without them: the version is
+  not incomplete because of this, and the row says that there is no value.
+- The device had a new fault after the backup: the mode "settings" does not show it as a difference, "everything" does.
 - Long German names, Japanese text, a high screen resolution or enlarged text.
 
 ## Requirements *(mandatory)*
@@ -286,6 +316,25 @@ device and check its registers, the file before and after going offline, and the
 - **FR-009**: A missing, unknown, undetermined or hidden (secret) value MUST be distinguishable from a normal one by
   text or a sign, not only by colour. Secret values MUST be masked in the table, the
   details, the lists of changes, the reports and while they are entered; there they are named only as "changed".
+- **FR-009a**: The table MUST emphasise three properties of a row by colour, each in a place of its own, so that none
+  hides another: a value that differs between the file and the connected device by the background of the whole row; a
+  value that differs from the default value of the description by the colour and weight of the text of the value; the
+  access by the colour of the text of number and name, with one colour for read-only, one for restricted writing, and
+  the usual one for parameters that can be read and written. Restricted writing means that the description has a write
+  condition for the parameter; the colour does not depend on whether the condition is fulfilled at the moment, and the
+  condition is told in the details of the row.
+- **FR-009b**: With a connection and an open file the background of FR-009a MUST be shown whether the table shows one value
+  or both; if only the value of the device is visible, the details of the row MUST tell the value of the file. Only values
+  that were read for the visible rows anyway are compared; this MUST NOT cause further requests. Diagnostic values MUST NOT
+  have this background, so that they do not distract from the settings. Rows that differ in a comparison have the same
+  background, by the rules of its mode (FR-027a). A row that is not comparable has none. After a lost
+  connection the emphasis stays as long as the old values are shown.
+- **FR-009c**: A value MUST be compared with its default by device value, each shown value for itself, and an entry that
+  is not saved like any other value. There MUST be no emphasis if the description has no default, if the value is unknown,
+  if it is a diagnostic value, or if it is secret, because this would tell something about it. Closed parameters and groups are not emphasised for values below them,
+  except for the number of differences (FR-027).
+- **FR-009d**: The emphases MUST always be on. The details of the chosen row MUST name in words every emphasis that
+  the row has. They MUST NOT replace any sign or text of FR-009 and FR-027.
 - **FR-010**: The user MUST be able to find rows by a part of the number, name or description, and to reach every
   function by the keyboard.
 - **FR-011**: Parameters whose visibility condition is false MUST be hidden, with the possibility to show them.
@@ -348,6 +397,11 @@ device and check its registers, the file before and after going offline, and the
 
 - **FR-022**: Loading from the device MUST read all parameters, also those not visible, show the progress, be
   cancellable, and end with saving in the open file as FR-003 says.
+- **FR-022a**: Diagnostic values MUST be read and saved too, as far as the device gives them: the record of faults,
+  counters and momentary readings. They are a snapshot of the time of reading, and the details of the row MUST say so.
+  One that cannot be read MUST be recorded with its reason. If the description marks it as measured, this MUST NOT make the
+  version incomplete, because it is not needed for loading into the device. They MUST never be written into a device, and cannot be edited. A version made from another one by editing
+  keeps them. Secret ones follow FR-025. This replaces the rule of feature 001 that measured values are not saved.
 - **FR-023**: If no file is open, the user MUST choose a new or an existing file before reading starts. The file
   chosen becomes the open file, if FR-021 allows it.
 - **FR-024**: Before an incomplete version is saved, the missing parameters MUST be shown with their reasons, and the
@@ -359,10 +413,13 @@ device and check its registers, the file before and after going offline, and the
 
 - **FR-026**: The user MUST be able to compare: two versions of the open file; a version of the open file and one of a
   second file; a version of either file and the connected device.
-- **FR-027**: The comparison MUST show both values side by side in the same tree, name both sources, mark every row, except
-  measured values that are not part of a backup, as
-  equal, different, present on one side only or not comparable, and show the number of differences. Closed parameters
-  and groups MUST show that they contain differences.
+- **FR-027**: The comparison MUST show both values side by side in the same tree, name both sources, mark every row that its mode
+  includes (FR-027a) as equal, different, present on one side only or not comparable, and show the number of differences.
+  Closed parameters and groups MUST show that they contain differences.
+- **FR-027a**: Every comparison, of versions, files or with the device, MUST have two modes between which the user can
+  change while it is shown: "settings", which is preselected and leaves out the diagnostic values, and "everything". In the
+  mode "settings" the rows of diagnostic values still show both values, but have no mark or background, are not counted,
+  and are left out by "only differences" and by the next and previous difference. The present mode MUST be visible.
 - **FR-028**: The user MUST be able to show only the differences, and to go to the next and the previous one.
 - **FR-029**: Values MUST be compared by device value, as feature 001 defines. The second file MUST NOT be changed.
   Only files of the same device type can be compared.
@@ -458,6 +515,11 @@ device and check its registers, the file before and after going offline, and the
 - **SC-009**: The window reacts to the user within 0.2 seconds during every operation, also while the device does not
   answer.
 - **SC-010**: In all six languages, at normal and at 200% text size, no text is cut off in any window.
+- **SC-010a**: Every emphasised text has a contrast of at least 4.5 to 1 with its background, in every combination of the
+  emphases; with a high-contrast theme of Windows only the colours of the theme are used, and weight, signs and details
+  remain. The emphases send no additional request to the device.
+- **SC-010b**: After loading from the simulated device 100% of the readable diagnostic values are in the file. Two versions
+  that differ only in diagnostic values show 0 differences in the mode "settings" and exactly these in "everything".
 - **SC-011**: The same program file starts and shows a parameter file on Windows 7 SP1, 8.1, 10 and 11.
 - **SC-012**: A backup, a comparison and a restore are carried out completely on at least one real frequency
   converter before the first release.
