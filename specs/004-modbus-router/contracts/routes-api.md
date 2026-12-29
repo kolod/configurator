@@ -28,7 +28,7 @@ Signatures are indicative; names and responsibilities are binding. "Internal" me
 | Member | Responsibility |
 |--------|----------------|
 | `Route`, `RouteKind`, `RouteIdentity`, `RouteFailure`, `RouterKey` | see [data-model.md](../data-model.md); `RouterKey.TryParse(text)`, `RouterKey.Create()`; `ToString()` of a key does not contain it |
-| `Workspace.OpenRoute(route, key, consent)` → `RouteResult` | calls or waits, recognises, protects; outside the thread of the window; `Cancel()` ends it. `consent(identity, isRouterExpected)` is asked on the thread of the window before a converter is used; without consent the connection is closed, and waiting goes on |
+| `Workspace.OpenRoute(route, key, consent)` → `RouteResult` | calls or waits, recognises, protects; outside the thread of the window; `Cancel()` ends it. `consent(identity, isRouterExpected)` is asked on the thread of the window before a converter is used; without consent the connection is closed, and waiting goes on. It is not asked while waiting with a key: a caller that is not a router is then refused |
 | `Workspace.Route`, `RouteIdentity`, `RouteState` | the present connection; `Changed` tells about it |
 | `Workspace.CloseRoute()` | releases line, connection and network port |
 | `Workspace.GetAdapters()` | with an open route its lines instead of the ports of this computer; for a converter one entry for each kind that is still possible |
@@ -40,7 +40,7 @@ Signatures are indicative; names and responsibilities are binding. "Internal" me
 | `WriteResult.IsConfirmedByConverter` | the value read back came through a translating converter |
 
 - Search, connecting, reading, planning and writing take the same members as before; the way follows from `AdapterInfo`.
-- `Workspace.Connect` after a loss opens the same route first, waiting for the router if necessary; it can be cancelled.
+- `Workspace.Connect` after a loss opens the same route first, waiting for the router if necessary; it can be cancelled. For a waiting route the window calls `OpenRoute` from the dialog, which shows the addresses.
 - Going offline closes the route. Opening another file does so only if it disconnects.
 - For a converter, `SearchRequest` refuses a given speed or frame.
 

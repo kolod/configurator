@@ -23,7 +23,9 @@ Above "Protocol" comes the list "Connection": "Direct", "Call a router or conver
 - The line below names the router or converter with the words "according to its own statement"; without a statement "unknown converter" and its address.
 - **Foreign converter**: a question first: not a router of this project, not protected, not encrypted, which functions are missing. "Cancel" is preselected. If a router was expected, the question has a warning of its own and says that somebody may pretend to be the router.
   Then speed, frame and port are disabled with the text "set in the converter", and the status line names the kind as soon as it is known. If no device answers in either form: a text that names the settings of the converter as the possible cause.
-- After a loss "Connect" uses the same route without the dialog. Without a kept key the dialog comes with the route filled in; the key of the present run is remembered until the program ends.
+- When waiting with a key entered, only a router is accepted. Others are refused without a question; the status line says "a caller that is not the router was refused" with its address. Below the empty key stands that it is left empty for a converter.
+- If a calling converter has to call again during the search, the dialog says so, shows the addresses again, and "Cancel" ends the waiting.
+- After a loss "Connect" uses the same route without the dialog when the program calls. When it waits, the dialog comes, already waiting and with the addresses, and goes on by itself as soon as the router or converter has called. Without a kept key the dialog comes with the route filled in; the key of the present run is remembered until the program ends.
 - The previous session proposes its route, with the group "previous session" as before.
 
 ## Elsewhere

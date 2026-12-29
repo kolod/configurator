@@ -45,7 +45,9 @@ Closed → Connecting → Recognising → (Protecting → Authenticating) → Op
 | Open | the user, end of the other side, 8 s of silence |
 
 - While waiting, a caller that fails does not end the waiting. When a router or an accepted converter is connected, the network port is closed.
-- Consent (FR-021a) is asked once for each route while the program runs. If a router was expected - a key was entered, or the route was saved with the kind `Router` - the question is the separate warning.
+- The port is opened again only (a) during a search, when the other kind of a calling converter is tried: then only a call from the same address is accepted; (b) by "connect again" after a loss. In both cases the dialog shows the addresses and can stop the waiting.
+- Consent (FR-021a) is asked once for each route while the program runs. If a router was expected - a key was entered, or the route was saved with the kind `Router` - the question is the separate warning. While waiting with a key entered there is no question: a caller that is not a router is refused, and only the status line tells it. While waiting without a key a router is refused with `WrongKey`, and the waiting goes on.
+- Consent to a calling converter holds for its address; another address is asked about again.
 
 ## State of the router program
 
@@ -60,7 +62,7 @@ Calling again: after 1, 2, 5, 10 and then every 10 s. After a wrong key or an un
 | Status | Meaning | In the main program |
 |--------|---------|---------------------|
 | Done | sent; the received bytes, perhaps none | judged by `ModbusMaster`: success, refusal, invalid, no answer |
-| TooLate | not sent, because its time was over | the connection is given up as too slow |
+| TooLate | not sent, because its time was over | the connection is given up as too slow (`ConnectionLost`) |
 | Withdrawn | not sent, because it was withdrawn | cancelled |
 | PortFailed | the serial port failed | port error with the kind and code from the router |
 
@@ -70,6 +72,6 @@ If the network connection ends before the result: port error `ConnectionLost`. F
 
 New kinds of `PortFailureKind`, for an open connection: `ConnectionLost`, `RouterStopped`.
 
-`RouteFailureKind`, while connecting: `NotReachable`, `NameUnknown`, `PortInUse`, `NotAllowed` (firewall or rights), `WrongKey`, `InUse`, `WrongVersion`, `NotARouter` (answers, but breaks the exchange), `NoAnswer`, `Cancelled`, `Other`.
+`RouteFailureKind`, while connecting: `NotReachable`, `NameUnknown`, `PortInUse`, `NotAllowed` (firewall or rights), `WrongKey`, `InUse`, `WrongVersion`, `NotARouter` (no router where one is needed, or it breaks the exchange), `NoAnswer`, `Cancelled`, `Other`.
 
 "Device does not answer" stays `NoAnswer` and is used only when the router reports silence or a converter does not pass on an answer.

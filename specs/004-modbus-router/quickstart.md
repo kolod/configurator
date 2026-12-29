@@ -28,6 +28,8 @@ Expected: no warnings, all tests pass, each program is one file under 5 MB.
 | Recognition request put on a line as it is | is no valid frame; its first byte is no address and not the broadcast | FR-020a |
 | Example of RFC 7677; messages of [router-exchange.md](contracts/router-exchange.md) byte by byte | equal | FR-020 |
 | Simulated converters of both kinds and directions: with greeting, signs of life, memory, silence, late answers, exceptions 0A and 0B, a call again after a new connection | kind found without a question; right values; no write confirmed by a wrong answer; only the permitted requests | US5, SC-009, SC-010 |
+| Waiting with a key, and a stranger or a converter calls | refused without a question, the waiting goes on | FR-018, FR-021a |
+| Waiting again, for the other kind of a converter and after a loss | addresses shown, can be stopped, for the kind only the same address | FR-003 |
 | Second main program; second router | refused; the first one is not disturbed | FR-015 |
 | Files with and without `route`, damaged routes | readable; no key in any file | FR-007 |
 | Command line: every argument, mistakes, output, exit codes, end by the keyboard | as in [router-program.md](contracts/router-program.md) | US4 |

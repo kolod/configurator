@@ -48,7 +48,7 @@ Function 101 (`65`) carries the texts of SCRAM-SHA-256-PLUS as in RFC 5802, 2 by
 
 ## After the authentication
 
-Every answer, also a refusal, begins with the clock of the router: milliseconds, 4 bytes, wrapping around.
+Every answer, also a refusal, begins with the clock of the router: milliseconds, 4 bytes, wrapping around. This clock never stands still or goes back while the router has a connection, also not while its processor sleeps; if that cannot be guaranteed, the router ends the connection after the sleep.
 
 | Function | Request | Answer after the clock |
 |----------|---------|--------|
@@ -79,7 +79,7 @@ The router refuses (`03`) a frame that is shorter than 4 or longer than 256 byte
 
 ### Valid until
 
-The main program reckons: clock in the last answer + time since this answer arrived + 4,000. It gives a request up no earlier than when its reckoning has passed this value and the time for the answer is over.
+The main program reckons: clock in the last answer + time since this answer arrived + 4,000. It gives a request up when its reckoning has passed this value + the time for sending the frame + the time for the answer with the addition for its usual length + 1,000, and not earlier. It then ends the connection.
 
 ### Alive
 

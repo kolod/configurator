@@ -34,7 +34,7 @@ character. Letter case, spaces and hyphens are ignored; I and L are read as 1, O
 
 ## R-3 The private key of the certificate
 
-**Decision**: an RSA key of 2048 bits in a key container of the present user named `ConfiguratorRouter-<process id>`; it is removed when the router ends. At each start the router removes containers
+**Decision**: an RSA key of 2048 bits in a key container of the present user named `ConfiguratorRouter-<process id>-<random part>`, so that several routers in one process, as in tests, do not share one; it is removed when the router ends. At each start the router removes containers
 with this prefix whose process does not exist any more.
 
 **Rationale**: a key that is only in memory does not work: Windows answers "No credentials are available in the security package" (trial). The container is a small file in the profile of the
@@ -75,9 +75,11 @@ sees these messages, because they are encrypted.
 
 **Decision**: the router tells its clock (milliseconds since its start) in every answer. The main program reckons with this clock and gives each request the time until which it may begin on the line, 4 s ahead. The router refuses a
 request that comes later. A request is never sent again by the main program on its own after the connection was lost. A request can also be withdrawn.
+The main program gives a request up when, by its reckoning, "valid until" and after it the time for sending and for the longest answer are over, plus 1 s for the network. It then gives up the connection too, as `ConnectionLost`, never as a silent device.
 
 **Rationale**: the main program knows the clock of the router only from messages that were already under way, so its reckoning is never ahead of the real clock. When it gives a request up after this time, the
-real clock is past it as well, whatever is still stuck in the network (FR-012). It needs no equal clocks of the computers.
+real clock is past it as well, whatever is still stuck in the network (FR-012). It needs no equal clocks of the computers. The clock has to count the time in which the computer sleeps, otherwise a
+request received before the sleep could look fresh after it; `Stopwatch` does so on Windows.
 
 **Alternatives considered**: a lifetime counted from the arrival (does not notice the time spent in the network); a limit by the time of day (clocks of computers differ).
 
@@ -103,7 +105,7 @@ proves both. Whether another product gives the same names does not matter: witho
 one out as soon as a device answers on one. At port 502 "translating" comes first, otherwise "transparent"; a kind known from the previous session comes first in any case. Changing the kind needs a new network connection.
 
 **Rationale**: `SearchPlan` already does exactly this with several ports. A new connection is needed because a translating converter takes a raw request for the beginning of a longer message and waits. If the converter is the calling side, the program
-waits until it calls again; many do so after some seconds.
+opens its network port again and waits until it calls again from the same address; many do so after some seconds. The dialog shows this and can stop it.
 
 **Alternatives considered**: asking the user (decided against); sending both forms on one connection (confuses the converter).
 
@@ -116,10 +118,10 @@ says that they have no meaning. The search asks only addresses. The time for an 
 
 ## R-11 Late and foreign answers behind converters
 
-**Decision**: translating: only the answer with the transaction number of the request counts. Transparent: after a missing answer the network connection is renewed if the program is the calling side; otherwise the rule of the direct
+**Decision**: translating: only the answer with the transaction number of the request counts. Transparent: while working with a device that was found, the network connection is renewed after a missing answer if the program is the calling side. During a search, and if the converter calls, the rule of the direct
 connection applies: silence for the time of an answer, with the allowance of R-10. Exceptions 0x0A and 0x0B count as "no answer".
 
-**Rationale**: these are the only means that the converters give. What remains is the case of FR-021e that another program asks the same device for the same number of registers at the same moment; the assumption that the main program is alone excludes it.
+**Rationale**: these are the only means that the converters give. A search has up to 247 silent addresses, and so many connections one after the other are too much for a small device; an answer from another address is recognised there anyway. What remains is the case of FR-021e that another program asks the same device for the same number of registers at the same moment; the assumption that the main program is alone excludes it.
 
 ## R-12 Values from the memory of a converter
 
@@ -162,3 +164,10 @@ asked again. On the command line the key comes from the settings file or from a 
 **Decision**: a connection to a router or converter belongs to the `Workspace`, not to a search or session. It lives from the dialog until going offline or until the dialog is closed without connecting; only the serial port is opened and released in between.
 
 **Rationale**: a router that calls would otherwise have to call again after each search.
+
+## R-18 Clocks in the tests
+
+**Decision**: the simulated line keeps its virtual clock, which `SerialLine` gets. `RouterHost` and `RouteConnection` get a clock and their times (alive, loss, valid until, limits before the proof) from outside through internal constructors; tests use the real clock with times shortened in proportion,
+and a clock moved by hand for late requests. SC-002 is a test of its own: a line that takes as long as 19200 bit/s really does, once directly and once through the router.
+
+**Rationale**: the network in the tests is real and cannot follow a virtual clock; with a virtual line a comparison of times would show only the network.

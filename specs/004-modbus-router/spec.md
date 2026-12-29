@@ -151,10 +151,11 @@ as the waiting and as the calling side, and check that they receive nothing but 
    connection.
 4. **Given** the main program waiting, **When** a foreign converter calls and first sends its own greeting or signs of life, **Then** these are not taken for answers,
    and the work goes on.
-5. **Given** a router that was used before, **When** something else answers under its address, **Then** the program does not take it silently for a foreign
+5. **Given** a router that was used before, **When** the program calls it and something else answers under its address, **Then** the program does not take it silently for a foreign
    converter, but warns that the router was expected.
 6. **Given** a foreign converter that tells its manufacturer and model, **When** the technician connects, **Then** both are shown; **given** one that tells nothing, **Then** it is
    shown as an unknown converter with its address.
+7. **Given** the main program waiting with a key entered, **When** something that is not a router calls, **Then** it is refused without a question, and the waiting goes on.
 
 ### Edge Cases
 
@@ -189,7 +190,9 @@ as the waiting and as the calling side, and check that they receive nothing but 
   port, or waits for one on a network port. A default network port MUST be proposed in both programs, the same in both, and the usual port
   of Modbus TCP for a translating converter.
 - **FR-003**: While waiting, the main program MUST show the addresses under which it can be reached. It MUST open a network port only by
-  an explicit command of the user, and MUST close it when waiting is stopped, when a router is connected, and at the end of the connection dialog.
+  an explicit command of the user, and MUST close it when waiting is stopped, when a router or converter is connected, and at the end of the connection dialog.
+  While a search or "connect again" that the user started needs another call, the port MAY be opened again under the same conditions: the addresses are shown,
+  and the user can stop it. A foreign converter whose kind is still being found out MUST then call from the same address; others are refused.
 - **FR-004**: Through a router the user MUST be able to use everything that a direct connection offers: search over all or one of its
   lines, speeds, frames and addresses, reading, comparing, loading, changing, restoring and the record of frames.
 - **FR-005**: The main program MUST choose speed and frame of the line, as with its own port, so that the search and devices with any
@@ -212,7 +215,7 @@ as the waiting and as the calling side, and check that they receive nothing but 
 - **FR-012**: A request that has not begun on the line when the network connection ends or when the main program gives it up MUST NOT be sent
   any more. An answer MUST only be taken for its own request, however late it arrives.
 - **FR-013**: The time for the network MUST NOT count as time in which the device has to answer: a slow network MUST NOT make a device
-  look silent, and a lost network connection MUST NOT be reported as a silent device.
+  look silent, and a lost network connection MUST NOT be reported as a silent device. If the router itself does not tell the result of a request in time, this is a lost connection.
 - **FR-014**: A lost network connection MUST be noticed by both sides, also when no request is running. The main program then behaves as
   after a lost direct connection, and "connect again" uses the same router and direction. The router MUST release the line and be ready for a new
   connection; if it is the calling side, it MUST call again by itself until it is stopped.
@@ -247,7 +250,9 @@ as the waiting and as the calling side, and check that they receive nothing but 
   itself from the answers of the devices, only with requests that read. A kind that is known from the last connection MUST be tried first. As long as no device has answered, the
   kind MUST be shown as not known, and nothing MUST be written.
 - **FR-021a**: Before the first use of a foreign converter the user MUST be told, and MUST agree, that the connection is neither protected nor encrypted. If a router or a key was
-  expected, the program MUST NOT go on with a foreign converter without a separate warning.
+  expected, the program MUST NOT go on with a foreign converter without a separate warning. While the program waits and a key was entered, only a router
+  with this key is accepted: anything else that calls MUST be refused without a question, so that nobody can be led to agree to a stranger. To wait for a foreign converter
+  the key is left empty.
 - **FR-021b**: To a foreign converter, apart from the recognition (FR-020a), only the requests MUST be sent that a direct connection sends to the device. These functions MUST be shown as not available: the list of
   lines, the choice and search of speed and frame, and the exact cause of a missing answer. Reading, comparing, changing and restoring MUST be available with all their safety
   rules.
@@ -291,7 +296,7 @@ as the waiting and as the calling side, and check that they receive nothing but 
 - **Router connection**: direction (the main program calls or waits), address, network port, kind (router, translating or transparent converter), router and line; it is part of the connection saved with a version. The key is never part of it.
 - **Key**: the common secret of a main program and a router.
 - **Foreign converter**: address, network port, the recognised kind, and what it tells about itself; everything else is unknown to the program.
-- **Settings of the router**: offered serial ports, direction, address, network port, key, language.
+- **Settings of the router**: name, offered serial ports, direction, address, network port, key, language.
 
 ## Success Criteria *(mandatory)*
 
@@ -330,6 +335,5 @@ as the waiting and as the calling side, and check that they receive nothing but 
   a virtual serial port of Windows works as a direct connection already.
 - The main program is the only user of a foreign converter while it works with it, as on a serial line.
 - The rule that the program is the only master on the line applies to the line of the router too.
-- The constitution speaks of a single executable and of connections only to devices the user chooses. A second program and a router chosen by the user need an
-  amendment, which is made before the plan. Each of the two programs stays a single file.
+- The second program and the connection to a router chosen by the user are allowed by the constitution since version 1.1.0. Each of the two programs stays a single file.
 - The check with a real converter, a real network and Windows 7 is made by hand with the user before a release.
