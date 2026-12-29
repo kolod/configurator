@@ -73,7 +73,7 @@ A command that is not available is disabled, and its tooltip names the missing s
 | Choose a description | name, manufacturer, revision, verified or not, place; "Other file…" | only without an open file |
 | Connection | devices found; protocol and its settings; "Scan", "Connect", "Close" | see [Connecting](#connecting) |
 | Device found | what was compared with the description and the file, with results | shown if something differs or is unknown; otherwise the status line suffices |
-| Save | new version / update the last / new file; comment; "save secret values" if there are any | new version preselected; secrets not ticked, with a warning when updating would lose them |
+| Save | new version / update the last / new file; the number of measured values that could not be read, if any; comment; "save secret values" if there are any | new version preselected; secrets not ticked, with a warning when updating would lose them |
 | Update the last version | what is lost | "Cancel" preselected |
 | Incomplete reading | missing parameters with reasons | save as incomplete / not now; "Not now" is preselected and keeps the values as not saved |
 | Change a value | device, port, address; parameter; present → new value (secrets masked); marks, warnings and decisions | short if there are no decisions; "Cancel" preselected |
@@ -142,7 +142,9 @@ Language: menu View, each language by its own name; applied at once.
 2. Without an open file: choice of a new or an existing file. An existing one is opened and gets a further version; it is
    refused if it has another description. Nothing is read before this choice.
 3. Reading, with "n of m" and "Cancel" in the status line; measured values come last.
-4. If values are missing: the list with the reasons. Measured values are not listed; their rows show the reason. If nothing was read: only a message.
+4. If values are missing: the list with the reasons. Measured values alone
+   do not lead to this question, unless the reading was cancelled or interrupted; then it comes also for them, and the list has them
+   at the end. If nothing was read: only a message.
 5. The dialog "Save"; it comes again after a failure. "Cancel" keeps the values: the status line says that they are not
    saved, and "Save" stays available, also offline.
 

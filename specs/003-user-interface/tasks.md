@@ -294,20 +294,21 @@ kept away from writing and from the list of exclusions.
 ### Tests
 
 - [ ] T086 [P] [US3] Tests of the file in `Tests/Archives/VersionJsonTests.cs` (instead of `VolatileValuesAreNotSaved`), `Tests/Archives/RobustnessTests.cs` and `Tests/Archives/CompatibilityTests.cs`: measured values and the reasons of missing ones are written and read back; a secret one only with consent; a missing measured one leaves the version complete, a missing read-only one that is not measured does not; a file without measured values, `format-1.dpar` among them, stays complete and unchanged; the format number stays 1 (FR-022a, FR-025, research R-25)
-- [ ] T087 [P] [US3] Tests of the reading in `Tests/Communication/DeviceReaderTests.cs` and `Tests/Communication/ReadingRobustnessTests.cs`, with more measured parameters than `drive.yaml` has: every readable value is saved; measured ones are asked last; refused and silent ones get their reason, and the reading ends as finished; the register asked again is never a secret one; a device lost before, during and after the change to the measured values is noticed after three requests and the check; cancelling among them keeps everything else; three silent settings still mean a lost device; progress counts every item once (FR-022a, SC-010b, research R-24)
+- [ ] T087 [P] [US3] Tests of the reading in `Tests/Communication/DeviceReaderTests.cs` and `Tests/Communication/ReadingRobustnessTests.cs`, with more measured parameters than `drive.yaml` has: every readable value is saved; measured ones are asked last; refused and silent ones get their reason, and the reading ends as finished; in a block whose first register is silent the others are still read; the register asked again is never a secret one, and without one the device is lost; a device lost before, during and after the change to the measured values is noticed after three requests and the check; cancelling among them keeps everything else; three silent settings still mean a lost device; progress counts every item once (FR-022a, SC-010b, research R-24)
 - [ ] T088 [P] [US5] Tests in `Tests/Communication/RestorePlanTests.cs`, `Tests/Communication/ChangePlannerTests.cs` and `Tests/Communication/RestoreRoundTripTests.cs`: a version with other measured values leads to no write request for them, also if the description allows writing them and if they are named in `include`; each that differs has the reason `Volatile`; the copy before a restore holds them; silent measured registers do not block the plan; a single change of a measured item is refused (FR-022a, SC-006, research R-24, R-26)
-- [ ] T089 [P] [US6] Tests in `Tests/Workspaces/OfflineEditTests.cs`, `Tests/Workspaces/OnlineEditTests.cs` and `Tests/Workspaces/LoadFromDeviceTests.cs`: `EditObstacle.Diagnostic` offline and online; a version made by editing takes over the measured values and their reasons; a missing one is not in `SaveOffer.Missing`; `KeepKnown` keeps those that were read; three silent measured rows in view do not end the connection (FR-022a, FR-016)
-- [ ] T090 [P] [US5] Tests in `AppTests/WriteDialogTests.cs`: measured values stand last under a heading with their number, all others before it with their boxes as today; no such heading without them (research R-26). In `AppTests/BackupTests.cs`: they are not in the list of missing parameters
+- [ ] T089 [P] [US6] Tests in `Tests/Workspaces/OfflineEditTests.cs`, `Tests/Workspaces/OnlineEditTests.cs` and `Tests/Workspaces/LoadFromDeviceTests.cs`: `EditObstacle.Diagnostic` offline and online; a version made by editing takes over the measured values and their reasons; a missing one is in `SaveOffer.MissingMeasured` and not in `Missing`; `KeepKnown` keeps those that were read; three silent measured rows in view do not end the connection (FR-022a, FR-016)
+- [ ] T090 [P] [US5] Tests in `AppTests/WriteDialogTests.cs`: measured values stand last under a heading with their number, all others before it with their boxes as today; no such heading without them (research R-26). In `AppTests/BackupTests.cs`: a missing measured value alone leads to no question, but the dialog for saving gives the number; after a cancellation or loss among the measured values the question comes, with them at the end of the list. In `AppTests/OpenFileTests.cs`: the words for a diagnostic parameter in the details (FR-022a, FR-024)
 
 ### Implementation
 
-- [ ] T091 [US3] Add `Item.IsDiagnostic` to `Core/Descriptions/Parameter.cs` per "Emphases of a row" in [data-model.md](data-model.md), and write measured items in `Core/Archives/VersionWriter.cs` (depends on T086)
-- [ ] T092 [US3] Keep the last register that answered and is not secret in `Core/Communication/DeviceSession.cs`, and ask it in `Core/Communication/ItemReading.cs` before silent measured items end the reading, per "Reading from the device" in [data-model.md](data-model.md) (depends on T087)
-- [ ] T093 [US3] Read and keep all items in `Core/Communication/DeviceReader.cs`, measured ones in a second step, also for `KeepKnown` (depends on T091, T092)
+- [ ] T091 [US3] Add `Item.IsDiagnostic` to `Core/Descriptions/Parameter.cs` per "Emphases of a row" in [data-model.md](data-model.md), and write measured items in `Core/Archives/VersionWriter.cs`; change `specs/001-device-file-format/contracts/values-json.md` in the same step, as the constitution requires (depends on T086)
+- [ ] T092 [US3] Keep the last register that answered and is not secret in `Core/Communication/DeviceSession.cs`, and ask it in `Core/Communication/ItemReading.cs` before silent measured items end the reading or the rest of a silent block is given up, per "Reading from the device" in [data-model.md](data-model.md) (depends on T087)
+- [ ] T093 [US3] Read and keep all items in `Core/Communication/DeviceReader.cs`, measured ones in a second step, also for `KeepKnown`, and add `MissingMeasured` to `Core/Workspaces/Saving.cs` (depends on T089, T091, T092)
 - [ ] T094 [US5] Read them in the same way for the copy in `Core/Communication/ChangePlanner.cs`, and exclude measured items from `PlanChanges` (depends on T088, T093)
 - [ ] T095 [US6] Add `EditObstacle.Diagnostic` to `Core/Workspaces/Workspace.cs` with its text in `App/Resources/App*.resx`; `NotInFile` stays for write-only parameters (depends on T089)
 - [ ] T096 [US5] Show measured values under a heading of their own in `App/Controls/PlanGrid.cs`, with the text in `App/Resources/App*.resx`, and add them to the dialog in `AppTests/LayoutTests.cs` (depends on T090, T094)
-- [ ] T097 [US3] Say in the details of every diagnostic parameter that it is one, as it was when the device was read, in `App/Controls/RowText.cs`, instead of the text "not part of a backup" in `App/Resources/App*.resx`; tests in `AppTests/OpenFileTests.cs` (FR-022a) (depends on T091)
+- [ ] T097 [US3] Say in the details of every diagnostic parameter that it is one, as it was when the device was read, in `App/Controls/RowText.cs`, instead of the text "not part of a backup" in `App/Resources/App*.resx` (FR-022a) (depends on T090, T091)
+- [ ] T117 [US3] Tell the number of missing measured values in `App/Forms/SaveDialog.cs`, and ask before saving in `App/Forms/MainForm.cs` also when the reading did not finish, per "Loading from the device" in [contracts/screens.md](contracts/screens.md), with the texts in `App/Resources/App*.resx` and the new line in `AppTests/LayoutTests.cs` (FR-022a, FR-024) (depends on T090, T093)
 
 **Checkpoint**: loading from the device saves the record of faults; comparisons still leave measured values out.
 
@@ -354,7 +355,7 @@ It comes after phase 14, although its stories have a higher priority, because th
 
 ### Implementation
 
-- [ ] T107 [US1] Implement [data-model.md](data-model.md) `RowValue.isNotDefault` in `Core/Workspaces/RowValues.cs`, with the conversion of research R-23, and `Row.Access` in `Core/Workspaces/RowTree.cs` (depends on T104)
+- [ ] T107 [US1] Implement [data-model.md](data-model.md) `RowValue.isNotDefault` in `Core/Workspaces/RowValues.cs`, with the conversion of research R-23, and [data-model.md](data-model.md) `Row.access` in `Core/Workspaces/RowTree.cs` (depends on T104)
 - [ ] T108 [US2] Implement [data-model.md](data-model.md) `RowValue.isDifferent` and `RowValue.value of the file` in `Core/Workspaces/RowValues.cs`, and give it the version of the file while a connection is shown in `Core/Workspaces/Workspace.cs` (depends on T102, T105, T107)
 - [ ] T109 [P] [US1] Implement the colours and the decision about the theme in `App/Controls/RowColors.cs`, the only place that names them (research R-22)
 - [ ] T110 [US1] Use them while drawing in `App/Controls/ParameterGrid.cs` and `App/Controls/TreeCell.cs`, for the chosen row, the editor and the headings too (depends on T106, T108, T109)
@@ -366,11 +367,11 @@ It comes after phase 14, although its stories have a higher priority, because th
 
 ## Phase 16: Polish of the third part
 
-- [ ] T112 [P] Change the documents of features 001 and 002 as listed under "Because of the third part" in [plan.md](plan.md), and update `README.md` and `devices/README.md` where they describe measured values
+- [ ] T112 [P] Change the documents of features 001 and 002 as listed under "Because of the third part" in [plan.md](plan.md), except `values-json.md`, which T091 has changed, and update `README.md` and `devices/README.md` where they describe measured values
 - [ ] T113 [P] Compare [contracts/screens.md](contracts/screens.md) and [contracts/workspace-api.md](contracts/workspace-api.md) with the program
 - [ ] T114 Break the rules of FR-009a to FR-009d, FR-022a and FR-027a in a temporary copy of `Core/` and `App/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
 - [ ] T115 Review the third part with Principle I (diagnostic values are never written, no exclusion is overlooked, a lost device is still noticed before a write) and add the result to `specs/003-user-interface/checklists/safety.md`
-- [ ] T116 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status` and the embedded files show nothing private (depends on T096, T097, T103, T110 to T115)
+- [ ] T116 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status` and the embedded files show nothing private (depends on T096, T097, T117, T103, T110 to T115)
 
 ---
 
@@ -392,7 +393,7 @@ Phase 12 ─> Phase 13 (saving) ─> Phase 14 (modes) ─> Phase 15 (colours) �
   the background needs the mode "settings". Each can be used and committed alone.
 - T066 needs the user, other computers and a real device, and ends the feature before a release, not before a merge.
 
-Tasks that share files are not parallel: `MainForm.cs` (T014, T019, T032, T038, T042, T048, T059, T080, T103), `Workspace.cs` (T018,
+Tasks that share files are not parallel: `MainForm.cs` (T014, T019, T032, T038, T042, T048, T059, T080, T103, T117), `Workspace.cs` (T018,
 T029, T036, T041, T045, T055, T056, T075, T095, T102, T108), `DeviceWorker.cs` (T027, T036, T041, T045, T056), `ParameterGrid.cs` (T013, T032, T057, T110),
 `RowTree.cs` and `RowValues.cs` (T009, T010, T026, T040, T102, T107, T108), `Comparison.cs` and `ComparisonTests.cs` (T023, T026, T039, T040, T098, T101, T105), `RowText.cs` (T097, T103, T111), `App*.resx` (every task with texts), `LayoutTests.cs` (every dialog).
 

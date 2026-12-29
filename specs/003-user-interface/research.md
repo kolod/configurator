@@ -265,7 +265,9 @@ the repository. Windows Forms documentation was read through Context7.
   belong to the first step, because a version is incomplete without them.
 - **Decision**: if the third request in a row without an answer asks for a measured value, the register that answered last in
   this session is asked once more. If it answers, the count starts again and the reading goes on; if not, the device is
-  lost, as before. This also holds for the visible rows.
+  lost, as before. This also holds for the visible rows. The same
+  check is made when a joint request and its first item are silent: without it the rest of the block would get the reason
+  "timeout" without being asked, and readable values would be missing (SC-010b).
 - **Rationale**: tried with the simulated device: six measured parameters to which the device is silent end the reading as
   "device lost". Read together with the settings, they cost all settings of the backup. Read last, everything else is saved,
   but the reading still counts as interrupted, and then feature 002 refuses to plan a restore. Nobody noticed so

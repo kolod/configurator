@@ -23,7 +23,8 @@ the device to the PC, or after a question when going offline.
 This feature is the window of the program. It uses the descriptions, versions and archives of
 [feature 001](../001-device-file-format/spec.md) and the reading, search, changes and restore of
 [feature 002](../002-modbus-rtu/spec.md). Their rules apply unchanged and are only referred to here, except those of the
-search, which FR-015a and FR-015c replace, and the rule that measured values are not saved, which FR-022a replaces.
+search, which FR-015a and FR-015c replace, and two rules about measured values, which
+FR-022a replaces: that they are not saved, and that a single one can be changed if the description allows it.
 
 "File" below means an archive: one device description and the versions of the values. "Row" means one parameter or
 subparameter in the table. "Diagnostic value" means the value of a parameter that can only be read, or that the
@@ -326,7 +327,7 @@ device and check its registers, the file before and after going offline, and the
 - **FR-009b**: With a connection and an open file the background of FR-009a MUST be shown whether the table shows one value
   or both; if only the value of the device is visible, the details of the row MUST tell the value of the file. Only values
   that were read for the visible rows anyway are compared; this MUST NOT cause further requests. Diagnostic values MUST NOT
-  have this background, so that they do not distract from the settings. Rows that differ in a comparison have the same
+  have this background, except in a comparison in the mode "everything", so that they do not distract from the settings. Rows that differ in a comparison have the same
   background, by the rules of its mode (FR-027a). A row that is not comparable has none. After a lost
   connection the emphasis stays as long as the old values are shown.
 - **FR-009c**: A value MUST be compared with its default by device value, each shown value for itself, and an entry that
@@ -343,7 +344,7 @@ device and check its registers, the file before and after going offline, and the
 - **FR-013**: In offline mode the table MUST show the values of the chosen version with the changes not yet saved; in
   online mode the present values of the device. In online mode with an open file the user MUST be able to switch on
   both: the value of the file and the value of the device side by side, with the differing rows marked. This display
-  reads only visible rows, as FR-016 says; a complete comparison is made by FR-030.
+  always follows the mode "settings" of FR-027a and reads only visible rows, as FR-016 says; a complete comparison is made by FR-030.
 
 **Connection**
 
@@ -400,7 +401,8 @@ device and check its registers, the file before and after going offline, and the
 - **FR-022a**: Diagnostic values MUST be read and saved too, as far as the device gives them: the record of faults,
   counters and momentary readings. They are a snapshot of the time of reading, and the details of the row MUST say so.
   One that cannot be read MUST be recorded with its reason. If the description marks it as measured, this MUST NOT make the
-  version incomplete, because it is not needed for loading into the device. They MUST never be written into a device, and cannot be edited. A version made from another one by editing
+  version incomplete, because it is not needed for loading into the device; but the user MUST be told before saving how many
+  measured values could not be read, and MUST be asked as in FR-024 if the reading was cancelled or interrupted among them. They MUST never be written into a device, and cannot be edited. A version made from another one by editing
   keeps them. Secret ones follow FR-025. This replaces the rule of feature 001 that measured values are not saved.
 - **FR-023**: If no file is open, the user MUST choose a new or an existing file before reading starts. The file
   chosen becomes the open file, if FR-021 allows it.
@@ -416,7 +418,7 @@ device and check its registers, the file before and after going offline, and the
 - **FR-027**: The comparison MUST show both values side by side in the same tree, name both sources, mark every row that its mode
   includes (FR-027a) as equal, different, present on one side only or not comparable, and show the number of differences.
   Closed parameters and groups MUST show that they contain differences.
-- **FR-027a**: Every comparison, of versions, files or with the device, MUST have two modes between which the user can
+- **FR-027a**: Every comparison of FR-026, of versions, files or with the device, MUST have two modes between which the user can
   change while it is shown: "settings", which is preselected and leaves out the diagnostic values, and "everything". In the
   mode "settings" the rows of diagnostic values still show both values, but have no mark or background, are not counted,
   and are left out by "only differences" and by the next and previous difference. The present mode MUST be visible.
@@ -505,7 +507,7 @@ device and check its registers, the file before and after going offline, and the
   request in 100% of the tests.
 - **SC-004**: A technician who knows the device makes a first backup into a new file in under 3 minutes without
   instructions, not counting the reading itself.
-- **SC-005**: In tests with known differences, each kind of comparison shows exactly these differences, and no row
+- **SC-005**: In tests with known differences, each kind of comparison shows exactly those that its mode includes, and no row
   that was not read is shown as equal.
 - **SC-006**: No path through the program leads to a write request without the list of changes and its confirmation;
   each required decision has a test that fails if it is left out.

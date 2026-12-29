@@ -186,7 +186,7 @@ Because of the third part:
 | Document | Change |
 |----------|--------|
 | 001 `spec.md` FR-018, `contracts/device-description.md` | `volatile`: a measured value; it is saved for diagnosis, but never written, and a missing one does not make a version incomplete |
-| 001 `contracts/values-json.md` | measured items are in `values` or `unread`; files without them stay valid |
+| 001 `contracts/values-json.md` (together with the writing, T091) | measured items are in `values` or `unread`; files without them stay valid |
 | 001 `data-model.md`, `contracts/core-api.md` | comparison with a mode; completeness itself stays |
 | 002 `spec.md` | a note at FR-029 that measured values are shown apart; a single change of one is refused |
 | 002 `data-model.md`, `contracts/device-api.md` | section "Reading": two steps, and the check before "device lost"; what the copy before a restore holds |

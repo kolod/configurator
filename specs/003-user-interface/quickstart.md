@@ -24,7 +24,7 @@ program with those that git knows, so it fails while `devices/` holds a descript
 | Connect, show, compare, load from the device | no write request | SC-003 |
 | The three kinds of comparison with known differences | exactly these; unread rows never equal | US4, SC-005 |
 | Rows with all combinations of the three emphases, also chosen, and with a high-contrast theme | contrast at least 4.5 to 1; only colours of the theme; every emphasis named in the details; no additional request | US1, US2, FR-009a to FR-009d, SC-010a |
-| Load from the simulated device with a record of faults; some measured registers refused, others silent | all readable values in the file; reasons for the others; the version is complete, and a restore can be planned | US3, FR-022a, SC-010b |
+| Load from the simulated device with a record of faults; some measured registers refused, others silent | all readable values in the file; reasons for the others; the version is complete, the dialog for saving tells how many are missing, and a restore can be planned. Cancelled among the measured values: the question comes before saving | US3, FR-022a, SC-010b |
 | Two versions that differ only in diagnostic values, both modes | 0 differences with "settings", exactly these with "everything" | US4, FR-027a, SC-010b |
 | Restore of a version with diagnostic values | none is written; they stand under their own heading | US5, FR-022a |
 | File saved before the third part | opens as complete; rows of measured values say that there is no value | FR-022a |

@@ -11,7 +11,7 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | OfflineEdits | item → new raw value | only valid values; a value equal to that of the version is no edit; belongs to one version |
 | OnlineValues | item → value or reason, isOld for each item; items changed in the device | emptied when another device is connected; old after a lost connection; reasons why a value was not read are forgotten when connecting again |
 | Source | version of the open file, version of the second file, device | has a name for the user |
-| Row | kind (Group, Parameter, Subparameter, Unknown), key, level, isOpen, hasChildren | a parameter with subparameters has no value |
+| Row | kind (Group, Parameter, Subparameter, Unknown), key, level, isOpen, hasChildren, access (Usual, ReadOnly, Restricted) | a parameter with subparameters has no value; access: see "Emphases of a row" |
 | RowValue | text, state, marks (edited, dangerous, read-only, invalid, written, not written), outcome of the last single change, second value, result, isNotDefault, isDifferent, value of the file | see below and "Emphases of a row" |
 | ComparisonMode | Settings, Everything | belongs to a comparison that is shown; every new one begins with Settings |
 | Operation | kind, progress, cancellation, report | one at a time |
@@ -129,9 +129,13 @@ end:           last attempt (Finished) | stopped (Cancelled) | no port usable (N
 
 1. Everything except measured values, in blocks as feature 002 defines, then the measured ones in blocks of their own. The same holds for the copy before a restore.
 2. If the third request in a row without an answer asks for a measured value, the register that answered last is asked once.
-   An answer starts the count again; silence means a lost connection, as for all others.
-3. A cancellation or loss during the second step leaves a version in which only measured values can be missing
-   for this reason, so it does not become incomplete by it.
+   An answer starts the count again; silence means a lost connection, as for all others, and so does having no such register.
+   A register that holds a secret is not used for this.
+3. If a joint request for measured values and then its first item alone are not answered, the same check is made at once. If the device
+   answers it, the other items of the block are read alone, instead of getting the reason "timeout" without being asked.
+4. A cancellation or loss during the second step leaves a version in which only measured values can be missing
+   for this reason, so it does not become incomplete by it. The user is asked before saving all the same, because the reading did not
+   finish.
 
 ## States of the connection
 
@@ -174,7 +178,7 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
   origin, time and program.
 - A comparison of versions takes them as they are saved, without edits.
 - Diagnostic values are saved like the others, and a version made by editing takes them over unchanged. A measured one that is missing is
-  neither listed as missing nor makes the version incomplete; its reason is recorded. One that can only be read, but is not
+  no reason to call the version incomplete; its reason is recorded, and the dialog for saving says how many are missing. One that can only be read, but is not
   marked as measured, such as the rated power, does.
 - They cannot be entered, neither offline nor online, also if the description allows writing a measured one.
 - Secrets are left out unless the user agrees in the dialog; the choice is not remembered. "Update" without this
