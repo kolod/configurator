@@ -118,7 +118,8 @@ namespace Configurator.App.Forms
             var isLost = Target == SaveTarget.UpdateLast && _offer.GetLostSecrets(Choice.IncludesSecrets).Count > 0;
             var hint = isLost ? AppText.Get("Save_SecretsLost") : _offer.HasSecrets && !_secrets.Checked ? AppText.Get("Save_WithoutSecrets") : "";
             var unknown = _offer.LeftOut.Count == 0 ? "" : AppText.Format("Save_Unknown", string.Join(", ", _offer.LeftOut));
-            _hint.Text = string.Join(Environment.NewLine, new[] { hint, unknown }.Where(t => t.Length > 0));
+            var measured = _offer.MissingMeasured.Count == 0 ? "" : AppText.Format("Save_MissingMeasured", _offer.MissingMeasured.Count);
+            _hint.Text = string.Join(Environment.NewLine, new[] { hint, measured, unknown }.Where(t => t.Length > 0));
         }
     }
 }

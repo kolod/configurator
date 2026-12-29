@@ -384,7 +384,7 @@ namespace Configurator.Core.Tests.Workspaces
         [Fact]
         public async Task AfterALossTheKnownValuesCanBeSaved()
         {
-            var workspace = await Start("F1.01", "F0.21");
+            var workspace = await Start("F1.01", "F0.21", "U0.01");
             Assert.Throws<InvalidOperationException>(() => workspace.KeepKnown());
             await Change(workspace, "F1.01", "11");
             _device.RemovedAfter = _device.Requests.Count;
@@ -402,7 +402,7 @@ namespace Configurator.Core.Tests.Workspaces
             var saved = ParameterArchive.Open(ArchivePath).Value.Versions.Last();
             Assert.Equal((ValueOrigin.Device, "1.2.3", 11L, false, "SN-0042"), (saved.Origin, saved.Program, saved.Find(ArchiveFixtures.Key("F1.01")).Integer, saved.IsComplete, saved.Device.Serial));
             Assert.Null(saved.Find(ArchiveFixtures.Key("F1.30")));
-            Assert.Null(saved.Find(ArchiveFixtures.Key("U0.00"))); // volatile
+            Assert.Equal(DriveFixtures.Expected(_device, DriveFixtures.Drive.Find("U0.01")), saved.Find(ArchiveFixtures.Key("U0.01"))); // measured
             await workspace.Disconnect();
         }
 

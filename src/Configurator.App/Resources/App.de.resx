@@ -147,8 +147,8 @@
   <data name="ItemFlags_DeviceSpecific" xml:space="preserve">
     <value>Gehört nur zu diesem einen Gerät.</value>
   </data>
-  <data name="ItemFlags_Volatile" xml:space="preserve">
-    <value>Messwert, nicht Teil einer Sicherung.</value>
+  <data name="Mark_Diagnostic" xml:space="preserve">
+    <value>Diagnosewert, wie er beim Lesen des Geräts war.</value>
   </data>
   <data name="DetailKind_Description" xml:space="preserve">
     <value>Beschreibung</value>
@@ -614,6 +614,9 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   <data name="Save_SecretsLost" xml:space="preserve">
     <value>Die letzte Version enthält geheime Werte, die verloren gehen.</value>
   </data>
+  <data name="Save_MissingMeasured" xml:space="preserve">
+    <value>Fehlende Messwerte: {0}</value>
+  </data>
   <data name="UpdateLast_Title" xml:space="preserve">
     <value>Letzte Version aktualisieren</value>
   </data>
@@ -652,6 +655,9 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   </data>
   <data name="Incomplete_Question" xml:space="preserve">
     <value>{0} Werte fehlen, {1} wurden gelesen. Eine unvollständige Version speichern?</value>
+  </data>
+  <data name="Incomplete_OnlyMeasured" xml:space="preserve">
+    <value>Es fehlen nur Messwerte: {0}. Die Version ist auch ohne sie vollständig. Speichern?</value>
   </data>
   <data name="Incomplete_Save" xml:space="preserve">
     <value>Unvollständig speichern</value>
@@ -754,6 +760,9 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   </data>
   <data name="Write_Excluded" xml:space="preserve">
     <value>Wird nicht geschrieben: {0}</value>
+  </data>
+  <data name="Write_Measured" xml:space="preserve">
+    <value>Messwerte, werden nie geschrieben: {0}</value>
   </data>
   <data name="Write_Equal" xml:space="preserve">
     <value>Diese Werte hat das Gerät schon: {0}</value>
@@ -862,6 +871,9 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   </data>
   <data name="EditObstacle_ReadOnly" xml:space="preserve">
     <value>Dieser Parameter ist schreibgeschützt.</value>
+  </data>
+  <data name="EditObstacle_Diagnostic" xml:space="preserve">
+    <value>Dies ist ein Messwert. Das Programm schreibt solche Werte nie.</value>
   </data>
   <data name="EditObstacle_WaitForOperation" xml:space="preserve">
     <value>Warten Sie, bis der laufende Vorgang beendet ist.</value>

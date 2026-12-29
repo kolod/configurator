@@ -147,8 +147,8 @@
   <data name="ItemFlags_DeviceSpecific" xml:space="preserve">
     <value>この個体だけの値です。</value>
   </data>
-  <data name="ItemFlags_Volatile" xml:space="preserve">
-    <value>測定値のため、バックアップに含まれません。</value>
+  <data name="Mark_Diagnostic" xml:space="preserve">
+    <value>診断用の値です(機器を読み取った時点の値)。</value>
   </data>
   <data name="DetailKind_Description" xml:space="preserve">
     <value>説明</value>
@@ -614,6 +614,9 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Save_SecretsLost" xml:space="preserve">
     <value>最新のバージョンにある非公開の値が失われます。</value>
   </data>
+  <data name="Save_MissingMeasured" xml:space="preserve">
+    <value>欠けている測定値: {0}</value>
+  </data>
   <data name="UpdateLast_Title" xml:space="preserve">
     <value>最新のバージョンの更新</value>
   </data>
@@ -652,6 +655,9 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   </data>
   <data name="Incomplete_Question" xml:space="preserve">
     <value>{0} 個の値がありません({1} 個を読み取り済み)。不完全なバージョンを保存しますか?</value>
+  </data>
+  <data name="Incomplete_OnlyMeasured" xml:space="preserve">
+    <value>測定値だけが欠けています({0} 個)。それらがなくてもバージョンは完全です。保存しますか?</value>
   </data>
   <data name="Incomplete_Save" xml:space="preserve">
     <value>不完全なまま保存</value>
@@ -754,6 +760,9 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   </data>
   <data name="Write_Excluded" xml:space="preserve">
     <value>書き込まない: {0}</value>
+  </data>
+  <data name="Write_Measured" xml:space="preserve">
+    <value>測定値(書き込み対象外): {0}</value>
   </data>
   <data name="Write_Equal" xml:space="preserve">
     <value>機器がすでに持っている値: {0}</value>
@@ -862,6 +871,9 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   </data>
   <data name="EditObstacle_ReadOnly" xml:space="preserve">
     <value>このパラメーターは読み取り専用です。</value>
+  </data>
+  <data name="EditObstacle_Diagnostic" xml:space="preserve">
+    <value>これは測定値です。測定値を書き込むことはありません。</value>
   </data>
   <data name="EditObstacle_WaitForOperation" xml:space="preserve">
     <value>実行中の操作が終わるまでお待ちください。</value>

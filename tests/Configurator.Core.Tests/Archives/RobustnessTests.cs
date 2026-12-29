@@ -52,7 +52,7 @@ namespace Configurator.Core.Tests.Archives
         private static byte[] CreateVersion()
         {
             var device = DescriptionFixtures.Device("converter.yaml");
-            var values = device.Items.Where(i => i.Access != Access.Write && !i.Flags.HasFlag(ItemFlags.Volatile))
+            var values = device.Items.Where(i => i.Access != Access.Write)
                 .ToDictionary(i => i.Key, i => RawValue.FromInteger(1));
             var connection = new ConnectionData(device.Interfaces[0], new ModbusRtuConnection(9600, new SerialFrame('N', 1), 3),
                 Adapters[0].ToIdentity());

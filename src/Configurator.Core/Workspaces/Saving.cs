@@ -45,9 +45,12 @@ namespace Configurator.Core.Workspaces
             LeftOut = leftOut;
             LastVersion = file?.Versions.Last();
             HasSecrets = GetSecrets(version, description).Any();
-            Missing = description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile) && version.Find(i.Key) == null)
+            var missing = description.Items.Where(i => version.Find(i.Key) == null)
                 .Select(i => new KeyValuePair<Item, UnreadReason?>(i, version.Unread.TryGetValue(i.Key, out var reason) ? reason : (UnreadReason?)null))
-                .Where(m => m.Value != UnreadReason.WriteOnly && m.Value != UnreadReason.Secret).ToList();
+                .Where(m => m.Value != UnreadReason.WriteOnly && m.Value != UnreadReason.Secret)
+                .ToLookup(m => m.Key.Flags.HasFlag(ItemFlags.Volatile));
+            Missing = missing[false].ToList();
+            MissingMeasured = missing[true].ToList();
         }
 
         /// <summary>The draft to save.</summary>
@@ -69,6 +72,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>What a complete version would have, with the reasons if they are known (FR-024).</summary>
         public IReadOnlyList<KeyValuePair<Item, UnreadReason?>> Missing { get; }
+
+        /// <summary>The measured parameters without a value, with the reasons if they are known. The version is complete without them.</summary>
+        public IReadOnlyList<KeyValuePair<Item, UnreadReason?>> MissingMeasured { get; }
 
         /// <summary>The secrets of the last version that an update deletes without saving them again (FR-025).</summary>
         public IReadOnlyList<Item> GetLostSecrets(bool includeSecrets) => LastVersion == null

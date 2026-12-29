@@ -21,7 +21,7 @@ namespace Configurator.App.Tests
     public class SaveDialogTests : TemporaryFolder
     {
         /// <summary>An incomplete reading; the last version of the file holds a secret.</summary>
-        internal static SaveOffer CreateOffer(string folder, bool withFile = true, ValueOrigin origin = ValueOrigin.Device) => Task.Run(async () =>
+        internal static SaveOffer CreateOffer(string folder, bool withFile = true, ValueOrigin origin = ValueOrigin.Device, bool isMeasuredMissing = false) => Task.Run(async () =>
         {
             var path = Path.Combine(folder, "offer.dpar");
             var device = DriveFixtures.Create();
@@ -42,6 +42,8 @@ namespace Configurator.App.Tests
 
                 await OnlineFixtures.Connect(workspace, withFile ? OnlineFixtures.Direct(workspace.GetProposal(null).Description) : null);
                 device.Registers.Remove(DriveFixtures.Address(DriveFixtures.Drive.Find("F1.00")).Register);
+                if (isMeasuredMissing)
+                    device.Registers.Remove(DriveFixtures.Address(DriveFixtures.Drive.Find("U0.01")).Register);
                 var loading = workspace.Load("1.0");
                 OnlineFixtures.Run(workspace);
                 await loading;
@@ -76,6 +78,59 @@ namespace Configurator.App.Tests
                 Assert.True(dialog.Choice.IncludesSecrets);
                 dialog.Comment.Text = "after repair";
                 Assert.Equal("after repair", dialog.Choice.Comment);
+            }
+        });
+
+        [WindowFact]
+        public void TheNumberOfMissingMeasuredValuesIsTold() => WindowThread.Run(() =>
+        {
+            using (var dialog = Show(new SaveDialog(CreateOffer(Folder, isMeasuredMissing: true), null)))
+            {
+                Assert.Equal(new[] { "Secret values are left out.", "Missing measured values: 1" }, dialog.HintText.Split(new[] { Environment.NewLine }, StringSplitOptions.None));
+                dialog.Secrets.Checked = true;
+                Assert.Equal("Missing measured values: 1", dialog.HintText);
+            }
+        });
+
+        /// <summary>They do not make a version incomplete, so they are named only if the reading did not finish.</summary>
+        [WindowFact]
+        public void MissingMeasuredValuesAreListedLastAfterAnInterruption() => WindowThread.Run(() =>
+        {
+            var offer = CreateOffer(Folder, isMeasuredMissing: true);
+            using (var dialog = Show(new IncompleteReadingDialog(offer, ReadEnd.Finished)))
+                Assert.DoesNotContain("U0.01", dialog.DetailsText);
+            using (var dialog = Show(new IncompleteReadingDialog(offer, ReadEnd.Cancelled)))
+            {
+                Assert.Contains($"{offer.Missing.Count + 1} values are missing, {offer.Version.Values.Count} were read. Save an incomplete version?", dialog.QuestionText);
+                Assert.StartsWith("U0.01 ", dialog.DetailsText.Split(new[] { Environment.NewLine }, StringSplitOptions.None).Last());
+            }
+        });
+
+        /// <summary>Only measured values are missing, so the version is complete all the same.</summary>
+        internal static SaveOffer CreateMeasuredOffer() => Task.Run(async () =>
+        {
+            var device = DriveFixtures.Create();
+            var yaml = DriveFixtures.AddMeasured(device, 2);
+            device.Registers.Remove(DriveFixtures.MeasuredRegister);
+            using (var workspace = OnlineFixtures.Create(device))
+            {
+                await OnlineFixtures.Connect(workspace, OnlineFixtures.Direct(OnlineFixtures.Describe(yaml)));
+                var loading = workspace.Load("1.0");
+                OnlineFixtures.Run(workspace);
+                await loading;
+                return workspace.GetSaveOffer();
+            }
+        }).GetAwaiter().GetResult();
+
+        [WindowFact]
+        public void WithAllSettingsTheVersionIsNotCalledIncomplete() => WindowThread.Run(() =>
+        {
+            using (var dialog = Show(new IncompleteReadingDialog(CreateMeasuredOffer(), ReadEnd.Cancelled)))
+            {
+                AssertCancelIsPreselected(dialog);
+                Assert.Contains("Only measured values are missing: 1. The version is complete without them. Save it?", dialog.QuestionText);
+                Assert.Equal("Save", dialog.Accept.Text);
+                Assert.StartsWith("U9.00 ", dialog.DetailsText);
             }
         });
 

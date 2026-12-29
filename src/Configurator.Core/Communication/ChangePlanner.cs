@@ -36,6 +36,8 @@ namespace Configurator.Core.Communication
                 {
                     if (item.Access == Access.Read)
                         exclusions.Add(new Exclusion(item.Key, item, ExclusionReason.ReadOnly));
+                    else if (item.Flags.HasFlag(ItemFlags.Volatile))
+                        exclusions.Add(new Exclusion(item.Key, item, ExclusionReason.Volatile));
                     else if (!session.CanWrite(item))
                         exclusions.Add(new Exclusion(item.Key, item, ExclusionReason.NotWritableByFunction06));
                     else
@@ -78,11 +80,9 @@ namespace Configurator.Core.Communication
                     return Create(session, new Dictionary<Item, RawValue>(), new List<Exclusion>(), 0, nothing, version, null);
                 }
 
-                var needed = DeviceReader.GetKept(description).Concat(description.Items.Where(i => version.Find(i.Key) != null)
-                    .SelectMany(i => ItemDependencies.OfValue(description, i).Concat(ItemDependencies.OfCondition(description, i)))).Distinct().ToList();
-                var reading = session.StartReading(token, progress, needed.Union(session.GetIdentificationItems()).Count());
+                var reading = session.StartReading(token, progress, description.Items.Count);
                 session.Identify(reading);
-                reading.Read(needed);
+                reading.Read(description.Items);
                 var present = reading.GetResult();
                 return CreateRestore(session, version, include, present,
                     DeviceReader.CreateVersion(session, present, created, ValueOrigin.BeforeRestore, program));

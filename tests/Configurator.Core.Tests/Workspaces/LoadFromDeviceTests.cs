@@ -49,7 +49,7 @@ namespace Configurator.Core.Tests.Workspaces
         /// <summary>The saved values are those of the registers.</summary>
         private void AssertEqualsDevice(ValueVersion version, bool withSecrets = false)
         {
-            foreach (var item in DriveFixtures.Kept)
+            foreach (var item in DriveFixtures.Drive.Items)
             {
                 if (item.Access == Access.Write || item.Flags.HasFlag(ItemFlags.Secret) && !withSecrets || version.Unread.ContainsKey(item.Key))
                     Assert.Null(version.Find(item.Key));
@@ -162,8 +162,7 @@ namespace Configurator.Core.Tests.Workspaces
             var outcome = await loading;
             Assert.True(last > 300);
             Assert.Null(workspace.Progress);
-            // A measured value is no part of the backup, but its row is read.
-            Assert.DoesNotContain(ArchiveFixtures.Key("U0.01"), outcome.Version.Values.Keys);
+            Assert.Contains(ArchiveFixtures.Key("U0.01"), outcome.Version.Values.Keys);
             Assert.Equal(RowState.Normal, workspace.Values.Get(Find(workspace, "U0.01")).State);
             Assert.Equal(9.9m.ToString(), TextOf(workspace, "F1.00"));
         }
@@ -184,6 +183,8 @@ namespace Configurator.Core.Tests.Workspaces
             var missing = workspace.GetSaveOffer().Missing;
             Assert.Contains(missing, m => m.Value == UnreadReason.Cancelled);
             Assert.DoesNotContain(missing, m => m.Value == UnreadReason.WriteOnly);
+            Assert.DoesNotContain(missing, m => m.Key.Flags.HasFlag(ItemFlags.Volatile));
+            Assert.Equal("U0.00=Cancelled U0.01=Cancelled", string.Join(" ", workspace.GetSaveOffer().MissingMeasured.Select(m => m.Key.Key + "=" + m.Value)));
             Assert.Equal(DriveFixtures.Kept.Count(i => i.Access != Access.Write), missing.Count + outcome.Version.Values.Count);
             Assert.True((await workspace.Save(SaveTarget.NewVersion)).Succeeded);
             Assert.False(workspace.Version.IsComplete);
@@ -201,6 +202,32 @@ namespace Configurator.Core.Tests.Workspaces
             await Load(workspace);
             var refused = workspace.GetSaveOffer().Missing.Single(m => m.Key.Key.Equals(Changed));
             Assert.Equal(UnreadReason.Rejected, refused.Value);
+        }
+
+        [Fact]
+        public async Task AMissingMeasuredValueIsNamedApartFromTheOthers()
+        {
+            var workspace = await Start(true);
+            _device.Registers.Remove(ChangeFixtures.Register("U0.01"));
+            await Load(workspace);
+            var offer = workspace.GetSaveOffer();
+            Assert.Equal("U0.02 F0.24", string.Join(" ", offer.Missing.Select(m => m.Key.Key)));
+            var missing = Assert.Single(offer.MissingMeasured);
+            Assert.Equal(("U0.01", (UnreadReason?)UnreadReason.Rejected), (missing.Key.Key.ToString(), missing.Value));
+        }
+
+        /// <summary>Three silent rows in view would otherwise look like a lost device.</summary>
+        [Fact]
+        public async Task SilentMeasuredRowsDoNotEndTheConnection()
+        {
+            var yaml = DriveFixtures.AddMeasured(_device, 6, 16);
+            _device.IgnoredRegisters.UnionWith(Enumerable.Range(0, 5).Select(i => DriveFixtures.MeasuredRegister + i * 16));
+            var workspace = Create(_device);
+            await Connect(workspace, Direct(Describe(yaml)));
+            workspace.SetVisible(FindAll(workspace, "U9.00", "U9.01", "U9.02", "U9.03", "U9.04", "U9.05", "F1.00"));
+            Run(workspace);
+            Assert.Equal(ConnectionState.Online, workspace.Connection);
+            Assert.Equal(new[] { RowState.Unread, RowState.Normal, RowState.Normal }, new[] { "U9.04", "U9.05", "F1.00" }.Select(n => workspace.Values.Get(Find(workspace, n)).State));
         }
 
         [Fact]

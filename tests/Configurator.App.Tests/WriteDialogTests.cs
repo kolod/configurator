@@ -88,7 +88,7 @@ namespace Configurator.App.Tests
                 Assert.Contains("||Will be written: 2|||", text);
                 Assert.Contains("|F1.01|Motor setting 1|2 %|879 %|", text);
                 Assert.Contains("|F1.04|Motor setting 4|2|900|It is not known whether the condition is met: Only while the drive is stopped", text);
-                Assert.Contains("||Will not be written: " + dialog.Plan.Exclusions.Count + "|||", text);
+                Assert.Contains("||Will not be written: " + (dialog.Plan.Exclusions.Count - 1) + "|||", text);
                 Assert.Contains("[ ]|F0.20|Factory settings|2|0|The parameter is marked as dangerous and was not chosen explicitly.", text);
                 Assert.Contains("[ ]|F0.23|Line speed|2|5|The parameter is a communication setting and was not chosen explicitly.", text);
                 Assert.All(dialog.Plan.Exclusions, e => Assert.Contains($"|{e.Key}|", text));
@@ -98,6 +98,32 @@ namespace Configurator.App.Tests
                 Assert.Contains("keeps the values: holding 8192 = 1", dialog.StepsText);
                 Assert.Contains("has to be restarted", dialog.StepsText);
                 Assert.Equal("", dialog.HintText);
+            }
+        });
+
+        /// <summary>Dozens of them may differ, and the exclusions that matter would be overlooked among them (research R-26).</summary>
+        [WindowTheory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void MeasuredValuesStandLastUnderTheirOwnHeading(bool differs) => WindowThread.Run(() =>
+        {
+            ChangePlan plan;
+            using (var session = DriveFixtures.Open(_device))
+            {
+                var version = ChangeFixtures.Backup(session);
+                foreach (var key in differs ? new[] { "U0.00", "U0.01", "F0.20", "F1.01" } : new[] { "F0.20", "F1.01" })
+                    DriveFixtures.Set(_device, key, 2);
+                plan = ChangeFixtures.PlanRestore(session, version);
+            }
+
+            using (var dialog = Show(plan))
+            {
+                var lines = Text(dialog.Grid).Split('\n');
+                var excluded = Array.IndexOf(lines, "||Will not be written: 4|||");
+                Assert.Equal(new[] { "U0.02", "F0.20", "F0.24", "F0.99" }, lines.Skip(excluded + 1).Take(4).Select(l => l.Split('|')[1]));
+                Assert.StartsWith("[ ]|F0.20|", lines[excluded + 2]);
+                Assert.Equal(differs ? new[] { "||Measured values, never written: 2|||", "|U0.00|State|2|0|The parameter shows a momentary state and is not restored.", "|U0.01|" } : new string[0],
+                    lines.Skip(excluded + 5).Select((l, i) => i == 2 ? l.Substring(0, 7) : l));
             }
         });
 

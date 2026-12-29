@@ -147,8 +147,8 @@
   <data name="ItemFlags_DeviceSpecific" xml:space="preserve">
     <value>Pertenece solo a este ejemplar del dispositivo.</value>
   </data>
-  <data name="ItemFlags_Volatile" xml:space="preserve">
-    <value>Valor medido, no forma parte de la copia de seguridad.</value>
+  <data name="Mark_Diagnostic" xml:space="preserve">
+    <value>Valor de diagnóstico, tal como era al leer el dispositivo.</value>
   </data>
   <data name="DetailKind_Description" xml:space="preserve">
     <value>Descripción</value>
@@ -614,6 +614,9 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Save_SecretsLost" xml:space="preserve">
     <value>La última versión contiene valores secretos que se perderán.</value>
   </data>
+  <data name="Save_MissingMeasured" xml:space="preserve">
+    <value>Valores medidos que faltan: {0}</value>
+  </data>
   <data name="UpdateLast_Title" xml:space="preserve">
     <value>Actualizar la última versión</value>
   </data>
@@ -652,6 +655,9 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   </data>
   <data name="Incomplete_Question" xml:space="preserve">
     <value>Faltan {0} valores, se han leído {1}. ¿Guardar una versión incompleta?</value>
+  </data>
+  <data name="Incomplete_OnlyMeasured" xml:space="preserve">
+    <value>Solo faltan valores medidos: {0}. La versión está completa sin ellos. ¿Guardarla?</value>
   </data>
   <data name="Incomplete_Save" xml:space="preserve">
     <value>Guardar incompleta</value>
@@ -754,6 +760,9 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   </data>
   <data name="Write_Excluded" xml:space="preserve">
     <value>No se escribirá: {0}</value>
+  </data>
+  <data name="Write_Measured" xml:space="preserve">
+    <value>Valores medidos, nunca se escriben: {0}</value>
   </data>
   <data name="Write_Equal" xml:space="preserve">
     <value>El dispositivo ya tiene estos valores: {0}</value>
@@ -862,6 +871,9 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   </data>
   <data name="EditObstacle_ReadOnly" xml:space="preserve">
     <value>Este parámetro es de solo lectura.</value>
+  </data>
+  <data name="EditObstacle_Diagnostic" xml:space="preserve">
+    <value>Es un valor medido. El programa nunca escribe estos valores.</value>
   </data>
   <data name="EditObstacle_WaitForOperation" xml:space="preserve">
     <value>Espere a que termine la operación en curso.</value>

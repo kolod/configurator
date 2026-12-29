@@ -101,7 +101,9 @@ namespace Configurator.App.Controls
                 lines.Add(AppText.Get("Mark_Dangerous"));
             if (row.Item != null && value.Marks.HasFlag(RowMarks.ReadOnly))
                 lines.Add(AppText.Get("Mark_ReadOnly"));
-            foreach (var flag in new[] { ItemFlags.Communication, ItemFlags.DeviceSpecific, ItemFlags.Volatile })
+            if (row.Item?.IsDiagnostic == true)
+                lines.Add(AppText.Get("Mark_Diagnostic"));
+            foreach (var flag in new[] { ItemFlags.Communication, ItemFlags.DeviceSpecific })
             {
                 if (row.Item?.Flags.HasFlag(flag) == true)
                     lines.Add(AppText.Get(flag));

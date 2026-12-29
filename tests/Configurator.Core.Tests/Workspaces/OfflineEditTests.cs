@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
@@ -168,7 +169,7 @@ namespace Configurator.Core.Tests.Workspaces
             foreach (var (name, obstacle) in new[]
             {
                 ("Basic", EditObstacle.NoValue), ("M1", EditObstacle.NoValue), ("B3", EditObstacle.ReadOnly), ("IO", EditObstacle.ReadOnly),
-                ("OLD.9", EditObstacle.UnknownItem), ("RST", EditObstacle.NotInFile), ("B2", EditObstacle.None), ("M1[2]", EditObstacle.None)
+                ("OLD.9", EditObstacle.UnknownItem), ("RST", EditObstacle.NotInFile), ("T", EditObstacle.ReadOnly), ("B2", EditObstacle.None), ("M1[2]", EditObstacle.None)
             })
             {
                 var row = Find(workspace, name);
@@ -182,6 +183,42 @@ namespace Configurator.Core.Tests.Workspaces
             var offer = workspace.GetComparisonOffer();
             workspace.Compare(offer.First, offer.Second);
             Assert.Equal(EditObstacle.Comparison, workspace.FindObstacle(Find(workspace, "B1")));
+        }
+
+        [Fact]
+        public async Task AMeasuredValueCannotBeEditedAlsoIfItCouldBeWritten()
+        {
+            WriteDriveFile(ArchivePath, _device, DriveYaml.Replace("access: read, flags: [volatile]", "access: read-write, flags: [volatile]"));
+            var workspace = Create(_device);
+            Assert.True((await workspace.Open(ArchivePath)).Succeeded);
+            Assert.Equal(EditObstacle.Diagnostic, workspace.FindObstacle(Find(workspace, "U0.01")));
+            Assert.Throws<InvalidOperationException>(() => workspace.SetValue(Find(workspace, "U0.01"), "1"));
+            await Connect(workspace, Direct(workspace.GetProposal(null).Description));
+            Assert.Equal(EditObstacle.Diagnostic, workspace.FindObstacle(Find(workspace, "U0.01")));
+        }
+
+        /// <summary>They tell how the device was when it was read, so an edited version has them as well.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task AnEditedVersionTakesOverTheMeasuredValues(bool wasRead)
+        {
+            var version = wasRead ? WorkspaceFixtures.Version() : WorkspaceFixtures.Version(values: WorkspaceFixtures.PanelValues(("T", null)), unread: ("T", UnreadReason.Timeout));
+            Assert.True(ParameterArchive.Create(ArchivePath, Encoding.UTF8.GetBytes(WorkspaceFixtures.Yaml), version, true).Succeeded);
+            var workspace = new Workspace { Program = "1" };
+            Assert.True((await workspace.Open(ArchivePath)).Succeeded);
+            Assert.Equal((wasRead ? 21.5m.ToString() : DeviceText.Get(UnreadReason.Timeout, "en"), wasRead ? RowState.Normal : RowState.Unread), (TextOf(workspace, "T"), ValueOf(workspace, "T").State));
+            Set(workspace, "B4", "2");
+            var offer = workspace.GetSaveOffer();
+            Assert.DoesNotContain(offer.Missing, m => m.Key.IsDiagnostic);
+            Assert.Equal(wasRead ? new UnreadReason?[0] : new UnreadReason?[] { UnreadReason.Timeout }, offer.MissingMeasured.Select(m => m.Value));
+            Assert.True((await workspace.Save(SaveTarget.NewVersion, includeSecrets: true)).Succeeded);
+            var saved = Read(ArchivePath).Versions.Last();
+            Assert.Equal((2, ValueOrigin.Manual, true), (saved.Number, saved.Origin, saved.IsComplete));
+            if (wasRead)
+                Assert.Equal(21.5f, saved.Find(ArchiveFixtures.Key("T")).Float);
+            else
+                Assert.Equal(UnreadReason.Timeout, saved.Unread[ArchiveFixtures.Key("T")]);
         }
 
         [Fact]

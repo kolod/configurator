@@ -18,7 +18,9 @@ UTF-8 without a byte order mark. The program writes strict JSON with one value p
 
 - **Item**: `"P00.03"` or `"P02.01[2]"`. An item is never in both `values` and `unread`.
 - **Order** of values: as in the description. Order has no meaning when reading.
-- Volatile items are absent. Secret items are in `unread`, or in `values` with the user's consent.
+- Volatile items are measured values. They are saved like all others, in `values` or with the reason in `unread`, but the version is
+  complete without them, and they are never written to a device. They are absent in files of earlier builds.
+- Secret items are in `unread`, or in `values` with the user's consent; volatile ones too.
 - `unsupported`: the program cannot reach the item with the interface used. The version is incomplete.
 - Unknown fields and items give a warning and stay in the file, because versions are never rewritten.
 - If `complete` is `true` but the content is not complete, the version is treated as incomplete, with a

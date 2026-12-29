@@ -5,6 +5,7 @@ using System.Threading;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
+using Configurator.Core.Tests.Archives;
 using Configurator.Core.Values;
 using Xunit;
 
@@ -25,13 +26,18 @@ namespace Configurator.Core.Tests.Communication
                 var restorable = DriveFixtures.Drive.Items.Where(IsRestorable).ToList();
                 foreach (var item in restorable)
                     device.Registers[DriveFixtures.Address(item).Register] ^= 1;
+                DriveFixtures.Set(device, "U0.01", 4711);
 
                 var plan = ChangeFixtures.PlanRestore(session, backup);
                 Assert.Equal(restorable.Count, plan.Writes.Count);
                 Assert.True(restorable.Count > 300);
                 var report = ChangeExecutor.Execute(ChangeFixtures.Confirm(plan, ChangeFixtures.Decide(true)));
                 Assert.Equal((ChangeEnd.Finished, true), (report.End, report.Results.All(r => r.State == WriteState.Written)));
-                Assert.Empty(VersionComparer.Compare(DriveFixtures.Drive, backup, ChangeFixtures.Backup(session)));
+                var after = ChangeFixtures.Backup(session);
+                Assert.Empty(VersionComparer.Compare(DriveFixtures.Drive, backup, after));
+                // The output frequency is only measured, so it stays as it is.
+                Assert.NotEqual(4711, backup.Find(ArchiveFixtures.Key("U0.01")).Integer);
+                Assert.Equal(4711, after.Find(ArchiveFixtures.Key("U0.01")).Integer);
             }
         }
 

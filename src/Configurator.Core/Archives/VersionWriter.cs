@@ -28,7 +28,7 @@ namespace Configurator.Core.Archives
 
             var values = new Dictionary<ItemKey, RawValue>();
             var unread = new Dictionary<ItemKey, UnreadReason>();
-            foreach (var item in description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)))
+            foreach (var item in description.Items)
             {
                 if (version.Values.TryGetValue(item.Key, out var value))
                 {

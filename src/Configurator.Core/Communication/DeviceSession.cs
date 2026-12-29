@@ -42,6 +42,7 @@ namespace Configurator.Core.Communication
         private readonly IClock _clock;
 
         private IValueLookup _identification = ValueLookup.Empty;
+        private readonly ReadingMemory _memory;
         private int _isBusy;
         private volatile bool _isDisposed;
 
@@ -53,6 +54,7 @@ namespace Configurator.Core.Communication
             Frames = frames;
             _master = master;
             _clock = clock;
+            _memory = new ReadingMemory(ReadBlocks.FindSecret(description, attempt.Interface));
             Identity = IdentityComparer.GetIdentity(description, _identification);
         }
 
@@ -146,7 +148,7 @@ namespace Configurator.Core.Communication
         }
 
         internal ItemReading StartReading(CancellationToken token, IProgress<OperationProgress> progress = null, int total = 0) =>
-            new ItemReading(_master, Attempt.Interface, token, progress, total);
+            new ItemReading(_master, Attempt.Interface, _memory, token, progress, total);
 
         /// <summary>The items named in "identification" and those that their scales need.</summary>
         internal IReadOnlyList<Item> GetIdentificationItems()

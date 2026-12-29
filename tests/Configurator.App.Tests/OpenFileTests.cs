@@ -168,6 +168,25 @@ namespace Configurator.App.Tests
         });
 
         [WindowFact]
+        public void TheDetailsTellADiagnosticValue() => WindowThread.Run(async () =>
+        {
+            WorkspaceFixtures.WritePanelFile(ArchivePath);
+            using (var form = AppFixtures.CreateMain(Folder))
+            {
+                form.Show();
+                await form.OpenFile(ArchivePath);
+                // Measured, only readable, and a setting.
+                foreach (var (name, isDiagnostic) in new[] { ("T", true), ("IO", true), ("LIM", false) })
+                {
+                    form.Grid.CurrentCell = form.Grid[0, form.Workspace.Rows.Rows.ToList().FindIndex(r => r.ToString() == name)];
+                    Assert.Equal(isDiagnostic, form.DetailsText.Contains("Diagnostic value, as it was when the device was read."));
+                }
+
+                Assert.Equal(21.5m.ToString(), Find(form, "T", 2));
+            }
+        });
+
+        [WindowFact]
         public void ShowsDetailsAndFindsRows() => WindowThread.Run(async () =>
         {
             WorkspaceFixtures.WritePanelFile(ArchivePath);

@@ -15,6 +15,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>The description does not have the parameter.</summary>
         UnknownItem,
         ReadOnly,
+
+        /// <summary>A measured value, although the description allows writing it.</summary>
+        Diagnostic,
         WaitForOperation,
 
         /// <summary>It would not be clear which of the two sources is meant.</summary>

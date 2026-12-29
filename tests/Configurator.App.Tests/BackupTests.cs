@@ -41,13 +41,13 @@ namespace Configurator.App.Tests
 
         private string NewPath => Path.Combine(Folder, "new.dpar");
 
-        private async Task<MainForm> Start(bool withFile)
+        private async Task<MainForm> Start(bool withFile, string yaml = null)
         {
             var form = AppFixtures.CreateMain(Folder, _dialogs, workspace: OnlineFixtures.Create(_device, true));
             form.Show();
             if (withFile)
             {
-                OnlineFixtures.WriteDriveFile(ArchivePath, _device);
+                OnlineFixtures.WriteDriveFile(ArchivePath, _device, yaml);
                 await form.OpenFile(ArchivePath);
             }
 
@@ -210,6 +210,56 @@ namespace Configurator.App.Tests
                 Assert.Equal(saves ? new[] { 1, 2 } : new[] { 1 }, GetNumbers(ArchivePath));
                 Assert.Equal(saves, form.Workspace.Loaded == null);
                 Assert.Equal(ConnectionState.Online, form.Workspace.Connection);
+            }
+        });
+
+        [WindowFact]
+        public void AMissingMeasuredValueAloneLeadsToNoQuestion() => WindowThread.Run(async () =>
+        {
+            using (var form = await Start(true, DriveFixtures.AddMeasured(_device, 2)))
+            {
+                _device.Registers.Remove(DriveFixtures.MeasuredRegister);
+                await form.Load();
+                Assert.Empty(_dialogs.Incomplete);
+                Assert.Equal("U9.00", Assert.Single(Assert.Single(_offers).MissingMeasured).Key.Key.ToString());
+                Assert.Equal((2, true), (form.Workspace.Version.Number, form.Workspace.Version.IsComplete));
+            }
+        });
+
+        /// <summary>The version is complete, but the reading did not finish, and the user should know.</summary>
+        [WindowTheory]
+        [InlineData(true, ReadEnd.Cancelled)]
+        [InlineData(false, ReadEnd.DeviceLost)]
+        public void AnInterruptionAmongTheMeasuredValuesIsAskedAbout(bool isCancelled, ReadEnd end) => WindowThread.Run(async () =>
+        {
+            using (var form = await Start(true, DriveFixtures.AddMeasured(_device, 8, 16)))
+            using (var gate = new ManualResetEventSlim(true))
+            {
+                var isReached = false;
+                _device.GetFault = (number, request) =>
+                {
+                    if (form.Workspace.Operation != WorkspaceOperation.Loading || !isReached && request.Register != DriveFixtures.MeasuredRegister)
+                        return null;
+                    if (isCancelled && !isReached)
+                        gate.Reset();
+                    isReached = true;
+                    gate.Wait();
+                    return Fault.Silent;
+                };
+                var loading = form.Load();
+                if (isCancelled)
+                {
+                    await Wait(() => !gate.IsSet);
+                    form.CancelOperation.PerformClick();
+                    gate.Set();
+                }
+
+                await loading;
+                Assert.Equal(end, Assert.Single(_dialogs.Incomplete));
+                var offer = Assert.Single(_offers);
+                Assert.Empty(offer.Missing);
+                Assert.Equal(8, offer.MissingMeasured.Count(m => m.Key.Key.ToString().StartsWith("U9.")));
+                Assert.True(form.Workspace.Version.IsComplete);
             }
         });
 

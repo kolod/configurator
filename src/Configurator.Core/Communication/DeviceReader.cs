@@ -11,7 +11,7 @@ namespace Configurator.Core.Communication
     public static class DeviceReader
     {
         /// <summary>
-        /// Reads everything that belongs in a backup. An early end also gives a version, with a reason for every
+        /// Reads everything, the measured values last. An early end also gives a version, with a reason for every
         /// missing value.
         /// </summary>
         /// <param name="created">The time to save.</param>
@@ -25,10 +25,8 @@ namespace Configurator.Core.Communication
                 throw new ArgumentNullException(nameof(program));
             using (session.Enter())
             {
-                var description = session.Description;
-                var items = GetKept(description);
-                var total = items.Union(session.GetIdentificationItems()).Count();
-                var reading = session.StartReading(token, progress, total);
+                var items = session.Description.Items;
+                var reading = session.StartReading(token, progress, items.Count);
                 // The device may have been exchanged since the session was opened.
                 session.Identify(reading);
                 reading.Read(items);
@@ -40,22 +38,13 @@ namespace Configurator.Core.Communication
             }
         }
 
-        /// <summary>The items that belong in a backup.</summary>
-        internal static IReadOnlyList<Item> GetKept(DeviceDescription description) =>
-            description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)).ToList();
-
-        /// <summary>A draft of what was read, without items that do not belong in a backup.</summary>
+        /// <summary>A draft of what was read.</summary>
         internal static ValueVersion CreateVersion(DeviceSession session, ItemValues read, DateTimeOffset created, ValueOrigin origin,
-            string program)
-        {
-            var kept = new HashSet<ItemKey>(GetKept(session.Description).Select(i => i.Key));
-            return new ValueVersion(session.Description, created, origin, program,
-                read.Values.Where(v => kept.Contains(v.Key)).ToDictionary(v => v.Key, v => v.Value),
-                read.Unread.Where(u => kept.Contains(u.Key)).ToDictionary(u => u.Key, u => u.Value),
+            string program) =>
+            new ValueVersion(session.Description, created, origin, program, read.Values, read.Unread,
                 device: session.Identity, connection: session.GetConnection());
-        }
 
-        /// <summary>Reads some items of the description, also volatile ones.</summary>
+        /// <summary>Reads some items of the description.</summary>
         public static ItemValues Read(DeviceSession session, IEnumerable<Item> items, IProgress<OperationProgress> progress = null,
             CancellationToken token = default(CancellationToken))
         {

@@ -84,9 +84,11 @@ namespace Configurator.App.Controls
             var rows = new List<DataGridViewRow> { CreateHeading(AppText.Format("Write_Changes", plan.Writes.Count)) };
             rows.AddRange(plan.Writes.Select(w => Create(w.Item.Key, w.Item, values.Format(w.Item, w.Present, plan.PresentValues),
                 values.Format(w.Item, w.New, plan.PlannedValues), string.Join(Environment.NewLine, GetRemarks(w)))));
-            rows.Add(CreateHeading(AppText.Format("Write_Excluded", plan.Exclusions.Count)));
-            rows.AddRange(plan.Exclusions.Select(e => Create(e.Key, e.Item, values.Format(e.Item, plan.PresentValues.Find(e.Key), plan.PresentValues),
-                values.Format(e.Item, plan.Version.Find(e.Key), plan.Version), DeviceText.Get(e, AppText.Language))));
+            // Nearly all measured values differ, and among them the other exclusions would be overlooked.
+            var excluded = plan.Exclusions.ToLookup(e => e.Reason == ExclusionReason.Volatile);
+            AddExcluded("Write_Excluded", excluded[false].ToList());
+            if (excluded[true].Any())
+                AddExcluded("Write_Measured", excluded[true].ToList());
 
             SuspendLayout();
             Rows.Clear();
@@ -100,6 +102,13 @@ namespace Configurator.App.Controls
             if (index < 0)
                 ClearSelection();
             ResumeLayout();
+
+            void AddExcluded(string heading, IReadOnlyCollection<Exclusion> exclusions)
+            {
+                rows.Add(CreateHeading(AppText.Format(heading, exclusions.Count)));
+                rows.AddRange(exclusions.Select(e => Create(e.Key, e.Item, values.Format(e.Item, plan.PresentValues.Find(e.Key), plan.PresentValues),
+                    values.Format(e.Item, plan.Version.Find(e.Key), plan.Version), DeviceText.Get(e, AppText.Language))));
+            }
 
             DataGridViewRow Create(ItemKey key, Item item, string present, string newValue, string remark)
             {

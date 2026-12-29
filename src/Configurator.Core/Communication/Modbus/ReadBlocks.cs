@@ -43,24 +43,31 @@ namespace Configurator.Core.Communication.Modbus
     /// <summary>Joins neighbouring items into few requests (research R-6).</summary>
     internal static class ReadBlocks
     {
+        /// <param name="secret">The registers from <see cref="FindSecret"/>.</param>
         /// <param name="unsupported">Items that function 03 cannot read on this interface.</param>
         public static IReadOnlyList<ReadBlock> Create(IEnumerable<Item> items, InterfaceDefinition definition, int maxRegisters,
-            out IReadOnlyList<Item> unsupported)
+            ICollection<int> secret, out IReadOnlyList<Item> unsupported)
         {
-            var isReadable = items.ToLookup(i => i.GetAddress(definition) is ModbusAddress address &&
-                                                 address.Area == ModbusArea.Holding &&
-                                                 RegisterCodec.CountRegisters(i.Representation) <= maxRegisters);
+            var isReadable = items.ToLookup(i => IsHolding(i, definition) && RegisterCodec.CountRegisters(i.Representation) <= maxRegisters);
             unsupported = isReadable[false].ToList();
-            return Join(CreateUnits(isReadable[true], definition), maxRegisters);
+            return Join(CreateUnits(isReadable[true], definition, secret), maxRegisters);
         }
 
-        private static IReadOnlyList<ReadUnit> CreateUnits(IEnumerable<Item> items, InterfaceDefinition definition)
+        /// <summary>
+        /// The registers of secret values. They stay secret when another item covers them too, also if the secret one is
+        /// not read at the same time; so these are to be taken from the whole description.
+        /// </summary>
+        public static ICollection<int> FindSecret(DeviceDescription description, InterfaceDefinition definition) =>
+            new HashSet<int>(description.Items.Where(i => i.Flags.HasFlag(ItemFlags.Secret) && IsHolding(i, definition))
+                .SelectMany(i => Enumerable.Range(((ModbusAddress)i.GetAddress(definition)).Register, RegisterCodec.CountRegisters(i.Representation))));
+
+        private static bool IsHolding(Item item, InterfaceDefinition definition) =>
+            item.GetAddress(definition) is ModbusAddress address && address.Area == ModbusArea.Holding;
+
+        private static IReadOnlyList<ReadUnit> CreateUnits(IEnumerable<Item> items, InterfaceDefinition definition, ICollection<int> secret)
         {
             var groups = items.GroupBy(i => (Start: ((ModbusAddress)i.GetAddress(definition)).Register,
                 Count: RegisterCodec.CountRegisters(i.Representation))).ToList();
-            // A register of a secret value stays secret when another item covers it too.
-            var secret = new HashSet<int>(groups.Where(g => g.Any(i => i.Flags.HasFlag(ItemFlags.Secret)))
-                .SelectMany(g => Enumerable.Range(g.Key.Start, g.Key.Count)));
             return groups.OrderBy(g => g.Key.Start).ThenBy(g => g.Key.Count)
                 .Select(g => new ReadUnit(g.Key.Start, g.Key.Count,
                     Enumerable.Range(g.Key.Start, g.Key.Count).Any(secret.Contains), g.ToList()))

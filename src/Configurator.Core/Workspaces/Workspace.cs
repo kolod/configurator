@@ -602,6 +602,8 @@ namespace Configurator.Core.Workspaces
                 return EditObstacle.UnknownItem;
             if (item.Access == Access.Read)
                 return EditObstacle.ReadOnly;
+            if (item.IsDiagnostic)
+                return EditObstacle.Diagnostic;
             if (IsBusy)
                 return EditObstacle.WaitForOperation;
             if (Display == WorkspaceDisplay.Comparison)
@@ -612,7 +614,7 @@ namespace Configurator.Core.Workspaces
                 return _session.CanWrite(item) ? EditObstacle.None : EditObstacle.NotWritable;
             return Loaded != null ? EditObstacle.SaveFirst :
                 File == null ? EditObstacle.OpenFile :
-                item.Access == Access.Write || item.Flags.HasFlag(ItemFlags.Volatile) ? EditObstacle.NotInFile : EditObstacle.None;
+                item.Access == Access.Write ? EditObstacle.NotInFile : EditObstacle.None;
         }
 
         /// <summary>What an editor for the row starts with; null if <see cref="FindObstacle"/> gives a reason.</summary>

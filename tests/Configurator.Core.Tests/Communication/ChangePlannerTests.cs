@@ -48,6 +48,14 @@ namespace Configurator.Core.Tests.Communication
             Assert.Equal(1, ((ModbusRtuConnection)plan.Attempt.Settings).Address);
         }
 
+        [Fact]
+        public void AMeasuredValueIsRefusedAlsoIfItCouldBeWritten()
+        {
+            var writable = ChangeFixtures.Changed(("access: read, flags: [volatile]", "access: read-write, flags: [volatile]"));
+            var plan = Plan(writable, ("U0.01", 1), ("F1.01", 1));
+            Assert.Equal(("U0.01=Volatile", "F1.01"), (Reasons(plan), ChangeFixtures.Keys(plan.Writes)));
+        }
+
         [Theory]
         [InlineData("F0.00", 1, ExclusionReason.ReadOnly)]
         [InlineData("U0.00", 1, ExclusionReason.ReadOnly)]

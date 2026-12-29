@@ -25,7 +25,7 @@ namespace Configurator.App.Tests
     [Collection(nameof(WindowTests))]
     public class LayoutTests : TemporaryFolder
     {
-        /// <summary>Every window of the program; a new one is added here.</summary>
+        /// <summary>Every window of the program, some with several contents; a new one is added here.</summary>
         internal static readonly Dictionary<string, Func<string, Form>> Windows = new Dictionary<string, Func<string, Form>>
         {
             ["Main"] = folder => new MainForm(ProgramSettings.Load(Path.Combine(folder, ProgramSettings.FileName)), new TestDialogs()),
@@ -36,9 +36,10 @@ namespace Configurator.App.Tests
             ["ChooseDescription"] = folder => new ChooseDescriptionDialog(new[] { OnlineFixtures.Describe(OnlineFixtures.DriveYaml), DescriptionCatalog.Read(folder) }, owner => null),
             ["DeviceFound"] = folder => new DeviceFoundDialog(DriveFixtures.Drive, OnlineTests.CompareWithOther()),
             ["OtherDescription"] = folder => new OtherDescriptionDialog("a-long-name-of-a-file-with-another-description.dpar"),
-            ["Save"] = folder => new SaveDialog(SaveDialogTests.CreateOffer(folder), null),
+            ["Save"] = folder => new SaveDialog(SaveDialogTests.CreateOffer(folder, isMeasuredMissing: true), null),
             ["UpdateLast"] = folder => new UpdateLastDialog(SaveDialogTests.CreateOffer(folder), false),
             ["IncompleteReading"] = folder => new IncompleteReadingDialog(SaveDialogTests.CreateOffer(folder), ReadEnd.DeviceLost),
+            ["IncompleteReading (measured)"] = folder => new IncompleteReadingDialog(SaveDialogTests.CreateMeasuredOffer(), ReadEnd.DeviceLost),
             ["Compare"] = folder => new CompareDialog(CompareTests.CreateOffer(folder), owner => null),
             ["WritePlan"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder)),
             ["WriteReport"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder)),
@@ -87,7 +88,7 @@ namespace Configurator.App.Tests
         [Fact]
         public void EveryWindowIsTested() => Assert.Equal(
             typeof(MainForm).Assembly.GetTypes().Where(t => typeof(Form).IsAssignableFrom(t) && !t.IsAbstract).Select(t => t.Name).OrderBy(n => n),
-            Windows.Keys.Select(k => k == "Main" ? "MainForm" : k == "FramesWindow" ? k : k + "Dialog").OrderBy(n => n));
+            Windows.Keys.Select(k => k.Split(' ')[0]).Distinct().Select(k => k == "Main" ? "MainForm" : k == "FramesWindow" ? k : k + "Dialog").OrderBy(n => n));
 
         [WindowTheory]
         [MemberData(nameof(Cases))]

@@ -373,7 +373,8 @@ namespace Configurator.App.Forms
                     return false;
                 }
 
-                if (!_workspace.Loaded.IsComplete && !_dialogs.AskIncomplete(this, _workspace.GetSaveOffer(), outcome.End))
+                // Without measured values a version is complete, but the user should know that the reading did not finish.
+                if ((!_workspace.Loaded.IsComplete || outcome.End != ReadEnd.Finished) && !_dialogs.AskIncomplete(this, _workspace.GetSaveOffer(), outcome.End))
                     return false;
                 return await Save(newFile);
             }
