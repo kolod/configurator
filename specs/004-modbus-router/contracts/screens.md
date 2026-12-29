@@ -1,0 +1,40 @@
+# Contract: Changes in the Windows of the Main Program
+
+Everything else of [feature 003](../../003-user-interface/contracts/screens.md) stays.
+
+## Connecting
+
+Above "Protocol" comes the list "Connection": "Direct", "Call a router or converter", "Wait for a router or converter". With one of the last two:
+
+```text
+│ Connection [Call a router or converter ▾]    │
+│ Address    [192.168.1.20               ]     │
+│ Port       [47502 ▾]                         │
+│ Key        [••••-••••-••••-••••-••••] ☐ keep │
+│ [Connect to the router]                      │
+│ Router "Hall 3", version 1.0                 │
+```
+
+- "Port" is a list with 47502 and 502, in which a number can be entered.
+- When waiting, the address is replaced by the addresses under which this computer can be reached, and the button is called "Wait". Pressing it again, "Close" and Esc stop the waiting and release the network port at once.
+- Opening the dialog, choosing an entry and entering something open nothing.
+- Once connected, the button becomes "Disconnect"; "Port" under "Modbus settings" lists the lines of the router, and "Scan" and "Connect" work as before. Without a connection to the router "Scan" is disabled, with the reason in the status line.
+- The key can be shown by a button while it is entered. A mistake in it is told before connecting.
+- The line below names the router or converter with the words "according to its own statement"; without a statement "unknown converter" and its address.
+- **Foreign converter**: a question first: not a router of this project, not protected, not encrypted, which functions are missing. "Cancel" is preselected. If a router was expected, the question has a warning of its own and says that somebody may pretend to be the router.
+  Then speed, frame and port are disabled with the text "set in the converter", and the status line names the kind as soon as it is known. If no device answers in either form: a text that names the settings of the converter as the possible cause.
+- After a loss "Connect" uses the same route without the dialog. Without a kept key the dialog comes with the route filled in; the key of the present run is remembered until the program ends.
+- The previous session proposes its route, with the group "previous session" as before.
+
+## Elsewhere
+
+| Place | Change |
+|-------|--------|
+| Status line, source, change of a value, load into the device, report, exchanged frames | "Hall 3 / COM5" instead of "COM5"; for a converter its name or "converter" and the address, without speed and frame |
+| Change of a value, load into the device, with a converter | one more decision, once in each connection: the converter may answer from its memory; this should be switched off in its settings |
+| The same, for communication settings with a converter | the warning says that the converter must be changed by hand afterwards |
+| Report with a translating converter | "written, according to the converter" instead of "written" |
+| Lost connection | "connection to the router lost", "the router was stopped" and "device does not answer" are different texts |
+| Exchanged frames | the frames of the line as with a direct connection. For a translating converter address and checksum are added by the program; a line at the top says so |
+
+Every new text exists in six languages; names of adapters and routers are shown as they are.

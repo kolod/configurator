@@ -1,0 +1,94 @@
+# Contract: Exchange between Main Program and Router, version 1
+
+For anybody who wants to build another router. It is an extension of Modbus TCP. All numbers have the high byte first; texts are UTF-8 with one byte for their length in front (`text`).
+
+## Roles
+
+The *main program* sends requests and the *router* answers, whoever opened the network connection. The proposed network port is 47502.
+
+## Message
+
+| Bytes | Meaning |
+|-------|---------|
+| 2 | transaction number; an answer repeats it. `0000` only in a notice |
+| 2 | `0000` |
+| 2 | number of the bytes that follow |
+| 1 | unit identifier, always `FF` |
+| 1 | function; in a refusal with bit `80` set |
+| rest | data |
+
+The third field is 2 to 254 before the protection and at most 1,194 afterwards. Anything else ends the connection. Requests other than "alive" and "withdraw" are sent one at a time.
+
+## Before the protection
+
+| Function | Request | Answer |
+|----------|---------|--------|
+| 43 (`2B`) | `0E 01 00`; transaction number `FE01` | as in the Modbus specification: `0E 01 01 00 00 03`, then object 0 `configurator`, object 1 `router`, object 2 the version of the exchange, `1` |
+| 100 (`64`) | version that is wanted (1 byte) | `00` begin, or `01` version not supported, then the highest supported one (1 byte) |
+
+Any other message: exception 1, and nothing else happens. After the answer `00` the TLS handshake follows on the same connection: TLS 1.2 or newer, the router is the server, its certificate is made by itself, no certificate of the main program.
+Without a finished authentication the router ends the connection after 10 s; it allows at most four such connections at a time.
+
+Recognition as it goes over the network: `FE 01 00 00 00 05 FF 2B 0E 01 00`.
+
+## Authentication
+
+Function 101 (`65`) carries the texts of SCRAM-SHA-256-PLUS as in RFC 5802, 2 bytes of length in front of each:
+
+| Request | Answer |
+|---------|--------|
+| client-first-message | server-first-message |
+| client-final-message | `00` and server-final-message, or `01` wrong key |
+
+- Channel binding `tls-server-end-point`: the SHA-256 hash of the certificate of the router. Header `p=tls-server-end-point,,`.
+- User name `configurator`. Password: the 20 characters of the key in capital letters without hyphens. At least 4,096 iterations; the main program refuses fewer, and more than 100,000.
+- The main program checks the signature of the router before it sends anything else.
+- The answer to a wrong key comes after 1 s, and the connection ends.
+- If another main program is connected, the router refuses the first function after the authentication with code `02`.
+
+## After the authentication
+
+Every answer, also a refusal, begins with the clock of the router: milliseconds, 4 bytes, wrapping around.
+
+| Function | Request | Answer after the clock |
+|----------|---------|--------|
+| 102 (`66`) information | – | name of the router (text), version of its program (text), number of lines (1), for each: number (1), port, adapter name, serial, vid, pid (text; empty if not known) |
+| 103 (`67`) open or set a line | line (1), speed (4), parity `N`, `E` or `O` (1), stop bits (1) | status (1), port failure |
+| 104 (`68`) pass on | line (1), echo (1), time for the answer in ms (2), pause in ms (2), usual length of the answer (2), valid until (4), frame | status (1), port failure, number of late bytes (2), late bytes, received bytes |
+| 105 (`69`) release the line | – | – |
+| 106 (`6A`) alive | – | – |
+| 107 (`6B`) withdraw | transaction number (2) | – |
+
+- **Status**: `00` done, `01` too late, not sent; `02` withdrawn, not sent; `03` port failed. **Port failure**: kind (1) and code of the operating system (4), only with status `03`. Kinds: `01` not found, `02` in use, `03` access denied, `04` removed, `05` other.
+- **Refusal codes** after the clock: `01` unknown function, `02` in use by another main program, `03` wrong data.
+- **Notice** 108 (`6C`) from the router with transaction number `0000`: reason (1): `01` the router is being stopped. It comes after the answer to the present request; then the connection ends.
+- Only one line is open at a time. A new connection begins without an open line; the end of a connection releases it.
+
+### Passing on
+
+1. If the clock is past "valid until", or the request was withdrawn: do not send it.
+2. If the last request on this line had no complete answer, wait until the line has been quiet for the time of an answer; what arrives is "late". Not needed if the same bytes with function 03 are sent again. Check step 1 again afterwards.
+3. Wait until 3.5 characters (1.75 ms above 19200 bit/s), and at least "pause", have passed since the last byte. Send the frame exactly as it is, **once**.
+4. Collect bytes until the answer is complete or the time is over. The time counts from the moment when the request has left the line. An answer that began in time gets the additional time that its usual length needs.
+5. Answer with everything received, at most 1,024 bytes, and the newest late bytes, at most 160.
+
+"Complete" means: the bytes contain, at any position, the address of the request with (a) its function plus `80` and 3 more bytes, (b) its function, a count and as many bytes, for functions 01 to 04, or (c) function 05, 06, 15 or 16 and 6 more bytes, each time with a right checksum. With echo `02` (the adapter repeats what is sent) or `00` (not known)
+the bytes of the request itself are left out first; with `00` and nothing but these bytes, wait on. `01` means that there is no echo. A router that does not want to examine the content may simply wait until the time is over; it is then slow, but right.
+
+The router refuses (`03`) a frame that is shorter than 4 or longer than 256 bytes, has a wrong checksum, or an address other than 1 to 247. It never sends a frame of its own and never repeats one.
+
+### Valid until
+
+The main program reckons: clock in the last answer + time since this answer arrived + 4,000. It gives a request up no earlier than when its reckoning has passed this value and the time for the answer is over.
+
+### Alive
+
+The main program sends "alive" every 2 s, also while another request is running; the router answers without waiting for the line. Either side ends the connection after 8 s without a complete message.
+
+## Recognising others
+
+The main program treats an answer to the recognition that has the right transaction number, but other names or an exception, as that of a translating converter, and shows its names. Bytes that are no message are kept as a greeting, at most 100, and skipped.
+
+## Changes
+
+A change that an existing router or main program would misunderstand gets a new version number. Further data at the end of an answer is ignored.
