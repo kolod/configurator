@@ -56,6 +56,7 @@ Texts are given in English; the program takes them from resource tables.
 | Compare | Ctrl+K | a file is open, no operation | open a file first |
 | Only differences | — | comparison | start a comparison first |
 | Compare diagnostic values too | — | comparison; a tick shows the mode "everything" | start a comparison first |
+| Show hidden parameters | — | a table is shown; a tick shows that it is on | open a file first |
 | Next / previous difference | F8 / Shift+F8 | comparison or both values shown | start a comparison first |
 | Search | Ctrl+F | a description is known | — |
 | Open / close row, all rows | Right / Left, Ctrl+Plus / Ctrl+Minus | a table is shown | — |
@@ -75,7 +76,7 @@ A command that is not available is disabled, and its tooltip names the missing s
 | Device found | what was compared with the description and the file, with results | shown if something differs or is unknown; otherwise the status line suffices |
 | Save | new version / update the last / new file; the number of measured values that could not be read, if any; comment; "save secret values" if there are any | new version preselected; secrets not ticked, with a warning when updating would lose them |
 | Update the last version | what is lost | "Cancel" preselected |
-| Incomplete reading | missing parameters with reasons | save as incomplete / not now; "Not now" is preselected and keeps the values as not saved |
+| Incomplete reading | missing parameters with reasons | save as incomplete (only "Save" if nothing but measured values is missing) / not now; "Not now" is preselected and keeps the values as not saved |
 | Change a value | device, port, address; parameter; present → new value (secrets masked); marks, warnings and decisions | short if there are no decisions; "Cancel" preselected |
 | Load into the device | device; version; changes; excluded with reasons and boxes to include marked ones; at the end, under a heading with their number, the measured values, which are never written; unlocking and commit steps; decisions; "do not save the present values first", not ticked; passwords | changing a box makes a new list from the values already read; "Write" is disabled until all decisions are made; "Cancel" preselected. What is needed stands apart from what may be chosen. One box for each condition that cannot be checked, for all its parameters; it is emptied when their list changes. Enter in a password does nothing |
 | Report of writing | result of every parameter, saved copy or why it could not be saved, last comparison, restart; "Copy" | shown also after a cancellation or failure; a single written value needs no dialog, only its result in the row and in the status line; a failure is shown |

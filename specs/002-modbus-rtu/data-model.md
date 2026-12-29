@@ -23,7 +23,7 @@ Types of feature 001 are used unchanged unless [format-additions.md](contracts/f
 **Exclusion reasons**: ReadOnly, Volatile, Dangerous, Communication, DeviceSpecific, NoValueInVersion, PresentValueUnknown,
 NotWritableByFunction06, InvalidValue, UndeterminedValue, ConditionNotMet (with the condition), UnknownItem, Secret. Equal values are counted, not listed as exclusions.
 Dangerous, Communication and DeviceSpecific can be chosen explicitly. For single changes naming the item is this choice, and only
-ReadOnly, PresentValueUnknown, NotWritableByFunction06, InvalidValue, UndeterminedValue, ConditionNotMet and UnknownItem apply. An excluded
+ReadOnly, Volatile, PresentValueUnknown, NotWritableByFunction06, InvalidValue, UndeterminedValue, ConditionNotMet and UnknownItem apply. An excluded
 value is no limit and no condition for the others, so the rest is checked again after every exclusion.
 
 **Blocking reasons** (no confirmation possible): IdentityMismatch, ReadingInterrupted (the present values were not read to the end), NothingToWrite, UnlockNotPossible, CommitNotPossible, OtherDescription,
@@ -86,11 +86,14 @@ plan ──Confirm──> confirmation ──Execute──> recheck ──> copy
 
 ## Reading
 
-1. Identification items, then all items except volatile, write-only and unsupported ones, in blocks (R-6).
+1. Identification items, then all items except volatile, write-only and unsupported ones, in blocks (R-6), and after these the volatile
+   ones in blocks of their own. The copy before a restore is read in the same way and holds them too.
 2. Every request without an answer after all repetitions counts. After 3 in a row the reading ends as DeviceLost, and the rest is
-   `timeout`. Any valid answer or refusal starts the count again.
+   `timeout`. Any valid answer or refusal starts the count again. If the third one asks for a volatile item, the request that was answered
+   last, but none for a secret, is repeated once before; an answer starts the count again.
 3. After a joint request without an answer its first item is read alone. If that is answered, the other items are read alone too, and
-   no more joint requests are made in this reading. If not, all items of the block are `timeout`.
+   no more joint requests are made in this reading. If not, all items of the block are `timeout`; those of a block of volatile items
+   only if the device does not answer the check of step 2 either, otherwise they are read alone.
 4. An invalid answer after all repetitions: `invalid-response`. After an invalid answer to a joint request its items are read alone,
    because a refusal in a form that the description does not explain looks like this. A port error ends the reading; the rest is `timeout`.
 

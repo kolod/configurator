@@ -519,6 +519,10 @@ namespace Configurator.Core.Tests.Workspaces
             Run(workspace);
             Assert.Equal((ConnectionState.Lost, RowState.Old), (workspace.Connection, ValueOf(workspace, "F1.01").State));
             Assert.Equal("F1.01=" + file, Differences(workspace));
+            workspace.Show(WorkspaceDisplay.FileAndDevice);
+            Assert.Equal("F1.01=", Differences(workspace));
+            workspace.Show(WorkspaceDisplay.Values);
+            Assert.Equal("F1.01=" + file, Differences(workspace));
             var connecting = workspace.Connect(workspace.LostRequest);
             workspace.Worker.RunNext();
             await connecting;

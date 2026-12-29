@@ -233,9 +233,11 @@ adapters (same adapter on another port, other adapter, none) and check the order
   to come from another parameter. Converting a device value to the displayed value and back MUST give
   the same device value. Arbitrary formulas are not supported.
 - **FR-018**: A parameter MUST be markable as: dangerous; communication setting; device-specific (such
-  as calibration or serial number); secret (password); and volatile (a measured value that is not part
-  of a backup). Dangerous, communication and device-specific parameters are excluded from a restore by
-  default; volatile and secret values are not saved, except a secret with the user's explicit consent.
+  as calibration or serial number); secret (password); and volatile (a measured value). Dangerous,
+  communication and device-specific parameters are excluded from a restore by default. Secret values are not
+  saved, except with the user's explicit consent. Volatile values are saved for diagnosis, but MUST never be
+  written; a missing one does not make a version incomplete (changed by FR-022a of
+  [feature 003](../003-user-interface/spec.md)).
 - **FR-019**: The description MUST be able to state what restoring needs: order of writing, pause after
   a write, a restart of the device, an unlocking step, and a command that makes the values permanent if
   the device otherwise loses them at power-off. A password for unlocking MUST be asked from the user; only

@@ -244,7 +244,8 @@ in the defined order and only the declared read requests.
   parameters that differ. Equal parameters MUST NOT be written, which also spares the memory of the device.
 - **FR-029**: Dangerous, communication and device-specific parameters MUST be excluded unless the user chooses them
   explicitly. Read-only, volatile, secret, not writable (FR-024) and missing values are excluded always. Every
-  exclusion MUST be listed with its reason.
+  exclusion MUST be listed with its reason. Volatile (measured) values are shown apart from the others, and a single change of one is
+  refused too (changed by FR-022a of [feature 003](../003-user-interface/spec.md)).
 - **FR-030**: Before the first write, the present values MUST be saved as a new version with the origin "before
   restore", unless the user explicitly declines. If saving fails or the reading was incomplete, the user MUST
   be told; without a saved copy or an explicit decision nothing is written. The copy of a replacement device is saved

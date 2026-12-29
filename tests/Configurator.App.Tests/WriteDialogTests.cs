@@ -127,6 +127,19 @@ namespace Configurator.App.Tests
             }
         });
 
+        /// <summary>The copy is complete without them, so they are no reason for the question.</summary>
+        [WindowFact]
+        public void MeasuredValuesAreNotCountedAsMissingInTheCopy() => WindowThread.Run(() =>
+        {
+            using (var dialog = Show())
+            {
+                var unread = dialog.Plan.Copy.Unread.Keys.Select(k => k.ToString()).ToList();
+                Assert.Contains("U0.00", unread);
+                Assert.Equal(new[] { "F0.00", "F0.24", "U0.02" }, unread.Except(new[] { "U0.00", "F0.99" }).OrderBy(k => k, StringComparer.Ordinal));
+                Assert.Contains("(missing: 3)", dialog.Decisions[Decision.IncompleteCopyAccepted].Text);
+            }
+        });
+
         [WindowFact]
         public void NothingIsDecidedInAdvance() => WindowThread.Run(() =>
         {

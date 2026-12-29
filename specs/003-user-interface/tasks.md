@@ -367,11 +367,11 @@ It comes after phase 14, although its stories have a higher priority, because th
 
 ## Phase 16: Polish of the third part
 
-- [ ] T112 [P] Change the documents of features 001 and 002 as listed under "Because of the third part" in [plan.md](plan.md), except `values-json.md`, which T091 has changed, and update `README.md` and `devices/README.md` where they describe measured values
-- [ ] T113 [P] Compare [contracts/screens.md](contracts/screens.md) and [contracts/workspace-api.md](contracts/workspace-api.md) with the program
-- [ ] T114 Break the rules of FR-009a to FR-009d, FR-022a and FR-027a in a temporary copy of `Core/` and `App/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
-- [ ] T115 Review the third part with Principle I (diagnostic values are never written, no exclusion is overlooked, a lost device is still noticed before a write) and add the result to `specs/003-user-interface/checklists/safety.md`
-- [ ] T116 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status` and the embedded files show nothing private (depends on T096, T097, T117, T103, T110 to T115)
+- [X] T112 [P] Change the documents of features 001 and 002 as listed under "Because of the third part" in [plan.md](plan.md), except `values-json.md`, which T091 has changed, and update `README.md` and `devices/README.md` where they describe measured values
+- [X] T113 [P] Compare [contracts/screens.md](contracts/screens.md) and [contracts/workspace-api.md](contracts/workspace-api.md) with the program
+- [X] T114 Break the rules of FR-009a to FR-009d, FR-022a and FR-027a in a temporary copy of `Core/` and `App/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
+- [X] T115 Review the third part with Principle I (diagnostic values are never written, no exclusion is overlooked, a lost device is still noticed before a write) and add the result to `specs/003-user-interface/checklists/safety.md`
+- [X] T116 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status` and the embedded files show nothing private (depends on T096, T097, T117, T103, T110 to T115)
 
 ---
 

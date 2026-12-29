@@ -12,7 +12,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.File`, `Version`, `Description`, `Rows`, `Values`, `Display`, `FirstSource`, `SecondSource` | what is open and shown |
 | `Workspace.Connection`, `Attempt`, `Device`, `LossReason`, `Frames` | the connection, what the device tells about itself, why the connection was lost, and the exchanged frames |
 | `Workspace.Operation`, `IsBusy`, `Progress` | the present operation; only one at a time |
-| `Workspace.Load(program, discard)` | reads everything that belongs in a backup, with progress; the result is then in `Loaded` until it is saved, also after a cancellation or loss. If nothing was read, everything stays as it was |
+| `Workspace.Load(program, discard)` | reads everything, the measured values last, with progress; the result is then in `Loaded` until it is saved, also after a cancellation or loss. If nothing was read, everything stays as it was |
 | `Workspace.PlanRestore(program)` | reads what is needed for the list of changes that lead the device to the chosen version, with progress; writes nothing. Null if the connection ended before |
 | `Workspace.Execute(confirmation)` | carries out exactly the confirmed plan, only in the connection and for the version it was made for, and gives the `ChangeReport` after every kind of end. The copy goes into the open file, the chosen version stays chosen, and all rows are read again. Null if the connection ended before writing began. A single change needs no file and does not change it; afterwards only the rows that depend on it are read again |
 | `Workspace.Loaded` | values from the device that are not saved; offline they stay visible, marked as not saved |
@@ -52,6 +52,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `RowValues.Format(item, raw, values)` | one value with its unit for lists and reports; a secret value only masked |
 | `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
 | `RowValue.IsNotDefault`, `IsDifferent`, `FileValue`; `Row.Access` | the emphases of a row ("Emphases of a row" in [data-model.md](../data-model.md)); the window only chooses the colours. `FileValue` is the value of the file if only that of the device is shown and they differ, otherwise null |
+| `RowValues.Mode`, `FileSource`, `IsLeftOut(row)` | set by `Workspace`: what a comparison is about, and the file that the only shown value of a device belongs to; whether both values are shown but the mode leaves them out |
 | `new ValueInput(description).Parse(item, text, values)` | number with a comma or a point, name or number of an option, special name in any language, or text → `InputResult`; never rounded |
 | `DeviceWorker` | internal, used only by `Workspace`: one for each connection and each search, with a thread of its own from connecting to the end |
 | `DeviceWorker.SetNeeded(items)` | a further list of rows to read |

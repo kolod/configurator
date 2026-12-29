@@ -18,7 +18,8 @@ responsibilities are binding.
 | `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the new state of the archive, whose last version is the added one, or the problems; `includeSecrets` only with the user's consent. A failure of the file itself is an `ArchiveSaveException` or another I/O exception |
 | `ParameterArchive.ReplaceLast(expected, version, includeSecrets = false)` | the same, but deletes the last version in the same save; refused (`SaveFailure.LastVersionChanged`) if the last version in the file is no longer the expected one. Only after a confirmation by the user |
 | `ParameterArchive.Path`, `.Description`, `.Versions`, `.DescriptionBytes` | file, description, versions in order of their numbers, and a copy of the description as stored |
-| `VersionComparer.Compare(description, first, second)` | differences in display order, items unknown to the description last |
+| `VersionComparer.Compare(description, first, second, mode)` | differences in display order, items unknown to the description last; `mode` is `Settings`, without diagnostic items, or `Everything` |
+| `Item.IsDiagnostic` | can only be read, or is volatile: saved, but never written |
 | `ConnectionPlanner.FindSaved(description, saved, adapters)` | the saved connection on its adapter, if this is recognised without doubt; otherwise null |
 | `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |
 | `IdentityComparer.GetIdentity(description, values)` | model, firmware and serial number to save in a version |

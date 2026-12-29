@@ -210,3 +210,7 @@ them makes a test fail. Some rules of the window (questions before leaving, deci
 
 Confirmed in the same way on 2026-12-29 for FR-014 and FR-015a to FR-015c: 38 violations, 25 in the library and 13 in the window; each of
 them makes a test fail, and the unchanged copy passes.
+
+Confirmed in the same way on 2026-12-29 for FR-009a to FR-009d, FR-022a and FR-027a: 54 violations, 30 in the library and 24 in the window. Two were
+not noticed at first: the colours with a theme whose text is not black on white windows, and the background after changing the
+display while the connection is lost. Tests were added; now each violation makes a test fail, and the unchanged copy passes.

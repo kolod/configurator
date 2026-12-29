@@ -19,10 +19,13 @@ The program
 - opens archives: parameters as a tree with a table, all versions, search, six languages;
 - connects to a device over Modbus RTU, lists the devices that it finds if their settings are unknown, and reads the rows that are visible, also
   side by side with the file;
-- loads all parameters from the device into a new version, instead of the last one, or into a new file;
+- loads all parameters from the device into a new version, instead of the last one, or into a new file; measured values such as
+  the record of faults are saved too, for diagnosis, but never written into a device;
 - loads a version into the device: it shows what would be written, saves the present values as a further version, writes
   after a confirmation, reads every value back and reports every result;
-- compares two versions, two files, or a file and the device;
+- compares two versions, two files, or a file and the device, only the settings or everything;
+- shows by colours which values differ from the file or from the default, and which parameters cannot be written or only
+  under a condition;
 - changes single values: without a device they are kept until they are saved; with a device each one is written after its
   own confirmation.
 

@@ -60,6 +60,35 @@ Reviewed on 2026-12-29 by Claude (AI) together with the implementation: `SearchP
 - [x] **The mark is careful.** Without serial numbers the model and all settings must be equal. If the device was replaced by another one of
   the same model and address without a serial number, the program cannot notice it; the confirmation before a write names port and address.
 
+## Diagnostic values, modes and colours (FR-009a to FR-009d, FR-022a, FR-027a)
+
+Reviewed on 2026-12-29 by Claude (AI) together with the implementation: `ItemReading`, `ReadBlocks`, `DeviceReader`, `ChangePlanner`,
+`ChangeExecutor`, `VersionWriter`, `ValueVersion`, `Workspace`, `RowValues`, `PlanGrid`, `WritePlanDialog` and the dialogs for saving.
+54 violations of the rules; two showed gaps in the tests, which were closed, and now each is noticed (see
+[data-model.md](../data-model.md)).
+
+- [x] **Never written.** The planner excludes every measured value before anything else, in a restore whatever the user includes, and in
+  a single change although the description may allow it; the window refuses the entry already (`MeasuredValuesAreNeverWritten`,
+  `AMeasuredValueIsRefusedAlsoIfItCouldBeWritten`). Values that can only be read are excluded as before. The executor writes only
+  what is in the plan.
+- [x] **No influence on other values.** As a limit, scale or condition only the present measured value of the device counts, never the one
+  of the version, because an excluded value is not planned.
+- [x] **No exclusion is overlooked.** Measured values stand at the end under a heading with their number. All other exclusions are above
+  them, also those of parameters that can only be read.
+- [x] **A lost device is noticed.** The settings are read first, with the same rule as before. Among measured values the third silent
+  request leads to one repetition of a request that was answered; without an answer to it the reading ends as lost, and a plan
+  made of it cannot be confirmed. Before the first write identity, limits and scales are read again, and conditions before each write.
+- [x] **The check is harmless.** It only reads, and never a register that holds a secret.
+- [x] **The copy is honest.** It holds the measured values too. A missing setting still needs the consent to an incomplete copy; a
+  missing measured value does not, because it could not be restored anyway.
+- [x] **Leaving out is told.** A comparison names its mode, and the rows that it leaves out say so in the details. The caller of the comparison has to
+  name the mode. Items unknown to the description count as settings.
+- [x] **Colours decide nothing.** They are made from values that were read anyway and cause no request. Every emphasis is named in words. Nothing is told
+  about secret values.
+
+Found in the review and corrected: the question about an incomplete copy counted missing measured values too, so that its number did not
+fit its reason (`MeasuredValuesAreNotCountedAsMissingInTheCopy`).
+
 ## Gaps found by breaking the rules
 
 All three were gaps in the tests, not in the program. Tests were added or corrected.
@@ -72,7 +101,9 @@ All three were gaps in the tests, not in the program. Tests were added or correc
 
 - **Task manager**: if the program is ended there, writing stops after the present request at the latest, and there is no report. Values
   written before stay; the copy of the present values is in the file.
-- **Descriptions**: a missing mark or a wrong limit in a description is as dangerous as before. The status line and the choice of a
+- **Descriptions**: a missing mark or a wrong limit in a description is as dangerous as before. That holds for `volatile` too: a setting marked
+  as measured by mistake is saved, but not restored, and only the heading in the list tells it. An unlocking or commit step may name a measured parameter; it
+  sends the constant of the description or the password, never a saved value, and is shown before. The status line and the choice of a
   description show "not verified".
 - **Confirming without reading**: the dialogs show everything, but no program can make sure that it is read.
 - **Reading during a search**: other devices on the line receive the requests too, also at speeds that are not theirs. The dialog says so

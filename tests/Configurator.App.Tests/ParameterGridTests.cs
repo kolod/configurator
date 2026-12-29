@@ -324,15 +324,17 @@ namespace Configurator.App.Tests
         });
 
         [WindowTheory]
-        [InlineData(true, false)] // high contrast, also with white windows
-        [InlineData(false, true)] // windows of another colour
-        public void OtherThemesKeepTheirColours(bool isHighContrast, bool isDark) => WithCombinations((grid, tree, values) =>
+        [InlineData(true, "White", "Black")] // high contrast, also with white windows
+        [InlineData(false, "Black", "White")]
+        [InlineData(false, "Ivory", "Black")]
+        [InlineData(false, "White", "Navy")]
+        public void OtherThemesKeepTheirColours(bool isHighContrast, string window, string text) => WithCombinations((grid, tree, values) =>
         {
             var index = IndexOf(tree, "W-dn");
             Assert.Equal(Rgb(0xFF, 0xE8, 0xB0), StyleOf(grid, index, 2).BackColor.ToArgb());
 
             // It takes effect with the next drawing, which every change of the theme brings.
-            grid.GetColors = () => RowColors.Get(isHighContrast, isDark ? Color.Black : Color.White, isDark ? Color.White : Color.Black);
+            grid.GetColors = () => RowColors.Get(isHighContrast, Color.FromName(window), Color.FromName(text));
             Draw(grid).Dispose();
             foreach (var column in Enumerable.Range(0, grid.ColumnCount))
             {

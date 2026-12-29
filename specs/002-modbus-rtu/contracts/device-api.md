@@ -12,10 +12,10 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 | `session.Identity`, `session.Compare(savedIdentity)` | what the device tells; `IdentityResult` of feature 001 |
 | `session.Frames` | frame record and an event for new frames |
 | `DeviceFinder.Find(request, found, progress, token)` | tells `found` about every device that gives a valid answer or a refusal, at once; then `SearchResult`: the end reason, the numbers of devices and attempts and the ports that could not be used. No session stays open; the types are described in the [surface for the window](../../003-user-interface/contracts/workspace-api.md) |
-| `DeviceReader.ReadAll(session, created, program)` | `ReadOutcome` with a draft version |
+| `DeviceReader.ReadAll(session, created, program)` | `ReadOutcome` with a draft version of everything that can be read, the volatile items last |
 | `DeviceReader.Read(session, items)` | `ItemValues`: some items, also volatile ones, for conditions and screens |
-| `ChangePlanner.PlanChanges(session, newValues)` | plan for values chosen by the user |
-| `ChangePlanner.PlanRestore(session, version, created, program, include)` | plan for a version; reads all present values, which are also the copy (`created` and `program` are saved with it); `include` names marked items chosen explicitly |
+| `ChangePlanner.PlanChanges(session, newValues)` | plan for values chosen by the user; volatile items are excluded here too |
+| `ChangePlanner.PlanRestore(session, version, created, program, include)` | plan for a version; reads all present values, also the volatile ones, which are also the copy (`created` and `program` are saved with it); `include` names marked items chosen explicitly |
 | `ChangePlanner.WithIncluded(plan, include)` | the same restore with another choice of marked items, made from the values that the plan has read, without a request |
 | `plan.NeededDecisions`, `plan.Blocks` | what the user must decide; why nothing can be written |
 | `plan.Writes`, `plan.Exclusions`, `plan.EqualCount` | what is written, with present and new values; what is not and why; how many values are equal already |

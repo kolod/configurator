@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Localization;
+using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
@@ -188,8 +189,9 @@ namespace Configurator.App.Forms
                 case Decision.OtherDeviceAccepted:
                     return AppText.Get("Write_OtherDevice");
                 case Decision.IncompleteCopyAccepted:
-                    // The other reasons belong to a complete copy.
-                    return AppText.Format("Write_IncompleteCopy", _plan.Copy.Unread.Values.Count(r => r != Core.Archives.UnreadReason.WriteOnly && r != Core.Archives.UnreadReason.Secret));
+                    // The other reasons belong to a complete copy, and so do measured values without one.
+                    return AppText.Format("Write_IncompleteCopy", _plan.Copy.Unread.Count(u => u.Value != UnreadReason.WriteOnly && u.Value != UnreadReason.Secret &&
+                        !_plan.Description.Find(u.Key).Flags.HasFlag(ItemFlags.Volatile)));
                 default:
                     return AppText.Get("Write_DeclineCopy");
             }

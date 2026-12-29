@@ -95,6 +95,12 @@ unlocking or commit step, at the same register is a `field-conflict` error.
 | `pauseAfterMs` | yes | no | pause after writing |
 | `sub` | no | no | subparameters |
 
+**`flags`**: `dangerous`, `communication` and `device-specific` values are restored only if the user chooses them; a `secret` value is
+masked, saved only with the consent of the user and never restored. `volatile` marks a measured value, such as a reading, a counter
+or a record of faults. It is read last and saved for diagnosis, but never written to a device, neither in a restore nor singly,
+also if `access` allows it; a missing one does not make a version incomplete. A parameter with `access: read`
+that is not `volatile`, such as the rated power, is needed for a complete version.
+
 `unit`, `options` and `bits` exclude each other. `options` need an integer type or `bool` (values 0 and 1);
 `special` needs a numeric type. `min`, `max`, `step` and `display` are not allowed with
 `options`, `bits`, `bool` or `text`.

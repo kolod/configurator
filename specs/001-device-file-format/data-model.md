@@ -60,12 +60,14 @@ properties.
 - **Conditions** compare displayed numbers (raw for options and bits). Unknown are: an unread value, a value
   without a number, "less" or "greater" for a text, a boolean or a special value. `all` is false if one part
   is false, `any` is true if one part is true; otherwise one unknown part makes the result unknown.
-- **Completeness** (`ValueVersion.complete`): a version is complete when every item of the description that belongs in a backup
-  has a value. Items recorded as `write-only` or `secret` do not make it incomplete.
+- **Completeness** (`ValueVersion.complete`): a version is complete when every item of the description that is not volatile
+  has a value. Items recorded as `write-only` or `secret` do not make it incomplete. Volatile items are saved too, but a missing
+  one changes nothing.
 - **Secrets**: a value of a `secret` item is replaced by the unread reason `secret` on saving, unless the
   caller passes the user's consent for this save.
 - **Comparison** uses raw values, so it does not depend on scale or language. Two items without a value are not a
-  difference, whatever the reasons. Volatile items are not compared.
+  difference, whatever the reasons. The caller chooses the mode: Settings leaves out every diagnostic item, that is a volatile one
+  or one that can only be read; Everything compares all. Items unknown to the description are compared in both.
 - **Firmware order**: the text is split into its groups of digits, which are compared as numbers; a missing
   group counts as 0. Text without digits cannot be compared, and the result is "cannot be determined".
 - **Identity** of a connected device: the rules of `match`, the firmware range, and the saved model, firmware
