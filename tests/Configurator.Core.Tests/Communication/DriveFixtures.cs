@@ -25,9 +25,9 @@ namespace Configurator.Core.Tests.Communication
             ConnectionAttempt.Manual((device ?? Drive).Interfaces[0], settings ?? Settings, Adapter);
 
         /// <summary>Every readable register has a value that depends on its number and lies within the limits.</summary>
-        public static SimulatedDevice Create()
+        public static SimulatedDevice Create(ModbusRtuConnection settings = null, VirtualClock clock = null)
         {
-            var device = new SimulatedDevice(Settings);
+            var device = new SimulatedDevice(settings ?? Settings, clock);
             foreach (var item in Drive.Items.Where(i => i.Access != Access.Write))
             {
                 var address = Address(item);
@@ -62,7 +62,7 @@ namespace Configurator.Core.Tests.Communication
         public static void Set(SimulatedDevice device, string key, ushort value) =>
             device.Registers[Address(Drive.Find(key)).Register] = value;
 
-        private static void SetText(SimulatedDevice device, string key, string text)
+        public static void SetText(SimulatedDevice device, string key, string text)
         {
             var item = Drive.Find(key);
             var bytes = Encoding.UTF8.GetBytes(text);

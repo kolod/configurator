@@ -285,20 +285,17 @@
   <data name="RestartNeeded" xml:space="preserve">
     <value>すべての変更を有効にするため、機器を再起動してください。</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>機器が応答しています。</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>検索が終了しました。</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>応答した機器はありません。ケーブル、機器の電源、機器の通信が有効になっているかを確認してください。</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>検索を停止しました。</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>検索はキャンセルされました。</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>検索に使用できるアダプターがありません。</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>記述ファイルは検索を許可していません。接続設定を入力してください。</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>記述ファイルには、検索中に読み取れるパラメーターがありません。</value>
   </data>
   <data name="UnreadReason_Timeout" xml:space="preserve">
     <value>応答なし</value>

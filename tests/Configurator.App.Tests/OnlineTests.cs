@@ -96,6 +96,162 @@ namespace Configurator.App.Tests
             var settings = ProgramSettings.Load(Path.Combine(Folder, ProgramSettings.FileName));
             Assert.Equal("COM7", settings.Port);
             Assert.Equal(DriveFixtures.Settings.ToString(), settings.Connection.ToString());
+            Assert.Equal(("example.drive22", "22", "SN-0042"), (settings.Device.DescriptionId, settings.Device.Model, settings.Device.Serial));
+        });
+
+        private MainForm Create(SimulatedLines lines)
+        {
+            var form = AppFixtures.CreateMain(Folder, _dialogs, workspace: OnlineFixtures.Create(lines, true));
+            form.Show();
+            return form;
+        }
+
+        /// <summary>Research R-20: from "Connect" over the search to the values.</summary>
+        [WindowFact]
+        public void FindsAndConnectsADevice() => WindowThread.Run(async () =>
+        {
+            var lines = OnlineFixtures.CreateKinds();
+            _dialogs.OnSearch = async dialog =>
+            {
+                dialog.Scan.PerformClick();
+                await Wait(() => dialog.List.Items.Count > 1);
+                dialog.List.Items[1].Selected = true;
+                dialog.Connect.PerformClick();
+            };
+            using (var form = Create(lines))
+            {
+                await form.Connect();
+                Assert.Equal("SN-0003", form.Workspace.Device.Serial);
+                await Wait(() => IsRead(form));
+                Assert.Contains("COM7, 38400 8N1, address 3", form.SourceText);
+                Assert.Contains("identity: matches", form.SourceText);
+                Assert.Empty(lines.Writes);
+                await form.Disconnect();
+
+                // Now it is the device of the previous session, also for another run of the program.
+                form.Close();
+            }
+
+            _dialogs.OnSearch = async dialog =>
+            {
+                dialog.Scan.PerformClick();
+                await Wait(() => dialog.List.Items.Count == 4);
+                dialog.List.Items.Cast<ListViewItem>().Single(i => i.Group.Header == "Previous session").Selected = true;
+                dialog.Connect.PerformClick();
+            };
+            using (var form = Create(lines))
+            {
+                await form.Connect();
+                Assert.Equal("SN-0003", form.Workspace.Device.Serial);
+            }
+        });
+
+        [WindowFact]
+        public void AfterAFailureTheListAndTheSettingsAreStillThere() => WindowThread.Run(async () =>
+        {
+            var lines = new SimulatedLines();
+            var line = lines.Add("COM7");
+            lines.AddDrive(line, DriveFixtures.Settings);
+            var shown = new List<string>();
+            _dialogs.OnSearch = async dialog =>
+            {
+                shown.Add($"{dialog.List.Items.Count} {dialog.BaudRate.Text} {dialog.Address.Text} {dialog.AnswerTime.Value}");
+                if (shown.Count == 3)
+                {
+                    dialog.Close.PerformClick();
+                    return;
+                }
+
+                if (shown.Count == 1)
+                {
+                    dialog.BaudRate.Text = "38400";
+                    dialog.AnswerTime.Value = 300;
+                    dialog.Scan.PerformClick();
+                    await Wait(() => dialog.Scan.Text == "&Scan");
+                }
+
+                line.SetInUse();
+                dialog.List.Items[0].Selected = true;
+                dialog.Connect.PerformClick();
+            };
+            using (var form = Create(lines))
+            {
+                await form.Connect();
+                Assert.Equal(new[] { "0 Any Any 500", "1 38400 Any 300", "1 38400 Any 300" }, shown);
+                Assert.Equal(2, _dialogs.Messages.Count);
+                Assert.Equal(ConnectionState.Offline, form.Workspace.Connection);
+            }
+        });
+
+        /// <summary>The warning of the dialog stays in the main window (FR-015c).</summary>
+        [WindowFact]
+        public void ADeviceThatIsNotIdentifiedIsNamedSoWhileItIsConnected() => WindowThread.Run(async () =>
+        {
+            _dialogs.OnChoose = entries => OnlineFixtures.Describe(OnlineFixtures.DriveYaml.Replace("\r\n", "\n")
+                .Replace("  match: [ { parameter: \"F0.00\", equals: 22 } ]\n", "  probe: \"F0.00\"\n"));
+            using (var form = Create())
+            {
+                await form.Connect();
+                Assert.Contains("device not identified", form.SourceText);
+                Assert.DoesNotContain("identity:", form.SourceText);
+                await form.Disconnect();
+                Assert.DoesNotContain("not identified", form.SourceText);
+            }
+        });
+
+        [WindowFact]
+        public void ADescriptionWithoutAUsableInterfaceNeedsNoDialog() => WindowThread.Run(async () =>
+        {
+            var yaml = "format: 1\ndevice: { id: example.net, revision: 1, name: Net, manufacturer: Example, author: A, source: \"-\", verified: false }\n" +
+                       "interfaces:\n  - { id: lan, type: modbus-tcp, port: 502, unitId: 1 }\n" +
+                       "identification: none\nparameters:\n  - { id: \"1\", name: Value, address: { modbus: { area: holding, register: 1 } }, type: uint16, access: read }\n";
+            _dialogs.OnChoose = entries => OnlineFixtures.Describe(yaml);
+            _dialogs.OnConnect = proposal => throw new InvalidOperationException();
+            using (var form = Create())
+            {
+                await form.Connect();
+                Assert.NotEmpty(Assert.Single(_dialogs.Messages));
+            }
+        });
+
+        /// <summary>SC-009 also counts for the dialog.</summary>
+        [WindowFact]
+        public void TheDialogReactsWhileALineIsSilent() => WindowThread.Run(async () =>
+        {
+            var lines = new SimulatedLines();
+            lines.Add("COM7");
+            var pause = 0L;
+            using (var gate = new ManualResetEventSlim(false))
+            {
+                lines.OnRequest = number => gate.Wait(5000);
+                _dialogs.OnSearch = async dialog =>
+                {
+                    dialog.Scan.PerformClick();
+                    await Wait(() => lines.Requests.Count == 1);
+                    var watch = Stopwatch.StartNew();
+                    var last = 0L;
+                    for (var i = 0; i < 40; i++)
+                    {
+                        dialog.List.Focus();
+                        dialog.Refresh();
+                        await Task.Delay(1);
+                        pause = Math.Max(pause, watch.ElapsedMilliseconds - last);
+                        last = watch.ElapsedMilliseconds;
+                    }
+
+                    dialog.Close.PerformClick();
+                    pause = Math.Max(pause, watch.ElapsedMilliseconds - last);
+                    Assert.Single(lines.Requests);
+                    gate.Set();
+                };
+                using (var form = Create(lines))
+                {
+                    await form.Connect();
+                    Assert.Equal((ConnectionState.Offline, 0), (form.Workspace.Connection, lines.OpenPorts));
+                }
+            }
+
+            Assert.True(pause < 200, pause + " ms");
         });
 
         [WindowFact]
@@ -194,14 +350,13 @@ namespace Configurator.App.Tests
             var asked = new List<string>();
             _dialogs.OnConnect = proposal =>
             {
-                asked.Add(proposal.Port);
+                asked.Add(proposal.Description.Description.Device.Id);
                 return asked.Count > 2 ? null : OnlineFixtures.Direct(proposal.Description);
             };
             using (var form = Create())
             {
                 await form.Connect();
                 Assert.Equal(3, asked.Count);
-                Assert.Equal("COM7", asked[1]);
                 Assert.Equal(2, _dialogs.Messages.Count);
                 Assert.All(_dialogs.Messages, Assert.NotEmpty);
                 Assert.True(form.IsHintShown);

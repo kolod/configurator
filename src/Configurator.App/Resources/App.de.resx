@@ -413,20 +413,77 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   <data name="Frames_Received" xml:space="preserve">
     <value>empfangen</value>
   </data>
+  <data name="WorkspaceOperation_Searching" xml:space="preserve">
+    <value>Geräte werden gesucht…</value>
+  </data>
+  <data name="Button_Scan" xml:space="preserve">
+    <value>&amp;Suchen</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>&amp;Anhalten</value>
+  </data>
+  <data name="Connection_Devices" xml:space="preserve">
+    <value>Gefundene Geräte</value>
+  </data>
+  <data name="Connection_Protocol" xml:space="preserve">
+    <value>Protokoll:</value>
+  </data>
+  <data name="Connection_ModbusRtu" xml:space="preserve">
+    <value>Modbus RTU</value>
+  </data>
+  <data name="Connection_ModbusSettings" xml:space="preserve">
+    <value>Modbus-Einstellungen</value>
+  </data>
+  <data name="Connection_Any" xml:space="preserve">
+    <value>Beliebig</value>
+  </data>
+  <data name="Connection_WrongAddress" xml:space="preserve">
+    <value>Die Adresse muss eine ganze Zahl von {0} bis {1} sein.</value>
+  </data>
+  <data name="Connection_FirstSaved" xml:space="preserve">
+    <value>Zuerst werden an jedem Anschluss die Einstellungen der vorigen Sitzung ({0}) und die Werkseinstellungen versucht.</value>
+  </data>
+  <data name="Connection_FirstFactory" xml:space="preserve">
+    <value>Zuerst werden an jedem Anschluss die Werkseinstellungen versucht.</value>
+  </data>
+  <data name="Connection_OnlyReads" xml:space="preserve">
+    <value>Andere Geräte an derselben Leitung empfangen die Anfragen ebenfalls; sie lesen nur. Bekannte Einstellungen verkürzen die Suche erheblich.</value>
+  </data>
+  <data name="Connection_Rest" xml:space="preserve">
+    <value>{0} – noch höchstens {1} min</value>
+  </data>
+  <data name="Connection_Count" xml:space="preserve">
+    <value>{0} Gefundene Geräte: {1}.</value>
+  </data>
+  <data name="Connection_NothingFound" xml:space="preserve">
+    <value>Kein Gerät hat geantwortet. Prüfen Sie Kabel und Stromversorgung und ob die Kommunikation im Gerät eingeschaltet ist.</value>
+  </data>
+  <data name="Connection_ChooseDevice" xml:space="preserve">
+    <value>Wählen Sie ein Gerät.</value>
+  </data>
+  <data name="DeviceKind_Previous" xml:space="preserve">
+    <value>Vorige Sitzung</value>
+  </data>
+  <data name="DeviceKind_Identified" xml:space="preserve">
+    <value>Gefunden</value>
+  </data>
+  <data name="DeviceKind_NotIdentified" xml:space="preserve">
+    <value>Nicht identifiziert</value>
+  </data>
+  <data name="DeviceKind_OtherType" xml:space="preserve">
+    <value>Anderer Typ</value>
+  </data>
+  <data name="Connection_NotIdentified" xml:space="preserve">
+    <value>Es ist nicht sicher, dass dies das beschriebene Gerät ist. Es kann ein anderer Typ sein; dann werden seine Werte falsch angezeigt.</value>
+  </data>
+  <data name="Connection_OtherType" xml:space="preserve">
+    <value>Dieses Gerät widerspricht der Beschreibung: Typ oder Firmware sind andere. Seine Werte werden falsch angezeigt, und es kann nichts hineingeladen werden.</value>
+  </data>
+  <data name="Source_NotIdentified" xml:space="preserve">
+    <value>Gerät nicht identifiziert</value>
+  </data>
   <data name="Connection_Title" xml:space="preserve">
     <value>Gerät verbinden</value>
-  </data>
-  <data name="Connection_Saved" xml:space="preserve">
-    <value>Verbindung aus der Datei</value>
-  </data>
-  <data name="Connection_Manual" xml:space="preserve">
-    <value>Einstellungen eingeben</value>
-  </data>
-  <data name="Connection_Search" xml:space="preserve">
-    <value>Gerät suchen</value>
-  </data>
-  <data name="Connection_Interface" xml:space="preserve">
-    <value>Schnittstelle:</value>
   </data>
   <data name="Connection_Port" xml:space="preserve">
     <value>Anschluss:</value>
@@ -440,38 +497,20 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   <data name="Connection_Address" xml:space="preserve">
     <value>Adresse:</value>
   </data>
-  <data name="Connection_SearchPort" xml:space="preserve">
-    <value>Zu durchsuchender Anschluss:</value>
-  </data>
   <data name="Connection_Timeout" xml:space="preserve">
     <value>Antwortzeit, ms:</value>
   </data>
   <data name="Connection_Repetitions" xml:space="preserve">
     <value>Wiederholungen:</value>
   </data>
-  <data name="Connection_NoSaved" xml:space="preserve">
-    <value>Es gibt keine Datei mit einer Verbindung.</value>
-  </data>
   <data name="Connection_Settings" xml:space="preserve">
     <value>{0}, {1} {2}, Adresse {3}</value>
-  </data>
-  <data name="Connection_NotRecognised" xml:space="preserve">
-    <value>Der Adapter aus der Datei (zuletzt an {0}) wird nicht erkannt. Seine Einstellungen sind unten eingetragen; wählen Sie den Anschluss.</value>
   </data>
   <data name="Connection_NoPorts" xml:space="preserve">
     <value>Es gibt keinen seriellen Anschluss. Stecken Sie den Adapter ein.</value>
   </data>
-  <data name="Connection_ChoosePort" xml:space="preserve">
-    <value>Wählen Sie den Anschluss.</value>
-  </data>
   <data name="Connection_WrongSpeed" xml:space="preserve">
     <value>Die Baudrate muss eine ganze Zahl von {0} bis {1} sein.</value>
-  </data>
-  <data name="Connection_SearchHint" xml:space="preserve">
-    <value>Die Einstellungen, die die Beschreibung zulässt, werden nacheinander ausprobiert. Das kann mehrere Minuten dauern. Andere Geräte an derselben Leitung empfangen die Anfragen ebenfalls; sie lesen nur.</value>
-  </data>
-  <data name="Connection_AllPorts" xml:space="preserve">
-    <value>Alle Anschlüsse</value>
   </data>
   <data name="Description_Title" xml:space="preserve">
     <value>Gerät wählen</value>

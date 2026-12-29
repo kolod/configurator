@@ -30,12 +30,26 @@ namespace Configurator.App.Tests
         /// <summary>Null gives up.</summary>
         public Func<ConnectionProposal, ConnectionRequest> OnConnect { get; set; } = proposal => null;
 
+        /// <summary>If it is set, the real dialog is shown, and this acts for the user.</summary>
+        public Action<ConnectionDialog> OnSearch { get; set; }
+
         public List<IdentityResult> Devices { get; } = new List<IdentityResult>();
         public bool Disconnects { get; set; }
         public List<string> OtherDescriptions { get; } = new List<string>();
 
         public DescriptionEntry ChooseDescription(IWin32Window owner, IReadOnlyList<DescriptionEntry> entries) => OnChoose(entries);
-        public ConnectionRequest AskConnection(IWin32Window owner, ConnectionProposal proposal, Func<IReadOnlyList<AdapterInfo>> getAdapters) => OnConnect(proposal);
+        public ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref SearchRequest settings)
+        {
+            if (OnSearch == null)
+                return OnConnect(proposal);
+            using (var dialog = AppFixtures.Place(new ConnectionDialog(workspace, proposal, settings)))
+            {
+                dialog.Shown += (sender, e) => OnSearch(dialog);
+                var request = dialog.ShowDialog() == DialogResult.OK ? dialog.Request : null;
+                settings = dialog.Settings;
+                return request;
+            }
+        }
         public void ShowDevice(IWin32Window owner, DeviceDescription description, IdentityResult result) => Devices.Add(result);
 
         public bool AskOtherDescription(IWin32Window owner, string file)

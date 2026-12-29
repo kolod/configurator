@@ -7,172 +7,147 @@ using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Values;
+using Configurator.Core.Workspaces;
 
 namespace Configurator.Core.Communication
 {
-    public enum FindEnd
-    {
-        /// <summary>A device answers. Whether it is the right one is told by <see cref="DeviceSession.Compare"/>.</summary>
-        Found,
-        NotFound,
-        Cancelled,
-
-        /// <summary>There is no adapter, or none of them can be used.</summary>
-        NoPort,
-
-        /// <summary>The description names nothing that may be read during a search.</summary>
-        NotSearchable
-    }
-
-    /// <summary>A port that was left out of a search, or could not be used with some settings.</summary>
-    public sealed class UnusablePort
-    {
-        internal UnusablePort(AdapterInfo adapter, PortFailure failure)
-        {
-            Adapter = adapter;
-            Failure = failure;
-        }
-
-        public AdapterInfo Adapter { get; }
-        public PortFailure Failure { get; }
-    }
-
-    public sealed class FindResult
-    {
-        internal FindResult(FindEnd end, DeviceSession session, int attemptCount, IReadOnlyList<UnusablePort> unusablePorts, FrameRecord frames)
-        {
-            End = end;
-            Session = session;
-            AttemptCount = attemptCount;
-            UnusablePorts = unusablePorts;
-            Frames = frames;
-        }
-
-        public FindEnd End { get; }
-
-        /// <summary>The connected device; null unless one was found.</summary>
-        public DeviceSession Session { get; }
-
-        /// <summary>With how many settings a device was asked.</summary>
-        public int AttemptCount { get; }
-
-        public IReadOnlyList<UnusablePort> UnusablePorts { get; }
-
-        /// <summary>The newest frames of the search; the session continues this record.</summary>
-        public FrameRecord Frames { get; }
-    }
-
-    /// <summary>Finds a device whose connection settings are not known. Nothing here can write.</summary>
+    /// <summary>Finds devices whose connection settings are not known. Nothing here can write.</summary>
     public static class DeviceFinder
     {
         /// <summary>
-        /// Tries the saved connection and then those of the description, until something answers. Each attempt is one
-        /// reading of an item that the description names for identification; a refusal is an answer too.
+        /// Tries the settings in the order of <see cref="SearchPlan"/>. Each attempt is one reading of an item that is
+        /// harmless to read; a refusal is an answer too. A device that answers is asked who it is.
         /// </summary>
-        /// <param name="saved">The connection of a version, or null.</param>
-        /// <param name="adapters">The adapters that may be used; other devices on them receive the requests too.</param>
-        /// <param name="options">For the session; the search uses its timeout. Null for the defaults.</param>
+        /// <param name="found">Told about each device at once.</param>
         /// <param name="progress">Told before each attempt.</param>
-        public static FindResult Find(DeviceDescription description, ConnectionData saved, IReadOnlyList<AdapterInfo> adapters,
-            SessionOptions options = null, IProgress<OperationProgress> progress = null, CancellationToken token = default(CancellationToken)) =>
-            Find(description, saved, adapters, options, progress, token, Win32SerialPort.Open, SystemClock.Instance);
+        public static SearchResult Find(SearchRequest request, Action<FoundDevice> found, IProgress<OperationProgress> progress = null,
+            CancellationToken token = default(CancellationToken)) =>
+            Find(request, found, progress, token, Win32SerialPort.Open, SystemClock.Instance);
 
-        internal static FindResult Find(DeviceDescription description, ConnectionData saved, IReadOnlyList<AdapterInfo> adapters,
-            SessionOptions options, IProgress<OperationProgress> progress, CancellationToken token,
-            Func<string, ModbusRtuConnection, IByteChannel> openPort, IClock clock)
+        internal static SearchResult Find(SearchRequest request, Action<FoundDevice> found, IProgress<OperationProgress> progress,
+            CancellationToken token, Func<string, ModbusRtuConnection, IByteChannel> openPort, IClock clock)
         {
-            var attempts = ConnectionPlanner.GetCandidates(description, saved, adapters)
-                .Where(a => a.Settings is ModbusRtuConnection && FindProbe(description, a.Interface) != null);
-            using (var search = new Search(description, options ?? SessionOptions.Default, openPort, clock, token))
-                return search.Run(attempts, progress, adapters.Count > 0);
+            if (request == null)
+                throw new ArgumentNullException(nameof(request));
+            if (found == null)
+                throw new ArgumentNullException(nameof(found));
+            using (var search = new Search(request, openPort, clock, token))
+                return search.Run(found, progress);
         }
 
-        /// <summary>The item to ask for: the probe, or the first one of the identification that function 03 can read.</summary>
+        /// <summary>
+        /// The item to ask for: the probe, or the first one of the rules, or else of all parameters, that function 03 can
+        /// read. The answer to a secret one would be of no use, because it is hidden everywhere.
+        /// </summary>
         private static Item FindProbe(DeviceDescription description, InterfaceDefinition definition)
         {
             var rules = description.Identification;
-            var maxRegisters = (definition.Settings as ModbusRtuSettings)?.MaxRegisters ?? 0;
+            var maxRegisters = ((ModbusRtuSettings)definition.Settings).MaxRegisters;
             return new[] { rules.Probe }.Concat(rules.Match.Select(m => m.Item)).Where(r => r != null)
-                .Select(r => description.Find(r.Key))
-                .FirstOrDefault(i => (i.GetAddress(definition) as ModbusAddress)?.Area == ModbusArea.Holding &&
+                .Select(r => description.Find(r.Key)).Concat(description.Items)
+                .FirstOrDefault(i => i.Access != Access.Write && !i.Flags.HasFlag(ItemFlags.Secret) &&
+                                     (i.GetAddress(definition) as ModbusAddress)?.Area == ModbusArea.Holding &&
                                      RegisterCodec.CountRegisters(i.Representation) <= maxRegisters);
         }
 
+        /// <summary>See the table in research R-18.</summary>
+        internal static DeviceKind GetKind(DeviceDescription description, IReadOnlyList<IdentityCheck> checks, bool isPrevious) =>
+            checks.Any(c => c.State == IdentityState.Mismatch) ? DeviceKind.OtherType :
+            isPrevious ? DeviceKind.Previous :
+            description.Identification.IsIdentifiable && checks.All(c => c.State == IdentityState.Match) ? DeviceKind.Identified : DeviceKind.NotIdentified;
+
         private sealed class Search : IDisposable
         {
+            /// <summary>The end of a timeout is noticed up to this much later, see <see cref="IByteChannel.Read"/>.</summary>
+            private const int SliceMs = 50;
+
+            private readonly SearchRequest _request;
             private readonly DeviceDescription _description;
-            private readonly SessionOptions _options;
+            private readonly SessionOptions _once;
             private readonly Func<string, ModbusRtuConnection, IByteChannel> _openPort;
             private readonly IClock _clock;
             private readonly CancellationToken _token;
             private readonly FrameRecord _frames = new FrameRecord();
             private readonly List<UnusablePort> _unusable = new List<UnusablePort>();
-            private readonly HashSet<string> _skippedPorts = new HashSet<string>();
-            private readonly HashSet<(string, int, SerialFrame)> _refusedSettings = new HashSet<(string, int, SerialFrame)>();
+            private readonly SearchPlan _plan;
+            private readonly Item _probe;
 
             private IByteChannel _channel;
             private string _port;
             private ModbusRtuConnection _settings;
 
-            public Search(DeviceDescription description, SessionOptions options, Func<string, ModbusRtuConnection, IByteChannel> openPort,
-                IClock clock, CancellationToken token)
+            public Search(SearchRequest request, Func<string, ModbusRtuConnection, IByteChannel> openPort, IClock clock, CancellationToken token)
             {
-                _description = description;
-                _options = options;
+                _request = request;
+                _description = request.Description.Description;
+                _once = new SessionOptions(request.Options.TimeoutMs, 0);
                 _openPort = openPort;
                 _clock = clock;
                 _token = token;
+                _probe = FindProbe(_description, request.Interface);
+                _plan = new SearchPlan(_description, request.Interface, request.Adapters, request.Saved, request.BaudRate, request.Frame, request.Address);
             }
 
-            public FindResult Run(IEnumerable<ConnectionAttempt> attempts, IProgress<OperationProgress> progress, bool hasAdapters)
+            public SearchResult Run(Action<FoundDevice> found, IProgress<OperationProgress> progress)
             {
-                var total = attempts.Count();
-                var (index, asked) = (0, 0);
-                foreach (var attempt in attempts)
+                var (tried, asked, count) = (0, 0, 0);
+                if (_probe == null)
+                    return Finish(SearchEnd.NotSearchable);
+                foreach (var attempt in _plan.GetAttempts())
                 {
                     if (_token.IsCancellationRequested)
-                        return Finish(FindEnd.Cancelled, asked);
-                    index++;
-                    if (!IsUsable(attempt))
-                        continue;
-                    progress?.Report(new OperationProgress(index - 1, total, null, attempt));
+                        return Finish(SearchEnd.Cancelled);
+                    progress?.Report(new OperationProgress(tried++, tried + _plan.Left, null, attempt, GetLongestRest()));
                     if (!Connect(attempt))
                         continue;
 
                     var result = Ask(attempt);
                     if (result.Kind == ExchangeKind.Cancelled)
-                        return Finish(FindEnd.Cancelled, asked);
+                        return Finish(SearchEnd.Cancelled);
                     asked++;
                     if (result.Kind == ExchangeKind.PortError)
                         Skip(attempt, result.PortFailure);
                     if (!result.IsAnswered)
                         continue;
 
-                    var opened = DeviceSession.Open(_description, attempt, _options, _token, _channel, _clock, _frames);
-                    _channel = null; // it belongs to the session, or is closed
-                    if (opened.Session != null)
-                        return Finish(FindEnd.Found, asked, opened.Session);
-                    if (opened.Failure.Kind == ExchangeKind.Cancelled)
-                        return Finish(FindEnd.Cancelled, asked);
-                    if (opened.Failure.Kind == ExchangeKind.PortError)
+                    _plan.Answer(attempt);
+                    var opened = DeviceSession.Identify(_description, attempt, _request.Options, _token, _channel, _clock, _frames);
+                    if (opened.Failure?.Kind == ExchangeKind.Cancelled)
+                        return Finish(SearchEnd.Cancelled);
+                    if (opened.Failure?.Kind == ExchangeKind.PortError)
+                    {
                         Skip(attempt, opened.Failure.PortFailure);
+                        continue;
+                    }
+
+                    count++;
+                    found(Describe(attempt, opened.Session));
                 }
 
-                return Finish(total == 0 && hasAdapters ? FindEnd.NotSearchable : asked == 0 ? FindEnd.NoPort : FindEnd.NotFound, asked);
+                return Finish(asked == 0 ? SearchEnd.NoPort : SearchEnd.Finished);
+
+                SearchResult Finish(SearchEnd end) => new SearchResult(end, count, asked, _unusable, _frames);
             }
 
-            public void Dispose() => _channel?.Dispose();
+            public void Dispose() => Close();
 
-            private FindResult Finish(FindEnd end, int asked, DeviceSession session = null) =>
-                new FindResult(end, session, asked, _unusable, _frames);
-
-            private bool IsUsable(ConnectionAttempt attempt) =>
-                !_skippedPorts.Contains(attempt.Adapter.Port) && !_refusedSettings.Contains(GetLine(attempt));
-
-            private static (string, int, SerialFrame) GetLine(ConnectionAttempt attempt)
+            /// <summary>If no further device answers, with the present attempt.</summary>
+            private TimeSpan GetLongestRest()
             {
-                var settings = (ModbusRtuConnection)attempt.Settings;
-                return (attempt.Adapter.Port, settings.BaudRate, settings.Frame);
+                var settings = (ModbusRtuSettings)_request.Interface.Settings;
+                var repeated = _plan.FirstLeft + (_plan.IsFirst ? 1 : 0);
+                return Milliseconds.ToTime((1.0 + _plan.Left + (double)repeated * _request.Options.Repetitions) *
+                                           ((_request.Options.TimeoutMs ?? settings.TimeoutMs) + settings.PauseMs + SliceMs));
+            }
+
+            /// <param name="session">Null if the device did not say anything about itself.</param>
+            private FoundDevice Describe(ConnectionAttempt attempt, DeviceSession session)
+            {
+                var identity = session?.Identity ?? new DeviceIdentity(null, null, null);
+                var checks = (session?.Compare(null) ?? IdentityComparer.Compare(_description, null, ValueLookup.Empty)).Checks;
+                var isPrevious = IdentityComparer.IsSame(_request.SavedDevice, _request.Saved?.Settings, identity, attempt.Settings);
+                return new FoundDevice(attempt, identity, GetKind(_description, checks, isPrevious), checks);
             }
 
             /// <summary>Opens the port, or changes the settings of the open one.</summary>
@@ -193,10 +168,10 @@ namespace Configurator.Core.Communication
                 }
                 catch (PortException e)
                 {
-                    Close();
                     if (e.Failure.Kind == PortFailureKind.Other) // the adapter may accept another speed
                     {
-                        _refusedSettings.Add(GetLine(attempt));
+                        Close();
+                        _plan.LeaveOut(attempt);
                         Report(attempt, e.Failure);
                     }
                     else
@@ -210,17 +185,16 @@ namespace Configurator.Core.Communication
 
             private ExchangeResult Ask(ConnectionAttempt attempt)
             {
-                var item = FindProbe(_description, attempt.Interface);
                 var master = new ModbusMaster(_channel, _clock, _frames, (ModbusRtuConnection)attempt.Settings,
-                    (ModbusRtuSettings)attempt.Interface.Settings, new SessionOptions(_options.TimeoutMs, 0));
-                return master.Read(((ModbusAddress)item.GetAddress(attempt.Interface)).Register,
-                    RegisterCodec.CountRegisters(item.Representation), item.Flags.HasFlag(ItemFlags.Secret), _token);
+                    (ModbusRtuSettings)attempt.Interface.Settings, _plan.IsFirst ? _request.Options : _once);
+                return master.Read(((ModbusAddress)_probe.GetAddress(attempt.Interface)).Register,
+                    RegisterCodec.CountRegisters(_probe.Representation), false, _token);
             }
 
             private void Skip(ConnectionAttempt attempt, PortFailure failure)
             {
                 Close();
-                _skippedPorts.Add(attempt.Adapter.Port);
+                _plan.Skip(attempt);
                 Report(attempt, failure);
             }
 

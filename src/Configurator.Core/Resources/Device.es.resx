@@ -285,20 +285,17 @@
   <data name="RestartNeeded" xml:space="preserve">
     <value>Reinicie el dispositivo para que todos los cambios tengan efecto.</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>Un dispositivo responde.</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>La búsqueda ha terminado.</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>Ningún dispositivo respondió. Compruebe el cable, la alimentación del dispositivo y si la comunicación está activada en él.</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>Se detuvo la búsqueda.</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>Se canceló la búsqueda.</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>No hay ningún adaptador que se pueda usar para la búsqueda.</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>La descripción no permite la búsqueda. Introduzca los ajustes de conexión.</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>La descripción no tiene ningún parámetro que se pueda leer durante una búsqueda.</value>
   </data>
   <data name="UnreadReason_Timeout" xml:space="preserve">
     <value>sin respuesta</value>

@@ -29,8 +29,9 @@ namespace Configurator.App.Forms
         /// <summary>The device to connect without a file, or null.</summary>
         DescriptionEntry ChooseDescription(IWin32Window owner, IReadOnlyList<DescriptionEntry> entries);
 
-        /// <summary>How to connect, or null.</summary>
-        ConnectionRequest AskConnection(IWin32Window owner, ConnectionProposal proposal, Func<IReadOnlyList<AdapterInfo>> getAdapters);
+        /// <summary>Looks for devices and gives the one that the user chose, or null. No search is running afterwards.</summary>
+        /// <param name="settings">What was entered for the search, for the case that the dialog has to come again; null at first.</param>
+        ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref SearchRequest settings);
 
         /// <summary>What differs or is not known about the connected device.</summary>
         void ShowDevice(IWin32Window owner, DeviceDescription description, IdentityResult result);
@@ -111,10 +112,14 @@ namespace Configurator.App.Forms
                 return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Chosen : null;
         }
 
-        public ConnectionRequest AskConnection(IWin32Window owner, ConnectionProposal proposal, Func<IReadOnlyList<AdapterInfo>> getAdapters)
+        public ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref SearchRequest settings)
         {
-            using (var dialog = new ConnectionDialog(proposal, getAdapters))
-                return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Request : null;
+            using (var dialog = new ConnectionDialog(workspace, proposal, settings))
+            {
+                var request = dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Request : null;
+                settings = dialog.Settings;
+                return request;
+            }
         }
 
         public void ShowDevice(IWin32Window owner, DeviceDescription description, IdentityResult result)

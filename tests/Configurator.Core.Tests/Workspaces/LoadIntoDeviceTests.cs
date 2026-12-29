@@ -353,8 +353,7 @@ namespace Configurator.Core.Tests.Workspaces
             // Trying the former settings again would be useless, but they are the ones to correct.
             Assert.Null(workspace.LostRequest);
             var proposal = workspace.GetProposal(null);
-            Assert.True(proposal.IsRepeated);
-            Assert.Equal((38400, "COM7"), (proposal.Settings.BaudRate, proposal.Port));
+            Assert.Equal((DriveFixtures.Settings, "COM7"), ((ModbusRtuConnection)proposal.Saved.Settings, proposal.Saved.Adapter.LastPort));
 
             await Connect(workspace, Direct(proposal.Description, _device.Connection));
             workspace.CheckAdapter(new AdapterInfo[0]);

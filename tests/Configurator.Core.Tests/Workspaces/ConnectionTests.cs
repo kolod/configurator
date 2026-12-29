@@ -332,52 +332,9 @@ namespace Configurator.Core.Tests.Workspaces
             await Connect(workspace);
         }
 
-        [Fact]
-        public async Task SearchesTheDevice()
-        {
-            _device.Connection = new ModbusRtuConnection(9600, new SerialFrame('E', 1), 3);
-            var workspace = Create(_device);
-            var attempts = new List<ConnectionAttempt>();
-            workspace.Changed += (sender, e) =>
-            {
-                if (e.Change == WorkspaceChange.Progress)
-                    attempts.Add(workspace.Progress.Attempt);
-            };
-            var connecting = workspace.Connect(ConnectionRequest.Search(Describe(DriveYaml), null, new[] { DriveFixtures.Adapter }));
-            Run(workspace);
-            var result = await connecting;
-            Assert.True(result.Succeeded);
-            Assert.True(attempts.Count > 100);
-            Assert.Equal(_device.Connection, workspace.Attempt.Settings);
-            Assert.Null(workspace.Progress);
-            // Connecting again goes straight to what was found.
-            workspace.CheckAdapter(new AdapterInfo[0]);
-            Run(workspace);
-            Assert.Equal(_device.Connection, workspace.LostRequest.Attempt.Settings);
-        }
-
-        [Fact]
-        public async Task ASearchTellsWhyNothingWasFound()
-        {
-            var workspace = Create(_device);
-            var entry = Describe(DriveYaml);
-            var connecting = workspace.Connect(ConnectionRequest.Search(entry, null, new AdapterInfo[0]));
-            Run(workspace);
-            var result = await connecting;
-            Assert.Equal(FindEnd.NoPort, result.SearchEnd);
-            Assert.NotEmpty(result.GetText("en"));
-
-            _device.OpenFailure = PortFailure.FromOpening(5);
-            connecting = workspace.Connect(ConnectionRequest.Search(entry, null, new[] { DriveFixtures.Adapter }));
-            Run(workspace);
-            Assert.Contains("COM7: ", (await connecting).GetText("en"));
-            AssertReleased();
-        }
-
         /// <summary>Whatever is running ends with the present request, and the port is free.</summary>
         [Theory]
         [InlineData("connecting")]
-        [InlineData("search")]
         [InlineData("reading")]
         [InlineData("silence")]
         [InlineData("connected at the last moment")]
@@ -394,11 +351,11 @@ namespace Configurator.Core.Tests.Workspaces
             else
             {
                 var entry = Describe(DriveYaml);
-                connecting = workspace.Connect(moment == "search" ? ConnectionRequest.Search(entry, null, new[] { DriveFixtures.Adapter }) : Direct(entry));
+                connecting = workspace.Connect(Direct(entry));
             }
 
             _device.Requests.Clear();
-            _device.IsAbsent = moment == "search" || moment == "silence";
+            _device.IsAbsent = moment == "silence";
             _device.OnRequest = number =>
             {
                 // The device tells everything about itself in the first answer.
@@ -431,60 +388,6 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Equal(ConnectionState.Lost, workspace.Connection);
             Assert.Equal(RowState.Old, workspace.Values.Get(Find(workspace, "F1.00")).State);
             await Connect(workspace, workspace.LostRequest);
-        }
-
-        [Fact]
-        public async Task ProposesTheConnectionOfTheFile()
-        {
-            var workspace = await OpenDrive(false);
-            var settings = ProgramSettings.Load(Path.Combine(Folder, "x.ini"));
-            settings.Port = "COM1";
-            settings.Connection = new ModbusRtuConnection(19200, new SerialFrame('N', 1), 9);
-            var proposal = workspace.GetProposal(settings);
-            // The adapter of the fixture has no serial number: it is not certain which one it was.
-            Assert.NotNull(proposal.Saved);
-            Assert.Null(proposal.FindSaved(new[] { DriveFixtures.Adapter }));
-            Assert.Equal((DriveFixtures.Settings, (string)null), (proposal.Settings, proposal.Port));
-            Assert.False(proposal.IsRepeated);
-
-            // After an attempt its settings come first.
-            _device.IsAbsent = true;
-            var other = new ModbusRtuConnection(9600, new SerialFrame('E', 1), 5);
-            var connecting = workspace.Connect(Direct(proposal.Description, other, new SessionOptions(300, 1), new AdapterInfo("COM9", null, null, null)));
-            Run(workspace);
-            await connecting;
-            proposal = workspace.GetProposal(settings);
-            Assert.True(proposal.IsRepeated);
-            Assert.Equal((other, "COM9", 300, 1), (proposal.Settings, proposal.Port, proposal.Options.TimeoutMs, proposal.Options.Repetitions));
-        }
-
-        [Fact]
-        public async Task RecognisesTheAdapterOfTheFileByItsSerialNumber()
-        {
-            var known = new AdapterInfo("COM12", "A10XYZ12", "0403", "6001");
-            using (var session = DriveFixtures.TryOpen(_device, attempt: ConnectionAttempt.Manual(DriveFixtures.Drive.Interfaces[0], DriveFixtures.Settings, known)).Session)
-                Assert.True(ParameterArchive.Create(ArchivePath, Encoding.UTF8.GetBytes(DriveYaml), DeviceReader.ReadAll(session, ArchiveFixtures.Time, "1").Version).Succeeded);
-            var workspace = Create(_device);
-            await workspace.Open(ArchivePath);
-            var proposal = workspace.GetProposal(null);
-            var moved = new AdapterInfo("COM3", "A10XYZ12", "0403", "6001");
-            var saved = proposal.FindSaved(new[] { DriveFixtures.Adapter, moved });
-            Assert.Equal(("COM3", true), (saved.Adapter.Port, saved.IsSaved));
-            Assert.Null(proposal.FindSaved(new AdapterInfo[0]));
-            await Connect(workspace, ConnectionRequest.Direct(proposal.Description, saved));
-        }
-
-        [Fact]
-        public void WithoutAFileTheRememberedSettingsAreProposed()
-        {
-            var workspace = Create(_device);
-            var entry = Describe(DriveYaml);
-            var settings = ProgramSettings.Load(Path.Combine(Folder, "x.ini"));
-            Assert.Throws<ArgumentNullException>(() => workspace.GetProposal(settings));
-            Assert.Equal((DriveFixtures.Settings, (string)null), (workspace.GetProposal(settings, entry).Settings, workspace.GetProposal(settings, entry).Port));
-            settings.Port = "COM5";
-            settings.Connection = new ModbusRtuConnection(9600, new SerialFrame('N', 1), 7);
-            Assert.Equal((settings.Connection, "COM5"), (workspace.GetProposal(settings, entry).Settings, workspace.GetProposal(settings, entry).Port));
         }
 
         [Fact]

@@ -275,6 +275,7 @@ namespace Configurator.App.Forms
                 var request = _workspace.LostRequest;
                 if (request != null && _workspace.GetAdapters().All(a => a.Port != request.Attempt.Adapter.Port))
                     request = null;
+                SearchRequest settings = null;
                 while (true)
                 {
                     if (request == null)
@@ -286,7 +287,7 @@ namespace Configurator.App.Forms
                             return;
                         }
 
-                        request = _dialogs.AskConnection(this, proposal, _workspace.GetAdapters);
+                        request = _dialogs.AskConnection(this, _workspace, proposal, ref settings);
                         if (request == null)
                             return;
                     }
@@ -307,6 +308,7 @@ namespace Configurator.App.Forms
 
             _settings.Port = _workspace.Attempt.Adapter.Port;
             _settings.Connection = (ModbusRtuConnection)_workspace.Attempt.Settings;
+            _settings.Device = new LastDevice(_workspace.Description.Device.Id, _workspace.Device.Model, _workspace.Device.Serial);
             _grid.Focus();
             var device = _workspace.CompareDevice();
             if (device.State != IdentityState.Match)
@@ -1031,7 +1033,7 @@ namespace Configurator.App.Forms
                 parts.AddRange(new[] { device?.Model, device?.Firmware, device?.Serial }.Where(t => !string.IsNullOrWhiteSpace(t)));
                 var settings = (ModbusRtuConnection)_workspace.Attempt.Settings;
                 parts.Add(AppText.Format("Connection_Settings", _workspace.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address));
-                parts.Add(AppText.Format("Source_Identity", AppText.Get(_workspace.CompareDevice().State)));
+                parts.Add(_workspace.IsIdentified ? AppText.Format("Source_Identity", AppText.Get(_workspace.CompareDevice().State)) : AppText.Get("Source_NotIdentified"));
             }
 
             if (_workspace.Display == WorkspaceDisplay.Comparison)

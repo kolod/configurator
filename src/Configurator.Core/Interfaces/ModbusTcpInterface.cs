@@ -82,11 +82,5 @@ namespace Configurator.Core.Interfaces
             s.UnitId >= 0 && s.UnitId <= 255;
 
         public bool IsReserved(InterfaceSettings settings, DeviceAddress address) => false;
-
-        public IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings)
-        {
-            var s = (ModbusTcpSettings)settings;
-            yield return new ModbusTcpConnection(null, s.Port, s.UnitId);
-        }
     }
 }

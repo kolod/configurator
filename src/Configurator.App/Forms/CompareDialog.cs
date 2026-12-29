@@ -96,7 +96,8 @@ namespace Configurator.App.Forms
             _cancel.Text = AppText.Get("Button_Cancel");
             _layout.Padding = new Padding(Em(0.5));
             _file.Padding = _accept.Padding = _cancel.Padding = new Padding(Em(0.5), 0, Em(0.5), 0);
-            _first.Width = _second.Width = Em(32);
+            // The height too: a list grows with the font by itself, but without telling the panel around it.
+            _first.Size = _second.Size = new Size(Em(32), _first.PreferredSize.Height);
             _firstLabel.Margin = _secondLabel.Margin = _hint.Margin = new Padding(Em(0.25), Em(0.5), 0, 0);
             _hint.MaximumSize = new Size(Em(32), 0);
             var (first, second) = (First, Second);

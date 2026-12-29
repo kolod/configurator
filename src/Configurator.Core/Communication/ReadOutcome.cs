@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication.Ports;
@@ -20,12 +21,13 @@ namespace Configurator.Core.Communication
     /// <summary>The state of a long operation.</summary>
     public sealed class OperationProgress
     {
-        internal OperationProgress(int done, int total, Item item, ConnectionAttempt attempt = null)
+        internal OperationProgress(int done, int total, Item item, ConnectionAttempt attempt = null, TimeSpan? longestRest = null)
         {
             Done = done;
             Total = total;
             Item = item;
             Attempt = attempt;
+            LongestRest = longestRest;
         }
 
         public int Done { get; }
@@ -36,6 +38,9 @@ namespace Configurator.Core.Communication
 
         /// <summary>The settings that are being tried; only during a search.</summary>
         public ConnectionAttempt Attempt { get; }
+
+        /// <summary>How long it may still take at most; only during a search, where every answer shortens it.</summary>
+        public TimeSpan? LongestRest { get; }
     }
 
     /// <summary>The values of some items; every item that was asked for has a value or a reason.</summary>

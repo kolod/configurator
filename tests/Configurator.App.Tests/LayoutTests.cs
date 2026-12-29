@@ -32,8 +32,7 @@ namespace Configurator.App.Tests
             ["Problems"] = folder => new ProblemsDialog(OpenDamaged(folder), "a-long-name-of-a-file-that-is-still-open.dpar"),
             ["Error"] = folder => new ErrorDialog(ErrorDialog.Describe(new InvalidOperationException("Example"))),
             ["About"] = folder => new AboutDialog(),
-            ["Connection"] = folder => new ConnectionDialog(new Workspace().GetProposal(null, OnlineFixtures.Describe(OnlineFixtures.DriveYaml)),
-                () => new[] { DriveFixtures.Adapter, new AdapterInfo("COM8", null, "0403", "6001") }),
+            ["Connection"] = CreateConnection,
             ["ChooseDescription"] = folder => new ChooseDescriptionDialog(new[] { OnlineFixtures.Describe(OnlineFixtures.DriveYaml), DescriptionCatalog.Read(folder) }, owner => null),
             ["DeviceFound"] = folder => new DeviceFoundDialog(DriveFixtures.Drive, OnlineTests.CompareWithOther()),
             ["OtherDescription"] = folder => new OtherDescriptionDialog("a-long-name-of-a-file-with-another-description.dpar"),
@@ -51,6 +50,17 @@ namespace Configurator.App.Tests
 
         public static IEnumerable<object[]> Cases =>
             from window in Windows.Keys from language in TextTables.Languages from scale in new[] { 1, 2 } select new object[] { window, language, scale };
+
+        /// <summary>With devices of all kinds in the list.</summary>
+        internal static ConnectionDialog CreateConnection(string folder)
+        {
+            var workspace = OnlineFixtures.Create(OnlineFixtures.CreateKinds());
+            var proposal = workspace.GetProposal(OnlineFixtures.Remember(ProgramSettings.Load(Path.Combine(folder, "x.ini"))), OnlineFixtures.Describe(OnlineFixtures.DriveYaml));
+            workspace.Search(new SearchRequest(proposal, proposal.Interface, workspace.GetAdapters()));
+            OnlineFixtures.Run(workspace);
+            Assert.Equal(4, workspace.FoundDevices.Select(d => d.Kind).Distinct().Count());
+            return new ConnectionDialog(workspace, proposal);
+        }
 
         private static OpenResult OpenDamaged(string folder)
         {
@@ -89,6 +99,36 @@ namespace Configurator.App.Tests
                 Assert.NotEmpty(form.Text);
                 Check(form);
                 form.Size = form.MinimumSize;
+                Check(form);
+            }
+        }));
+
+        /// <summary>The longest texts of the dialog for connecting, which need a choice or an end; its size stays.</summary>
+        [WindowTheory]
+        [InlineData("en", 1)]
+        [InlineData("uk", 2)]
+        [InlineData("de", 2)]
+        [InlineData("fr", 1)]
+        [InlineData("es", 2)]
+        [InlineData("ja", 1)]
+        public void NoTextIsCutOffWithAChosenDevice(string language, int scale) => WindowThread.Run(() => With(language, scale, () =>
+        {
+            using (var form = AppFixtures.Place(CreateConnection(Folder)))
+            {
+                form.Show();
+                Check(form);
+                var size = form.Size;
+                foreach (ListViewItem item in form.List.Items)
+                {
+                    item.Selected = true;
+                    Check(form);
+                    Assert.Equal(size, form.Size);
+                }
+
+                form.Scan.PerformClick();
+                Check(form);
+                Assert.Equal(size, form.Size);
+                form.BaudRate.Text = "x";
                 Check(form);
             }
         }));
@@ -229,6 +269,9 @@ namespace Configurator.App.Tests
                         Assert.True(TextRenderer.MeasureText("Äg", grid.Font).Height <= grid.RowTemplate.Height);
                         break;
                 }
+
+                Assert.DoesNotContain(control.Parent.Controls.Cast<Control>(), c => c != control && c.Visible && c.Dock == DockStyle.None &&
+                    control.Dock == DockStyle.None && c.Bounds.IntersectsWith(control.Bounds));
 
                 for (var c = control; c != form; c = c.Parent)
                     Assert.True(c.Parent.ClientRectangle.Contains(c.Bounds), what + " is outside of " + c.Parent.GetType().Name);

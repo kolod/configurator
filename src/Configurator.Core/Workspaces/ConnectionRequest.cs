@@ -7,33 +7,23 @@ using Configurator.Core.Interfaces;
 
 namespace Configurator.Core.Workspaces
 {
-    /// <summary>What the user chose for connecting: one connection, or a search on some adapters.</summary>
+    /// <summary>The connection that the user chose.</summary>
     public sealed class ConnectionRequest
     {
-        private ConnectionRequest(DescriptionEntry description, SessionOptions options)
+        private ConnectionRequest(DescriptionEntry description, ConnectionAttempt attempt, SessionOptions options)
         {
             Description = description?.Description == null ? throw new ArgumentException("A description is needed.", nameof(description)) : description;
+            Attempt = attempt ?? throw new ArgumentNullException(nameof(attempt));
             Options = options ?? SessionOptions.Default;
         }
 
         public DescriptionEntry Description { get; }
-
-        /// <summary>Null for a search.</summary>
-        public ConnectionAttempt Attempt { get; private set; }
-
-        /// <summary>For a search: tried first if it is recognised; may be null.</summary>
-        public ConnectionData Saved { get; private set; }
-
-        /// <summary>For a search.</summary>
-        public IReadOnlyList<AdapterInfo> Adapters { get; private set; }
-
+        public ConnectionAttempt Attempt { get; }
         public SessionOptions Options { get; }
 
+        /// <param name="attempt">For a device found that of <see cref="FoundDevice.Attempt"/>.</param>
         public static ConnectionRequest Direct(DescriptionEntry description, ConnectionAttempt attempt, SessionOptions options = null) =>
-            new ConnectionRequest(description, options) { Attempt = attempt ?? throw new ArgumentNullException(nameof(attempt)) };
-
-        public static ConnectionRequest Search(DescriptionEntry description, ConnectionData saved, IReadOnlyList<AdapterInfo> adapters, SessionOptions options = null) =>
-            new ConnectionRequest(description, options) { Saved = saved, Adapters = adapters ?? throw new ArgumentNullException(nameof(adapters)) };
+            new ConnectionRequest(description, attempt, options);
     }
 
     /// <summary>How connecting ended.</summary>
@@ -45,61 +35,33 @@ namespace Configurator.Core.Workspaces
             Frames = opened.Frames;
         }
 
-        internal ConnectResult(FindResult found)
-        {
-            SearchEnd = found.End;
-            UnusablePorts = found.UnusablePorts;
-            Frames = found.Frames;
-        }
+        public bool Succeeded => Failure == null;
+        public bool IsCancelled => Failure?.Kind == ExchangeKind.Cancelled;
 
-        public bool Succeeded => Failure == null && (SearchEnd ?? FindEnd.Found) == FindEnd.Found;
-        public bool IsCancelled => Failure?.Kind == ExchangeKind.Cancelled || SearchEnd == FindEnd.Cancelled;
-
-        /// <summary>Why one connection failed; null otherwise.</summary>
+        /// <summary>Why the connection failed; null otherwise.</summary>
         public ExchangeResult Failure { get; }
-
-        /// <summary>Null when only one connection was tried.</summary>
-        public FindEnd? SearchEnd { get; }
-
-        /// <summary>Ports that were left out of a search.</summary>
-        public IReadOnlyList<UnusablePort> UnusablePorts { get; } = new UnusablePort[0];
 
         internal FrameRecord Frames { get; }
 
-        /// <summary>Why there is no connection, in one or more lines; empty after success.</summary>
-        public string GetText(string language)
-        {
-            var lines = new List<string>();
-            if (Failure != null)
-                lines.Add(DeviceText.Get(Failure, null, language));
-            else if (!Succeeded)
-                lines.Add(DeviceText.Get(SearchEnd.Value, language));
-            if (!Succeeded)
-                lines.AddRange(UnusablePorts.Select(p => p.Adapter.Port + ": " + DeviceText.Get(p.Failure, language)));
-            return string.Join(Environment.NewLine, lines);
-        }
+        /// <summary>Why there is no connection; empty after success.</summary>
+        public string GetText(string language) => Failure == null ? "" : DeviceText.Get(Failure, null, language);
     }
 
     /// <summary>What the dialog for connecting starts with.</summary>
     public sealed class ConnectionProposal
     {
-        internal ConnectionProposal(DescriptionEntry description, ConnectionData saved, ConnectionRequest last, ProgramSettings settings)
+        /// <param name="previous">Sessions, the most important one first; the first one with a usable connection counts.</param>
+        internal ConnectionProposal(DescriptionEntry description, IEnumerable<PreviousSession> previous, SessionOptions options)
         {
             Description = description;
             Interfaces = description.Description.Interfaces.Where(i => i.Settings is ModbusRtuSettings).ToList();
-            var savedSettings = saved?.Settings as ModbusRtuConnection;
-            Saved = savedSettings != null && Interfaces.Any(i => i.Id == saved.InterfaceId) ? saved : null;
+            var session = previous.FirstOrDefault(p => p?.Connection?.Settings is ModbusRtuConnection && FindInterface(p) != null);
+            Saved = session?.Connection;
+            SavedDevice = session?.Device;
+            Interface = session == null ? Interfaces.FirstOrDefault() : FindInterface(session);
+            Options = options ?? SessionOptions.Default;
 
-            if (last?.Description.HasSameBytes(description) != true)
-                last = null;
-            var attempt = last?.Attempt;
-            // The attempt may belong to another object made from the same bytes.
-            Interface = Interfaces.FirstOrDefault(i => i.Id == (attempt?.Interface.Id ?? Saved?.InterfaceId)) ?? Interfaces.FirstOrDefault();
-            Settings = attempt?.Settings as ModbusRtuConnection ?? (Saved == null ? null : savedSettings) ?? settings?.Connection ??
-                       (Interface?.Settings as ModbusRtuSettings)?.Factory;
-            Port = attempt?.Adapter.Port ?? (Saved == null ? settings?.Port : null);
-            Options = last?.Options ?? SessionOptions.Default;
-            IsRepeated = attempt != null;
+            InterfaceDefinition FindInterface(PreviousSession p) => Interfaces.FirstOrDefault(i => i.Id == p.Connection.InterfaceId);
         }
 
         public DescriptionEntry Description { get; }
@@ -107,31 +69,30 @@ namespace Configurator.Core.Workspaces
         /// <summary>Those that the program can use; only Modbus RTU so far.</summary>
         public IReadOnlyList<InterfaceDefinition> Interfaces { get; }
 
-        /// <summary>The connection of the file, or null.</summary>
-        public ConnectionData Saved { get; }
-
-        /// <summary>For entry by hand.</summary>
+        /// <summary>That of the previous session, otherwise the first one; null if there is none.</summary>
         public InterfaceDefinition Interface { get; }
 
-        /// <summary>For entry by hand.</summary>
-        public ModbusRtuConnection Settings { get; }
+        /// <summary>The connection of the previous session, or null.</summary>
+        public ConnectionData Saved { get; }
 
-        /// <summary>
-        /// For entry by hand; it may be missing now. Null when nothing is known, and also for a saved connection:
-        /// Windows may have given its port to another adapter, so the user has to choose.
-        /// </summary>
-        public string Port { get; }
+        /// <summary>What is known about the device of the previous session, or null.</summary>
+        public DeviceIdentity SavedDevice { get; }
 
         public SessionOptions Options { get; }
+    }
 
-        /// <summary>The settings are those of an earlier attempt, so they come before the saved ones.</summary>
-        public bool IsRepeated { get; }
-
-        /// <summary>The saved connection, or null when its adapter is not recognised with certainty.</summary>
-        public ConnectionAttempt FindSaved(IReadOnlyList<AdapterInfo> adapters)
+    /// <summary>A connection that existed before, and its device.</summary>
+    internal sealed class PreviousSession
+    {
+        public PreviousSession(ConnectionData connection, DeviceIdentity device)
         {
-            var first = Saved == null ? null : ConnectionPlanner.GetCandidates(Description.Description, Saved, adapters).FirstOrDefault();
-            return first?.IsSaved == true ? first : null;
+            Connection = connection;
+            Device = device;
         }
+
+        public ConnectionData Connection { get; }
+
+        /// <summary>May be null.</summary>
+        public DeviceIdentity Device { get; }
     }
 }

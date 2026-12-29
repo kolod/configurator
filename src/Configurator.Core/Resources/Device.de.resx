@@ -285,20 +285,17 @@
   <data name="RestartNeeded" xml:space="preserve">
     <value>Das Gerät neu starten, damit alle Änderungen wirksam werden.</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>Ein Gerät antwortet.</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>Die Suche ist beendet.</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>Kein Gerät hat geantwortet. Kabel und Stromversorgung prüfen sowie, ob die Kommunikation im Gerät eingeschaltet ist.</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>Die Suche wurde angehalten.</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>Die Suche wurde abgebrochen.</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>Es gibt keinen Adapter, der für die Suche verwendet werden kann.</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>Die Beschreibung erlaubt keine Suche. Die Verbindungseinstellungen eingeben.</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>Die Beschreibung hat keinen Parameter, der bei einer Suche gelesen werden kann.</value>
   </data>
   <data name="UnreadReason_Timeout" xml:space="preserve">
     <value>keine Antwort</value>

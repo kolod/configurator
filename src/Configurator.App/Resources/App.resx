@@ -413,20 +413,77 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Frames_Received" xml:space="preserve">
     <value>received</value>
   </data>
+  <data name="WorkspaceOperation_Searching" xml:space="preserve">
+    <value>Searching for devices…</value>
+  </data>
+  <data name="Button_Scan" xml:space="preserve">
+    <value>&amp;Scan</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>&amp;Stop</value>
+  </data>
+  <data name="Connection_Devices" xml:space="preserve">
+    <value>Devices found</value>
+  </data>
+  <data name="Connection_Protocol" xml:space="preserve">
+    <value>Protocol:</value>
+  </data>
+  <data name="Connection_ModbusRtu" xml:space="preserve">
+    <value>Modbus RTU</value>
+  </data>
+  <data name="Connection_ModbusSettings" xml:space="preserve">
+    <value>Modbus settings</value>
+  </data>
+  <data name="Connection_Any" xml:space="preserve">
+    <value>Any</value>
+  </data>
+  <data name="Connection_WrongAddress" xml:space="preserve">
+    <value>The address must be a whole number from {0} to {1}.</value>
+  </data>
+  <data name="Connection_FirstSaved" xml:space="preserve">
+    <value>The settings of the previous session ({0}) and the factory settings are tried first on every port.</value>
+  </data>
+  <data name="Connection_FirstFactory" xml:space="preserve">
+    <value>The factory settings are tried first on every port.</value>
+  </data>
+  <data name="Connection_OnlyReads" xml:space="preserve">
+    <value>Other devices on the same line also receive the requests, which only read. Known settings make the search much shorter.</value>
+  </data>
+  <data name="Connection_Rest" xml:space="preserve">
+    <value>{0} – at most {1} min left</value>
+  </data>
+  <data name="Connection_Count" xml:space="preserve">
+    <value>{0} Devices found: {1}.</value>
+  </data>
+  <data name="Connection_NothingFound" xml:space="preserve">
+    <value>No device answered. Check the cable, the power supply of the device and whether communication is switched on in it.</value>
+  </data>
+  <data name="Connection_ChooseDevice" xml:space="preserve">
+    <value>Choose a device.</value>
+  </data>
+  <data name="DeviceKind_Previous" xml:space="preserve">
+    <value>Previous session</value>
+  </data>
+  <data name="DeviceKind_Identified" xml:space="preserve">
+    <value>Found</value>
+  </data>
+  <data name="DeviceKind_NotIdentified" xml:space="preserve">
+    <value>Not identified</value>
+  </data>
+  <data name="DeviceKind_OtherType" xml:space="preserve">
+    <value>Another type</value>
+  </data>
+  <data name="Connection_NotIdentified" xml:space="preserve">
+    <value>It is not certain that this is the described device. It may be of another type, and then its values are shown wrongly.</value>
+  </data>
+  <data name="Connection_OtherType" xml:space="preserve">
+    <value>This device contradicts the description: its type or firmware is another one. Its values are shown wrongly, and nothing can be loaded into it.</value>
+  </data>
+  <data name="Source_NotIdentified" xml:space="preserve">
+    <value>device not identified</value>
+  </data>
   <data name="Connection_Title" xml:space="preserve">
     <value>Connect to the device</value>
-  </data>
-  <data name="Connection_Saved" xml:space="preserve">
-    <value>Connection of the file</value>
-  </data>
-  <data name="Connection_Manual" xml:space="preserve">
-    <value>Enter the settings</value>
-  </data>
-  <data name="Connection_Search" xml:space="preserve">
-    <value>Search for the device</value>
-  </data>
-  <data name="Connection_Interface" xml:space="preserve">
-    <value>Interface:</value>
   </data>
   <data name="Connection_Port" xml:space="preserve">
     <value>Port:</value>
@@ -440,38 +497,20 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Connection_Address" xml:space="preserve">
     <value>Address:</value>
   </data>
-  <data name="Connection_SearchPort" xml:space="preserve">
-    <value>Port to search:</value>
-  </data>
   <data name="Connection_Timeout" xml:space="preserve">
     <value>Time to answer, ms:</value>
   </data>
   <data name="Connection_Repetitions" xml:space="preserve">
     <value>Repetitions:</value>
   </data>
-  <data name="Connection_NoSaved" xml:space="preserve">
-    <value>There is no file with a connection.</value>
-  </data>
   <data name="Connection_Settings" xml:space="preserve">
     <value>{0}, {1} {2}, address {3}</value>
-  </data>
-  <data name="Connection_NotRecognised" xml:space="preserve">
-    <value>The adapter of the file (last on {0}) is not recognised. Its settings are filled in below; choose the port.</value>
   </data>
   <data name="Connection_NoPorts" xml:space="preserve">
     <value>There is no serial port. Plug in the adapter.</value>
   </data>
-  <data name="Connection_ChoosePort" xml:space="preserve">
-    <value>Choose the port.</value>
-  </data>
   <data name="Connection_WrongSpeed" xml:space="preserve">
     <value>The speed must be a whole number from {0} to {1}.</value>
-  </data>
-  <data name="Connection_SearchHint" xml:space="preserve">
-    <value>The settings that the description allows are tried one after the other. This can take several minutes. Other devices on the same line also receive the requests, which only read.</value>
-  </data>
-  <data name="Connection_AllPorts" xml:space="preserve">
-    <value>All ports</value>
   </data>
   <data name="Description_Title" xml:space="preserve">
     <value>Choose the device</value>

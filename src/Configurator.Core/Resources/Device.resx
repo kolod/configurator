@@ -285,20 +285,17 @@
   <data name="RestartNeeded" xml:space="preserve">
     <value>Restart the device so that all changes take effect.</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>A device answers.</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>The search has finished.</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>No device answered. Check the cable, the power supply of the device and whether communication is switched on in it.</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>The search was stopped.</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>The search was cancelled.</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>There is no adapter that can be used for the search.</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>The description does not allow a search. Enter the connection settings.</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>The description has no parameter that can be read during a search.</value>
   </data>
   <data name="UnreadReason_Timeout" xml:space="preserve">
     <value>no answer</value>

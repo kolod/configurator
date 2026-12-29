@@ -19,6 +19,7 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Null(settings.Folder);
             Assert.Null(settings.Port);
             Assert.Null(settings.Connection);
+            Assert.Null(settings.Device);
         }
 
         private static void Fill(ProgramSettings settings)
@@ -29,6 +30,7 @@ namespace Configurator.Core.Tests.Workspaces
             settings.Folder = @"C:\Мої файли\a=b";
             settings.Port = "COM7";
             settings.Connection = new ModbusRtuConnection(19200, new SerialFrame('E', 1), 17);
+            settings.Device = new LastDevice("example.drive22", "Drive = 22 µ", "SN-0042");
         }
 
         [Fact]
@@ -46,6 +48,7 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Equal(@"C:\Мої файли\a=b", settings.Folder);
             Assert.Equal("COM7", settings.Port);
             Assert.Equal(new ModbusRtuConnection(19200, new SerialFrame('E', 1), 17), settings.Connection);
+            Assert.Equal(("example.drive22", "Drive = 22 µ", "SN-0042"), (settings.Device.DescriptionId, settings.Device.Model, settings.Device.Serial));
         }
 
         [Fact]
@@ -67,13 +70,32 @@ namespace Configurator.Core.Tests.Workspaces
         [Theory]
         [InlineData("")]
         [InlineData("\0\u0001garbage\n===\n=x\nlanguage")]
-        [InlineData("window=1 2 3\ncolumns=100 x\nconnection=9600 8X1 1\nlanguage=\nfolder=  \nport=")]
+        [InlineData("window=1 2 3\ncolumns=100 x\nconnection=9600 8X1 1\nlanguage=\nfolder=  \nport=\ndevice=\nmodel=22\nserial=5")]
         [InlineData("window=1 2 -3 4 0\ncolumns=0 5\nconnection=9600 8N1 248")]
         [InlineData("window=1 2 3 4 99999999999\ncolumns=\nconnection=-1 8N1 5")]
         public void UnusableValuesGiveDefaults(string content)
         {
             File.WriteAllText(SettingsPath, content);
             AssertDefaults(ProgramSettings.Load(SettingsPath));
+        }
+
+        /// <summary>A device can send anything as its serial number.</summary>
+        [Theory]
+        [InlineData("A\nlanguage=xx")]
+        [InlineData("A\u0001")]
+        [InlineData("A\u2028B")]
+        [InlineData(null)]
+        public void ATextThatDoesNotFitInALineIsNotRemembered(string serial)
+        {
+            var settings = ProgramSettings.Load(SettingsPath);
+            settings.Device = new LastDevice("example.drive22", " 22 ", "old");
+            settings.Device = new LastDevice("example.drive22", " 22 ", serial);
+            settings.Save();
+            settings = ProgramSettings.Load(SettingsPath);
+            Assert.Null(settings.Language);
+            Assert.Equal(("22", (string)null), (settings.Device.Model, settings.Device.Serial));
+            settings.Device = null;
+            Assert.Null(settings.Device);
         }
 
         [Fact]

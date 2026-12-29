@@ -46,30 +46,5 @@ namespace Configurator.Core.Tests.Interfaces
             Assert.Equal(3, ((ModbusAddress)item.GetAddress(device.Interfaces[0])).Register);
             Assert.Equal(0x1003, ((ModbusAddress)item.GetAddress(device.Interfaces[1])).Register);
         }
-
-        [Fact]
-        public void SearchStartsWithFactorySettingsThenAddressesThenOtherCombinations()
-        {
-            var device = DescriptionFixtures.Device("converter.yaml");
-            var attempts = SearchPlan.GetAttempts(device, device.Interfaces[0]).Cast<ModbusRtuConnection>().ToList();
-            var n1 = new SerialFrame('N', 1);
-            Assert.Equal(4 * 4 * 247, attempts.Count);
-            Assert.Equal(attempts.Count, attempts.Distinct().Count());
-            Assert.Equal(new ModbusRtuConnection(9600, n1, 1), attempts[0]);
-            Assert.Equal(new ModbusRtuConnection(9600, n1, 2), attempts[1]);
-            Assert.Equal(new ModbusRtuConnection(9600, n1, 247), attempts[246]);
-            Assert.Equal(new ModbusRtuConnection(4800, n1, 1), attempts[247]);
-            Assert.Equal(new ModbusRtuConnection(4800, new SerialFrame('E', 1), 1), attempts[494]);
-        }
-
-        [Fact]
-        public void ProbeAllowsSearchAndNoneForbidsIt()
-        {
-            var device = DescriptionFixtures.Device("relay.yaml");
-            Assert.Equal(247, SearchPlan.GetAttempts(device, device.Interfaces[0]).Count());
-            device = DescriptionFixtures.ReadText(DescriptionFixtures.DeviceText("relay.yaml")
-                .Replace("identification: { probe: \"1\" }", "identification: none")).Value;
-            Assert.Empty(SearchPlan.GetAttempts(device, device.Interfaces[0]));
-        }
     }
 }

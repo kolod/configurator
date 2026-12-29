@@ -97,32 +97,35 @@ namespace Configurator.Core.Communication
                 return new OpenResult(null, ExchangeResult.Failed(e.Failure), frames);
             }
 
-            return Open(description, attempt, options, token, channel, clock, frames);
-        }
-
-        /// <summary>Continues on an open port, which belongs to the session or is closed afterwards.</summary>
-        internal static OpenResult Open(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
-            CancellationToken token, IByteChannel channel, IClock clock, FrameRecord frames)
-        {
-            DeviceSession session = null;
             var isOpen = false;
             try
             {
-                var master = new ModbusMaster(channel, clock, frames, (ModbusRtuConnection)attempt.Settings,
-                    (ModbusRtuSettings)attempt.Interface.Settings, options ?? SessionOptions.Default);
-                session = new DeviceSession(description, attempt, master, frames, clock);
-                var reading = session.StartReading(token);
-                session.Identify(reading);
-                var isFailed = reading.End == ReadEnd.PortError || reading.End == ReadEnd.Cancelled ||
-                               (!reading.IsAnswered && reading.LastFailure != null);
-                isOpen = !isFailed;
-                return new OpenResult(isFailed ? null : session, isFailed ? reading.LastFailure : null, frames);
+                var result = Identify(description, attempt, options, token, channel, clock, frames);
+                isOpen = result.Session != null;
+                return result;
             }
             finally
             {
                 if (!isOpen)
                     channel.Dispose();
             }
+        }
+
+        /// <summary>
+        /// Asks a device who it is, on an open port. The port still belongs to the caller; only disposing the session
+        /// closes it too.
+        /// </summary>
+        internal static OpenResult Identify(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
+            CancellationToken token, IByteChannel channel, IClock clock, FrameRecord frames)
+        {
+            var master = new ModbusMaster(channel, clock, frames, (ModbusRtuConnection)attempt.Settings,
+                (ModbusRtuSettings)attempt.Interface.Settings, options ?? SessionOptions.Default);
+            var session = new DeviceSession(description, attempt, master, frames, clock);
+            var reading = session.StartReading(token);
+            session.Identify(reading);
+            var isFailed = reading.End == ReadEnd.PortError || reading.End == ReadEnd.Cancelled ||
+                           (!reading.IsAnswered && reading.LastFailure != null);
+            return new OpenResult(isFailed ? null : session, isFailed ? reading.LastFailure : null, frames);
         }
 
         /// <summary>Compares the device with the description and, if given, with the device of a version.</summary>

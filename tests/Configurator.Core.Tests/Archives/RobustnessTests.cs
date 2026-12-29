@@ -164,7 +164,9 @@ namespace Configurator.Core.Tests.Archives
 
                 VersionComparer.Compare(device, first, version);
                 IdentityComparer.Compare(device, version.Device, version);
-                Assert.True(ConnectionPlanner.GetCandidates(device, version.Connection, Adapters).Take(100).All(a => a.Settings != null));
+                ConnectionPlanner.FindSaved(device, version.Connection, Adapters);
+                foreach (var definition in device.Interfaces.Where(d => d.Settings is ModbusRtuSettings))
+                    Assert.True(new SearchPlan(device, definition, Adapters, version.Connection).GetAttempts().Take(100).All(a => a.Settings != null));
             }
         }
     }

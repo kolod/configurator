@@ -413,20 +413,77 @@
   <data name="Frames_Received" xml:space="preserve">
     <value>отримано</value>
   </data>
+  <data name="WorkspaceOperation_Searching" xml:space="preserve">
+    <value>Пошук пристроїв…</value>
+  </data>
+  <data name="Button_Scan" xml:space="preserve">
+    <value>&amp;Шукати</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>&amp;Зупинити</value>
+  </data>
+  <data name="Connection_Devices" xml:space="preserve">
+    <value>Знайдені пристрої</value>
+  </data>
+  <data name="Connection_Protocol" xml:space="preserve">
+    <value>Протокол:</value>
+  </data>
+  <data name="Connection_ModbusRtu" xml:space="preserve">
+    <value>Modbus RTU</value>
+  </data>
+  <data name="Connection_ModbusSettings" xml:space="preserve">
+    <value>Налаштування Modbus</value>
+  </data>
+  <data name="Connection_Any" xml:space="preserve">
+    <value>Будь-який</value>
+  </data>
+  <data name="Connection_WrongAddress" xml:space="preserve">
+    <value>Адреса має бути цілим числом від {0} до {1}.</value>
+  </data>
+  <data name="Connection_FirstSaved" xml:space="preserve">
+    <value>Спершу на кожному порту перевіряються налаштування попереднього сеансу ({0}) і заводські.</value>
+  </data>
+  <data name="Connection_FirstFactory" xml:space="preserve">
+    <value>Спершу на кожному порту перевіряються заводські налаштування.</value>
+  </data>
+  <data name="Connection_OnlyReads" xml:space="preserve">
+    <value>Інші пристрої на тій самій лінії теж отримують запити, які лише читають. Відомі налаштування значно скорочують пошук.</value>
+  </data>
+  <data name="Connection_Rest" xml:space="preserve">
+    <value>{0} – залишилось не більше {1} хв</value>
+  </data>
+  <data name="Connection_Count" xml:space="preserve">
+    <value>{0} Знайдено пристроїв: {1}.</value>
+  </data>
+  <data name="Connection_NothingFound" xml:space="preserve">
+    <value>Жоден пристрій не відповів. Перевірте кабель, живлення пристрою і чи ввімкнено в ньому зв’язок.</value>
+  </data>
+  <data name="Connection_ChooseDevice" xml:space="preserve">
+    <value>Виберіть пристрій.</value>
+  </data>
+  <data name="DeviceKind_Previous" xml:space="preserve">
+    <value>Попередній сеанс</value>
+  </data>
+  <data name="DeviceKind_Identified" xml:space="preserve">
+    <value>Знайдено</value>
+  </data>
+  <data name="DeviceKind_NotIdentified" xml:space="preserve">
+    <value>Не ідентифіковано</value>
+  </data>
+  <data name="DeviceKind_OtherType" xml:space="preserve">
+    <value>Інший тип</value>
+  </data>
+  <data name="Connection_NotIdentified" xml:space="preserve">
+    <value>Немає певності, що це описаний пристрій. Він може бути іншого типу, і тоді його значення показуються неправильно.</value>
+  </data>
+  <data name="Connection_OtherType" xml:space="preserve">
+    <value>Цей пристрій суперечить опису: у нього інший тип або прошивка. Його значення показуються неправильно, і завантажити в нього нічого не можна.</value>
+  </data>
+  <data name="Source_NotIdentified" xml:space="preserve">
+    <value>пристрій не ідентифіковано</value>
+  </data>
   <data name="Connection_Title" xml:space="preserve">
     <value>З’єднання з пристроєм</value>
-  </data>
-  <data name="Connection_Saved" xml:space="preserve">
-    <value>З’єднання з файлу</value>
-  </data>
-  <data name="Connection_Manual" xml:space="preserve">
-    <value>Ввести налаштування</value>
-  </data>
-  <data name="Connection_Search" xml:space="preserve">
-    <value>Шукати пристрій</value>
-  </data>
-  <data name="Connection_Interface" xml:space="preserve">
-    <value>Інтерфейс:</value>
   </data>
   <data name="Connection_Port" xml:space="preserve">
     <value>Порт:</value>
@@ -440,38 +497,20 @@
   <data name="Connection_Address" xml:space="preserve">
     <value>Адреса:</value>
   </data>
-  <data name="Connection_SearchPort" xml:space="preserve">
-    <value>Порт для пошуку:</value>
-  </data>
   <data name="Connection_Timeout" xml:space="preserve">
     <value>Час на відповідь, мс:</value>
   </data>
   <data name="Connection_Repetitions" xml:space="preserve">
     <value>Повтори:</value>
   </data>
-  <data name="Connection_NoSaved" xml:space="preserve">
-    <value>Немає файлу зі збереженим з’єднанням.</value>
-  </data>
   <data name="Connection_Settings" xml:space="preserve">
     <value>{0}, {1} {2}, адреса {3}</value>
-  </data>
-  <data name="Connection_NotRecognised" xml:space="preserve">
-    <value>Адаптер з файлу (востаннє на {0}) не розпізнано. Його налаштування вписано нижче; виберіть порт.</value>
   </data>
   <data name="Connection_NoPorts" xml:space="preserve">
     <value>Немає послідовного порту. Під’єднайте адаптер.</value>
   </data>
-  <data name="Connection_ChoosePort" xml:space="preserve">
-    <value>Виберіть порт.</value>
-  </data>
   <data name="Connection_WrongSpeed" xml:space="preserve">
     <value>Швидкість має бути цілим числом від {0} до {1}.</value>
-  </data>
-  <data name="Connection_SearchHint" xml:space="preserve">
-    <value>Налаштування, дозволені описом, перевіряються по черзі. Це може тривати кілька хвилин. Інші пристрої на тій самій лінії теж отримують запити, які лише читають.</value>
-  </data>
-  <data name="Connection_AllPorts" xml:space="preserve">
-    <value>Усі порти</value>
   </data>
   <data name="Description_Title" xml:space="preserve">
     <value>Вибір пристрою</value>

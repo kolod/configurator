@@ -25,7 +25,7 @@ namespace Configurator.Core.Workspaces
     }
 
     /// <summary>
-    /// One connection from its beginning to its end. A thread of its own holds the session and reads the visible rows
+    /// One connection from its beginning to its end, or one search. A thread of its own holds the session and reads the visible rows
     /// in small steps, between which it carries out commands (research R-4, R-6). It writes only what a <see cref="Confirmation"/> permits.
     /// </summary>
     internal sealed class DeviceWorker
@@ -68,6 +68,15 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>To be called once.</summary>
         public void Connect(ConnectionRequest request) => Enqueue(() => Open(request));
+
+        /// <summary>Instead of <see cref="Connect"/>: looks for devices, and then the worker has ended.</summary>
+        public void Search(SearchRequest request) => Enqueue(() =>
+        {
+            var result = DeviceFinder.Find(request, device => Post(() => _events.OnFound(device)), new Progress(this), _cancellation.Token,
+                _access.OpenPort, _access.Clock);
+            Finish();
+            Post(() => _events.OnSearched(result));
+        });
 
         /// <summary>Replaces the list of rows to read, the first ones first.</summary>
         public void SetVisible(IReadOnlyList<ItemKey> keys)
@@ -250,22 +259,9 @@ namespace Configurator.Core.Workspaces
 
         private void Open(ConnectionRequest request)
         {
-            var description = request.Description.Description;
-            ConnectResult result;
-            if (request.Attempt != null)
-            {
-                var opened = DeviceSession.Open(description, request.Attempt, request.Options, _cancellation.Token, _access.OpenPort, _access.Clock);
-                _session = opened.Session;
-                result = new ConnectResult(opened);
-            }
-            else
-            {
-                var found = DeviceFinder.Find(description, request.Saved, request.Adapters, request.Options, new Progress(this), _cancellation.Token,
-                    _access.OpenPort, _access.Clock);
-                _session = found.Session;
-                result = new ConnectResult(found);
-            }
-
+            var opened = DeviceSession.Open(request.Description.Description, request.Attempt, request.Options, _cancellation.Token, _access.OpenPort, _access.Clock);
+            _session = opened.Session;
+            var result = new ConnectResult(opened);
             if (_session == null)
             {
                 Finish();
@@ -344,7 +340,7 @@ namespace Configurator.Core.Workspaces
     }
 
     /// <summary>
-    /// What a worker tells; always on the thread of the window. After one of the last four nothing more comes, also no
+    /// What a worker tells; always on the thread of the window. After one of the last five nothing more comes, also no
     /// answer to a request to disconnect.
     /// </summary>
     internal interface IWorkerEvents
@@ -352,6 +348,9 @@ namespace Configurator.Core.Workspaces
         void OnProgress(OperationProgress progress);
         void OnConnected(DeviceSession session, ConnectResult result);
         void OnRead(ItemValues read);
+
+        /// <summary>During a search, for each device.</summary>
+        void OnFound(FoundDevice device);
 
         /// <summary>The answer to <see cref="DeviceWorker.ReadAll"/>, also after an early end.</summary>
         void OnLoaded(ReadOutcome outcome);
@@ -361,6 +360,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>The answer to <see cref="DeviceWorker.Execute"/>, after every kind of end.</summary>
         void OnExecuted(ChangeReport report);
+
+        /// <summary>The answer to <see cref="DeviceWorker.Search"/>, after every kind of end.</summary>
+        void OnSearched(SearchResult result);
 
         void OnNotConnected(ConnectResult result);
         void OnLost(ExchangeResult failure);

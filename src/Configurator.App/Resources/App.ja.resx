@@ -413,20 +413,77 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Frames_Received" xml:space="preserve">
     <value>受信</value>
   </data>
+  <data name="WorkspaceOperation_Searching" xml:space="preserve">
+    <value>機器を検索しています…</value>
+  </data>
+  <data name="Button_Scan" xml:space="preserve">
+    <value>検索(&amp;S)</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>停止(&amp;S)</value>
+  </data>
+  <data name="Connection_Devices" xml:space="preserve">
+    <value>見つかった機器</value>
+  </data>
+  <data name="Connection_Protocol" xml:space="preserve">
+    <value>プロトコル:</value>
+  </data>
+  <data name="Connection_ModbusRtu" xml:space="preserve">
+    <value>Modbus RTU</value>
+  </data>
+  <data name="Connection_ModbusSettings" xml:space="preserve">
+    <value>Modbus 設定</value>
+  </data>
+  <data name="Connection_Any" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Connection_WrongAddress" xml:space="preserve">
+    <value>アドレスは {0} から {1} までの整数にしてください。</value>
+  </data>
+  <data name="Connection_FirstSaved" xml:space="preserve">
+    <value>最初に各ポートで前回の接続設定 ({0}) と工場出荷時の設定を試します。</value>
+  </data>
+  <data name="Connection_FirstFactory" xml:space="preserve">
+    <value>最初に各ポートで工場出荷時の設定を試します。</value>
+  </data>
+  <data name="Connection_OnlyReads" xml:space="preserve">
+    <value>同じ回線の他の機器にも要求が届きますが、読み取りだけを行います。分かっている設定を指定すると、検索時間を大幅に短縮できます。</value>
+  </data>
+  <data name="Connection_Rest" xml:space="preserve">
+    <value>{0} – 残り最大 {1} 分</value>
+  </data>
+  <data name="Connection_Count" xml:space="preserve">
+    <value>{0} 見つかった機器: {1}。</value>
+  </data>
+  <data name="Connection_NothingFound" xml:space="preserve">
+    <value>応答した機器はありません。ケーブル、機器の電源、機器の通信が有効になっているかを確認してください。</value>
+  </data>
+  <data name="Connection_ChooseDevice" xml:space="preserve">
+    <value>機器を選んでください。</value>
+  </data>
+  <data name="DeviceKind_Previous" xml:space="preserve">
+    <value>前回の接続</value>
+  </data>
+  <data name="DeviceKind_Identified" xml:space="preserve">
+    <value>検出</value>
+  </data>
+  <data name="DeviceKind_NotIdentified" xml:space="preserve">
+    <value>未識別</value>
+  </data>
+  <data name="DeviceKind_OtherType" xml:space="preserve">
+    <value>別の型式</value>
+  </data>
+  <data name="Connection_NotIdentified" xml:space="preserve">
+    <value>説明にある機器かどうか確実ではありません。別の型式の場合、値は正しく表示されません。</value>
+  </data>
+  <data name="Connection_OtherType" xml:space="preserve">
+    <value>この機器は説明と一致しません。型式またはファームウェアが異なります。値は正しく表示されず、書き込みもできません。</value>
+  </data>
+  <data name="Source_NotIdentified" xml:space="preserve">
+    <value>機器は未識別</value>
+  </data>
   <data name="Connection_Title" xml:space="preserve">
     <value>機器に接続</value>
-  </data>
-  <data name="Connection_Saved" xml:space="preserve">
-    <value>ファイルの接続設定</value>
-  </data>
-  <data name="Connection_Manual" xml:space="preserve">
-    <value>設定を入力</value>
-  </data>
-  <data name="Connection_Search" xml:space="preserve">
-    <value>機器を検索</value>
-  </data>
-  <data name="Connection_Interface" xml:space="preserve">
-    <value>インターフェイス:</value>
   </data>
   <data name="Connection_Port" xml:space="preserve">
     <value>ポート:</value>
@@ -440,38 +497,20 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Connection_Address" xml:space="preserve">
     <value>アドレス:</value>
   </data>
-  <data name="Connection_SearchPort" xml:space="preserve">
-    <value>検索するポート:</value>
-  </data>
   <data name="Connection_Timeout" xml:space="preserve">
     <value>応答待ち時間 (ms):</value>
   </data>
   <data name="Connection_Repetitions" xml:space="preserve">
     <value>再試行回数:</value>
   </data>
-  <data name="Connection_NoSaved" xml:space="preserve">
-    <value>接続設定のあるファイルはありません。</value>
-  </data>
   <data name="Connection_Settings" xml:space="preserve">
     <value>{0}, {1} {2}, アドレス {3}</value>
-  </data>
-  <data name="Connection_NotRecognised" xml:space="preserve">
-    <value>ファイルのアダプター(前回は {0})を認識できません。設定は下に入力済みです。ポートを選んでください。</value>
   </data>
   <data name="Connection_NoPorts" xml:space="preserve">
     <value>シリアルポートがありません。アダプターを接続してください。</value>
   </data>
-  <data name="Connection_ChoosePort" xml:space="preserve">
-    <value>ポートを選んでください。</value>
-  </data>
   <data name="Connection_WrongSpeed" xml:space="preserve">
     <value>通信速度は {0} から {1} までの整数にしてください。</value>
-  </data>
-  <data name="Connection_SearchHint" xml:space="preserve">
-    <value>説明で許可された設定を順に試します。数分かかることがあります。同じ回線の他の機器にも要求が届きますが、読み取りだけを行います。</value>
-  </data>
-  <data name="Connection_AllPorts" xml:space="preserve">
-    <value>すべてのポート</value>
   </data>
   <data name="Description_Title" xml:space="preserve">
     <value>機器の選択</value>

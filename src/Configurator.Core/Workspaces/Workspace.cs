@@ -27,7 +27,7 @@ namespace Configurator.Core.Workspaces
         Disconnect,
 
         /// <summary>
-        /// Ends connecting, so that the state is the one before, or an operation with the device, which keeps what was
+        /// Ends a search, which keeps the devices found, or connecting, so that the state is the one before, or an operation with the device, which keeps what was
         /// done so far.
         /// </summary>
         Cancel,
@@ -70,7 +70,7 @@ namespace Configurator.Core.Workspaces
     public enum ConnectionState { Offline, Connecting, Online, Lost }
 
     /// <summary>What the program is doing. Reading the visible rows does not count.</summary>
-    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving }
+    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving, Searching }
 
     public enum WorkspaceDisplay
     {
@@ -105,7 +105,10 @@ namespace Configurator.Core.Workspaces
         Values = 16,
 
         /// <summary>The progress of the operation.</summary>
-        Progress = 32
+        Progress = 32,
+
+        /// <summary>The list of devices found.</summary>
+        Devices = 64
     }
 
     public sealed class WorkspaceChangedEventArgs : EventArgs
@@ -174,6 +177,22 @@ namespace Configurator.Core.Workspaces
         /// <summary>The communication settings were changed, so that the ones used last do not fit any more.</summary>
         private bool _needsNewSettings;
 
+        // The search. Its worker exists only while it runs, and never beside the one of a connection.
+        private DeviceWorker _searcher;
+        private TaskCompletionSource<SearchResult> _searching;
+        private readonly List<FoundDevice> _found = new List<FoundDevice>();
+
+        /// <summary>The description that <see cref="_found"/> belongs to.</summary>
+        private DescriptionEntry _searched;
+
+        // The last successful connection, and the description it was made with.
+        private PreviousSession _last;
+        private DescriptionEntry _lastDescription;
+
+        // Timeout and repetitions of the last search or connection.
+        private SessionOptions _options;
+        private DescriptionEntry _optionsDescription;
+
         /// <summary>The description by which <see cref="Loaded"/> was read.</summary>
         private DescriptionEntry _loadedBy;
 
@@ -226,6 +245,7 @@ namespace Configurator.Core.Workspaces
 
         public WorkspaceOperation Operation => _disconnecting != null ? WorkspaceOperation.Disconnecting :
             _connecting != null ? WorkspaceOperation.Connecting :
+            _searching != null ? WorkspaceOperation.Searching :
             _running != null ? _running.Kind :
             _isSaving ? WorkspaceOperation.Saving :
             _isOpening ? WorkspaceOperation.Opening : WorkspaceOperation.None;
@@ -245,6 +265,15 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>What the device told about itself, also after a loss; null while offline.</summary>
         public DeviceIdentity Device => _session?.Identity;
+
+        /// <summary>
+        /// False if the description cannot confirm the type of the connected device, so that its values may be shown
+        /// wrongly, and it is not the one of the previous session either; also after a loss (FR-015c).
+        /// </summary>
+        public bool IsIdentified { get; private set; } = true;
+
+        /// <summary>What the last search has found so far; empty after another description was chosen.</summary>
+        public IReadOnlyList<FoundDevice> FoundDevices => _found;
 
         /// <summary>Why the connection was lost, or null.</summary>
         public ExchangeResult LossReason { get; private set; }
@@ -273,7 +302,7 @@ namespace Configurator.Core.Workspaces
             }
         }
 
-        internal DeviceWorker Worker => _worker;
+        internal DeviceWorker Worker => _searcher ?? _worker;
 
         public string Language
         {
@@ -297,10 +326,10 @@ namespace Configurator.Core.Workspaces
                 case WorkspaceCommand.Connect:
                     return IsBusy ? MissingStep.WaitForOperation : _worker != null ? MissingStep.Disconnect : MissingStep.None;
                 case WorkspaceCommand.Disconnect:
-                    return _disconnecting != null ? MissingStep.WaitForOperation :
+                    return _disconnecting != null || _searching != null ? MissingStep.WaitForOperation :
                         Connection == ConnectionState.Offline ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Cancel:
-                    return (Operation == WorkspaceOperation.Connecting || Operation == _running?.Kind) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
+                    return (Operation == WorkspaceOperation.Connecting || Operation == WorkspaceOperation.Searching || Operation == _running?.Kind) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
                 case WorkspaceCommand.ReadAgain:
                 case WorkspaceCommand.Load:
                     return IsBusy ? MissingStep.WaitForOperation : _worker == null ? MissingStep.Connect : MissingStep.None;
@@ -376,6 +405,7 @@ namespace Configurator.Core.Workspaces
                 Loaded = null;
                 rows.ShowHidden = showHidden;
                 File = result.File;
+                FollowDescription(CreateEntry(File));
                 SetVersion(File.Versions.Last());
                 SetRows(rows, values);
                 ShowValues();
@@ -410,15 +440,59 @@ namespace Configurator.Core.Workspaces
         public IReadOnlyList<AdapterInfo> GetAdapters() => _access.GetAdapters();
 
         /// <summary>
-        /// What to offer for connecting: the settings of the last attempt, of the file, those remembered by the
-        /// program, or the factory settings.
+        /// What to offer for connecting. The previous session is that of the file, otherwise the last successful one with the
+        /// same description, otherwise the one that the program remembers (research R-19).
         /// </summary>
         /// <param name="chosen">Needed only without an open file and without a lost connection.</param>
         public ConnectionProposal GetProposal(ProgramSettings settings, DescriptionEntry chosen = null)
         {
             var description = GetEntry() ?? chosen ?? throw new ArgumentNullException(nameof(chosen));
-            var saved = new[] { Version }.Concat(File?.Versions.Reverse() ?? new ValueVersion[0]).FirstOrDefault(v => v?.Connection != null)?.Connection;
-            return new ConnectionProposal(description, saved, _needsNewSettings ? CreateLostRequest() : _request, settings);
+            FollowDescription(description);
+            var sessions = new[] { Version }.Concat(File?.Versions.Reverse() ?? new ValueVersion[0])
+                .Where(v => v?.Connection != null).Select(v => new PreviousSession(v.Connection, v.Device)).ToList();
+            if (_lastDescription?.HasSameBytes(description) == true)
+                sessions.Add(_last);
+            var definition = description.Description.Interfaces.FirstOrDefault(i => i.Settings is ModbusRtuSettings);
+            if (definition != null && settings?.Connection != null && settings.Device?.DescriptionId == description.Description.Device.Id)
+                sessions.Add(new PreviousSession(new ConnectionData(definition, settings.Connection, new AdapterIdentity(null, null, null, settings.Port)),
+                    new DeviceIdentity(settings.Device.Model, null, settings.Device.Serial)));
+            return new ConnectionProposal(description, sessions, _optionsDescription?.HasSameBytes(description) == true ? _options : null);
+        }
+
+        /// <summary>The devices found belong to one description only.</summary>
+        private void FollowDescription(DescriptionEntry description)
+        {
+            if (_searched?.HasSameBytes(description) == false)
+                _found.Clear();
+        }
+
+        /// <summary>
+        /// Looks for devices and only reads. The connection and the values stay as they are; the devices are in
+        /// <see cref="FoundDevices"/>, also after <see cref="Cancel"/>.
+        /// </summary>
+        public Task<SearchResult> Search(SearchRequest request)
+        {
+            Require(WorkspaceCommand.Connect);
+            if (request == null)
+                throw new ArgumentNullException(nameof(request));
+            RequireDescription(request.Description);
+
+            // Made first, because it can fail.
+            _searcher = new DeviceWorker(_access, _events);
+            _searched = _optionsDescription = request.Description;
+            _options = request.Options;
+            _found.Clear();
+            _searching = new TaskCompletionSource<SearchResult>();
+            var task = _searching.Task;
+            OnChanged(WorkspaceChange.State | WorkspaceChange.Devices);
+            _searcher.Search(request);
+            return task;
+        }
+
+        private void RequireDescription(DescriptionEntry description)
+        {
+            if (GetEntry()?.HasSameBytes(description) == false)
+                throw new ArgumentException("The description is not the one that is shown.", nameof(description));
         }
 
         /// <summary>
@@ -437,13 +511,13 @@ namespace Configurator.Core.Workspaces
             Require(WorkspaceCommand.Connect);
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
-            var expected = GetEntry() ?? request.Description;
-            if (!expected.HasSameBytes(request.Description))
-                throw new ArgumentException("The description is not the one that is shown.", nameof(request));
+            RequireDescription(request.Description);
 
             // Made first, because it can fail.
             _worker = new DeviceWorker(_access, _events);
             _request = request;
+            _optionsDescription = request.Description;
+            _options = request.Options;
             _connecting = new TaskCompletionSource<ConnectResult>();
             var task = _connecting.Task;
             OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
@@ -452,8 +526,8 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>
-        /// Stops connecting or the operation with the device after the present request; <see cref="Connect"/> then ends as
-        /// cancelled, <see cref="Load"/> with what was read so far, and <see cref="Execute"/> with a report.
+        /// Stops a search, connecting or the operation with the device after the present request; <see cref="Search"/> and
+        /// <see cref="Connect"/> then end as cancelled, <see cref="Load"/> with what was read so far, and <see cref="Execute"/> with a report.
         /// </summary>
         public void Cancel()
         {
@@ -463,7 +537,7 @@ namespace Configurator.Core.Workspaces
             if (_running != null)
                 _worker?.CancelOperation();
             else
-                _worker?.Disconnect();
+                Worker?.Disconnect();
         }
 
         /// <summary>
@@ -859,6 +933,8 @@ namespace Configurator.Core.Workspaces
         {
             _worker?.Abandon();
             _worker = null;
+            _searcher?.Abandon();
+            _searcher = null;
         }
 
         private ConnectionRequest CreateLostRequest() => ConnectionRequest.Direct(_connected, _session.Attempt, _request.Options);
@@ -1007,6 +1083,7 @@ namespace Configurator.Core.Workspaces
                 Display = WorkspaceDisplay.Values;
             _online = null;
             _session = null;
+            IsIdentified = true;
             _needsNewSettings = false;
             _connected = null;
             LossReason = null;
@@ -1065,6 +1142,9 @@ namespace Configurator.Core.Workspaces
                     return;
                 var isOther = _owner._session != null && session.Compare(_owner._session.Identity).Checks.Any(c => c.State == IdentityState.Mismatch &&
                     (c.Property == IdentityProperty.Model || c.Property == IdentityProperty.Firmware || c.Property == IdentityProperty.Serial));
+                _owner.IsIdentified = IsIdentified(session, isOther);
+                _owner._last = new PreviousSession(session.GetConnection(), session.Identity);
+                _owner._lastDescription = _owner._request.Description;
                 _owner._session = session;
                 _owner._connected = _owner._request.Description;
                 _owner._online = _owner._online ?? new OnlineValues();
@@ -1085,6 +1165,29 @@ namespace Configurator.Core.Workspaces
                 _owner.SendNeeded();
                 _owner.OnChanged(change);
                 task.SetResult(result);
+            }
+
+            private bool IsIdentified(DeviceSession session, bool isOther)
+            {
+                if (DeviceFinder.GetKind(session.Description, session.Compare(null).Checks, false) != DeviceKind.NotIdentified)
+                    return true;
+                // The user saw the kind of a device that was found; without one, connecting again changes nothing.
+                var found = _owner._found.FirstOrDefault(d => d.Attempt == session.Attempt);
+                if (found == null)
+                    return _owner._session != null && !isOther && _owner.IsIdentified;
+                return found.Kind == DeviceKind.Previous && IdentityComparer.IsSame(found.Identity, found.Attempt.Settings, session.Identity, session.Attempt.Settings);
+            }
+
+            public void OnFound(FoundDevice device)
+            {
+                _owner._found.Add(device);
+                _owner.OnChanged(WorkspaceChange.Devices);
+            }
+
+            public void OnSearched(SearchResult result)
+            {
+                _owner.Frames = result.Frames;
+                _owner.EndSearching().SetResult(result);
             }
 
             public void OnNotConnected(ConnectResult result)
@@ -1183,6 +1286,12 @@ namespace Configurator.Core.Workspaces
 
             public void OnError(Exception error)
             {
+                if (_owner._searching != null)
+                {
+                    _owner.EndSearching().SetException(error);
+                    return;
+                }
+
                 var task = _owner.EndConnecting();
                 if (task == null)
                 {
@@ -1255,6 +1364,17 @@ namespace Configurator.Core.Workspaces
             _running = operation;
             OnChanged(WorkspaceChange.State);
             return operation.Task;
+        }
+
+        private TaskCompletionSource<SearchResult> EndSearching()
+        {
+            var task = _searching;
+            _searching = null;
+            _searcher = null;
+            _isCancelling = false;
+            Progress = null;
+            OnChanged(WorkspaceChange.State);
+            return task;
         }
 
         private TaskCompletionSource<ConnectResult> EndConnecting()

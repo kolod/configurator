@@ -34,6 +34,26 @@ namespace Configurator.Core.Workspaces
             string.Join(" ", new[] { Left, Top, Width, Height, IsMaximized ? 1 : 0 }.Select(n => n.ToString(CultureInfo.InvariantCulture)));
     }
 
+    /// <summary>The device of the last connection.</summary>
+    public sealed class LastDevice
+    {
+        public LastDevice(string descriptionId, string model, string serial)
+        {
+            DescriptionId = descriptionId;
+            Model = model;
+            Serial = serial;
+        }
+
+        /// <summary>The identifier of the device description.</summary>
+        public string DescriptionId { get; }
+
+        /// <summary>What the device told about itself, or null.</summary>
+        public string Model { get; }
+
+        /// <summary>What the device told about itself, or null.</summary>
+        public string Serial { get; }
+    }
+
     /// <summary>
     /// What the program remembers, in a file next to it. Every value is optional; one that cannot be used counts as
     /// missing. The file never causes an exception: without access to it the program works without remembering.
@@ -43,6 +63,7 @@ namespace Configurator.Core.Workspaces
         public const string FileName = "Configurator.ini";
         private const int MaxBytes = 64 * 1024;
         private const int MaxPixels = 32000;
+        private const int MaxText = 1000;
 
         private readonly string _path;
         private readonly SortedDictionary<string, string> _values = new SortedDictionary<string, string>(StringComparer.Ordinal);
@@ -102,6 +123,22 @@ namespace Configurator.Core.Workspaces
             set => Set("connection", value?.ToString());
         }
 
+        /// <summary>The device that <see cref="Port"/> and <see cref="Connection"/> belong to, or null.</summary>
+        public LastDevice Device
+        {
+            get
+            {
+                var description = Get("device");
+                return description == null ? null : new LastDevice(description, Get("model"), Get("serial"));
+            }
+            set
+            {
+                Set("device", ToLine(value?.DescriptionId));
+                Set("model", ToLine(value?.Model));
+                Set("serial", ToLine(value?.Serial));
+            }
+        }
+
         public static ProgramSettings Load(string path)
         {
             var result = new ProgramSettings(path);
@@ -159,6 +196,10 @@ namespace Configurator.Core.Workspaces
 
             return result.Count == 0 ? null : result;
         }
+
+        /// <summary>A device can send any characters; a text that does not fit in a line is not remembered.</summary>
+        private static string ToLine(string text) =>
+            text == null || text.Length > MaxText || text.Any(c => char.IsControl(c) || c == '\u2028' || c == '\u2029') ? null : text.Trim();
 
         private string Get(string key) => _values.TryGetValue(key, out var value) && value.Length > 0 ? value : null;
 

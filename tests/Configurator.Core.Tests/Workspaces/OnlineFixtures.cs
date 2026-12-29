@@ -30,6 +30,38 @@ namespace Configurator.Core.Tests.Workspaces
                 HasThread = hasThread
             });
 
+        /// <summary>With several devices.</summary>
+        public static Workspace Create(SimulatedLines lines, bool hasThread = false, Func<IReadOnlyList<AdapterInfo>> adapters = null) =>
+            new Workspace(new DeviceAccess
+            {
+                OpenPort = lines.Open,
+                Clock = lines.Clock,
+                GetAdapters = adapters ?? (() => lines.Adapters),
+                HasThread = hasThread
+            });
+
+        /// <summary>One line with a device of each kind: the one of the previous session, a known one, one that hides its firmware, another type.</summary>
+        public static SimulatedLines CreateKinds()
+        {
+            var lines = new SimulatedLines();
+            var line = lines.Add(DriveFixtures.Adapter);
+            lines.AddDrive(line, At(1), "SN-0001");
+            lines.AddDrive(line, At(3), "SN-0003");
+            lines.AddDrive(line, At(12), "SN-0012").Registers.Remove(DriveFixtures.Address(DriveFixtures.Drive.Find("F0.01")).Register);
+            DriveFixtures.Set(lines.AddDrive(line, At(247), "SN-0247"), "F0.00", 23);
+            return lines;
+
+            ModbusRtuConnection At(int address) => new ModbusRtuConnection(DriveFixtures.Settings.BaudRate, DriveFixtures.Settings.Frame, address);
+        }
+
+        /// <summary>What the program remembers of the first device of <see cref="CreateKinds"/>.</summary>
+        public static ProgramSettings Remember(ProgramSettings settings)
+        {
+            (settings.Port, settings.Connection) = (DriveFixtures.Adapter.Port, DriveFixtures.Settings);
+            settings.Device = new LastDevice("example.drive22", "22", "SN-0001");
+            return settings;
+        }
+
         public static DescriptionEntry Describe(string yaml)
         {
             var path = Path.GetTempFileName();

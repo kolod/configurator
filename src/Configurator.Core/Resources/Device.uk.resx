@@ -285,20 +285,17 @@
   <data name="RestartNeeded" xml:space="preserve">
     <value>Перезапустіть пристрій, щоб усі зміни почали діяти.</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>Пристрій відповідає.</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>Пошук завершено.</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>Жоден пристрій не відповів. Перевірте кабель, живлення пристрою і чи ввімкнено в ньому зв’язок.</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>Пошук зупинено.</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>Пошук скасовано.</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>Немає адаптера, який можна використати для пошуку.</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>Опис не дозволяє пошук. Введіть налаштування підключення.</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>В описі немає параметра, який можна прочитати під час пошуку.</value>
   </data>
   <data name="UnreadReason_Timeout" xml:space="preserve">
     <value>немає відповіді</value>

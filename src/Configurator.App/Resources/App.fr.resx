@@ -413,20 +413,77 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Frames_Received" xml:space="preserve">
     <value>reçue</value>
   </data>
+  <data name="WorkspaceOperation_Searching" xml:space="preserve">
+    <value>Recherche d’appareils…</value>
+  </data>
+  <data name="Button_Scan" xml:space="preserve">
+    <value>&amp;Rechercher</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>&amp;Arrêter</value>
+  </data>
+  <data name="Connection_Devices" xml:space="preserve">
+    <value>Appareils trouvés</value>
+  </data>
+  <data name="Connection_Protocol" xml:space="preserve">
+    <value>Protocole :</value>
+  </data>
+  <data name="Connection_ModbusRtu" xml:space="preserve">
+    <value>Modbus RTU</value>
+  </data>
+  <data name="Connection_ModbusSettings" xml:space="preserve">
+    <value>Réglages Modbus</value>
+  </data>
+  <data name="Connection_Any" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="Connection_WrongAddress" xml:space="preserve">
+    <value>L’adresse doit être un nombre entier de {0} à {1}.</value>
+  </data>
+  <data name="Connection_FirstSaved" xml:space="preserve">
+    <value>Les réglages de la session précédente ({0}) et les réglages d’usine sont essayés d’abord sur chaque port.</value>
+  </data>
+  <data name="Connection_FirstFactory" xml:space="preserve">
+    <value>Les réglages d’usine sont essayés d’abord sur chaque port.</value>
+  </data>
+  <data name="Connection_OnlyReads" xml:space="preserve">
+    <value>Les autres appareils de la même ligne reçoivent aussi les requêtes, qui ne font que lire. Des réglages connus raccourcissent beaucoup la recherche.</value>
+  </data>
+  <data name="Connection_Rest" xml:space="preserve">
+    <value>{0} – {1} min au plus restantes</value>
+  </data>
+  <data name="Connection_Count" xml:space="preserve">
+    <value>{0} Appareils trouvés : {1}.</value>
+  </data>
+  <data name="Connection_NothingFound" xml:space="preserve">
+    <value>Aucun appareil n’a répondu. Vérifiez le câble, l’alimentation de l’appareil et si la communication y est activée.</value>
+  </data>
+  <data name="Connection_ChooseDevice" xml:space="preserve">
+    <value>Choisissez un appareil.</value>
+  </data>
+  <data name="DeviceKind_Previous" xml:space="preserve">
+    <value>Session précédente</value>
+  </data>
+  <data name="DeviceKind_Identified" xml:space="preserve">
+    <value>Trouvés</value>
+  </data>
+  <data name="DeviceKind_NotIdentified" xml:space="preserve">
+    <value>Non identifiés</value>
+  </data>
+  <data name="DeviceKind_OtherType" xml:space="preserve">
+    <value>Autre type</value>
+  </data>
+  <data name="Connection_NotIdentified" xml:space="preserve">
+    <value>Il n’est pas certain que ce soit l’appareil décrit. Il peut être d’un autre type ; ses valeurs sont alors affichées de façon erronée.</value>
+  </data>
+  <data name="Connection_OtherType" xml:space="preserve">
+    <value>Cet appareil contredit la description : son type ou son micrologiciel est différent. Ses valeurs sont affichées de façon erronée et rien ne peut y être chargé.</value>
+  </data>
+  <data name="Source_NotIdentified" xml:space="preserve">
+    <value>appareil non identifié</value>
+  </data>
   <data name="Connection_Title" xml:space="preserve">
     <value>Connexion à l’appareil</value>
-  </data>
-  <data name="Connection_Saved" xml:space="preserve">
-    <value>Connexion du fichier</value>
-  </data>
-  <data name="Connection_Manual" xml:space="preserve">
-    <value>Saisir les réglages</value>
-  </data>
-  <data name="Connection_Search" xml:space="preserve">
-    <value>Rechercher l’appareil</value>
-  </data>
-  <data name="Connection_Interface" xml:space="preserve">
-    <value>Interface :</value>
   </data>
   <data name="Connection_Port" xml:space="preserve">
     <value>Port :</value>
@@ -440,38 +497,20 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Connection_Address" xml:space="preserve">
     <value>Adresse :</value>
   </data>
-  <data name="Connection_SearchPort" xml:space="preserve">
-    <value>Port à explorer :</value>
-  </data>
   <data name="Connection_Timeout" xml:space="preserve">
     <value>Délai de réponse, ms :</value>
   </data>
   <data name="Connection_Repetitions" xml:space="preserve">
     <value>Répétitions :</value>
   </data>
-  <data name="Connection_NoSaved" xml:space="preserve">
-    <value>Il n’y a pas de fichier avec une connexion.</value>
-  </data>
   <data name="Connection_Settings" xml:space="preserve">
     <value>{0}, {1} {2}, adresse {3}</value>
-  </data>
-  <data name="Connection_NotRecognised" xml:space="preserve">
-    <value>L’adaptateur du fichier (en dernier sur {0}) n’est pas reconnu. Ses réglages sont repris ci-dessous ; choisissez le port.</value>
   </data>
   <data name="Connection_NoPorts" xml:space="preserve">
     <value>Il n’y a pas de port série. Branchez l’adaptateur.</value>
   </data>
-  <data name="Connection_ChoosePort" xml:space="preserve">
-    <value>Choisissez le port.</value>
-  </data>
   <data name="Connection_WrongSpeed" xml:space="preserve">
     <value>La vitesse doit être un nombre entier de {0} à {1}.</value>
-  </data>
-  <data name="Connection_SearchHint" xml:space="preserve">
-    <value>Les réglages permis par la description sont essayés l’un après l’autre. Cela peut durer plusieurs minutes. Les autres appareils de la même ligne reçoivent aussi les requêtes, qui ne font que lire.</value>
-  </data>
-  <data name="Connection_AllPorts" xml:space="preserve">
-    <value>Tous les ports</value>
   </data>
   <data name="Description_Title" xml:space="preserve">
     <value>Choisir l’appareil</value>
