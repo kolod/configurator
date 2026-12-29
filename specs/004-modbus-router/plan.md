@@ -86,7 +86,7 @@ src/Configurator.App/
 ├── Forms/ConnectionDialog.cs, MainForm.cs, WritePlanDialog.cs, WriteReportDialog.cs, FramesWindow.cs, IDialogs.cs
 └── Resources/App*.resx
 src/Configurator.Router/                 # new: ConfiguratorRouter.exe
-├── Program.cs, CommandLine.cs, RouterForm.cs, QuestionForm.cs, StatusText.cs, NativeMethods.cs, app.manifest
+├── Program.cs, CommandLine.cs, ConsoleEnd.cs, RouterForm.cs, QuestionForm.cs, StatusText.cs, NativeMethods.cs, app.manifest
 ├── Resources/App*.resx                  # own tables
 └── (links: LocalizedForm, UiFont, AppText, EmbeddedLibraries, ErrorDialog, TextDialog, QuestionDialog)
 tests/Configurator.Core.Tests/Routing/   # exchange, protection, faults, converters

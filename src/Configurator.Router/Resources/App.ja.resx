@@ -30,18 +30,6 @@
   <data name="Error_Text" xml:space="preserve">
     <value>予期しないエラーが発生しました。プログラムが開いたままであれば、作業を続けられます。このテキストをコピーして作者に送ってください。</value>
   </data>
-  <data name="Usage" xml:space="preserve">
-    <value>使い方:
-  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
-  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
-  {0} --list
-
-  --ports     メインプログラムが使用できるシリアルポート
-  --listen    このネットワークポートでメインプログラムを待つ
-  --call      応答があるまでこのアドレスのメインプログラムを呼び出す
-  --key-file  このファイルの 1 行目がキー。指定しない場合は今回の実行用のキーを作成
-  --list      このコンピューターのシリアルポートを表示</value>
-  </data>
   <data name="Argument_Unknown" xml:space="preserve">
     <value>不明な引数: {0}</value>
   </data>
@@ -53,9 +41,6 @@
   </data>
   <data name="Argument_Missing" xml:space="preserve">
     <value>{0} が指定されていません。</value>
-  </data>
-  <data name="Argument_Alone" xml:space="preserve">
-    <value>{0} は他の引数と同時に使用できません。</value>
   </data>
   <data name="Argument_Port" xml:space="preserve">
     <value>「{0}」はネットワークポートではありません。1～65535 の数値です。</value>
@@ -71,9 +56,6 @@
   </data>
   <data name="Key_Wrong" xml:space="preserve">
     <value>ファイルの 1 行目が有効なキーではありません: {0}</value>
-  </data>
-  <data name="Key_New" xml:space="preserve">
-    <value>今回の実行用のキー: {0}</value>
   </data>
   <data name="End_Hint" xml:space="preserve">
     <value>Ctrl+C で終了します。</value>
@@ -206,5 +188,38 @@
   </data>
   <data name="NewKey_Question" xml:space="preserve">
     <value>新しいキーにすると、現在のキーを使うメインプログラムは、新しいキーを入力するまで接続できなくなります。</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>使い方:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --list | --new-key | --help [--language CODE]
+
+  --ports     メインプログラムが使用できるシリアルポート
+  --listen    このネットワークポートでメインプログラムを待つ
+  --call      応答があるまでこのアドレスのメインプログラムを呼び出す
+  --key-file  このファイルの 1 行目がキー。指定しない場合は {1} のキーを使用
+  --name      このコンピューターの名前の代わりにメインプログラムに表示
+  --language  Windows の言語の代わりに en、uk、de、fr、es、ja のいずれか
+  --list      このコンピューターのシリアルポートを表示
+  --new-key   キーを作成し、{1} に保存して出力
+  --help      この説明を表示
+
+引数がない場合はウィンドウを開きます。</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} は単独か、{1} と一緒にだけ使用できます。</value>
+  </data>
+  <data name="Argument_Key" xml:space="preserve">
+    <value>引数は他のプログラムから見えるため、キーは指定できません。ファイルに書き、{0} を使用してください。</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>「{0}」は使用できる言語（{1}）ではありません。</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>新しいキー: {0}</value>
+  </data>
+  <data name="Key_NotKept" xml:space="preserve">
+    <value>このファイルに書き込めないため、新しいキーを保存できません: {0}</value>
   </data>
 </root>

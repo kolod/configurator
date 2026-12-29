@@ -85,6 +85,15 @@ namespace Configurator.Core.Routing
             _file.Save();
         }
 
+        /// <summary>Keeps the key and leaves everything else in the file as it is.</summary>
+        /// <returns>False without access to the file.</returns>
+        public static bool SaveKey(string path, RouterKey key)
+        {
+            var file = SettingsFile.Load(path);
+            file.Set("key", key.Text);
+            return file.Save();
+        }
+
         private static bool IsSerialPort(string text) =>
             text.Length > PortPrefix.Length && text.Length <= MaxPortLength && text.StartsWith(PortPrefix, StringComparison.OrdinalIgnoreCase) && text.All(char.IsLetterOrDigit);
     }

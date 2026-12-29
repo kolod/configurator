@@ -67,7 +67,8 @@ namespace Configurator.Core.Tests.Routing
         {
         }
 
-        private static int _lastPort = 20000 + System.Diagnostics.Process.GetCurrentProcess().Id * 7 % 20000;
+        /// <summary>Test processes that run at the same time have neighbouring numbers, all divisible by 4; their ports must lie far apart.</summary>
+        private static int _lastPort = 20000 + System.Diagnostics.Process.GetCurrentProcess().Id / 4 * 997 % 20000;
 
         /// <summary>
         /// To wait on, for the main program; the port has to be known before. Below those that Windows gives to outgoing connections, so

@@ -35,7 +35,7 @@
 ```text
 ConfiguratorRouter --ports COM5[,COM7] --listen [47502]        [options]
 ConfiguratorRouter --ports COM5[,COM7] --call host[:47502]     [options]
-ConfiguratorRouter --list | --new-key | --help
+ConfiguratorRouter --list | --new-key | --help                 [--language code]
 ```
 
 | Argument | Meaning |
@@ -46,16 +46,19 @@ ConfiguratorRouter --list | --new-key | --help
 | `--name text` | name shown in the main program; default: name of the computer |
 | `--language code` | en, uk, de, fr, es, ja; default: that of Windows |
 | `--list` | the serial ports with the names of their adapters |
-| `--new-key` | makes a key, keeps it in the settings file and writes it out |
+| `--new-key` | makes a key, keeps it in the settings file and writes out nothing but the key, so that the output can be used for `--key-file` |
+| `--help` | the arguments; also written after a mistake |
 
-A key given as an argument is not possible and is not offered: other programs can see arguments. Other settings of the file are not used by the command line and not changed.
+A key given as an argument is refused, and the message does not repeat it: other programs can see arguments. Other settings of the file are not used by the command line and not changed.
+If a new key cannot be kept there, this is told; the router then works with it for this run, and `--new-key` fails.
 
-- Each change of state is one line: time `yyyy-MM-dd HH:mm:ss`, then the text. States and results go to the standard output, mistakes and failures to the error output.
+- Each change of state is one line: time `yyyy-MM-dd HH:mm:ss`, then the text. States and results go to the standard output, mistakes and failures to the error output. A redirected output is UTF-8; the console gets its former code page back.
+- A console that stands still, because something is marked in it, does not stop the router; the lines come later.
 - Ctrl+C and Ctrl+Break finish the present request, release both ports and end the program; a second one ends at once. Closing the console does the same as the first.
 - A lost connection does not end the program. A serial port that fails is reported and tried again at the next request to open it.
 
 | Exit code | Meaning |
 |-----------|---------|
 | 0 | ended by the user, or the wanted output was written |
-| 1 | failure: network port in use, no key file, serial port unknown |
+| 1 | failure: network port in use, no key file, serial port unknown, new key not kept |
 | 2 | wrong arguments; nothing was opened |

@@ -30,18 +30,6 @@
   <data name="Error_Text" xml:space="preserve">
     <value>Сталася неочікувана помилка. Якщо програма ще відкрита, можна продовжувати роботу. Скопіюйте цей текст і надішліть його автору.</value>
   </data>
-  <data name="Usage" xml:space="preserve">
-    <value>Використання:
-  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
-  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
-  {0} --list
-
-  --ports     послідовні порти, якими може користуватися основна програма
-  --listen    чекати основну програму на цьому мережевому порту
-  --call      викликати основну програму за цією адресою, доки вона не відповість
-  --key-file  ключ – перший рядок цього файлу; без нього ключ створюється на цей запуск
-  --list      показати послідовні порти цього комп’ютера</value>
-  </data>
   <data name="Argument_Unknown" xml:space="preserve">
     <value>Невідомий аргумент: {0}</value>
   </data>
@@ -53,9 +41,6 @@
   </data>
   <data name="Argument_Missing" xml:space="preserve">
     <value>Не вказано {0}.</value>
-  </data>
-  <data name="Argument_Alone" xml:space="preserve">
-    <value>{0} не можна поєднувати з іншими аргументами.</value>
   </data>
   <data name="Argument_Port" xml:space="preserve">
     <value>«{0}» – не мережевий порт. Це число від 1 до 65535.</value>
@@ -71,9 +56,6 @@
   </data>
   <data name="Key_Wrong" xml:space="preserve">
     <value>Перший рядок файлу – не дійсний ключ: {0}</value>
-  </data>
-  <data name="Key_New" xml:space="preserve">
-    <value>Ключ на цей запуск: {0}</value>
   </data>
   <data name="End_Hint" xml:space="preserve">
     <value>Ctrl+C завершує програму.</value>
@@ -206,5 +188,38 @@
   </data>
   <data name="NewKey_Question" xml:space="preserve">
     <value>З новим ключем основні програми, у яких записано теперішній, не зможуть з’єднатися, доки в них не введуть новий.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Використання:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --list | --new-key | --help [--language CODE]
+
+  --ports     послідовні порти, якими може користуватися основна програма
+  --listen    чекати основну програму на цьому мережевому порту
+  --call      викликати основну програму за цією адресою, доки вона не відповість
+  --key-file  ключ – перший рядок цього файлу; без нього ключ береться з {1} або створюється там
+  --name      показується в основній програмі замість назви цього комп’ютера
+  --language  en, uk, de, fr, es або ja замість мови Windows
+  --list      показати послідовні порти цього комп’ютера
+  --new-key   створити ключ, зберегти його в {1} і вивести
+  --help      показати цей текст
+
+Без аргументів відкривається вікно.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} можна вживати лише окремо або разом із {1}.</value>
+  </data>
+  <data name="Argument_Key" xml:space="preserve">
+    <value>Ключ не можна передавати аргументом, бо його бачать інші програми. Запишіть його у файл і скористайтеся {0}.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>«{0}» – не одна з мов {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Новий ключ: {0}</value>
+  </data>
+  <data name="Key_NotKept" xml:space="preserve">
+    <value>Новий ключ не можна зберегти, бо не вдається записати файл: {0}</value>
   </data>
 </root>

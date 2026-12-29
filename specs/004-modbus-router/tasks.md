@@ -144,13 +144,13 @@ code of their phase and must fail first.
 
 ### Tests for User Story 4
 
-- [ ] T042 [P] [US4] Tests of the arguments in `Tests/Routing/RouterCommandLineTests.cs`: every argument and mistake of [contracts/router-program.md](contracts/router-program.md), IPv6, nothing opened after a mistake, a key as an argument is refused (acceptance scenario 2, FR-017a, FR-024)
-- [ ] T043 [P] [US4] Tests with the built program in `RouterTests/CommandLineTests.cs`: output and exit codes of help, list, new key, mistakes and a port in use; end by Ctrl+C and Ctrl+Break; six languages in redirected output (acceptance scenarios 1, 3, 4, FR-024, FR-027)
+- [X] T042 [P] [US4] Tests of the arguments in `Tests/Routing/RouterCommandLineTests.cs`: every argument and mistake of [contracts/router-program.md](contracts/router-program.md), IPv6, nothing opened after a mistake, a key as an argument is refused (acceptance scenario 2, FR-017a, FR-024)
+- [X] T043 [P] [US4] Tests with the built program in `RouterTests/CommandLineTests.cs`, `RouterTests/ConsoleTests.cs` and `RouterTests/TestProgram.cs`: output and exit codes of help, list, new key, mistakes and a port in use; end by Ctrl+C and Ctrl+Break; six languages in redirected output (acceptance scenarios 1, 3, 4, FR-024, FR-027)
 
 ### Implementation for User Story 4
 
-- [ ] T044 [US4] Implement `Core/Routing/RouterCommandLine.cs` with all arguments (depends on T040)
-- [ ] T045 [US4] Implement `Router/CommandLine.cs`: lines of state, output in UTF-8 with the former code page restored, exit codes, end by the keyboard and by closing the console; it completes the simple form of T030 and T035 (depends on T035, T044)
+- [X] T044 [US4] Implement `Core/Routing/RouterCommandLine.cs` with all arguments (depends on T040)
+- [X] T045 [US4] Implement `Router/CommandLine.cs`: lines of state, output in UTF-8 with the former code page restored, exit codes, end by the keyboard and by closing the console; it completes the simple form of T030 and T035 (depends on T035, T044)
 
 **Checkpoint**: all of [contracts/router-program.md](contracts/router-program.md) works.
 

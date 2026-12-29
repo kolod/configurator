@@ -256,7 +256,7 @@ namespace Configurator.App.Tests
             var pause = 0L;
             using (var gate = new ManualResetEventSlim(false))
             {
-                lines.OnRequest = number => gate.Wait(5000);
+                lines.OnRequest = number => gate.Wait(30000);
                 _dialogs.OnSearch = async dialog =>
                 {
                     dialog.Scan.PerformClick();

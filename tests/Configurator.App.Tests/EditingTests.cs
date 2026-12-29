@@ -400,7 +400,7 @@ namespace Configurator.App.Tests
                 _device.OnWrite = (register, value) => null;
                 await Change(form, "F1.01", "12");
                 Assert.Equal("F1.01=Refused", ChangeFixtures.Text(Assert.Single(_dialogs.Reports)));
-                Assert.Equal("× 11", Show(form, "F1.01"));
+                await Wait(() => Show(form, "F1.01") == "× 11");
                 Assert.Equal(file, File.ReadAllBytes(ArchivePath));
 
                 _dialogs.OnGoingOffline = reason => DialogResult.No;

@@ -30,18 +30,6 @@
   <data name="Error_Text" xml:space="preserve">
     <value>An unexpected error has occurred. If the program is still open, you can go on. Please copy this text and send it to the author.</value>
   </data>
-  <data name="Usage" xml:space="preserve">
-    <value>Usage:
-  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
-  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
-  {0} --list
-
-  --ports     the serial ports that the main program may use
-  --listen    wait for the main program on this network port
-  --call      call the main program at this address, until it answers
-  --key-file  the first line of this file is the key; without it a key is made for this run
-  --list      show the serial ports of this computer</value>
-  </data>
   <data name="Argument_Unknown" xml:space="preserve">
     <value>Unknown argument: {0}</value>
   </data>
@@ -53,9 +41,6 @@
   </data>
   <data name="Argument_Missing" xml:space="preserve">
     <value>{0} is missing.</value>
-  </data>
-  <data name="Argument_Alone" xml:space="preserve">
-    <value>{0} cannot be used together with other arguments.</value>
   </data>
   <data name="Argument_Port" xml:space="preserve">
     <value>“{0}” is not a network port. It is a number from 1 to 65535.</value>
@@ -71,9 +56,6 @@
   </data>
   <data name="Key_Wrong" xml:space="preserve">
     <value>The first line of the file is not a valid key: {0}</value>
-  </data>
-  <data name="Key_New" xml:space="preserve">
-    <value>Key for this run: {0}</value>
   </data>
   <data name="End_Hint" xml:space="preserve">
     <value>Ctrl+C ends the program.</value>
@@ -206,5 +188,38 @@
   </data>
   <data name="NewKey_Question" xml:space="preserve">
     <value>With a new key, main programs that have the present one cannot connect any more until the new one is entered there.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Usage:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --list | --new-key | --help [--language CODE]
+
+  --ports     the serial ports that the main program may use
+  --listen    wait for the main program on this network port
+  --call      call the main program at this address, until it answers
+  --key-file  the first line of this file is the key; without it the key in {1} is used, or made there
+  --name      shown in the main program, instead of the name of this computer
+  --language  en, uk, de, fr, es or ja, instead of the language of Windows
+  --list      show the serial ports of this computer
+  --new-key   make a key, keep it in {1} and write it out
+  --help      show this text
+
+Without arguments the window is opened.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} can be used only alone or together with {1}.</value>
+  </data>
+  <data name="Argument_Key" xml:space="preserve">
+    <value>A key cannot be an argument, because other programs can see it. Write it into a file and use {0}.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>“{0}” is not one of the languages {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>New key: {0}</value>
+  </data>
+  <data name="Key_NotKept" xml:space="preserve">
+    <value>The new key cannot be kept, because this file cannot be written: {0}</value>
   </data>
 </root>

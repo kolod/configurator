@@ -47,18 +47,21 @@ namespace Configurator.Core.Text
         }
 
         /// <summary>Writes the file if something was changed.</summary>
-        public void Save()
+        /// <returns>Whether the file has all values.</returns>
+        public bool Save()
         {
             if (!_isChanged)
-                return;
+                return true;
             try
             {
                 File.WriteAllText(_path, string.Concat(_values.Select(v => $"{v.Key}={v.Value}\n")), new UTF8Encoding(false));
                 _isChanged = false;
+                return true;
             }
             catch (Exception e) when (IsAccessError(e))
             {
                 // For example a write-protected stick: nothing is remembered.
+                return false;
             }
         }
 

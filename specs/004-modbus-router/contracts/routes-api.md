@@ -58,6 +58,7 @@ Signatures are indicative; names and responsibilities are binding. "Internal" me
 | `RouterSettings.Load(path)`, `Save()` | never throws because of the file; the name of the computer is not written, so that a prepared folder can be used on another one |
 | `AdapterMemory` | `Find(port, present)`, `Forget(port)`: finds the adapter of a chosen port again under another name, by its serial number if it is the only one with it. Used by `RouterHost` and the window |
 | `SerialAdapters.GetPresent()` | as before |
-| `RouterCommandLine.Parse(arguments)` | settings and command, or the mistake; opens nothing |
+| `RouterSettings.SaveKey(path, key)` | changes only the key in the file; tells whether it was written |
+| `RouterCommandLine.Parse(arguments)` | settings, file with the key and command, or the kind of the mistake and what is wrong; opens nothing |
 
 `RouterHost` has no member that gives the content of a request or answer.

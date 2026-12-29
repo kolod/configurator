@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <!-- Also a program, for the tests of the console (TestProgram.cs). -->
+    <OutputType>Exe</OutputType>
+    <Prefer32Bit>false</Prefer32Bit>
     <RootNamespace>Configurator.Router.Tests</RootNamespace>
   </PropertyGroup>
 

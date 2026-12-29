@@ -30,18 +30,6 @@
   <data name="Error_Text" xml:space="preserve">
     <value>Se ha producido un error inesperado. Si el programa sigue abierto, puede continuar. Copie este texto y envíelo al autor.</value>
   </data>
-  <data name="Usage" xml:space="preserve">
-    <value>Uso:
-  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
-  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
-  {0} --list
-
-  --ports     los puertos serie que puede usar el programa principal
-  --listen    esperar al programa principal en este puerto de red
-  --call      llamar al programa principal en esta dirección hasta que responda
-  --key-file  la primera línea de este archivo es la clave; sin él se crea una para esta ejecución
-  --list      mostrar los puertos serie de este ordenador</value>
-  </data>
   <data name="Argument_Unknown" xml:space="preserve">
     <value>Argumento desconocido: {0}</value>
   </data>
@@ -53,9 +41,6 @@
   </data>
   <data name="Argument_Missing" xml:space="preserve">
     <value>Falta {0}.</value>
-  </data>
-  <data name="Argument_Alone" xml:space="preserve">
-    <value>{0} no se puede usar con otros argumentos.</value>
   </data>
   <data name="Argument_Port" xml:space="preserve">
     <value>«{0}» no es un puerto de red. Es un número de 1 a 65535.</value>
@@ -71,9 +56,6 @@
   </data>
   <data name="Key_Wrong" xml:space="preserve">
     <value>La primera línea del archivo no es una clave válida: {0}</value>
-  </data>
-  <data name="Key_New" xml:space="preserve">
-    <value>Clave para esta ejecución: {0}</value>
   </data>
   <data name="End_Hint" xml:space="preserve">
     <value>Ctrl+C termina el programa.</value>
@@ -206,5 +188,38 @@
   </data>
   <data name="NewKey_Question" xml:space="preserve">
     <value>Con una clave nueva, los programas principales que tienen la actual no podrán conectarse hasta que se escriba en ellos la nueva.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Uso:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --list | --new-key | --help [--language CODE]
+
+  --ports     los puertos serie que puede usar el programa principal
+  --listen    esperar al programa principal en este puerto de red
+  --call      llamar al programa principal en esta dirección hasta que responda
+  --key-file  la primera línea de este archivo es la clave; sin él se usa la de {1}
+  --name      se muestra en el programa principal en vez del nombre de este ordenador
+  --language  en, uk, de, fr, es o ja en vez del idioma de Windows
+  --list      mostrar los puertos serie de este ordenador
+  --new-key   crear una clave, guardarla en {1} y mostrarla
+  --help      mostrar este texto
+
+Sin argumentos se abre la ventana.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} solo se puede usar solo o junto con {1}.</value>
+  </data>
+  <data name="Argument_Key" xml:space="preserve">
+    <value>La clave no puede ser un argumento, porque otros programas lo ven. Escríbala en un archivo y use {0}.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>«{0}» no es uno de los idiomas {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Clave nueva: {0}</value>
+  </data>
+  <data name="Key_NotKept" xml:space="preserve">
+    <value>La clave nueva no se puede guardar, porque no se puede escribir este archivo: {0}</value>
   </data>
 </root>
