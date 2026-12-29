@@ -11,8 +11,9 @@ wrong value can damage equipment or injure people.
   write in order to read (e.g., selecting a parameter page or entering a password), the device
   description MUST declare it and the user MUST be told before it happens.
 - Every write MUST be started explicitly by the user. Before the first byte is written, the
-  application MUST show the target device (model, interface, address) and the list of changes
-  (parameter, current value, new value) and MUST require confirmation.
+  application MUST show the target device (model, interface, address, and the router or converter
+  in between, if there is one) and the list of changes (parameter, current value, new value) and
+  MUST require confirmation.
 - Before writing, the application MUST check that the connected device matches the device
   description (model and, where it matters, firmware version). A known mismatch MUST block the
   write. If the device cannot be identified by its protocol, the user MUST be told and MUST confirm
@@ -35,6 +36,9 @@ wrong value can damage equipment or injure people.
 - An error MUST stop the operation and report the parameter, the cause, and which parameters were
   written and which were not. Cancellation MUST be possible between any two requests and MUST give
   the same report.
+- All rules of this principle apply unchanged when the device is reached through a router or a
+  converter. The router program MUST NOT send anything to a device on its own, MUST NOT repeat a
+  request, and MUST NOT send a request that the main program has already given up.
 
 **Rationale**: a wrong parameter in running equipment cannot be undone by a patch.
 
@@ -78,9 +82,9 @@ wrong value can damage equipment or injure people.
 - Device-specific behavior MUST NOT be hard-coded in the UI or the core. Behavior that a
   description cannot express belongs in a protocol driver.
 - Three layers MUST stay separate: **transport** (the physical interface, e.g., RS-485/RS-232
-  through a serial port, USB, Ethernet), **protocol** (e.g., Modbus RTU, Modbus TCP, OVEN), and
-  **device description**. A protocol MUST NOT depend on a concrete transport where its
-  specification allows several.
+  through a serial port, USB, Ethernet, a router or converter), **protocol** (e.g., Modbus RTU,
+  Modbus TCP, OVEN), and **device description**. A protocol MUST NOT depend on a concrete
+  transport where its specification allows several.
 - Communication settings (port, speed, parity, address, timeouts, retries) MUST be configurable,
   with defaults taken from the description.
 - The parameter editor, validation, help and comparison MUST be generated from the description and
@@ -94,9 +98,14 @@ wrong value can damage equipment or injure people.
 
 ### IV. Portable & Compact
 
-- The deliverable MUST be a single executable that runs without installation (copy-and-run from
-  any folder or USB stick). Localized UI resources and bundled device descriptions MUST be embedded
-  in that executable. Additional user descriptions MAY be loaded from a folder next to it.
+- The project delivers two programs: the main program and the router program, which passes the
+  exchange of the main program on to devices at another place. Each MUST be a single executable
+  that runs without installation (copy-and-run from any folder or USB stick), and the main program
+  MUST be fully usable with directly connected devices without the router program. A further
+  program requires an amendment. The other rules of this constitution for "the application" and
+  "the executable" apply to both programs, as far as a program has the function concerned.
+- Localized UI resources and bundled device descriptions MUST be embedded in the executable that
+  uses them. Additional user descriptions MAY be loaded from a folder next to it.
 - The application MUST NOT write to the registry, install services/drivers, or leave files
   outside its own folder and the user-chosen paths. Optional settings MAY be stored in a file next
   to the executable; failing to write it MUST NOT be fatal.
@@ -104,10 +113,18 @@ wrong value can damage equipment or injure people.
   compatible, and justified in the feature plan. Executable size SHOULD stay under 5 MB.
 - The executable MUST declare `asInvoker` in its manifest, since ports and sockets need no
   elevation, and MUST be DPI-aware.
-- The application MUST work fully offline and MUST NOT make network connections other than to the
-  devices the user chooses.
+- The application MUST work fully offline. It MUST NOT make network connections other than to the
+  devices, routers and converters whose address the user gave, or, for the router program, to the
+  main program whose address the user gave. A network port MUST be opened only by an explicit
+  action of the user (a command in the window or on the command line) and MUST be closed when it is
+  no longer needed.
+- The connection between the main program and the router program MUST be authenticated on both
+  sides and encrypted, without a possibility to switch this off, and with established methods
+  only, never own cryptography. Converters of other manufacturers that offer no protection MAY be
+  used only after the user has been told so and has agreed.
 
 **Rationale**: the tool is used on site, on arbitrary service laptops; zero setup matters.
+An open network port gives access to the parameters of machinery, so it needs protection.
 
 ### V. Windows 7 – Windows 11 Compatibility
 
@@ -151,6 +168,8 @@ wrong value can damage equipment or injure people.
 - Protocol encoding and decoding MUST be tested against reference frames from the protocol
   specification or captured from real devices, and against timeouts, damaged, truncated and
   exception responses.
+- The exchange through a router MUST be tested without hardware, including delayed, split and
+  broken network connections, wrong keys and foreign data at an open network port.
 - Archive reading MUST be tested against damaged, truncated, malicious and unsupported files.
 - Every bundled device description MUST pass automated schema validation.
 - Every safety rule in Principle I MUST have at least one automated test.
@@ -163,6 +182,8 @@ wrong value can damage equipment or injure people.
 
 - Scope is limited to reading, editing, comparing and writing the parameters of industrial
   devices, and to backing them up to and restoring them from versioned archives.
+- The router program only passes on the exchange of the main program; it MUST NOT read, interpret
+  for its own purposes, change or store parameters.
 - Features outside that scope (SCADA or continuous monitoring, data logging, process control,
   programming of PLC logic, firmware updates, cloud synchronization, scheduled backup, branching
   and merging of versions) require a constitution amendment.
@@ -188,7 +209,7 @@ wrong value can damage equipment or injure people.
 - **Localization**: `.resx` resources compiled into the main assembly (no satellite folders in
   the shipped artifact).
 - **Build**: SDK-style project targeting `net48`, `AnyCPU` (prefer 32-bit off), producing one
-  executable; reproducible build via `dotnet build` / MSBuild.
+  executable per program; reproducible build via `dotnet build` / MSBuild.
 - **Testing**: an xUnit- or NUnit-based test project that targets `net48`.
 
 ## Development Workflow & Quality Gates
@@ -202,7 +223,7 @@ wrong value can damage equipment or injure people.
 - A change is mergeable only when: it builds with warnings treated as errors, all automated tests
   pass, no hard-coded UI strings were introduced, all six languages have entries for new strings,
   and all code/docs are in English.
-- Releases MUST record the SHA-256 hash of the shipped executable and the hardware checklist
+- Releases MUST record the SHA-256 hash of each shipped executable and the hardware checklist
   results from Principle VII.
 
 ## Governance
@@ -217,4 +238,4 @@ wrong value can damage equipment or injure people.
 - Compliance is reviewed at every plan's Constitution Check and in every code review; any
   justified deviation MUST be recorded in the plan's Complexity Tracking table.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+**Version**: 1.1.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-29
