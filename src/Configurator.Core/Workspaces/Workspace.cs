@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Security;
+using System.Threading;
 using System.Threading.Tasks;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
@@ -11,6 +12,7 @@ using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Values;
 
 namespace Configurator.Core.Workspaces
@@ -72,8 +74,19 @@ namespace Configurator.Core.Workspaces
     /// <summary>See "States of the connection" in data-model.md.</summary>
     public enum ConnectionState { Offline, Connecting, Online, Lost }
 
+    /// <summary>The connection to a router; see "State of a route connection" in specs/004-modbus-router/data-model.md.</summary>
+    public enum RouteState
+    {
+        Closed,
+        Opening,
+        Open,
+
+        /// <summary>It ended without the user; see <see cref="Workspace.RouteLoss"/>.</summary>
+        Lost
+    }
+
     /// <summary>What the program is doing. Reading the visible rows does not count.</summary>
-    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving, Searching }
+    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving, Searching, OpeningRoute }
 
     public enum WorkspaceDisplay
     {
@@ -188,6 +201,17 @@ namespace Configurator.Core.Workspaces
         /// <summary>The description that <see cref="_found"/> belongs to.</summary>
         private DescriptionEntry _searched;
 
+        // The connection to a router. It stays between searching and connecting (research R-17 of specs/004-modbus-router).
+        private RouteConnection _route;
+        private DeviceWorker _router;
+        private TaskCompletionSource<RouteResult> _openingRoute;
+
+        /// <summary>The keys that were right, only until the program ends.</summary>
+        private readonly Dictionary<Route, RouterKey> _keys = new Dictionary<Route, RouterKey>();
+
+        /// <summary>The key of the connection that is being made.</summary>
+        private RouterKey _key;
+
         // The last successful connection, and the description it was made with.
         private PreviousSession _last;
         private DescriptionEntry _lastDescription;
@@ -249,6 +273,7 @@ namespace Configurator.Core.Workspaces
         public WorkspaceOperation Operation => _disconnecting != null ? WorkspaceOperation.Disconnecting :
             _connecting != null ? WorkspaceOperation.Connecting :
             _searching != null ? WorkspaceOperation.Searching :
+            _openingRoute != null ? WorkspaceOperation.OpeningRoute :
             _running != null ? _running.Kind :
             _isSaving ? WorkspaceOperation.Saving :
             _isOpening ? WorkspaceOperation.Opening : WorkspaceOperation.None;
@@ -262,6 +287,17 @@ namespace Configurator.Core.Workspaces
         public ConnectionState Connection => _connecting != null ? ConnectionState.Connecting :
             _online == null ? ConnectionState.Offline :
             _worker != null ? ConnectionState.Online : ConnectionState.Lost;
+
+        public RouteState RouteState { get; private set; }
+
+        /// <summary>The way to the router that is connected or was lost, or that is being connected; null for a direct connection.</summary>
+        public Route Route { get; private set; }
+
+        /// <summary>What the router told about itself; null without a connection to it.</summary>
+        public RouteIdentity RouteIdentity => _route?.Identity;
+
+        /// <summary>Why the connection to the router ended, or null.</summary>
+        public PortFailure RouteLoss { get; private set; }
 
         /// <summary>The settings of the connected device, also after a loss; null while offline.</summary>
         public ConnectionAttempt Attempt => _session?.Attempt;
@@ -308,7 +344,7 @@ namespace Configurator.Core.Workspaces
             }
         }
 
-        internal DeviceWorker Worker => _searcher ?? _worker;
+        internal DeviceWorker Worker => _router ?? _searcher ?? _worker;
 
         public string Language
         {
@@ -332,10 +368,10 @@ namespace Configurator.Core.Workspaces
                 case WorkspaceCommand.Connect:
                     return IsBusy ? MissingStep.WaitForOperation : _worker != null ? MissingStep.Disconnect : MissingStep.None;
                 case WorkspaceCommand.Disconnect:
-                    return _disconnecting != null || _searching != null ? MissingStep.WaitForOperation :
+                    return _disconnecting != null || _searching != null || _openingRoute != null ? MissingStep.WaitForOperation :
                         Connection == ConnectionState.Offline ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Cancel:
-                    return (Operation == WorkspaceOperation.Connecting || Operation == WorkspaceOperation.Searching || Operation == _running?.Kind) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
+                    return (Operation == WorkspaceOperation.Connecting || Operation == WorkspaceOperation.Searching || Operation == WorkspaceOperation.OpeningRoute || Operation == _running?.Kind) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
                 case WorkspaceCommand.ReadAgain:
                 case WorkspaceCommand.Load:
                     return IsBusy ? MissingStep.WaitForOperation : _worker == null ? MissingStep.Connect : MissingStep.None;
@@ -443,8 +479,53 @@ namespace Configurator.Core.Workspaces
             OnChanged(change);
         }
 
-        /// <summary>The serial ports of the computer; can be called from any thread.</summary>
-        public IReadOnlyList<AdapterInfo> GetAdapters() => _access.GetAdapters();
+        /// <summary>
+        /// The serial ports of the computer, or while there is a connection to a router those that it offers; can be called
+        /// from any thread.
+        /// </summary>
+        public IReadOnlyList<AdapterInfo> GetAdapters() => Volatile.Read(ref _route)?.Adapters ?? _access.GetAdapters();
+
+        /// <summary>The key with which there was a connection since the program was started, or null.</summary>
+        public RouterKey FindKey(Route route) => route != null && _keys.TryGetValue(route, out var key) ? key : null;
+
+        /// <summary>
+        /// Connects to a router. A connection to another one ends before. Nothing is sent to a device. <see cref="Cancel"/> ends it.
+        /// </summary>
+        /// <param name="key">Null if none was entered.</param>
+        public Task<RouteResult> OpenRoute(Route route, RouterKey key)
+        {
+            Require(WorkspaceCommand.Connect);
+            if (route == null)
+                throw new ArgumentNullException(nameof(route));
+
+            // Made first, because it can fail.
+            _router = new DeviceWorker(_access, _events);
+            EndRoute();
+            _key = key;
+            _openingRoute = new TaskCompletionSource<RouteResult>();
+            var task = _openingRoute.Task;
+            (Route, RouteState) = (route, RouteState.Opening);
+            OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
+            _router.OpenRoute(route, key);
+            return task;
+        }
+
+        /// <summary>Ends the connection to a router that no device is connected through. Nothing happens without one.</summary>
+        public void CloseRoute()
+        {
+            if (RouteState == RouteState.Closed)
+                return;
+            Require(WorkspaceCommand.Connect);
+            EndRoute();
+            OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
+        }
+
+        private void EndRoute()
+        {
+            _route?.Dispose();
+            Volatile.Write(ref _route, null);
+            (Route, RouteState, RouteLoss) = (null, RouteState.Closed, null);
+        }
 
         /// <summary>
         /// What to offer for connecting. The previous session is that of the file, otherwise the last successful one with the
@@ -461,9 +542,10 @@ namespace Configurator.Core.Workspaces
                 sessions.Add(_last);
             var definition = description.Description.Interfaces.FirstOrDefault(i => i.Settings is ModbusRtuSettings);
             if (definition != null && settings?.Connection != null && settings.Device?.DescriptionId == description.Description.Device.Id)
-                sessions.Add(new PreviousSession(new ConnectionData(definition, settings.Connection, new AdapterIdentity(null, null, null, settings.Port)),
+                sessions.Add(new PreviousSession(new ConnectionData(definition, settings.Connection, new AdapterIdentity(null, null, null, settings.Port), settings.Route),
                     new DeviceIdentity(settings.Device.Model, null, settings.Device.Serial)));
-            var proposal = new ConnectionProposal(description, sessions, _optionsDescription?.HasSameBytes(description) == true ? _options : null);
+            var proposal = new ConnectionProposal(description, sessions, _optionsDescription?.HasSameBytes(description) == true ? _options : null,
+                route => FindKey(route) ?? settings?.Key, settings?.Key != null);
             FollowProposal(proposal);
             return proposal;
         }
@@ -502,9 +584,11 @@ namespace Configurator.Core.Workspaces
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
             RequireDescription(request.Description);
+            if (request.Adapters.Any(a => a.Route != null && !a.Route.Equals(_route?.Route)))
+                throw new ArgumentException("There is no connection to the router of an adapter.", nameof(request));
 
             // Made first, because it can fail.
-            _searcher = new DeviceWorker(_access, _events);
+            _searcher = new DeviceWorker(_access, _events, _route);
             _searched = _optionsDescription = request.Description;
             _options = request.Options;
             _found.Clear();
@@ -530,7 +614,8 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>
         /// Connects and begins to read the visible rows. After a failure the state is the one before, so that values
-        /// from before a loss are kept.
+        /// from before a loss are kept. A connection to the router is made first if it does not exist any more; it needs
+        /// the key of <see cref="FindKey"/>.
         /// </summary>
         public Task<ConnectResult> Connect(ConnectionRequest request)
         {
@@ -540,20 +625,27 @@ namespace Configurator.Core.Workspaces
             RequireDescription(request.Description);
 
             // Made first, because it can fail.
-            _worker = new DeviceWorker(_access, _events);
+            var route = request.Attempt.Adapter?.Route;
+            var isOpen = route != null && route.Equals(_route?.Route);
+            _worker = new DeviceWorker(_access, _events, isOpen ? _route : null);
+            if (!isOpen)
+                EndRoute();
+            _key = FindKey(route);
+            if (route != null && !isOpen)
+                (Route, RouteState) = (route, RouteState.Opening);
             _request = request;
             _optionsDescription = request.Description;
             _options = request.Options;
             _connecting = new TaskCompletionSource<ConnectResult>();
             var task = _connecting.Task;
             OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
-            _worker.Connect(request);
+            _worker.Connect(request, _key);
             return task;
         }
 
         /// <summary>
-        /// Stops a search, connecting or the operation with the device after the present request; <see cref="Search"/> and
-        /// <see cref="Connect"/> then end as cancelled, <see cref="Load"/> with what was read so far, and <see cref="Execute"/> with a report.
+        /// Stops a search, connecting or the operation with the device after the present request; <see cref="Search"/>,
+        /// <see cref="OpenRoute"/> and <see cref="Connect"/> then end as cancelled, <see cref="Load"/> with what was read so far, and <see cref="Execute"/> with a report.
         /// </summary>
         public void Cancel()
         {
@@ -822,7 +914,7 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>
-        /// Cancels what the device is asked for, releases the port and forgets the values of the device. It can be
+        /// Cancels what the device is asked for, releases the port, ends the connection to a router and forgets the values of the device. It can be
         /// called in every state.
         /// </summary>
         /// <param name="discard">The user agreed to lose the knowledge of <see cref="GetChangedInDevice"/> (FR-038).</param>
@@ -836,6 +928,8 @@ namespace Configurator.Core.Workspaces
             {
                 if (_online != null)
                     GoOffline();
+                else if (!IsBusy)
+                    CloseRoute();
                 return Task.CompletedTask;
             }
 
@@ -961,11 +1055,11 @@ namespace Configurator.Core.Workspaces
         /// </summary>
         public IdentityResult CompareDevice() => _session?.Compare(Version?.Device);
 
-        /// <summary>Adapters were plugged in or out: notices that the one in use has gone, without asking the device.</summary>
+        /// <summary>Adapters of this computer were plugged in or out: notices that the one in use has gone, without asking the device.</summary>
         /// <param name="adapters">Those that are present now.</param>
         public void CheckAdapter(IReadOnlyList<AdapterInfo> adapters)
         {
-            if (Connection == ConnectionState.Online && adapters.All(a => a.Port != Attempt.Adapter.Port))
+            if (Connection == ConnectionState.Online && Attempt.Adapter.Route == null && adapters.All(a => a.Port != Attempt.Adapter.Port))
                 _worker.Lose(PortFailure.FromUse(1167)); // ERROR_DEVICE_NOT_CONNECTED
         }
 
@@ -976,6 +1070,9 @@ namespace Configurator.Core.Workspaces
             _worker = null;
             _searcher?.Abandon();
             _searcher = null;
+            _router?.Abandon();
+            _router = null;
+            EndRoute();
         }
 
         private ConnectionRequest CreateLostRequest() => ConnectionRequest.Direct(_connected, _session.Attempt, _request.Options);
@@ -1125,6 +1222,7 @@ namespace Configurator.Core.Workspaces
                 EndComparison();
             if (Display == WorkspaceDisplay.FileAndDevice)
                 Display = WorkspaceDisplay.Values;
+            EndRoute();
             _online = null;
             _session = null;
             IsIdentified = true;
@@ -1177,6 +1275,36 @@ namespace Configurator.Core.Workspaces
             {
                 _owner.Progress = progress;
                 _owner.OnChanged(WorkspaceChange.Progress);
+            }
+
+            public void OnRouteOpened(RouteConnection route)
+            {
+                // It was cancelled at the last moment. While connecting, the worker tells the end.
+                if (_owner._isCancelling || _owner._disconnecting != null)
+                {
+                    route.Dispose();
+                    if (_owner._openingRoute != null)
+                        OnRouteNotOpened(new RouteFailure(RouteFailureKind.Cancelled));
+                    return;
+                }
+
+                Volatile.Write(ref _owner._route, route);
+                (_owner.Route, _owner.RouteState) = (route.Route, RouteState.Open);
+                _owner._keys[route.Route] = _owner._key;
+                _owner.FollowRoute(route);
+                var task = _owner.EndOpeningRoute();
+                _owner.OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
+                task?.SetResult(new RouteResult());
+            }
+
+            public void OnRouteNotOpened(RouteFailure failure)
+            {
+                _owner.EndRoute();
+                if (_owner._isCancelling)
+                    failure = new RouteFailure(RouteFailureKind.Cancelled);
+                var task = _owner.EndOpeningRoute();
+                _owner.OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
+                task.SetResult(new RouteResult(failure));
             }
 
             public void OnConnected(DeviceSession session, ConnectResult result)
@@ -1237,7 +1365,10 @@ namespace Configurator.Core.Workspaces
             public void OnNotConnected(ConnectResult result)
             {
                 _owner._worker = null;
-                _owner.Frames = result.Frames;
+                if (_owner.RouteState == RouteState.Opening)
+                    _owner.EndRoute();
+                // Without the router no frame was sent.
+                _owner.Frames = result.RouteFailure == null ? result.Frames : _owner.Frames;
                 // The request that ran when the user gave up may have failed by itself.
                 if (_owner._isCancelling || _owner._disconnecting != null)
                     result = CreateCancelled();
@@ -1330,6 +1461,16 @@ namespace Configurator.Core.Workspaces
 
             public void OnError(Exception error)
             {
+                if (_owner.RouteState == RouteState.Opening)
+                    _owner.EndRoute();
+                if (_owner._openingRoute != null)
+                {
+                    var opening = _owner.EndOpeningRoute();
+                    _owner.OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
+                    opening.SetException(error);
+                    return;
+                }
+
                 if (_owner._searching != null)
                 {
                     _owner.EndSearching().SetException(error);
@@ -1408,6 +1549,46 @@ namespace Configurator.Core.Workspaces
             _running = operation;
             OnChanged(WorkspaceChange.State);
             return operation.Task;
+        }
+
+        /// <summary>The end of the connection to a router is noticed on another thread, also while nothing is being read.</summary>
+        private void FollowRoute(RouteConnection route)
+        {
+            var window = _access.HasThread ? SynchronizationContext.Current : null;
+            route.Lost += lost =>
+            {
+                if (window == null)
+                    LoseRoute(lost);
+                else
+                    window.Post(state => LoseRoute(lost), null);
+            };
+            if (route.Failure != null)
+                LoseRoute(route);
+        }
+
+        private void LoseRoute(RouteConnection route)
+        {
+            // It may have been closed meanwhile.
+            if (route != _route)
+                return;
+            route.Dispose();
+            Volatile.Write(ref _route, null);
+            (RouteState, RouteLoss) = (RouteState.Lost, route.Failure);
+            // Also while connecting: the device may have answered just before.
+            if (_worker != null && _request.Attempt.Adapter?.Route != null)
+                _worker.Lose(route.Failure);
+            OnChanged(WorkspaceChange.Connection | WorkspaceChange.State);
+        }
+
+        private TaskCompletionSource<RouteResult> EndOpeningRoute()
+        {
+            var task = _openingRoute;
+            if (task == null)
+                return null;
+            _openingRoute = null;
+            _router = null;
+            _isCancelling = false;
+            return task;
         }
 
         private TaskCompletionSource<SearchResult> EndSearching()

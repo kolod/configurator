@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppName" xml:space="preserve">
-    <value>Ретранслятор Configurator</value>
+    <value>Роутер Configurator</value>
   </data>
   <data name="Button_Copy" xml:space="preserve">
     <value>&amp;Копіювати</value>
@@ -29,5 +29,66 @@
   </data>
   <data name="Error_Text" xml:space="preserve">
     <value>Сталася неочікувана помилка. Якщо програма ще відкрита, можна продовжувати роботу. Скопіюйте цей текст і надішліть його автору.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Використання:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --list
+
+  --ports     послідовні порти, якими може користуватися основна програма
+  --listen    чекати основну програму на цьому мережевому порту
+  --key-file  ключ – перший рядок цього файлу; без нього ключ створюється на цей запуск
+  --list      показати послідовні порти цього комп’ютера</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Невідомий аргумент: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} вказано двічі.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>Після {0} немає значення.</value>
+  </data>
+  <data name="Argument_Missing" xml:space="preserve">
+    <value>Не вказано {0}.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} не можна поєднувати з іншими аргументами.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>«{0}» – не мережевий порт. Це число від 1 до 65535.</value>
+  </data>
+  <data name="Ports_Unknown" xml:space="preserve">
+    <value>Послідовного порту {0} немає. Наявні показує аргумент --list.</value>
+  </data>
+  <data name="Ports_None" xml:space="preserve">
+    <value>Послідовних портів немає.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>Не вдалося прочитати файл із ключем: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>Перший рядок файлу – не дійсний ключ: {0}</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Ключ на цей запуск: {0}</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C завершує програму.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>Очікування основної програми на мережевому порту {0}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>З’єднано з {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Зупинено</value>
+  </data>
+  <data name="Line_Open" xml:space="preserve">
+    <value>{0} відкрито: {1} {2}</value>
+  </data>
+  <data name="Line_Released" xml:space="preserve">
+    <value>{0} звільнено</value>
   </data>
 </root>

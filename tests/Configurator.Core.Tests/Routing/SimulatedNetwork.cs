@@ -94,6 +94,14 @@ namespace Configurator.Core.Tests.Routing
             }
         }
 
+        /// <summary>Only the caller notices that the connection has ended; what it has sent is still under way.</summary>
+        public void CutCallers()
+        {
+            lock (_lock)
+                // Each caller stands before its target.
+                _clients.Where((c, i) => i % 2 == 0).ToList().ForEach(Close);
+        }
+
         public void Dispose()
         {
             _isDisposed = true;

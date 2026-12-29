@@ -96,6 +96,9 @@
   <data name="foreign-version" xml:space="preserve">
     <value>The values belong to the device type {0}, but the archive describes {1}.</value>
   </data>
+  <data name="invalid-route" xml:space="preserve">
+    <value>The way to the router cannot be used, so this connection is not proposed. Wrong: {0}.</value>
+  </data>
   <data name="Term_Anchor" xml:space="preserve">
     <value>an anchor (&amp;)</value>
   </data>

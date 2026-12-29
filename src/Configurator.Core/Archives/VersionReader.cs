@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Text;
 using Configurator.Core.Values;
 
@@ -127,9 +128,48 @@ namespace Configurator.Core.Archives
                 return new ConnectionData(id, typeName, null, adapter);
             }
 
+            Route route = null;
+            var isPossible = !type.UsesAdapter || TryReadRoute(fields, out route);
             var settings = type.ReadConnection(fields);
             fields.ReportUnknown(Severity.Warning);
-            return new ConnectionData(id, typeName, settings, adapter);
+            return new ConnectionData(id, typeName, isPossible ? settings : null, adapter, route);
+        }
+
+        /// <summary>
+        /// False when there is a route, but not a usable one. That is only a warning, because the values are not affected; the connection
+        /// must not be proposed then: without the route it would be a direct one, and lead to another device.
+        /// </summary>
+        private static bool TryReadRoute(NodeFields connection, out Route route)
+        {
+            route = null;
+            var node = connection.ValueNode("route");
+            if (node == null)
+                return true;
+            // Each mistake is an error for the reader of fields, but not here.
+            var mistakes = new ProblemList(null);
+            var fields = NodeFields.Open(JsonNodeReader.WithoutNulls(node), mistakes, connection.Subject, "route");
+            if (fields != null)
+            {
+                var direction = fields.Choice("direction", VersionNames.Directions, true);
+                var kind = fields.Choice("kind", VersionNames.RouteKinds, true);
+                var host = ReadText(fields, "host", direction == RouteDirection.Calls);
+                var port = fields.Integer("port", 1, 65535, true);
+                var name = ReadText(fields, "name");
+                var isHost = direction == RouteDirection.Waits ? !fields.Has("host") : host == null || Route.IsHost(host.Trim());
+                if (!isHost)
+                    fields.Report(ProblemCode.OutOfRange, fields.NameNode("host"), "host", host, "");
+                if (!mistakes.HasErrors)
+                    route = new Route(direction.Value, host, port.Value, kind.Value, name);
+                fields.ReportUnknown(Severity.Warning);
+            }
+
+            foreach (var unknown in mistakes.Items.Where(p => p.Severity == Severity.Warning))
+                connection.Problems.Add(unknown.Severity, unknown.Code, unknown.Line, unknown.Column, unknown.Subject, unknown.Arguments.ToArray());
+            if (route != null)
+                return true;
+            var names = mistakes.Items.Where(p => p.Severity == Severity.Error).Select(p => p.Arguments.FirstOrDefault()).Distinct();
+            connection.Problems.Add(Severity.Warning, ProblemCode.InvalidRoute, node.Line, node.Column, connection.Subject, string.Join(", ", names));
+            return false;
         }
 
         private static Dictionary<ItemKey, RawValue> ReadValues(NodeFields root, DeviceDescription description)

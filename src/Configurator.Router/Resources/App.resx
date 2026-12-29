@@ -30,4 +30,65 @@
   <data name="Error_Text" xml:space="preserve">
     <value>An unexpected error has occurred. If the program is still open, you can go on. Please copy this text and send it to the author.</value>
   </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Usage:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --list
+
+  --ports     the serial ports that the main program may use
+  --listen    wait for the main program on this network port
+  --key-file  the first line of this file is the key; without it a key is made for this run
+  --list      show the serial ports of this computer</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Unknown argument: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} is given twice.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>A value is missing after {0}.</value>
+  </data>
+  <data name="Argument_Missing" xml:space="preserve">
+    <value>{0} is missing.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} cannot be used together with other arguments.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>“{0}” is not a network port. It is a number from 1 to 65535.</value>
+  </data>
+  <data name="Ports_Unknown" xml:space="preserve">
+    <value>There is no serial port {0}. The argument --list shows those that are present.</value>
+  </data>
+  <data name="Ports_None" xml:space="preserve">
+    <value>No serial port is present.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>The file with the key cannot be read: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>The first line of the file is not a valid key: {0}</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Key for this run: {0}</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C ends the program.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>Waiting for the main program on network port {0}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>Connected with {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="Line_Open" xml:space="preserve">
+    <value>{0} is open: {1} {2}</value>
+  </data>
+  <data name="Line_Released" xml:space="preserve">
+    <value>{0} is released</value>
+  </data>
 </root>

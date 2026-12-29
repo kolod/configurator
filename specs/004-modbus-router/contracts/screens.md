@@ -7,14 +7,14 @@ Everything else of [feature 003](../../003-user-interface/contracts/screens.md) 
 Above "Protocol" comes the list "Connection": "Direct", "Call a router or converter", "Wait for a router or converter". With one of the last two:
 
 ```text
-│ Connection [Call a router or converter ▾]    │
-│ Address    [192.168.1.20               ]     │
-│ Port       [47502 ▾]                         │
-│ Key        [••••-••••-••••-••••-••••] ☐ keep │
-│ [Connect to the router]                      │
-│ Router "Hall 3", version 1.0                 │
+│ Connection     [Call a router or converter ▾]          │
+│ Address, port  [192.168.1.20            ] [47502 ▾]    │
+│ Key            [************************] [Show]       │
+│ ☐ Keep the key on this computer [Connect to the router]│
+│ Router "Hall 3", version 1.0, according to its own ... │
 ```
 
+- The "Modbus settings" stand in pairs, speed beside frame and time beside repetitions, so that the dialog fits on small screens with large text.
 - "Port" is a list with 47502 and 502, in which a number can be entered.
 - When waiting, the address is replaced by the addresses under which this computer can be reached, and the button is called "Wait". Pressing it again, "Close" and Esc stop the waiting and release the network port at once.
 - Opening the dialog, choosing an entry and entering something open nothing.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Configurator.App.Controls;
 using Configurator.App.Localization;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
@@ -32,6 +33,7 @@ namespace Configurator.App.Forms
         {
             var plan = _report.Plan;
             var values = new RowValues(plan.Description) { Language = AppText.Language };
+            yield return AppText.Format("Write_Device", SourceNames.Describe(plan));
             if (_report.StoppedAt != null && _report.End != ChangeEnd.DifferencesFound)
                 yield return GetName(_report.StoppedAt);
             if (_report.Reconnection != Reconnection.NotNeeded)

@@ -31,7 +31,7 @@ namespace Configurator.App.Forms
 
         /// <summary>Looks for devices and gives the one that the user chose, or null. No search is running afterwards.</summary>
         /// <param name="settings">What was entered for the search, for the case that the dialog has to come again; null at first.</param>
-        ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref SearchRequest settings);
+        ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref ConnectionEntry entry);
 
         /// <summary>What differs or is not known about the connected device.</summary>
         void ShowDevice(IWin32Window owner, DeviceDescription description, IdentityResult result);
@@ -112,12 +112,12 @@ namespace Configurator.App.Forms
                 return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Chosen : null;
         }
 
-        public ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref SearchRequest settings)
+        public ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref ConnectionEntry entry)
         {
-            using (var dialog = new ConnectionDialog(workspace, proposal, settings))
+            using (var dialog = new ConnectionDialog(workspace, proposal, entry))
             {
                 var request = dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Request : null;
-                settings = dialog.Settings;
+                entry = dialog.Entry;
                 return request;
             }
         }

@@ -96,6 +96,9 @@
   <data name="foreign-version" xml:space="preserve">
     <value>値は機器の種類 {0} のものですが、アーカイブの定義は {1} です。</value>
   </data>
+  <data name="invalid-route" xml:space="preserve">
+    <value>ルーターへの経路が使用できないため、この接続は提案されません。誤り: {0}。</value>
+  </data>
   <data name="Term_Anchor" xml:space="preserve">
     <value>アンカー (&amp;)</value>
   </data>

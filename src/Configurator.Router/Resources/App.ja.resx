@@ -30,4 +30,65 @@
   <data name="Error_Text" xml:space="preserve">
     <value>予期しないエラーが発生しました。プログラムが開いたままであれば、作業を続けられます。このテキストをコピーして作者に送ってください。</value>
   </data>
+  <data name="Usage" xml:space="preserve">
+    <value>使い方:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --list
+
+  --ports     メインプログラムが使用できるシリアルポート
+  --listen    このネットワークポートでメインプログラムを待つ
+  --key-file  このファイルの 1 行目がキー。指定しない場合は今回の実行用のキーを作成
+  --list      このコンピューターのシリアルポートを表示</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>不明な引数: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} が 2 回指定されています。</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>{0} の後に値がありません。</value>
+  </data>
+  <data name="Argument_Missing" xml:space="preserve">
+    <value>{0} が指定されていません。</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} は他の引数と同時に使用できません。</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>「{0}」はネットワークポートではありません。1～65535 の数値です。</value>
+  </data>
+  <data name="Ports_Unknown" xml:space="preserve">
+    <value>シリアルポート {0} はありません。--list で使用できるポートを表示します。</value>
+  </data>
+  <data name="Ports_None" xml:space="preserve">
+    <value>シリアルポートがありません。</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>キーのファイルを読み取れません: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>ファイルの 1 行目が有効なキーではありません: {0}</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>今回の実行用のキー: {0}</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C で終了します。</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>ネットワークポート {0} でメインプログラムを待っています</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>{0} と接続しました</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>停止しました</value>
+  </data>
+  <data name="Line_Open" xml:space="preserve">
+    <value>{0} を開きました: {1} {2}</value>
+  </data>
+  <data name="Line_Released" xml:space="preserve">
+    <value>{0} を解放しました</value>
+  </data>
 </root>

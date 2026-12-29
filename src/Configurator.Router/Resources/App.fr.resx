@@ -30,4 +30,65 @@
   <data name="Error_Text" xml:space="preserve">
     <value>Une erreur inattendue s’est produite. Si le programme est encore ouvert, vous pouvez continuer. Copiez ce texte et envoyez-le à l’auteur.</value>
   </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Utilisation :
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --list
+
+  --ports     les ports série que le programme principal peut utiliser
+  --listen    attendre le programme principal sur ce port réseau
+  --key-file  la première ligne de ce fichier est la clé ; sinon une clé est créée pour cette exécution
+  --list      afficher les ports série de cet ordinateur</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Argument inconnu : {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} est indiqué deux fois.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>Il manque une valeur après {0}.</value>
+  </data>
+  <data name="Argument_Missing" xml:space="preserve">
+    <value>{0} manque.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} ne peut pas être utilisé avec d’autres arguments.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>« {0} » n’est pas un port réseau. C’est un nombre de 1 à 65535.</value>
+  </data>
+  <data name="Ports_Unknown" xml:space="preserve">
+    <value>Le port série {0} n’existe pas. L’argument --list affiche ceux qui sont présents.</value>
+  </data>
+  <data name="Ports_None" xml:space="preserve">
+    <value>Aucun port série n’est présent.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>Impossible de lire le fichier contenant la clé : {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>La première ligne du fichier n’est pas une clé valide : {0}</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Clé pour cette exécution : {0}</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C termine le programme.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>En attente du programme principal sur le port réseau {0}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>Connecté à {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Arrêté</value>
+  </data>
+  <data name="Line_Open" xml:space="preserve">
+    <value>{0} est ouvert : {1} {2}</value>
+  </data>
+  <data name="Line_Released" xml:space="preserve">
+    <value>{0} est libéré</value>
+  </data>
 </root>

@@ -983,4 +983,64 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Save_Unknown" xml:space="preserve">
     <value>Left out, because the description does not have them: {0}</value>
   </data>
+  <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
+    <value>Connecting to the router…</value>
+  </data>
+  <data name="Route_Mode" xml:space="preserve">
+    <value>Connection:</value>
+  </data>
+  <data name="Route_Direct" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="Route_Call" xml:space="preserve">
+    <value>Call a router</value>
+  </data>
+  <data name="Route_Host" xml:space="preserve">
+    <value>Address, port:</value>
+  </data>
+  <data name="Route_Port" xml:space="preserve">
+    <value>Network port</value>
+  </data>
+  <data name="Route_Key" xml:space="preserve">
+    <value>Key:</value>
+  </data>
+  <data name="Route_KeepKey" xml:space="preserve">
+    <value>Keep the key on this computer</value>
+  </data>
+  <data name="Route_Identity" xml:space="preserve">
+    <value>Router “{0}”, version {1}, according to its own statement</value>
+  </data>
+  <data name="Route_First" xml:space="preserve">
+    <value>Connect to the router first. Then its ports can be searched.</value>
+  </data>
+  <data name="Route_NoPorts" xml:space="preserve">
+    <value>The router offers no serial port.</value>
+  </data>
+  <data name="Route_EnterHost" xml:space="preserve">
+    <value>Enter the name or address of the computer with the router.</value>
+  </data>
+  <data name="Route_WrongHost" xml:space="preserve">
+    <value>This is not a name or address of a computer. The port has a field of its own.</value>
+  </data>
+  <data name="Route_WrongPort" xml:space="preserve">
+    <value>The network port must be a whole number from {0} to {1}.</value>
+  </data>
+  <data name="Route_EnterKey" xml:space="preserve">
+    <value>Enter the key that the router shows.</value>
+  </data>
+  <data name="Route_WrongKey" xml:space="preserve">
+    <value>There is a mistake in the key. It has 20 letters and digits.</value>
+  </data>
+  <data name="Button_OpenRoute" xml:space="preserve">
+    <value>Connect to the router</value>
+  </data>
+  <data name="Button_CloseRoute" xml:space="preserve">
+    <value>Disconnect from the router</value>
+  </data>
+  <data name="Button_ShowKey" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Button_HideKey" xml:space="preserve">
+    <value>Hide</value>
+  </data>
 </root>

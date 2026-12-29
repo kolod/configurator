@@ -58,9 +58,9 @@ namespace Configurator.Core.Tests.Communication
         public const int Password = 0x5A7E;
 
         /// <summary>A device that can also be unlocked and told to keep its values.</summary>
-        public static SimulatedDevice CreateLockable()
+        public static SimulatedDevice CreateLockable(VirtualClock clock = null)
         {
-            var device = DriveFixtures.Create();
+            var device = DriveFixtures.Create(clock: clock);
             device.Registers[0xF063] = 0;
             device.Registers[0x2000] = 0;
             return device;

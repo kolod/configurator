@@ -983,4 +983,64 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Save_Unknown" xml:space="preserve">
     <value>Se omiten porque la descripción no los contiene: {0}</value>
   </data>
+  <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
+    <value>Conectando con el router…</value>
+  </data>
+  <data name="Route_Mode" xml:space="preserve">
+    <value>Conexión:</value>
+  </data>
+  <data name="Route_Direct" xml:space="preserve">
+    <value>Directa</value>
+  </data>
+  <data name="Route_Call" xml:space="preserve">
+    <value>Llamar a un router</value>
+  </data>
+  <data name="Route_Host" xml:space="preserve">
+    <value>Dirección, puerto:</value>
+  </data>
+  <data name="Route_Port" xml:space="preserve">
+    <value>Puerto de red</value>
+  </data>
+  <data name="Route_Key" xml:space="preserve">
+    <value>Clave:</value>
+  </data>
+  <data name="Route_KeepKey" xml:space="preserve">
+    <value>Guardar la clave en este equipo</value>
+  </data>
+  <data name="Route_Identity" xml:space="preserve">
+    <value>Router «{0}», versión {1}, según sus propios datos</value>
+  </data>
+  <data name="Route_First" xml:space="preserve">
+    <value>Conecte primero con el router. Después se podrá buscar en sus puertos.</value>
+  </data>
+  <data name="Route_NoPorts" xml:space="preserve">
+    <value>El router no ofrece ningún puerto serie.</value>
+  </data>
+  <data name="Route_EnterHost" xml:space="preserve">
+    <value>Escriba el nombre o la dirección del equipo con el router.</value>
+  </data>
+  <data name="Route_WrongHost" xml:space="preserve">
+    <value>No es un nombre ni una dirección de un equipo. El puerto tiene su propio campo.</value>
+  </data>
+  <data name="Route_WrongPort" xml:space="preserve">
+    <value>El puerto de red debe ser un número entero de {0} a {1}.</value>
+  </data>
+  <data name="Route_EnterKey" xml:space="preserve">
+    <value>Escriba la clave que muestra el router.</value>
+  </data>
+  <data name="Route_WrongKey" xml:space="preserve">
+    <value>La clave contiene un error. Tiene 20 letras y cifras.</value>
+  </data>
+  <data name="Button_OpenRoute" xml:space="preserve">
+    <value>Conectar con el router</value>
+  </data>
+  <data name="Button_CloseRoute" xml:space="preserve">
+    <value>Desconectar del router</value>
+  </data>
+  <data name="Button_ShowKey" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="Button_HideKey" xml:space="preserve">
+    <value>Ocultar</value>
+  </data>
 </root>

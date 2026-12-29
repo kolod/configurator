@@ -4,6 +4,7 @@ using Configurator.App.Localization;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 using Configurator.Core.Workspaces;
 
 namespace Configurator.App.Controls
@@ -26,15 +27,26 @@ namespace Configurator.App.Controls
             }.Where(t => t.Length > 0));
         }
 
+        /// <summary>The name of a port, with that of its router: two computers can have ports of the same name (FR-006 of feature 004).</summary>
+        /// <param name="route">Null for a port of this computer.</param>
+        public static string GetPort(Route route, string port) => route == null ? port : (route.Name ?? route.Host) + " / " + port;
+
+        public static string GetPort(AdapterInfo adapter) => GetPort(adapter.Route, adapter.Port);
+
+        /// <summary>Port, speed, frame and address.</summary>
+        public static string Describe(ConnectionAttempt attempt) => Describe(GetPort(attempt.Adapter), (ModbusRtuConnection)attempt.Settings);
+
+        public static string Describe(string port, ModbusRtuConnection settings) =>
+            AppText.Format("Connection_Settings", port, settings.BaudRate, settings.Frame, settings.Address);
+
         /// <summary>The device that a plan is for, with the connection.</summary>
         public static string Describe(ChangePlan plan)
         {
             var device = plan.Description.Device;
-            var settings = (ModbusRtuConnection)plan.Attempt.Settings;
             return string.Join(Separator, new[]
             {
                 device.Manufacturer + " " + device.Name.Get(AppText.Language), plan.Device.Model, plan.Device.Firmware, plan.Device.Serial,
-                AppText.Format("Connection_Settings", plan.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address)
+                Describe(plan.Attempt)
             }.Where(t => !string.IsNullOrWhiteSpace(t)));
         }
 

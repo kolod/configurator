@@ -79,7 +79,8 @@ The router refuses (`03`) a frame that is shorter than 4 or longer than 256 byte
 
 ### Valid until
 
-The main program reckons: clock in the last answer + time since this answer arrived + 4,000. It gives a request up when its reckoning has passed this value + the time for sending the frame + the time for the answer with the addition for its usual length + 1,000, and not earlier. It then ends the connection.
+The main program reckons: clock in the last answer + time since this answer arrived + 4,000, and 8 times the time for the answer more if step 2 may be needed. It gives a request up when its reckoning has passed this value + the time for sending the frame + the time for the answer with the addition for its usual length + 1,000, and not earlier. It then ends the connection.
+If the connection ends before the answer, the main program takes the result as unknown only when "valid until" and the time for sending have passed: until then the request may still reach the router.
 
 ### Alive
 

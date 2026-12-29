@@ -38,8 +38,10 @@ namespace Configurator.App.Tests
         /// </summary>
         private static readonly string[] RouteTypes =
         {
-            "System.Net.Security.RemoteCertificateValidationCallback", "System.Net.Security.SslPolicyErrors", "System.Net.Security.SslStream",
-            "System.Net.Security.AuthenticatedStream", "System.Net.Sockets.SocketError", "System.Net.Sockets.SocketException"
+            "System.Net.Dns", "System.Net.EndPoint", "System.Net.IPAddress", "System.Net.IPEndPoint",
+            "System.Net.Security.AuthenticatedStream", "System.Net.Security.RemoteCertificateValidationCallback", "System.Net.Security.SslPolicyErrors",
+            "System.Net.Security.SslStream", "System.Net.Sockets.AddressFamily", "System.Net.Sockets.NetworkStream", "System.Net.Sockets.Socket",
+            "System.Net.Sockets.SocketError", "System.Net.Sockets.SocketException", "System.Net.Sockets.TcpClient", "System.Net.Sockets.TcpListener"
         };
 
         /// <summary>All types of other assemblies, and all members of them, that the code of an assembly uses.</summary>

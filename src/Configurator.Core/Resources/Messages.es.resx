@@ -96,6 +96,9 @@
   <data name="foreign-version" xml:space="preserve">
     <value>Los valores pertenecen al tipo de dispositivo {0}, pero el archivo comprimido describe {1}.</value>
   </data>
+  <data name="invalid-route" xml:space="preserve">
+    <value>La ruta hacia el router no se puede utilizar, por lo que no se propone esta conexión. Error en: {0}.</value>
+  </data>
   <data name="Term_Anchor" xml:space="preserve">
     <value>un ancla (&amp;)</value>
   </data>

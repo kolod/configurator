@@ -4,8 +4,11 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security;
+using System.Security.Cryptography;
 using System.Text;
+using Configurator.Core.Archives;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 
 namespace Configurator.Core.Workspaces
 {
@@ -64,6 +67,7 @@ namespace Configurator.Core.Workspaces
         private const int MaxBytes = 64 * 1024;
         private const int MaxPixels = 32000;
         private const int MaxText = 1000;
+        private static readonly byte[] KeyPurpose = Encoding.ASCII.GetBytes("Configurator router key");
 
         private readonly string _path;
         private readonly SortedDictionary<string, string> _values = new SortedDictionary<string, string>(StringComparer.Ordinal);
@@ -136,6 +140,67 @@ namespace Configurator.Core.Workspaces
                 Set("device", ToLine(value?.DescriptionId));
                 Set("model", ToLine(value?.Model));
                 Set("serial", ToLine(value?.Serial));
+            }
+        }
+
+        /// <summary>The way of the last connection, or null for a direct one. <see cref="Port"/> then is a line of the router.</summary>
+        public Route Route
+        {
+            get
+            {
+                var parts = Get("route")?.Split(' ');
+                if (parts == null || parts.Length < 3 || parts.Length > 4 || !VersionNames.Directions.TryGetValue(parts[0], out var direction) ||
+                    !VersionNames.RouteKinds.TryGetValue(parts[1], out var kind) || !TryNumber(parts[2], 1, 65535, out var port))
+                    return null;
+                var host = parts.Length == 4 ? parts[3] : "";
+                return (direction == RouteDirection.Calls ? Route.IsHost(host) : host.Length == 0)
+                    ? new Route(direction, host, port, kind, Get("routename"))
+                    : null;
+            }
+            set
+            {
+                Set("route", value == null ? null : string.Join(" ", VersionNames.Directions.Single(d => d.Value == value.Direction).Key,
+                    VersionNames.RouteKinds.Single(k => k.Value == value.Kind).Key, value.Port.ToString(CultureInfo.InvariantCulture), value.Host).TrimEnd());
+                Set("routename", ToLine(value?.Name));
+            }
+        }
+
+        /// <summary>
+        /// The key of the router, set only if the user wants it to be kept. It is encrypted for the user of Windows; another user or
+        /// another computer finds no key (research R-15 of specs/004-modbus-router).
+        /// </summary>
+        public RouterKey Key
+        {
+            get
+            {
+                try
+                {
+                    var text = Get("key");
+                    if (text == null)
+                        return null;
+                    var bytes = ProtectedData.Unprotect(Convert.FromBase64String(text), KeyPurpose, DataProtectionScope.CurrentUser);
+                    return RouterKey.TryParse(Encoding.ASCII.GetString(bytes), out var key) ? key : null;
+                }
+                catch (Exception e) when (e is FormatException || e is CryptographicException)
+                {
+                    return null;
+                }
+            }
+            set
+            {
+                // The same key looks different each time it is encrypted.
+                if (value != null && Key?.Text == value.Text)
+                    return;
+                try
+                {
+                    Set("key", value == null ? null : Convert.ToBase64String(
+                        ProtectedData.Protect(Encoding.ASCII.GetBytes(value.Text), KeyPurpose, DataProtectionScope.CurrentUser)));
+                }
+                catch (CryptographicException)
+                {
+                    // Windows cannot protect it, for example without a loaded profile; then it is not kept.
+                    Set("key", null);
+                }
             }
         }
 

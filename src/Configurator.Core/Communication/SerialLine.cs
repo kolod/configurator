@@ -18,7 +18,7 @@ namespace Configurator.Core.Communication
         private const int MaxReceived = 1024;
 
         /// <summary>For how many timeouts late answers are awaited at least, if they do not end.</summary>
-        private const int MinDrainFactor = 8;
+        internal const int MinDrainFactor = 8;
 
         private static readonly TimeSpan WaitSlice = Milliseconds.ToTime(100);
 
@@ -88,11 +88,14 @@ namespace Configurator.Core.Communication
 
         private void SetTimes(ModbusRtuConnection settings)
         {
-            var bitsPerByte = 9 + (settings.Frame.Parity == 'N' ? 0 : 1) + settings.Frame.StopBits;
-            _byteMs = bitsPerByte * 1000.0 / settings.BaudRate;
+            _byteMs = GetByteMs(settings);
             _silence = Milliseconds.ToTime(settings.BaudRate > 19200 ? 1.75 : 3.5 * 11 * 1000 / settings.BaudRate);
             _lastUse = _clock.Elapsed;
         }
+
+        /// <summary>How long one byte takes on the line.</summary>
+        internal static double GetByteMs(ModbusRtuConnection settings) =>
+            (9 + (settings.Frame.Parity == 'N' ? 0 : 1) + settings.Frame.StopBits) * 1000.0 / settings.BaudRate;
 
         private void NoteAnswer(LineRequest request, bool isComplete)
         {
@@ -199,7 +202,7 @@ namespace Configurator.Core.Communication
         }
 
         /// <summary>Whether an answer has arrived; whether it is the right one is judged by the main program.</summary>
-        private static bool IsComplete(LineRequest request, byte[] received, int count)
+        internal static bool IsComplete(LineRequest request, byte[] received, int count)
         {
             var echoEnd = request.Echo == EchoMode.None ? -1 : ModbusFrame.FindEcho(request.Frame, received, count);
             if (echoEnd < 0 && request.Echo == EchoMode.Echo)

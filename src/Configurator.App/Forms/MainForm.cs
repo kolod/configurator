@@ -10,6 +10,7 @@ using Configurator.App.Controls;
 using Configurator.App.Localization;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
+using Configurator.Core.Communication.Ports;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
@@ -257,9 +258,11 @@ namespace Configurator.App.Forms
             if (_isAsking || !Check(WorkspaceCommand.Connect))
                 return;
             _isAsking = true;
+            ConnectionEntry entry;
             try
             {
                 DescriptionEntry chosen = null;
+                entry = null;
                 if (_workspace.Description == null)
                 {
                     var folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DescriptionFolder);
@@ -276,9 +279,9 @@ namespace Configurator.App.Forms
                 }
 
                 var request = _workspace.LostRequest;
-                if (request != null && _workspace.GetAdapters().All(a => a.Port != request.Attempt.Adapter.Port))
+                // Which ports a router has is known only after connecting to it.
+                if (request != null && request.Attempt.Adapter.Route == null && _workspace.GetAdapters().All(a => a.Port != request.Attempt.Adapter.Port))
                     request = null;
-                SearchRequest settings = null;
                 while (true)
                 {
                     if (request == null)
@@ -290,7 +293,7 @@ namespace Configurator.App.Forms
                             return;
                         }
 
-                        request = _dialogs.AskConnection(this, _workspace, proposal, ref settings);
+                        request = _dialogs.AskConnection(this, _workspace, proposal, ref entry);
                         if (request == null)
                             return;
                     }
@@ -309,6 +312,11 @@ namespace Configurator.App.Forms
                 EndAsking();
             }
 
+            var route = _workspace.Attempt.Adapter.Route;
+            _settings.Route = route;
+            // Without the dialog the user has decided nothing new.
+            if (route != null && entry != null)
+                _settings.Key = entry.KeepsKey ? _workspace.FindKey(route) : null;
             _settings.Port = _workspace.Attempt.Adapter.Port;
             _settings.Connection = (ModbusRtuConnection)_workspace.Attempt.Settings;
             _settings.Device = new LastDevice(_workspace.Description.Device.Id, _workspace.Device.Model, _workspace.Device.Serial);
@@ -372,7 +380,7 @@ namespace Configurator.App.Forms
                 if (outcome == null || outcome.Version.Values.Count == 0)
                 {
                     if (outcome?.End != ReadEnd.Cancelled)
-                        _dialogs.ShowMessage(this, DeviceText.Get(outcome?.End ?? ReadEnd.DeviceLost, AppText.Language));
+                        _dialogs.ShowMessage(this, DescribeEnd(outcome?.End, outcome?.PortFailure));
                     return false;
                 }
 
@@ -385,6 +393,15 @@ namespace Configurator.App.Forms
             {
                 EndAsking();
             }
+        }
+
+        /// <summary>Why reading ended early; a silent device, a port and the connection to a router are told apart.</summary>
+        /// <param name="end">Null if the connection ended before.</param>
+        private string DescribeEnd(ReadEnd? end, PortFailure failure)
+        {
+            failure = failure ?? (end == null ? _workspace.LossReason?.PortFailure : null);
+            var text = DeviceText.Get(end ?? (failure == null ? ReadEnd.DeviceLost : ReadEnd.PortError), AppText.Language);
+            return failure == null ? text : text + " " + DeviceText.Get(failure, AppText.Language);
         }
 
         /// <summary>
@@ -405,7 +422,7 @@ namespace Configurator.App.Forms
                 if (plan == null || plan.ReadEnd != ReadEnd.Finished)
                 {
                     if (plan?.ReadEnd != ReadEnd.Cancelled)
-                        _dialogs.ShowMessage(this, DeviceText.Get(plan?.ReadEnd ?? ReadEnd.DeviceLost, AppText.Language));
+                        _dialogs.ShowMessage(this, DescribeEnd(plan?.ReadEnd, plan?.PortFailure));
                     return;
                 }
 
@@ -442,7 +459,7 @@ namespace Configurator.App.Forms
                 if (plan == null || plan.ReadEnd != ReadEnd.Finished)
                 {
                     if (plan?.ReadEnd != ReadEnd.Cancelled)
-                        _dialogs.ShowMessage(this, DeviceText.Get(plan?.ReadEnd ?? ReadEnd.DeviceLost, AppText.Language));
+                        _dialogs.ShowMessage(this, DescribeEnd(plan?.ReadEnd, plan?.PortFailure));
                     return;
                 }
 
@@ -1038,8 +1055,7 @@ namespace Configurator.App.Forms
             {
                 var device = _workspace.Device;
                 parts.AddRange(new[] { device?.Model, device?.Firmware, device?.Serial }.Where(t => !string.IsNullOrWhiteSpace(t)));
-                var settings = (ModbusRtuConnection)_workspace.Attempt.Settings;
-                parts.Add(AppText.Format("Connection_Settings", _workspace.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address));
+                parts.Add(SourceNames.Describe(_workspace.Attempt));
                 parts.Add(_workspace.IsIdentified ? AppText.Format("Source_Identity", AppText.Get(_workspace.CompareDevice().State)) : AppText.Get("Source_NotIdentified"));
             }
 
@@ -1079,9 +1095,9 @@ namespace Configurator.App.Forms
             }
 
             var text = comparison != null ? AppText.Get("Status_Comparison") : AppText.Get(_workspace.Operation);
-            if (progress?.Attempt?.Settings is ModbusRtuConnection settings)
+            if (progress?.Attempt != null)
                 text = AppText.Format("Status_Attempt", Math.Min(progress.Done + 1, progress.Total), progress.Total) + Environment.NewLine +
-                       AppText.Format("Connection_Settings", progress.Attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address);
+                       SourceNames.Describe(progress.Attempt);
             if (isCounted)
                 text += Environment.NewLine + AppText.Format("Status_Progress", progress.Done, progress.Total);
             _operation.Text = text;
@@ -1343,7 +1359,7 @@ namespace Configurator.App.Forms
         private void ShowFrames()
         {
             if (_frames == null || _frames.IsDisposed)
-                _frames = new FramesWindow(() => _workspace.Frames);
+                _frames = new FramesWindow(() => _workspace.Frames, () => _workspace.Attempt?.Adapter);
             if (_frames.Visible)
                 _frames.Activate();
             else

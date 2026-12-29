@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Threading;
 using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Forms;
@@ -34,6 +35,8 @@ namespace Configurator.App.Tests
             ["Error"] = folder => new ErrorDialog(ErrorDialog.Describe(new InvalidOperationException("Example"))),
             ["About"] = folder => new AboutDialog(),
             ["Connection"] = CreateConnection,
+            ["Connection (router)"] = folder => CreateRouted(folder, false),
+            ["Connection (router, connected)"] = folder => CreateRouted(folder, true),
             ["ChooseDescription"] = folder => new ChooseDescriptionDialog(new[] { OnlineFixtures.Describe(OnlineFixtures.DriveYaml), DescriptionCatalog.Read(folder) }, owner => null),
             ["DeviceFound"] = folder => new DeviceFoundDialog(DriveFixtures.Drive, OnlineTests.CompareWithOther()),
             ["OtherDescription"] = folder => new OtherDescriptionDialog("a-long-name-of-a-file-with-another-description.dpar"),
@@ -47,7 +50,7 @@ namespace Configurator.App.Tests
             ["Unsaved"] = folder => new UnsavedDialog(PendingLoss.LoadedValues | PendingLoss.OfflineEdits),
             ["ChangeValue"] = folder => new ChangeValueDialog(EditingTests.CreatePlan()),
             ["GoingOffline"] = folder => new GoingOfflineDialog(EditingTests.CreateChanged(), GoingOfflineReason.LeavingLost),
-            ["FramesWindow"] = folder => new FramesWindow(() => null)
+            ["FramesWindow"] = folder => new FramesWindow(() => null, () => null)
         };
 
         public static IEnumerable<object[]> Cases =>
@@ -62,6 +65,32 @@ namespace Configurator.App.Tests
             OnlineFixtures.Run(workspace);
             Assert.Equal(4, workspace.FoundDevices.Select(d => d.Kind).Distinct().Count());
             return new ConnectionDialog(workspace, proposal);
+        }
+
+        /// <summary>With a router that has a long name.</summary>
+        private static ConnectionDialog CreateRouted(string folder, bool isConnected)
+        {
+            var lines = new SimulatedLines();
+            lines.Add("COM12");
+            var routed = new RoutedWorkspace(lines, new SimulatedLines());
+            var settings = OnlineFixtures.Remember(ProgramSettings.Load(Path.Combine(folder, "x.ini")));
+            settings.Route = routed.Route;
+            settings.Key = routed.Key;
+            if (isConnected)
+            {
+                var opening = routed.Workspace.OpenRoute(routed.Route, routed.Key);
+                for (var i = 0; i < 2000 && !opening.IsCompleted; i++)
+                {
+                    Application.DoEvents();
+                    Thread.Sleep(5);
+                }
+
+                Assert.True(opening.Result.Succeeded);
+            }
+
+            var dialog = new ConnectionDialog(routed.Workspace, routed.Workspace.GetProposal(settings, OnlineFixtures.Describe(OnlineFixtures.DriveYaml)));
+            dialog.Disposed += (sender, e) => routed.Dispose();
+            return dialog;
         }
 
         private static OpenResult OpenDamaged(string folder)

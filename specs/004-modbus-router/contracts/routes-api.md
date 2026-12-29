@@ -28,13 +28,14 @@ Signatures are indicative; names and responsibilities are binding. "Internal" me
 | Member | Responsibility |
 |--------|----------------|
 | `Route`, `RouteKind`, `RouteIdentity`, `RouteFailure`, `RouterKey` | see [data-model.md](../data-model.md); `RouterKey.TryParse(text)`, `RouterKey.Create()`; `ToString()` of a key does not contain it |
-| `Workspace.OpenRoute(route, key, consent)` → `RouteResult` | calls or waits, recognises, protects; outside the thread of the window; `Cancel()` ends it. `consent(identity, isRouterExpected)` is asked on the thread of the window before a converter is used; without consent the connection is closed, and waiting goes on. It is not asked while waiting with a key: a caller that is not a router is then refused |
-| `Workspace.Route`, `RouteIdentity`, `RouteState` | the present connection; `Changed` tells about it |
+| `Workspace.OpenRoute(route, key)` → `RouteResult`; from converters on with `consent` | calls or waits, recognises, protects; outside the thread of the window; `Cancel()` ends it. `consent(identity, isRouterExpected)` is asked on the thread of the window before a converter is used; without consent the connection is closed, and waiting goes on. It is not asked while waiting with a key: a caller that is not a router is then refused |
+| `Workspace.Route`, `RouteIdentity`, `RouteState`, `RouteLoss` | the present connection, and why it ended; `Changed` tells about it |
+| `Workspace.FindKey(route)` | the key with which there was a connection since the program was started |
 | `Workspace.CloseRoute()` | releases line, connection and network port |
 | `Workspace.GetAdapters()` | with an open route its lines instead of the ports of this computer; for a converter one entry for each kind that is still possible |
 | `Workspace.GetReachableAddresses()` | addresses of this computer, for the person at the router |
 | `AdapterInfo.Route` | null for a port of this computer |
-| `ConnectionData.Route`, `ConnectionProposal.Route` | saved with a version, proposed again |
+| `ConnectionData.Route`, `ConnectionProposal.Route`, `Key`, `KeepsKey` | the route is saved with a version, all are proposed again |
 | `ProgramSettings.Route`, `Key` | the last route; the key only if the user wants it, encrypted for the user (R-15) |
 | `ChangePlan.NeedsConverterConsent`, `Confirmation` | the decision of FR-021c; without it there is no confirmation. FR-021d belongs to the warnings of communication settings |
 | `WriteResult.IsConfirmedByConverter` | the value read back came through a translating converter |

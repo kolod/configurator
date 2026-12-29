@@ -34,7 +34,8 @@ namespace Configurator.Core.Problems
         DamagedEntry,
         UnexpectedEntry,
         MissingEntry,
-        ForeignVersion
+        ForeignVersion,
+        InvalidRoute
     }
 
     /// <summary>Words inside messages that must be translated, unlike names taken from the file.</summary>

@@ -16,6 +16,10 @@ namespace Configurator.Core.Routing
     /// </summary>
     internal sealed class RouterMessage
     {
+        // What a router tells as its identity.
+        public const string Maker = Scram.User;
+        public const string Product = "router";
+
         /// <summary>The version of the exchange.</summary>
         public const int Version = 1;
 
@@ -108,7 +112,7 @@ namespace Configurator.Core.Routing
         public static RouterMessage Identify() => new RouterMessage(RecognitionTransaction, Identification, RecognitionData);
 
         public RouterMessage AnswerIdentity() => Answer(new Writer().Byte(0x0E).Byte(1).Byte(1).Byte(0).Byte(0).Byte(3)
-            .Byte(0).Text(Scram.User).Byte(1).Text("router").Byte(2).Text(Version.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            .Byte(0).Text(Maker).Byte(1).Text(Product).Byte(2).Text(Version.ToString(System.Globalization.CultureInfo.InvariantCulture)));
 
         /// <summary>The objects of an answer to "Read Device Identification" by their numbers.</summary>
         public IReadOnlyDictionary<int, string> ReadIdentity()

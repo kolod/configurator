@@ -134,7 +134,7 @@ namespace Configurator.Core.Communication
         public IdentityResult Compare(DeviceIdentity saved) => IdentityComparer.Compare(Description, saved, _identification);
 
         /// <summary>What a version keeps for a quick reconnection.</summary>
-        internal ConnectionData GetConnection() => new ConnectionData(Attempt.Interface, Attempt.Settings, Attempt.Adapter.ToIdentity());
+        internal ConnectionData GetConnection() => new ConnectionData(Attempt.Interface, Attempt.Settings, Attempt.Adapter.ToIdentity(), Attempt.Adapter.Route);
 
         /// <summary>To be held during an operation.</summary>
         /// <exception cref="InvalidOperationException">Another operation is running.</exception>

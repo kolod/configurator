@@ -983,4 +983,64 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Save_Unknown" xml:space="preserve">
     <value>説明にないため保存されません: {0}</value>
   </data>
+  <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
+    <value>ルーターに接続中…</value>
+  </data>
+  <data name="Route_Mode" xml:space="preserve">
+    <value>接続方法:</value>
+  </data>
+  <data name="Route_Direct" xml:space="preserve">
+    <value>直接</value>
+  </data>
+  <data name="Route_Call" xml:space="preserve">
+    <value>ルーターを呼び出す</value>
+  </data>
+  <data name="Route_Host" xml:space="preserve">
+    <value>アドレス、ポート:</value>
+  </data>
+  <data name="Route_Port" xml:space="preserve">
+    <value>ネットワークポート</value>
+  </data>
+  <data name="Route_Key" xml:space="preserve">
+    <value>キー:</value>
+  </data>
+  <data name="Route_KeepKey" xml:space="preserve">
+    <value>キーをこのコンピューターに保存する</value>
+  </data>
+  <data name="Route_Identity" xml:space="preserve">
+    <value>ルーター「{0}」、バージョン {1}(ルーター自身の申告)</value>
+  </data>
+  <data name="Route_First" xml:space="preserve">
+    <value>先にルーターに接続してください。その後、ルーターのポートを検索できます。</value>
+  </data>
+  <data name="Route_NoPorts" xml:space="preserve">
+    <value>ルーターにはシリアルポートがありません。</value>
+  </data>
+  <data name="Route_EnterHost" xml:space="preserve">
+    <value>ルーターが動作しているコンピューターの名前またはアドレスを入力してください。</value>
+  </data>
+  <data name="Route_WrongHost" xml:space="preserve">
+    <value>コンピューターの名前でもアドレスでもありません。ポートは別の欄に入力してください。</value>
+  </data>
+  <data name="Route_WrongPort" xml:space="preserve">
+    <value>ネットワークポートは {0} から {1} までの整数で指定してください。</value>
+  </data>
+  <data name="Route_EnterKey" xml:space="preserve">
+    <value>ルーターに表示されているキーを入力してください。</value>
+  </data>
+  <data name="Route_WrongKey" xml:space="preserve">
+    <value>キーに誤りがあります。キーは 20 文字の英数字です。</value>
+  </data>
+  <data name="Button_OpenRoute" xml:space="preserve">
+    <value>ルーターに接続</value>
+  </data>
+  <data name="Button_CloseRoute" xml:space="preserve">
+    <value>ルーターから切断</value>
+  </data>
+  <data name="Button_ShowKey" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Button_HideKey" xml:space="preserve">
+    <value>隠す</value>
+  </data>
 </root>

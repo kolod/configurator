@@ -5,6 +5,7 @@ using System.Linq;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Text;
 using Configurator.Core.Values;
 
@@ -113,7 +114,22 @@ namespace Configurator.Core.Archives
                 json.EndObject();
             }
 
+            if (connection.Route != null)
+                WriteRoute(json, connection.Route);
             InterfaceTypes.All[connection.TypeName].WriteConnection(connection.Settings, json);
+            json.EndObject();
+        }
+
+        private static void WriteRoute(JsonWriter json, Route route)
+        {
+            json.BeginObject("route");
+            json.Write("direction", VersionNames.Directions.Single(d => d.Value == route.Direction).Key);
+            json.Write("kind", VersionNames.RouteKinds.Single(k => k.Value == route.Kind).Key);
+            if (route.Direction == RouteDirection.Calls)
+                json.Write("host", route.Host);
+            json.Write("port", route.Port);
+            if (route.Name != null)
+                json.Write("name", route.Name);
             json.EndObject();
         }
 

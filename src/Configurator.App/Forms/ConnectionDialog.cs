@@ -9,13 +9,36 @@ using Configurator.App.Controls;
 using Configurator.App.Localization;
 using Configurator.Core.Communication;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 using Configurator.Core.Workspaces;
 
 namespace Configurator.App.Forms
 {
+    /// <summary>What was entered in the dialog, for the next time that it comes.</summary>
+    internal sealed class ConnectionEntry
+    {
+        public ConnectionEntry(SearchRequest search, Route route, RouterKey key, bool keepsKey)
+        {
+            Search = search;
+            Route = route;
+            Key = key;
+            KeepsKey = keepsKey;
+        }
+
+        /// <summary>Null while something was not valid.</summary>
+        public SearchRequest Search { get; }
+
+        /// <summary>Null for a direct connection.</summary>
+        public Route Route { get; }
+
+        public RouterKey Key { get; }
+        public bool KeepsKey { get; }
+    }
+
     /// <summary>
     /// Looks for devices and lets the user choose one of them (FR-014 to FR-015c). Nothing is sent before the user starts
-    /// the search. Connecting is done by the main window, after the search has ended and the port is free.
+    /// the search, and no router is called before the user wants it. Connecting is done by the main window, after the search has ended
+    /// and the port is free; the connection to the router stays for it.
     /// </summary>
     internal sealed class ConnectionDialog : LocalizedForm
     {
@@ -32,19 +55,21 @@ namespace Configurator.App.Forms
         private string _any;
 
         private SearchResult _result;
+        private RouteFailure _routeFailure;
         private bool _isFilling;
 
-        /// <summary>How the dialog ends as soon as the search has ended.</summary>
+        /// <summary>How the dialog ends as soon as what is running has ended.</summary>
         private DialogResult _end;
 
         private readonly TableLayoutPanel _layout = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2 };
         private readonly Label _device = new Label { AutoSize = true, UseMnemonic = false };
         private readonly DeviceList _list = new DeviceList { Dock = DockStyle.Fill };
         private readonly Label _details = new Label { AutoSize = true, UseMnemonic = false };
+        private readonly RoutePanel _route = new RoutePanel();
         private readonly TableLayoutPanel _protocolPanel = CreatePanel();
         private readonly ComboBox _protocol = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly GroupBox _group = new GroupBox { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill };
-        private readonly TableLayoutPanel _settings = CreatePanel();
+        private readonly TableLayoutPanel _settings = CreatePanel(4);
         private readonly ComboBox _port = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly ComboBox _baudRate = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown };
         private readonly ComboBox _frame = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -59,17 +84,18 @@ namespace Configurator.App.Forms
         private readonly List<KeyValuePair<Label, string>> _labels = new List<KeyValuePair<Label, string>>();
 
         /// <param name="proposal">Must have an interface.</param>
-        /// <param name="settings">What was entered before, if the dialog comes again; otherwise null.</param>
-        public ConnectionDialog(Workspace workspace, ConnectionProposal proposal, SearchRequest settings = null)
+        /// <param name="entry">What was entered before, if the dialog comes again; otherwise null.</param>
+        public ConnectionDialog(Workspace workspace, ConnectionProposal proposal, ConnectionEntry entry = null)
         {
+            var settings = entry?.Search;
             _workspace = workspace;
             _proposal = proposal;
 
             AddField(_protocolPanel, "Connection_Protocol", _protocol);
-            AddField(_settings, "Connection_Port", _port);
+            AddField(_settings, "Connection_Port", _port, 3);
             AddField(_settings, "Connection_Speed", _baudRate);
             AddField(_settings, "Connection_Frame", _frame);
-            AddField(_settings, "Connection_Address", _address);
+            AddField(_settings, "Connection_Address", _address, 3);
             AddField(_settings, "Connection_Timeout", _timeout);
             AddField(_settings, "Connection_Repetitions", _repetitions);
             _group.Controls.Add(_settings);
@@ -82,6 +108,7 @@ namespace Configurator.App.Forms
             left.Controls.Add(_details);
             var right = CreatePanel(1);
             right.Dock = DockStyle.Fill;
+            right.Controls.Add(_route);
             right.Controls.Add(_protocolPanel);
             right.Controls.Add(_group);
             var buttons = CreatePanel(3);
@@ -111,6 +138,10 @@ namespace Configurator.App.Forms
             var options = settings?.Options ?? proposal.Options;
             _timeout.Value = options.TimeoutMs ?? DefaultTimeout;
             _repetitions.Value = options.Repetitions;
+            // One that is open already counts before everything else.
+            var isOpen = workspace.RouteState == RouteState.Open;
+            var route = isOpen ? workspace.Route : entry != null ? entry.Route : proposal.Route;
+            _route.SetEntry(route, (isOpen ? workspace.FindKey(route) : null) ?? entry?.Key ?? proposal.Key, entry?.KeepsKey ?? proposal.KeepsKey);
             ApplyLanguage();
             if (settings != null)
                 Restore(settings);
@@ -129,6 +160,14 @@ namespace Configurator.App.Forms
                 list.TextChanged += (sender, e) => ShowState();
             }
 
+            _route.Edited += (sender, e) =>
+            {
+                _routeFailure = null;
+                _result = null;
+                ShowAdapters();
+                ShowState();
+            };
+            _route.OpenClicked += async (sender, e) => await ToggleRoute();
             _list.SelectedIndexChanged += (sender, e) => ShowState();
             _list.ItemActivate += (sender, e) => End(DialogResult.OK);
             _scan.Click += async (sender, e) => await ToggleSearch();
@@ -137,7 +176,7 @@ namespace Configurator.App.Forms
             DevicesChanged += (sender, e) =>
             {
                 // While searching a port that disappears stays chosen; the search itself notices it.
-                if (IsSearching)
+                if (IsRunning)
                     return;
                 ShowAdapters();
                 ShowState();
@@ -160,6 +199,9 @@ namespace Configurator.App.Forms
             }
         }
 
+        public ConnectionEntry Entry => new ConnectionEntry(Settings, _route.Route, _route.Key, _route.KeepsKey);
+
+        internal RoutePanel Route => _route;
         internal DeviceList List => _list;
         internal ComboBox Protocol => _protocol;
         internal ComboBox Port => _port;
@@ -175,6 +217,11 @@ namespace Configurator.App.Forms
         internal string StatusText => _status.Text;
 
         private bool IsSearching => _workspace.Operation == WorkspaceOperation.Searching;
+        private bool IsOpeningRoute => _workspace.Operation == WorkspaceOperation.OpeningRoute;
+        private bool IsRunning => IsSearching || IsOpeningRoute;
+
+        /// <summary>The ports to search are those of a router, and there is no connection to it.</summary>
+        private bool IsRouterMissing => _route.IsRouter && _workspace.RouteState != RouteState.Open;
         private InterfaceDefinition Interface => _proposal.Interfaces[_protocol.SelectedIndex];
         private int DefaultTimeout => Math.Max(SessionOptions.MinTimeoutMs, ((ModbusRtuSettings)Interface.Settings).TimeoutMs);
 
@@ -203,16 +250,17 @@ namespace Configurator.App.Forms
             foreach (var control in new Control[] { _protocol, _port, _baudRate, _frame, _address, _timeout, _repetitions })
             {
                 // The height too: a list grows with the font by itself, but without telling the panel around it.
-                control.Size = new Size(Em(11), control.PreferredSize.Height);
+                control.Size = new Size(Em(control == _protocol || control == _port ? 14 : 6), control.PreferredSize.Height);
             }
 
+            _route.ApplyTexts(Em(1));
             _device.MaximumSize = new Size(Em(48), 0);
             _device.Margin = _details.Margin = _status.Margin = new Padding(Em(0.25));
             _list.MinimumSize = new Size(Em(25), Em(16));
             _list.ApplyTexts(Em(2.75));
             // Room for the longest text from the beginning, so that the window does not jump while devices are chosen.
             Reserve(_details, 25, new string('\n', 3), AppText.Get("Connection_NotIdentified"), AppText.Get("Connection_OtherType"));
-            Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_NothingFound"));
+            Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_NothingFound"), DeviceText.Get(RouteFailureKind.NotReachable, AppText.Language));
 
             _isFilling = true;
             var protocol = _protocol.SelectedIndex;
@@ -237,17 +285,25 @@ namespace Configurator.App.Forms
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
-            if (e.Cancel || !IsSearching)
+            if (e.Cancel || !IsRunning)
                 return;
             // The port must be free before anything else happens.
             e.Cancel = true;
             End(DialogResult.Cancel);
         }
 
-        /// <summary>Esc ends the search first.</summary>
+        /// <summary>Without a device the connection to the router has no use (research R-17).</summary>
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+            if (DialogResult != DialogResult.OK && _workspace.CanDo(WorkspaceCommand.Connect) == MissingStep.None)
+                _workspace.CloseRoute();
+        }
+
+        /// <summary>Esc ends the search, or calling the router, first.</summary>
         protected override bool ProcessDialogKey(Keys keyData)
         {
-            if (keyData != Keys.Escape || !IsSearching)
+            if (keyData != Keys.Escape || !IsRunning)
                 return base.ProcessDialogKey(keyData);
             Stop();
             return true;
@@ -271,12 +327,13 @@ namespace Configurator.App.Forms
             _layout.SetColumnSpan(control, 2);
         }
 
-        private void AddField(TableLayoutPanel panel, string key, Control control)
+        private void AddField(TableLayoutPanel panel, string key, Control control, int columns = 1)
         {
             var label = new Label { AutoSize = true, Anchor = AnchorStyles.Left };
             _labels.Add(new KeyValuePair<Label, string>(label, key));
             panel.Controls.Add(label);
             panel.Controls.Add(control);
+            panel.SetColumnSpan(control, columns);
         }
 
         private void Restore(SearchRequest settings)
@@ -345,7 +402,7 @@ namespace Configurator.App.Forms
         {
             var chosen = _port.SelectedIndex > 0 ? _adapters[_port.SelectedIndex - 1].Port : null;
             if (!IsSearching)
-                _adapters = _workspace.GetAdapters();
+                _adapters = IsRouterMissing ? new AdapterInfo[0] : _workspace.GetAdapters();
             _isFilling = true;
             _port.BeginUpdate();
             _port.Items.Clear();
@@ -363,19 +420,16 @@ namespace Configurator.App.Forms
             return string.IsNullOrEmpty(name) ? adapter.Port : adapter.Port + " – " + name;
         }
 
-        private static string DescribeAttempt(string port, int baudRate, object frame, int address) =>
-            AppText.Format("Connection_Settings", port, baudRate, frame, address);
-
-        private static string DescribeAttempt(ConnectionAttempt attempt)
-        {
-            var settings = (ModbusRtuConnection)attempt.Settings;
-            return DescribeAttempt(attempt.Adapter.Port, settings.BaudRate, settings.Frame, settings.Address);
-        }
-
         private void OnWorkspaceChanged(object sender, WorkspaceChangedEventArgs e)
         {
             if (e.Change.HasFlag(WorkspaceChange.Devices))
                 ShowDevices();
+            else if (e.Change.HasFlag(WorkspaceChange.Connection))
+            {
+                // The connection to the router was made or has ended, perhaps by itself.
+                ShowAdapters();
+                ShowState();
+            }
             else if ((e.Change & (WorkspaceChange.State | WorkspaceChange.Progress)) != 0)
                 ShowState();
         }
@@ -384,6 +438,49 @@ namespace Configurator.App.Forms
         {
             _list.ShowDevices(_workspace.FoundDevices);
             ShowState();
+        }
+
+        /// <summary>Connects to the router, gives that up, or disconnects.</summary>
+        private async Task ToggleRoute()
+        {
+            if (IsOpeningRoute)
+            {
+                Stop();
+                return;
+            }
+
+            if (_workspace.CanDo(WorkspaceCommand.Connect) != MissingStep.None)
+                return;
+            _result = null;
+            _routeFailure = null;
+            if (_workspace.RouteState == RouteState.Open)
+            {
+                _workspace.CloseRoute();
+                return;
+            }
+
+            if (_route.FindMistake() != null)
+                return;
+            try
+            {
+                var result = await _workspace.OpenRoute(_route.Route, _route.Key);
+                _routeFailure = result.IsCancelled ? null : result.Failure;
+            }
+            finally
+            {
+                EndRunning();
+            }
+        }
+
+        private void EndRunning()
+        {
+            if (IsDisposed)
+                return;
+            // Ports may have come or gone meanwhile.
+            ShowAdapters();
+            ShowState();
+            if (_end != DialogResult.None)
+                End(_end);
         }
 
         private async Task ToggleSearch()
@@ -404,14 +501,7 @@ namespace Configurator.App.Forms
             }
             finally
             {
-                if (!IsDisposed)
-                {
-                    // Ports may have come or gone meanwhile.
-                    ShowAdapters();
-                    ShowState();
-                    if (_end != DialogResult.None)
-                        End(_end);
-                }
+                EndRunning();
             }
         }
 
@@ -424,10 +514,10 @@ namespace Configurator.App.Forms
         /// <summary>Closes the window, after the search has released the port.</summary>
         private void End(DialogResult result)
         {
-            if (result == DialogResult.OK && Request == null || _end != DialogResult.None && IsSearching)
+            if (result == DialogResult.OK && Request == null || _end != DialogResult.None && IsRunning)
                 return;
             _end = result;
-            if (IsSearching)
+            if (IsRunning)
             {
                 Stop();
                 ShowState();
@@ -446,11 +536,14 @@ namespace Configurator.App.Forms
             var isSearching = IsSearching;
             var isEnding = isSearching && _workspace.CanDo(WorkspaceCommand.Cancel) != MissingStep.None;
             _protocolPanel.Enabled = _settings.Enabled = !isSearching;
+            _route.ShowState(_workspace.RouteState, _workspace.Route, _workspace.RouteIdentity,
+                isSearching || _end != DialogResult.None || IsOpeningRoute && _workspace.CanDo(WorkspaceCommand.Cancel) != MissingStep.None);
             var chosen = _list.Chosen;
             _details.Text = chosen != null ? Describe(chosen) : _workspace.FoundDevices.Count > 0 ? AppText.Get("Connection_ChooseDevice") : "";
 
             var progress = isSearching ? _workspace.Progress : null;
             _status.Text = isSearching ? DescribeProgress(progress) :
+                IsRouterMissing ? DescribeRoute() :
                 !TryGetNumber(_baudRate, MinBaudRate, MaxBaudRate, out _) ? AppText.Format("Connection_WrongSpeed", MinBaudRate, MaxBaudRate) :
                 !TryGetNumber(_address, MinAddress, MaxAddress, out _) ? AppText.Format("Connection_WrongAddress", MinAddress, MaxAddress) :
                 _result != null ? Describe(_result) : GetHint();
@@ -460,14 +553,20 @@ namespace Configurator.App.Forms
             _progress.Enabled = isSearching;
 
             _scan.Text = AppText.Get(isSearching ? "Button_Stop" : "Button_Scan");
-            _scan.Enabled = isSearching ? !isEnding : _adapters.Count > 0 && Settings != null;
+            _scan.Enabled = isSearching ? !isEnding : !IsOpeningRoute && _adapters.Count > 0 && Settings != null;
             _connect.Enabled = chosen != null && _end == DialogResult.None;
             _close.Enabled = _end == DialogResult.None;
             // Enter must not end a search by accident.
-            AcceptButton = chosen != null ? _connect : isSearching ? null : _scan;
+            AcceptButton = chosen != null ? _connect : isSearching || IsOpeningRoute ? null : IsRouterMissing ? _route.OpenButton : _scan;
         }
 
-        private string GetHint() => _adapters.Count == 0 ? AppText.Get("Connection_NoPorts") : GetSearchHint();
+        private string GetHint() => _adapters.Count == 0 ? AppText.Get(_route.IsRouter ? "Route_NoPorts" : "Connection_NoPorts") : GetSearchHint();
+
+        /// <summary>Why the ports of the router cannot be searched now.</summary>
+        private string DescribeRoute() => IsOpeningRoute ? AppText.Get(WorkspaceOperation.OpeningRoute) :
+            _routeFailure != null ? DeviceText.Get(_routeFailure, AppText.Language) :
+            _route.FindMistake() ??
+            (_workspace.RouteLoss != null ? DeviceText.Get(_workspace.RouteLoss, AppText.Language) : AppText.Get("Route_First"));
 
         /// <summary>What the search will do, told before it starts.</summary>
         private string GetSearchHint()
@@ -475,13 +574,13 @@ namespace Configurator.App.Forms
             var saved = _proposal.Saved?.InterfaceId == Interface.Id ? _proposal.Saved.Settings as ModbusRtuConnection : null;
             var first = saved == null
                 ? AppText.Get("Connection_FirstFactory")
-                : AppText.Format("Connection_FirstSaved", DescribeAttempt(_proposal.Saved.Adapter?.LastPort ?? "?", saved.BaudRate, saved.Frame, saved.Address));
+                : AppText.Format("Connection_FirstSaved", SourceNames.Describe(SourceNames.GetPort(_proposal.Saved.Route, _proposal.Saved.Adapter?.LastPort ?? "?"), saved));
             return first + Environment.NewLine + AppText.Get("Connection_OnlyReads");
         }
 
         private static string DescribeProgress(OperationProgress progress) => progress?.Attempt == null
             ? AppText.Get(WorkspaceOperation.Searching)
-            : AppText.Format("Connection_Rest", DescribeAttempt(progress.Attempt), Math.Ceiling(progress.LongestRest.GetValueOrDefault().TotalMinutes));
+            : AppText.Format("Connection_Rest", SourceNames.Describe(progress.Attempt), Math.Ceiling(progress.LongestRest.GetValueOrDefault().TotalMinutes));
 
         private static string Describe(SearchResult result)
         {
@@ -489,12 +588,12 @@ namespace Configurator.App.Forms
             var text = result.End == SearchEnd.Finished && result.DeviceCount == 0 ? AppText.Get("Connection_NothingFound") :
                 result.End == SearchEnd.Finished || result.End == SearchEnd.Cancelled ? AppText.Format("Connection_Count", end, result.DeviceCount) : end;
             return string.Join(Environment.NewLine, new[] { text }
-                .Concat(result.UnusablePorts.Select(p => p.Adapter.Port + ": " + DeviceText.Get(p.Failure, AppText.Language))));
+                .Concat(result.UnusablePorts.Select(p => SourceNames.GetPort(p.Adapter) + ": " + DeviceText.Get(p.Failure, AppText.Language))));
         }
 
         private static string Describe(FoundDevice device)
         {
-            var lines = new List<string> { DescribeAttempt(device.Attempt) };
+            var lines = new List<string> { SourceNames.Describe(device.Attempt) };
             var identity = string.Join(SourceNames.Separator, new[]
             {
                 Name(IdentityProperty.Model, device.Identity.Model), Name(IdentityProperty.Firmware, device.Identity.Firmware), Name(IdentityProperty.Serial, device.Identity.Serial)

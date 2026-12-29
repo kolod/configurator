@@ -100,12 +100,13 @@ namespace Configurator.Core.Tests.Communication
                 return ChangeFixtures.Backup(session);
         }
 
-        private static void Check(ChangeReport report, SimulatedDevice device, Dictionary<int, ushort> before)
+        /// <param name="mayBeLost">A request may never have reached the device, although it was sent.</param>
+        internal static void Check(ChangeReport report, SimulatedDevice device, Dictionary<int, ushort> before, bool mayBeLost = false)
         {
             foreach (var result in report.Results)
             {
                 var register = DriveFixtures.Address(result.Write.Item).Register;
-                Assert.Equal(result.State == WriteState.NotAttempted ? 0 : 1, device.Writes.Count(w => w.Register == register));
+                CheckCount(result.State == WriteState.NotAttempted, result.State == WriteState.Unknown, register);
                 if (result.State == WriteState.Written || result.State == WriteState.NotVerified)
                     Assert.Equal(result.Write.New.Integer, device.Registers[register]);
                 if (result.State == WriteState.NotAttempted || result.State == WriteState.Refused)
@@ -117,7 +118,13 @@ namespace Configurator.Core.Tests.Communication
                 Assert.Equal(0, commits);
             if (report.Commit == StepsState.Done || report.Commit == StepsState.OnlyBeforeCommunication)
                 Assert.True(commits > 0 && device.Registers[0x2000] == 1);
-            Assert.Equal(report.Unlock == StepsState.NotSent ? 0 : 1, device.Writes.Count(w => w.Register == 0xF063));
+            CheckCount(report.Unlock == StepsState.NotSent, report.Unlock != StepsState.Done, 0xF063);
+
+            void CheckCount(bool isNotSent, bool isUnknown, int register)
+            {
+                var count = device.Writes.Count(w => w.Register == register);
+                Assert.InRange(count, isNotSent || mayBeLost && isUnknown ? 0 : 1, isNotSent ? 0 : 1);
+            }
         }
     }
 }

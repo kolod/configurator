@@ -7,6 +7,7 @@ using Configurator.Core.Communication;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 using Configurator.Core.Values;
 
 namespace Configurator.Core.Workspaces
@@ -19,6 +20,10 @@ namespace Configurator.Core.Workspaces
         public Func<AdapterInfo, ModbusRtuConnection, ILine> OpenLine { get; set; } = SerialLine.Open;
         public Func<IReadOnlyList<AdapterInfo>> GetAdapters { get; set; } = SerialAdapters.GetPresent;
         public IClock Clock { get; set; } = SystemClock.Instance;
+
+        /// <summary>The way to a router; throws a <see cref="RouteException"/>. The network always needs the real time.</summary>
+        public Func<Route, RouterKey, CancellationToken, RouteConnection> OpenRoute { get; set; } =
+            (route, key, token) => RouteConnection.Open(route, key, SystemClock.Instance, RouteTimes.Default, token);
 
         /// <summary>False when a test calls <see cref="DeviceWorker.RunNext"/> itself.</summary>
         public bool HasThread { get; set; } = true;
@@ -55,25 +60,40 @@ namespace Configurator.Core.Workspaces
         private ItemReading _reading;
         private bool _isFinished;
 
+        /// <summary>It belongs to the workspace and is only used here.</summary>
+        private RouteConnection _route;
+
         /// <param name="events">Told on the thread that calls this constructor.</param>
-        public DeviceWorker(DeviceAccess access, IWorkerEvents events)
+        /// <param name="route">The open way to a router, or null.</param>
+        public DeviceWorker(DeviceAccess access, IWorkerEvents events, RouteConnection route = null)
         {
             _access = access;
             _events = events;
+            _route = route;
             if (!access.HasThread)
                 return;
             _window = SynchronizationContext.Current ?? throw new InvalidOperationException("A thread that processes messages is needed.");
             new Thread(Run) { IsBackground = true, Name = nameof(DeviceWorker) }.Start();
         }
 
-        /// <summary>To be called once.</summary>
-        public void Connect(ConnectionRequest request) => Enqueue(() => Open(request));
+        /// <summary>To be called once. If the line is behind a router to which there is no connection, that one is made first.</summary>
+        /// <param name="key">Of the router; may be null.</param>
+        public void Connect(ConnectionRequest request, RouterKey key = null) => Enqueue(() => Open(request, key));
+
+        /// <summary>Instead of <see cref="Connect"/>: only connects to a router, and then the worker has ended.</summary>
+        public void OpenRoute(Route route, RouterKey key) => Enqueue(() =>
+        {
+            var failure = TryOpenRoute(route, key);
+            Finish();
+            if (failure != null)
+                Post(() => _events.OnRouteNotOpened(failure));
+        });
 
         /// <summary>Instead of <see cref="Connect"/>: looks for devices, and then the worker has ended.</summary>
         public void Search(SearchRequest request) => Enqueue(() =>
         {
             var result = DeviceFinder.Find(request, device => Post(() => _events.OnFound(device)), new Progress(this), _cancellation.Token,
-                _access.OpenLine, _access.Clock);
+                OpenLine, _access.Clock);
             Finish();
             Post(() => _events.OnSearched(result));
         });
@@ -217,7 +237,8 @@ namespace Configurator.Core.Workspaces
             }
         }
 
-        private void Post(Action action)
+        /// <param name="otherwise">Done when nobody is told any more.</param>
+        private void Post(Action action, Action otherwise = null)
         {
             if (_window == null)
                 Tell(null);
@@ -226,13 +247,13 @@ namespace Configurator.Core.Workspaces
 
             void Tell(object state)
             {
+                bool isAbandoned;
                 lock (_lock)
-                {
-                    if (_isAbandoned)
-                        return;
-                }
-
-                action();
+                    isAbandoned = _isAbandoned;
+                if (isAbandoned)
+                    otherwise?.Invoke();
+                else
+                    action();
             }
         }
 
@@ -257,9 +278,38 @@ namespace Configurator.Core.Workspaces
                 End(ExchangeResult.NoAnswer);
         }
 
-        private void Open(ConnectionRequest request)
+        /// <summary>Null after success; then the connection has been handed over to the workspace.</summary>
+        private RouteFailure TryOpenRoute(Route route, RouterKey key)
         {
-            var opened = DeviceSession.Open(request.Description.Description, request.Attempt, request.Options, _cancellation.Token, _access.OpenLine, _access.Clock);
+            try
+            {
+                var opened = _access.OpenRoute(route, key, _cancellation.Token);
+                _route = opened;
+                Post(() => _events.OnRouteOpened(opened), opened.Dispose);
+                return null;
+            }
+            catch (RouteException e)
+            {
+                return e.Failure;
+            }
+        }
+
+        private ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings) =>
+            adapter.Route == null ? _access.OpenLine(adapter, settings) :
+            (_route ?? throw new PortException(new PortFailure(PortFailureKind.ConnectionLost, 0))).OpenLine(adapter, settings);
+
+        private void Open(ConnectionRequest request, RouterKey key)
+        {
+            var route = request.Attempt.Adapter?.Route;
+            var failure = route != null && _route == null ? TryOpenRoute(route, key) : null;
+            if (failure != null)
+            {
+                Finish();
+                Post(() => _events.OnNotConnected(new ConnectResult(failure)));
+                return;
+            }
+
+            var opened = DeviceSession.Open(request.Description.Description, request.Attempt, request.Options, _cancellation.Token, OpenLine, _access.Clock);
             _session = opened.Session;
             var result = new ConnectResult(opened);
             if (_session == null)
@@ -348,6 +398,15 @@ namespace Configurator.Core.Workspaces
         void OnProgress(OperationProgress progress);
         void OnConnected(DeviceSession session, ConnectResult result);
         void OnRead(ItemValues read);
+
+        /// <summary>
+        /// A connection to a router was made: the last answer to <see cref="DeviceWorker.OpenRoute"/>, but only the first one to
+        /// <see cref="DeviceWorker.Connect"/>. Whoever is told has to dispose it.
+        /// </summary>
+        void OnRouteOpened(RouteConnection route);
+
+        /// <summary>The other answer to <see cref="DeviceWorker.OpenRoute"/>.</summary>
+        void OnRouteNotOpened(RouteFailure failure);
 
         /// <summary>During a search, for each device.</summary>
         void OnFound(FoundDevice device);

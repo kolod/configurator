@@ -15,24 +15,20 @@ namespace Configurator.Router.Tests
     {
         private static readonly string BuiltProgram = new Uri(typeof(Program).Assembly.CodeBase).LocalPath;
 
-        /// <summary>The program needs no other file and leaves none (FR-022).</summary>
-        [Fact]
-        public async Task StartsFromAnEmptyFolder()
+        private static async Task<(int Code, string Output, string Error)> Run(string program, string arguments = "")
         {
-            var home = Directory.CreateDirectory(Path.Combine(Folder, "empty folder")).FullName;
-            var program = Path.Combine(home, "ConfiguratorRouter.exe");
-            File.Copy(BuiltProgram, program);
-            using (var process = Process.Start(new ProcessStartInfo(program)
+            using (var process = Process.Start(new ProcessStartInfo(program, arguments)
             {
-                UseShellExecute = false, WorkingDirectory = home, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8, CreateNoWindow = true
+                UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(program), CreateNoWindow = true,
+                RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8, RedirectStandardError = true, StandardErrorEncoding = Encoding.UTF8
             }))
             {
                 try
                 {
-                    var output = (await process.StandardOutput.ReadToEndAsync()).TrimStart('\uFEFF');
+                    var error = process.StandardError.ReadToEndAsync();
+                    var output = await process.StandardOutput.ReadToEndAsync();
                     Assert.True(process.WaitForExit(30000));
-                    Assert.Equal(0, process.ExitCode);
-                    Assert.Contains(TextTables.Languages, l => output.StartsWith(AppText.GetTable(l)["AppName"], StringComparison.Ordinal));
+                    return (process.ExitCode, output.TrimStart('\uFEFF'), (await error).TrimStart('\uFEFF'));
                 }
                 finally
                 {
@@ -40,8 +36,29 @@ namespace Configurator.Router.Tests
                         process.Kill();
                 }
             }
+        }
 
+        /// <summary>The program needs no other file and leaves none (FR-022).</summary>
+        [Fact]
+        public async Task StartsFromAnEmptyFolder()
+        {
+            var home = Directory.CreateDirectory(Path.Combine(Folder, "empty folder")).FullName;
+            var program = Path.Combine(home, "ConfiguratorRouter.exe");
+            File.Copy(BuiltProgram, program);
+            var result = await Run(program);
+            Assert.Equal((0, ""), (result.Code, result.Error));
+            Assert.Contains(TextTables.Languages, l => result.Output.StartsWith(AppText.GetTable(l)["AppName"], StringComparison.Ordinal));
+            Assert.Equal(0, (await Run(program, "--list")).Code);
             Assert.Equal(new[] { "ConfiguratorRouter.exe" }, Directory.GetFileSystemEntries(home).Select(Path.GetFileName));
+        }
+
+        [Fact]
+        public async Task ShellsGetTheExitCodeAndTheMistake()
+        {
+            var result = await Run(BuiltProgram, "--ports COM5 --listen abc");
+            Assert.Equal((2, ""), (result.Code, result.Output));
+            Assert.Contains(TextTables.Languages, l => result.Error.StartsWith(string.Format(AppText.GetTable(l)["Argument_Port"], "abc"), StringComparison.Ordinal));
+            Assert.Equal(1, (await Run(BuiltProgram, "--ports NOPORT --listen")).Code);
         }
 
         [Fact]

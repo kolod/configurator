@@ -80,6 +80,7 @@ sees these messages, because they are encrypted.
 **Decision**: the router tells its clock (milliseconds since its start) in every answer. The main program reckons with this clock and gives each request the time until which it may begin on the line, 4 s ahead. The router refuses a
 request that comes later. A request is never sent again by the main program on its own after the connection was lost. A request can also be withdrawn.
 The main program gives a request up when, by its reckoning, "valid until" and after it the time for sending and for the longest answer are over, plus 1 s for the network. It then gives up the connection too, as `ConnectionLost`, never as a silent device.
+While a late answer to an earlier request may still come, the router waits for it before it sends, and "valid until" is later by that time. If the connection breaks before the answer, the main program tells the result only after "valid until".
 
 **Rationale**: the main program knows the clock of the router only from messages that were already under way, so its reckoning is never ahead of the real clock. When it gives a request up after this time, the
 real clock is past it as well, whatever is still stuck in the network (FR-012). It needs no equal clocks of the computers. The clock has to count the time in which the computer sleeps, otherwise a

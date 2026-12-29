@@ -983,4 +983,64 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   <data name="Save_Unknown" xml:space="preserve">
     <value>Weggelassen, weil die Beschreibung sie nicht enthält: {0}</value>
   </data>
+  <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
+    <value>Verbindung zum Router wird hergestellt…</value>
+  </data>
+  <data name="Route_Mode" xml:space="preserve">
+    <value>Verbindung:</value>
+  </data>
+  <data name="Route_Direct" xml:space="preserve">
+    <value>Direkt</value>
+  </data>
+  <data name="Route_Call" xml:space="preserve">
+    <value>Router anrufen</value>
+  </data>
+  <data name="Route_Host" xml:space="preserve">
+    <value>Adresse, Port:</value>
+  </data>
+  <data name="Route_Port" xml:space="preserve">
+    <value>Netzwerkport</value>
+  </data>
+  <data name="Route_Key" xml:space="preserve">
+    <value>Schlüssel:</value>
+  </data>
+  <data name="Route_KeepKey" xml:space="preserve">
+    <value>Schlüssel auf diesem Computer behalten</value>
+  </data>
+  <data name="Route_Identity" xml:space="preserve">
+    <value>Router „{0}“, Version {1}, nach eigener Angabe</value>
+  </data>
+  <data name="Route_First" xml:space="preserve">
+    <value>Verbinden Sie zuerst den Router. Dann können seine Anschlüsse durchsucht werden.</value>
+  </data>
+  <data name="Route_NoPorts" xml:space="preserve">
+    <value>Der Router bietet keinen seriellen Anschluss an.</value>
+  </data>
+  <data name="Route_EnterHost" xml:space="preserve">
+    <value>Geben Sie den Namen oder die Adresse des Computers mit dem Router ein.</value>
+  </data>
+  <data name="Route_WrongHost" xml:space="preserve">
+    <value>Das ist kein Name und keine Adresse eines Computers. Für den Port gibt es ein eigenes Feld.</value>
+  </data>
+  <data name="Route_WrongPort" xml:space="preserve">
+    <value>Der Netzwerkport muss eine ganze Zahl von {0} bis {1} sein.</value>
+  </data>
+  <data name="Route_EnterKey" xml:space="preserve">
+    <value>Geben Sie den Schlüssel ein, den der Router anzeigt.</value>
+  </data>
+  <data name="Route_WrongKey" xml:space="preserve">
+    <value>Der Schlüssel enthält einen Fehler. Er hat 20 Buchstaben und Ziffern.</value>
+  </data>
+  <data name="Button_OpenRoute" xml:space="preserve">
+    <value>Mit dem Router verbinden</value>
+  </data>
+  <data name="Button_CloseRoute" xml:space="preserve">
+    <value>Vom Router trennen</value>
+  </data>
+  <data name="Button_ShowKey" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="Button_HideKey" xml:space="preserve">
+    <value>Verbergen</value>
+  </data>
 </root>

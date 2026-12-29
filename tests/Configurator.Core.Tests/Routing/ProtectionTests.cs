@@ -250,23 +250,30 @@ namespace Configurator.Core.Tests.Routing
 
         /// <summary>Silence at any point, also of somebody who sends single bytes, ends after the limit.</summary>
         [Theory]
-        [InlineData(0)]
-        [InlineData(1)]
-        [InlineData(2)]
-        [InlineData(4)]
-        [InlineData(6)]
-        [InlineData(8)]
-        public async Task TheTimeIsLimitedInEveryStep(int lastMessage)
+        [InlineData(0, true)]
+        [InlineData(0, false)]
+        [InlineData(1, true)]
+        [InlineData(1, false)]
+        [InlineData(2, true)]
+        [InlineData(2, false)]
+        [InlineData(4, true)]
+        [InlineData(4, false)]
+        [InlineData(6, true)]
+        [InlineData(6, false)]
+        [InlineData(8, true)]
+        [InlineData(8, false)]
+        public async Task TheTimeIsLimitedInEveryStep(int lastMessage, bool isCallerLimited)
         {
             var (caller, waiting) = Connect(n => n.Rule = p => p.IsLost = p.Number > lastMessage);
-            var times = new RouteTimes { Protection = TimeSpan.FromMilliseconds(600), WrongKey = TimeSpan.Zero };
+            // The other side has more time, so that it is clear who ends the connection.
+            var (little, much) = (new RouteTimes { Protection = TimeSpan.FromMilliseconds(600) }, new RouteTimes { Protection = TimeSpan.FromSeconds(60) });
             var watch = Stopwatch.StartNew();
-            var accepting = Accept(waiting, times);
-            var opening = Open(caller, times: times);
+            var accepting = Accept(waiting, isCallerLimited ? much : little);
+            var opening = Open(caller, times: isCallerLimited ? little : much);
             var both = Task.WhenAll(accepting, opening);
             Assert.Same(both, await Task.WhenAny(both, Task.Delay(20000)));
-            Assert.Equal(RouteFailureKind.NoAnswer, (await Fails(opening)).Kind);
-            Assert.Contains((await Fails(accepting)).Kind, new[] { RouteFailureKind.NoAnswer, RouteFailureKind.NotARouter });
+            Assert.Equal(RouteFailureKind.NoAnswer, (await Fails(isCallerLimited ? opening : accepting)).Kind);
+            Assert.Equal(RouteFailureKind.NotARouter, (await Fails(isCallerLimited ? accepting : opening)).Kind);
             Assert.InRange(watch.Elapsed.TotalSeconds, 0.55, 20);
         }
 

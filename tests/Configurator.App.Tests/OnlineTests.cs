@@ -530,7 +530,7 @@ namespace Configurator.App.Tests
             {
                 await form.Connect();
                 await Wait(() => IsRead(form));
-                using (var frames = AppFixtures.Place(new FramesWindow(() => form.Workspace.Frames)))
+                using (var frames = AppFixtures.Place(new FramesWindow(() => form.Workspace.Frames, () => form.Workspace.Attempt?.Adapter)))
                 {
                     frames.Show();
                     var lines = frames.GetText().Split(new[] { Environment.NewLine }, StringSplitOptions.None);
