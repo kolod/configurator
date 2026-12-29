@@ -259,6 +259,32 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.True(_workspace.IsIdentified);
         }
 
+        /// <summary>The list outlives the object of the description, which is read again from the file or the catalog.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task ADeviceOfTheListCanBeConnectedAgainWithoutAnotherSearch(bool hasFile)
+        {
+            var entry = Describe(Unruled);
+            await Search(Request(entry));
+            await Connect(To(entry, "A"));
+            var disconnecting = _workspace.Disconnect();
+            Run(_workspace);
+            await disconnecting;
+            if (hasFile)
+            {
+                WriteFile(ArchivePath, Unruled, DriveFixtures.Settings);
+                await _workspace.Open(ArchivePath);
+            }
+
+            var proposal = _workspace.GetProposal(null, Describe(Unruled));
+            Assert.NotSame(entry.Description, proposal.Description.Description);
+            // Meanwhile it is the device of the previous session.
+            Assert.Equal("A:Previous B:NotIdentified", Kinds);
+            Assert.True((await Connect(To(proposal.Description, "A"))).Succeeded);
+            Assert.True(_workspace.IsIdentified);
+        }
+
         [Fact]
         public async Task AnotherDeviceInThePlaceOfThePreviousOneIsNotIdentified()
         {

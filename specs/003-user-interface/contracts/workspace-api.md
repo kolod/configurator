@@ -27,7 +27,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.ComparisonProgress` | how much of the device has been read for it, or null |
 | `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: the usable interfaces, the previous session (file, last successful connection or settings file) with its identity, timeout and repetitions |
 | `Workspace.Search(request)` → `SearchResult` | looks for devices and only reads; allowed when `Connect` is. `Cancel()` stops it after the present request |
-| `Workspace.FoundDevices` | what the last search has found so far; `Changed` tells about each new device. Empty after another description was chosen |
+| `Workspace.FoundDevices` | what the last search has found so far; `Changed` tells about each new device. Empty after another description was chosen. `GetProposal` adapts the list to the description and the previous session of that moment |
 | `SearchRequest(proposal, interface, adapters, baudRate, frame, address, options)` | null means open; refuses values that Modbus does not allow |
 | `Workspace.IsIdentified` | false while a device of the kind `NotIdentified` is connected |
 | `Workspace.Connect(request)`, `Cancel()`, `Disconnect(discard)` | the request is one attempt, with timeout and repetitions; after a failure or cancellation the state is the one before. `Disconnect` refuses without `discard` while only the device has some changed values |

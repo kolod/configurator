@@ -183,6 +183,39 @@ namespace Configurator.App.Tests
             }
         });
 
+        /// <summary>Found on a real drive: the list still had the interface of the description before the file was saved.</summary>
+        [WindowFact]
+        public void AfterSavingTheDeviceOfTheListCanBeConnectedAgain() => WindowThread.Run(async () =>
+        {
+            var lines = new SimulatedLines();
+            lines.AddDrive(lines.Add("COM7"), DriveFixtures.Settings);
+            var kinds = new List<string>();
+            _dialogs.OnSearch = async dialog =>
+            {
+                if (dialog.List.Items.Count == 0)
+                {
+                    dialog.Scan.PerformClick();
+                    await Wait(() => dialog.Scan.Text == "&Scan");
+                }
+
+                kinds.Add(dialog.List.Items[0].Group.Header);
+                dialog.List.Items[0].Selected = true;
+                dialog.Connect.PerformClick();
+            };
+            using (var form = Create(lines))
+            {
+                await form.Connect();
+                await Wait(() => IsRead(form));
+                await form.Disconnect();
+                OnlineFixtures.WriteDriveFile(ArchivePath, DriveFixtures.Create());
+                await form.OpenFile(ArchivePath);
+                await form.Connect();
+                Assert.Equal(ConnectionState.Online, form.Workspace.Connection);
+                Assert.Equal(new[] { "Found", "Previous session" }, kinds);
+                Assert.Empty(_dialogs.Messages);
+            }
+        });
+
         /// <summary>The warning of the dialog stays in the main window (FR-015c).</summary>
         [WindowFact]
         public void ADeviceThatIsNotIdentifiedIsNamedSoWhileItIsConnected() => WindowThread.Run(async () =>

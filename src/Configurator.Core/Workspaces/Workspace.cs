@@ -456,7 +456,26 @@ namespace Configurator.Core.Workspaces
             if (definition != null && settings?.Connection != null && settings.Device?.DescriptionId == description.Description.Device.Id)
                 sessions.Add(new PreviousSession(new ConnectionData(definition, settings.Connection, new AdapterIdentity(null, null, null, settings.Port)),
                     new DeviceIdentity(settings.Device.Model, null, settings.Device.Serial)));
-            return new ConnectionProposal(description, sessions, _optionsDescription?.HasSameBytes(description) == true ? _options : null);
+            var proposal = new ConnectionProposal(description, sessions, _optionsDescription?.HasSameBytes(description) == true ? _options : null);
+            FollowProposal(proposal);
+            return proposal;
+        }
+
+        /// <summary>
+        /// The devices found may be older than the description, which is read again although it has the same bytes, and older
+        /// than the previous session.
+        /// </summary>
+        private void FollowProposal(ConnectionProposal proposal)
+        {
+            var description = proposal.Description.Description;
+            for (var i = 0; i < _found.Count; i++)
+            {
+                var (found, old) = (_found[i], _found[i].Attempt);
+                var definition = description.Interfaces.First(d => d.Id == old.Interface.Id);
+                var isPrevious = IdentityComparer.IsSame(proposal.SavedDevice, proposal.Saved?.Settings, found.Identity, old.Settings);
+                _found[i] = new FoundDevice(new ConnectionAttempt(definition, old.Settings, old.Adapter, old.IsSaved), found.Identity,
+                    DeviceFinder.GetKind(description, found.Checks, isPrevious), found.Checks);
+            }
         }
 
         /// <summary>The devices found belong to one description only.</summary>
