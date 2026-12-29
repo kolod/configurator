@@ -222,3 +222,86 @@ the repository. Windows Forms documentation was read through Context7.
   size, while a heading has the whole width. The heading makes the mark a text and not only a sign, and screen readers know
   the control. Headings keep the font of the system, whatever font the window has.
 - **Alternatives**: owner-drawn list (accessibility and keyboard to be written again); a table (not what the user has drawn).
+
+## R-22 Colours of rows
+
+- **Decision**: fixed colours, set for each cell while it is drawn (`CellFormatting`):
+
+  | Meaning | Where | Colour | Contrast on white / on "different" |
+  |---------|-------|--------|------------------------------------|
+  | different | background of the row | `#FFE8B0` | — |
+  | usual text | number, name, value and all other columns | black | 21.0 / 17.4 |
+  | not the default value | text of the value, bold | `#0B4FA8` | 7.8 / 6.5 |
+  | read-only | text of number and name | `#5F5F5F` | 6.4 / 5.3 |
+  | restricted writing | text of number and name | `#8A2A7A` | 7.8 / 6.5 |
+  | chosen row | background, all text white | `#0A5CAD` | 6.7 |
+  | chosen row that is different | background, all text white | `#7A5200` | 6.9 |
+
+- **Decision**: these colours are used only if no high-contrast theme is on, the colour of windows is white and that of
+  their text black. Otherwise only the colours of the theme are used; bold, signs and details remain. It is decided again
+  whenever Windows reports other colours.
+- **Rationale**: calculated by the formula of WCAG 2; the least is 5.3 to 1. White on the usual blue of a chosen row has only
+  4.499 to 1 on Windows 10 and 11 (`#0078D7`) and 2.9 to 1 on Windows 7 (`#3399FF`), so the table needs a darker one of its
+  own. A second one for different rows keeps this property visible when the row is chosen; colours of the text give way to
+  white there, and the details name them. No red and green, which many people cannot tell apart, and no red at all, because
+  nothing here is an error.
+- **Tried out** on Windows 11: a picture of all combinations; drawing the whole table takes 5.4 ms instead of 5.1 ms.
+- **Alternatives**: mixing colours from those of the theme (the contrast cannot be promised); colouring cells by
+  `DefaultCellStyle` of the rows (needs an own object for each row, which gives up virtual mode).
+
+## R-23 Comparing with the default value
+
+- **Decision**: the default value of the description is converted into a device value, and both device values are compared: a
+  special value and an option directly, a number by the scale without rounding (`ValueConverter.FindRaw`). If the scale depends on
+  another parameter, that of the same source is used. If the conversion gives nothing, there is no emphasis.
+- **Rationale**: tried with a real description: 289 default values take 0.33 µs each, so nothing is stored in advance; 27 of them
+  depend on the value of another parameter.
+- **Alternatives**: comparing displayed texts (would call values equal that differ behind the last decimal place).
+
+## R-24 Reading diagnostic values
+
+- **Decision**: loading reads the measured values (`volatile`) last, in a second step of the same reading; so do the copy before a
+  restore and a comparison of everything. Parameters that can only be read, but are not measured, such as the rated power,
+  belong to the first step, because a version is incomplete without them.
+- **Decision**: if the third request in a row without an answer asks for a measured value, the register that answered last in
+  this session is asked once more. If it answers, the count starts again and the reading goes on; if not, the device is
+  lost, as before. This also holds for the visible rows.
+- **Rationale**: tried with the simulated device: six measured parameters to which the device is silent end the reading as
+  "device lost". Read together with the settings, they cost all settings of the backup. Read last, everything else is saved,
+  but the reading still counts as interrupted, and then feature 002 refuses to plan a restore. Nobody noticed so
+  far because measured values were not read. For all others the short way to "device lost" stays.
+- **Cost**: for the same real description 52 requests instead of 41, for 353 values instead of 313. In one step
+  it would be 47; five requests are a small price for a backup that does not depend on measured registers.
+- **Alternatives**: a list of registers that a device does not answer (state that would have to be saved); ending the second
+  step at the first silence (values that were never asked for would get the reason "timeout").
+
+## R-25 Files with diagnostic values
+
+- **Decision**: they are written like all other values, into `values` or, with the reason, into `unread`. The number of the format stays 1.
+- **Rationale**: tried with the present build: it opens such a file without a problem and calls it complete. When it
+  loads the version into a device, it lists the measured values as excluded and writes none. A version that it saves after
+  editing is without them; the former versions stay as they are. There has been no release, so nobody but the user has such a build.
+- **Consequence**: files of the present build have no measured values and stay complete. The mode "everything" counts these
+  values as present on one side only when such a file is compared with a new one; that is true, and "settings" does not show it.
+
+## R-26 What a restore shows
+
+- **Decision**: the plan of feature 002 keeps naming every measured value of the version that differs with the reason
+  "measured". The dialog shows these at the end under a heading of their own with their number, not among the
+  exclusions that the user has to look through. A single change of a measured value is refused by the planner too.
+- **Rationale**: a version now holds dozens of such values, and nearly all differ. Among them a parameter that is excluded
+  because its condition is not met would be overlooked, which is a danger. Feature 002 (FR-029) still gets every
+  exclusion with its reason.
+- Parameters that can only be read, but are not marked as measured, stay in the list of exclusions: a different rated
+  power or firmware tells that the values belong to another device.
+
+## R-27 Choosing the mode of a comparison
+
+- **Decision**: while a comparison is shown, the list "Show" has two entries instead of "Compare…": "Comparison: settings" and
+  "Comparison: everything". The menu "View" has the item "Compare diagnostic values too" with a tick. Every new comparison begins with
+  "settings"; other sources are chosen by the command "Compare" as before.
+- **Rationale**: the list always shows its present entry, so the mode is visible without a further control in a bar that has
+  little room in German at 200%. The number of differences in the source line names the mode too.
+- **Alternatives**: a second list or a box in the bar (empty most of the time); a choice in the dialog before the comparison
+  (the mode has to change while it is shown).
+- File and device side by side and the background without a comparison always follow the rules of "settings" (FR-009b).

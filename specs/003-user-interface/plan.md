@@ -15,6 +15,12 @@ dialog, the search and this dialog are built again: the search lists every devic
 one, and the user connects to a device of this list (FR-014, FR-015a to FR-015c; research R-17 to R-21). Nothing in the way
 to a write changes.
 
+**Third part (2026-12-29)**: the second part is implemented too (T067 to T085). Rows get colours for three properties: different
+from the file, different from the default value, access (FR-009a to FR-009d). Diagnostic values are read and saved
+as a snapshot, and a comparison has the modes "settings" and "everything" (FR-022a, FR-027a; research R-22 to R-27). What a row
+shows is decided in the library; the window only has the colours. Nothing new can be written; measured values, which could be
+changed singly until now, cannot be any more.
+
 ## Technical Context
 
 **Language/Version**: C# 7.3, .NET Framework 4.8 (`net48`)
@@ -36,12 +42,12 @@ device within 1 s, a screen of 30 rows within 5 s; reaction of the window within
 **Constraints**: one file under 5 MB without installation, administrator rights, registry or network; no write without
 a confirmation; six languages without cut texts at 100% and 200%
 
-**Scale/Scope**: 48 functional requirements; one main window and about fifteen dialogs; up to 20,000 items; one file, one
+**Scale/Scope**: 54 functional requirements; one main window and about fifteen dialogs; up to 20,000 items; one file, one
 second file for comparison and one device at a time
 
 ## Constitution Check
 
-*GATE: passed before Phase 0; re-checked after Phase 1.*
+*GATE: passed before Phase 0; re-checked after Phase 1, and again on 2026-12-29 for the third part.*
 
 | Principle | Before | After design |
 |-----------|--------|--------------|
@@ -53,6 +59,18 @@ second file for comparison and one device at a time
 | VI. English-First, Localized UI | Pass | Pass: new text family `App` in six languages; tests for missing keys and cut texts (R-9) |
 | VII. Test-Verified | Pass | Pass: logic without a window; the hardware checklist is part of [quickstart.md](quickstart.md) and is due before the first release |
 | VIII. Simplicity | Pass: no continuous reading, no export, no editor for descriptions | Pass: the new search replaces the old one instead of standing beside it; no UI framework, no grid package, no command or plugin system |
+
+For the third part:
+
+| Principle | Result |
+|-----------|--------|
+| I. Equipment Safety First | Pass: diagnostic values are never written; the planner refuses measured ones for single changes too. They stand apart in the list before a restore, so that the exclusions that matter are not overlooked (R-26). A device that is silent to measured registers no longer counts as lost, but the decision needs an answer of the device, so a lost one is still noticed before a write (R-24) |
+| II. Faithful, Versioned Archives | Pass: a version holds more than before, and what was not read is recorded with its reason. A missing measured value does not make it incomplete, as before, because it can never be restored; the row shows the reason. Any two versions can be compared completely with "everything". Existing versions are not touched |
+| III. Universal by Description | Pass: access, write condition, default value and the mark `volatile` come from the description, whose format does not change |
+| V. Windows 7 – 11 | Pass: colours do not depend on the version of Windows; the table was tried on Windows 11 only |
+| VI. English-First, Localized UI | Pass: every emphasis has words in the details, in six languages |
+| VIII. Simplicity | Pass: no settings for colours, no further control in the bar, no new format number |
+| IV and VII | unchanged |
 
 ## Project Structure
 
@@ -124,6 +142,30 @@ src/Configurator.App/
 └── Resources/App*.resx
 ```
 
+Changed by the third part:
+
+```text
+src/Configurator.Core/
+├── Descriptions/Parameter.cs              # Item.IsDiagnostic
+├── Archives/
+│   ├── VersionWriter.cs                   # writes measured values too
+│   └── VersionComparer.cs                 # + ComparisonMode
+├── Communication/
+│   ├── DeviceReader.cs                    # measured values last
+│   ├── ItemReading.cs, DeviceSession.cs   # a silent measured register is not a lost device
+│   └── ChangePlanner.cs                   # reads them for the copy; refuses to change them
+└── Workspaces/
+    ├── Comparison.cs                      # the modes
+    ├── RowValues.cs                       # emphases of a row, value of the file, details
+    └── Workspace.cs                       # mode of the comparison, reason why no value can be entered
+src/Configurator.App/
+├── Controls/RowColors.cs                  # new: the only place with these colours
+├── Controls/ParameterGrid.cs, TreeCell.cs, RowText.cs
+├── Controls/PlanGrid.cs                   # measured values under a heading of their own
+├── Forms/MainForm.cs                      # choice of the mode
+└── Resources/App*.resx
+```
+
 **Structure Decision**: two source projects. The logic goes into the existing library and not into a third one: it
 needs the internal reading classes and the simulated device, and a separate assembly would only be one more file to
 embed. A second test project keeps Windows Forms out of the tests of the library.
@@ -138,6 +180,16 @@ These documents describe the program as it is and are changed together with the 
 | 001 `contracts/device-description.md` | search order; `identification: none` no longer forbids a search. An author who knows a harmless item should name it as `probe` |
 | 001 `contracts/values-json.md` (Selection), `contracts/core-api.md` | an adapter that is not recognised no longer means that the saved settings are ignored; `ConnectionPlanner`, `IInterfaceType` |
 | 002 `contracts/device-api.md`, `data-model.md`, `quickstart.md` | `DeviceFinder`, `FindResult`, order of attempts |
+
+Because of the third part:
+
+| Document | Change |
+|----------|--------|
+| 001 `spec.md` FR-018, `contracts/device-description.md` | `volatile`: a measured value; it is saved for diagnosis, but never written, and a missing one does not make a version incomplete |
+| 001 `contracts/values-json.md` | measured items are in `values` or `unread`; files without them stay valid |
+| 001 `data-model.md`, `contracts/core-api.md` | comparison with a mode; completeness itself stays |
+| 002 `spec.md` | a note at FR-029 that measured values are shown apart; a single change of one is refused |
+| 002 `data-model.md`, `contracts/device-api.md` | section "Reading": two steps, and the check before "device lost"; what the copy before a restore holds |
 
 **SC-007 of feature 002** (a device with factory settings is found in under 5 seconds) is kept by one attempt with these
 settings on each port before the long search, as the user decided on 2026-12-28. Without it the order from the highest speed

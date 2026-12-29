@@ -23,7 +23,8 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.Show(display)` | values, or file and device; ends a comparison |
 | `Workspace.GetComparisonOffer()` → `ComparisonOffer` | the possible sources with the proposed ones, and whether a source has another description |
 | `Workspace.OpenOther(path)` → `OtherFile` | reads the second file outside the thread of the window, changes nothing that is shown, and refuses another device type |
-| `Workspace.Compare(first, second)` | shows two `ComparisonSource`; with the device everything that belongs in a backup is read, visible rows first |
+| `Workspace.Compare(first, second)` | shows two `ComparisonSource`; from the device everything that the mode compares is read, visible rows first |
+| `Workspace.ComparisonMode`, `SetComparisonMode(mode)` | `Settings` or `Everything` (FR-027a); only while a comparison is shown. Every `Compare` begins with `Settings`; changing it reads what is still missing from the device |
 | `Workspace.ComparisonProgress` | how much of the device has been read for it, or null |
 | `Workspace.GetProposal(settings, chosen)` | what the dialog for connecting starts with: the usable interfaces, the previous session (file, last successful connection or settings file) with its identity, timeout and repetitions |
 | `Workspace.Search(request)` → `SearchResult` | looks for devices and only reads; allowed when `Connect` is. `Cancel()` stops it after the present request |
@@ -50,6 +51,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `RowTree.Rows`, `Toggle`, `OpenAll`, `CloseAll`, `Search`, `Reveal`, `ShowHidden`, `OnlyDifferences`, `FindDifference`, `Row.Differences`, `Row.NotComparable` | flat list for the grid |
 | `RowValues.Format(item, raw, values)` | one value with its unit for lists and reports; a secret value only masked |
 | `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
+| `RowValue.IsNotDefault`, `IsDifferent`, `FileValue`; `Row.Access` | the emphases of a row ("Emphases of a row" in [data-model.md](../data-model.md)); the window only chooses the colours. `FileValue` is the value of the file if only that of the device is shown and they differ, otherwise null |
 | `new ValueInput(description).Parse(item, text, values)` | number with a comma or a point, name or number of an option, special name in any language, or text → `InputResult`; never rounded |
 | `DeviceWorker` | internal, used only by `Workspace`: one for each connection and each search, with a thread of its own from connecting to the end |
 | `DeviceWorker.SetNeeded(items)` | a further list of rows to read |
@@ -75,6 +77,12 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `SearchPlan` | internal; the next attempt, depending on the answers, and the largest number of attempts left ([research.md](../research.md) R-17) |
 | `ConnectionPlanner.FindSaved(description, saved, adapters)` | replaces `GetCandidates`: the saved connection on its recognised adapter, or null |
 | `IInterfaceType.GetSearchAttempts`, `Identification.IsSearchable` | removed |
+| `Item.IsDiagnostic` | can only be read, or is marked as measured |
+| `VersionComparer.Compare(description, first, second, mode)` | the mode is required; `Settings` leaves out every diagnostic item, until now only measured ones |
+| `DeviceReader.ReadAll`, `ChangePlanner.PlanRestore` | also read measured items, after all others. `ReadAll` and the copy keep them |
+| `ItemReading` | internal: asks a register that has answered before it calls the device lost because of measured items ([research.md](../research.md) R-24) |
+| `ChangePlanner.PlanChanges` | excludes measured items with the existing reason `Volatile` |
+| `EditObstacle.Diagnostic` | new: a measured parameter that the description allows to write; until now `NotInFile` offline, and no obstacle online |
 | `ItemDependencies` | also the items of a visibility condition; stays internal |
 | `DeviceText` | also the reasons why a value was not read (`UnreadReason`); a limit that a secret parameter holds is masked |
 | `ValueReason.MalformedNumber` | new: the entry is not a number; only from `ValueInput`, with texts in six languages |
@@ -83,4 +91,5 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 The documents of features 001 and 002 that the search changes are listed in [plan.md](../plan.md).
 The contracts [archive.md](../../001-device-file-format/contracts/archive.md) (section Saving) and
 [core-api.md](../../001-device-file-format/contracts/core-api.md) are updated together with the code. The archive format
-does not change: a file after `ReplaceLast` is an ordinary archive with a gap in its numbers.
+does not change; that versions now hold measured values is described in
+[values-json.md](../../001-device-file-format/contracts/values-json.md). A file after `ReplaceLast` is an ordinary archive with a gap in its numbers.

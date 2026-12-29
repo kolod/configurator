@@ -12,7 +12,8 @@ Types of features 001 and 002 are used unchanged unless [workspace-api.md](contr
 | OnlineValues | item → value or reason, isOld for each item; items changed in the device | emptied when another device is connected; old after a lost connection; reasons why a value was not read are forgotten when connecting again |
 | Source | version of the open file, version of the second file, device | has a name for the user |
 | Row | kind (Group, Parameter, Subparameter, Unknown), key, level, isOpen, hasChildren | a parameter with subparameters has no value |
-| RowValue | text, state, marks (edited, dangerous, read-only, invalid, written, not written), outcome of the last single change, second value, result | see below |
+| RowValue | text, state, marks (edited, dangerous, read-only, invalid, written, not written), outcome of the last single change, second value, result, isNotDefault, isDifferent, value of the file | see below and "Emphases of a row" |
+| ComparisonMode | Settings, Everything | belongs to a comparison that is shown; every new one begins with Settings |
 | Operation | kind, progress, cancellation, report | one at a time |
 | ProgramSettings | language, window, columns, folder, connection, last device (identifier of the description, model, serial number) | every field optional; the last device is used only with the same identifier of the description, and only if the file has no connection |
 | SearchRequest | description, interface, adapters, given speed, frame, address (each may be open), saved connection and identity, timeout, repetitions | adapters: one if the port is given, otherwise all present; a given value may be outside the description, within the limits of Modbus |
@@ -36,6 +37,22 @@ Marks have signs of their own: "*" edited, "!" an edit that later edits have mad
 "×" not written or not certain. The last two disappear when the row is read again.
 
 Signs are characters or pictures with a tooltip; colour is only an addition (FR-009).
+
+## Emphases of a row
+
+A parameter is *diagnostic* if it can only be read or is marked as measured (`volatile`); all others are settings. An item that the
+description does not have counts as a setting, so that its difference is not concealed.
+
+| Emphasis | Rule | Colour (R-22) | Words in the details |
+|----------|------|---------------|----------------------|
+| isDifferent (row) | with two values in the row: the result counts as a difference in the present mode. With one value while there is a connection, also a lost one, and a file: the same result for the chosen version, with its changes not yet saved, and the device, by the rules of Settings | background | with two values the result, as before; with one "Differs from the file" and the value of the file, masked if it is secret |
+| isNotDefault (each value) | the description has a default value that can be converted, the value is known, and both device values differ; never for diagnostic or secret ones | text of the value, bold | "Not the default value"; the default value itself is there already |
+| Access (row) | ReadOnly: can only be read. Restricted: has a write condition and can be written, whether the condition is fulfilled or not. Otherwise Usual, also for groups, parameters with subparameters and unknown items | text of number and name | "Read-only"; "Writing is restricted", with the condition |
+
+- A value that is waiting or was not read has neither isNotDefault nor isDifferent. An old one keeps both.
+- With one value in the row nothing is counted or marked by a sign, and closed rows tell nothing about differences, because
+  only visible rows have been read. A hidden row stays hidden.
+- The details of every diagnostic parameter say that it is a diagnostic value, as it was when the device was read.
 
 ## Rows
 
@@ -64,7 +81,11 @@ Signs are characters or pictures with a tooltip; colour is only an addition (FR-
 | with a reason, or not read yet | anything | NotComparable |
 | no entry | no entry | none |
 
-- Volatile items are shown without a result. The number of differences counts Different, OnlyFirst and OnlySecond.
+- In the mode Settings diagnostic items are shown without a result, and the details say that they are not compared; in
+  Everything they are treated like the others. File and device side by side always follow Settings. The number of differences
+  counts Different, OnlyFirst and OnlySecond.
+- Changing the mode changes neither the sources nor what is opened; "only differences" stays on. From the device only what
+  the mode compares is read, so changing to Everything reads the diagnostic values that are still missing, with progress.
 - A closed row shows the number of differences below it. "Only differences" keeps these three and their parents, and
   shows how many rows were not comparable, so that an empty list is not taken for "everything is equal". It is offered only
   in a comparison: side by side with the device only visible rows are read, so rows would be missing without a reason.
@@ -73,7 +94,7 @@ Signs are characters or pictures with a tooltip; colour is only an addition (FR-
   of the open file; if the second file has another one, e.g. another revision, the dialog warns.
 - A comparison ends when another version is chosen, another file is opened, one of its versions is deleted by "Update", or
   the device it needs is disconnected. After a loss it stays, and goes on reading after connecting again.
-- Equality is that of `VersionComparer`; a test compares both.
+- Equality is that of `VersionComparer`; a test compares both in each mode.
 
 ## Leaving a state
 
@@ -103,6 +124,14 @@ end:           last attempt (Finished) | stopped (Cancelled) | no port usable (N
 - A port that fails is left out and named with its reason; the devices already found on it stay.
 - A device that is NotIdentified keeps this sign in the main window while it is connected.
 - The kinds and the rule for Previous are in [research.md](research.md) R-18 and R-19.
+
+## Reading from the device
+
+1. Everything except measured values, in blocks as feature 002 defines, then the measured ones in blocks of their own. The same holds for the copy before a restore.
+2. If the third request in a row without an answer asks for a measured value, the register that answered last is asked once.
+   An answer starts the count again; silence means a lost connection, as for all others.
+3. A cancellation or loss during the second step leaves a version in which only measured values can be missing
+   for this reason, so it does not become incomplete by it.
 
 ## States of the connection
 
@@ -144,6 +173,10 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 - "Save as" makes a new file from the version that is shown, with its edits. Without edits it is a copy with the same
   origin, time and program.
 - A comparison of versions takes them as they are saved, without edits.
+- Diagnostic values are saved like the others, and a version made by editing takes them over unchanged. A measured one that is missing is
+  neither listed as missing nor makes the version incomplete; its reason is recorded. One that can only be read, but is not
+  marked as measured, such as the rated power, does.
+- They cannot be entered, neither offline nor online, also if the description allows writing a measured one.
 - Secrets are left out unless the user agrees in the dialog; the choice is not remembered. "Update" without this
   consent names the secrets that the last version holds as lost.
 
@@ -158,6 +191,9 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 | FR-014 | in `Configurator.App.Tests`: "Connect" only with a chosen device; given values; the port is free before the dialog closes |
 | FR-015b | no request before "Scan"; same model at another address, other serial number, unreadable identity: no mark |
 | FR-015c | description without identification: only the chosen item is read; never a secret one; a write still needs the confirmation of the model |
+| FR-009a to FR-009d | every row of the table "Emphases of a row", in every state of the connection; the simulated device gets the same requests as without a file. In `Configurator.App.Tests`: contrast of all combinations, high contrast, words for every emphasis |
+| FR-022a | every readable diagnostic value is in the version; refused, silent and cancelled ones; a lost device is still noticed; kept after editing; never in a write request; file of the former build |
+| FR-027a | versions that differ in settings, in diagnostic values and in both, with each mode, also for two files and the device |
 | FR-016, FR-017 | order of requests of the simulated device after scrolling |
 | FR-018 | no write request in any test without a confirmation |
 | FR-027, FR-029 | all three kinds of comparison; agreement with `VersionComparer` |

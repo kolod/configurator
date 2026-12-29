@@ -22,7 +22,22 @@ Texts are given in English; the program takes them from resource tables.
 
 - Columns: number (with the tree), name, value, unit, description. The second value column appears between value and unit
   only with two sources; both headers then name their source. A closed row shows there how many values differ below it.
-- "Show": Values; File and device; Compare….
+- "Show": Values; File and device; Compare…. While a comparison is shown, "Comparison: settings" and "Comparison: everything" take the
+  place of "Compare…". The line below names the mode with the number of differences.
+
+### Colours of rows
+
+| Place | Emphasised if |
+|-------|---------------|
+| background of the row | the value differs between file and device, or between the two sources of a comparison |
+| text of the value, coloured and bold | it is not the default value |
+| text of number and name, grey | read-only |
+| text of number and name, violet | writing is restricted by a condition |
+
+- The rules are in [data-model.md](../data-model.md), "Emphases of a row"; the colours in [research.md](../research.md) R-22.
+- A chosen row has white text on a dark blue background, or a dark brown one if it differs; bold stays.
+- With a high-contrast theme, or if windows are not black on white, only the colours of the theme are used.
+- They cannot be switched off. The details name each of them in words, and all signs stay.
 
 ## Commands
 
@@ -40,10 +55,11 @@ Texts are given in English; the program takes them from resource tables.
 | File and device | Ctrl+B | online or lost, and file open | what is missing |
 | Compare | Ctrl+K | a file is open, no operation | open a file first |
 | Only differences | — | comparison | start a comparison first |
+| Compare diagnostic values too | — | comparison; a tick shows the mode "everything" | start a comparison first |
 | Next / previous difference | F8 / Shift+F8 | comparison or both values shown | start a comparison first |
 | Search | Ctrl+F | a description is known | — |
 | Open / close row, all rows | Right / Left, Ctrl+Plus / Ctrl+Minus | a table is shown | — |
-| Edit value | F2, Enter, typing | writable row; offline: file open; online: no operation; not in a comparison and not after a loss. With file and device side by side the entry is for the device while it is connected | reason in the status line |
+| Edit value | F2, Enter, typing | writable row that is no diagnostic value; offline: file open; online: no operation; not in a comparison and not after a loss. With file and device side by side the entry is for the device while it is connected | reason in the status line |
 | Exchanged frames | F12 | there was a connection | — |
 | Cancel | Esc | an operation is running | — |
 
@@ -61,7 +77,7 @@ A command that is not available is disabled, and its tooltip names the missing s
 | Update the last version | what is lost | "Cancel" preselected |
 | Incomplete reading | missing parameters with reasons | save as incomplete / not now; "Not now" is preselected and keeps the values as not saved |
 | Change a value | device, port, address; parameter; present → new value (secrets masked); marks, warnings and decisions | short if there are no decisions; "Cancel" preselected |
-| Load into the device | device; version; changes; excluded with reasons and boxes to include marked ones; unlocking and commit steps; decisions; "do not save the present values first", not ticked; passwords | changing a box makes a new list from the values already read; "Write" is disabled until all decisions are made; "Cancel" preselected. What is needed stands apart from what may be chosen. One box for each condition that cannot be checked, for all its parameters; it is emptied when their list changes. Enter in a password does nothing |
+| Load into the device | device; version; changes; excluded with reasons and boxes to include marked ones; at the end, under a heading with their number, the measured values, which are never written; unlocking and commit steps; decisions; "do not save the present values first", not ticked; passwords | changing a box makes a new list from the values already read; "Write" is disabled until all decisions are made; "Cancel" preselected. What is needed stands apart from what may be chosen. One box for each condition that cannot be checked, for all its parameters; it is emptied when their list changes. Enter in a password does nothing |
 | Report of writing | result of every parameter, saved copy or why it could not be saved, last comparison, restart; "Copy" | shown also after a cancellation or failure; a single written value needs no dialog, only its result in the row and in the status line; a failure is shown |
 | Going offline | which values were changed in the device. Online: load now / without / stay online. After a loss, at once: connect again / save as incomplete / not now. When leaving a lost device: save as incomplete / without / cancel | the last answer is preselected; loading and saving count only if the user really saves |
 | Other description | the file does not fit the connected device description; disconnect and open / cancel | "Cancel" preselected |
@@ -125,8 +141,8 @@ Language: menu View, each language by its own name; applied at once.
 1. If loaded values are not saved yet: the question about unsaved values.
 2. Without an open file: choice of a new or an existing file. An existing one is opened and gets a further version; it is
    refused if it has another description. Nothing is read before this choice.
-3. Reading, with "n of m" and "Cancel" in the status line.
-4. If values are missing: the list with the reasons. If nothing was read: only a message.
+3. Reading, with "n of m" and "Cancel" in the status line; measured values come last.
+4. If values are missing: the list with the reasons. Measured values are not listed; their rows show the reason. If nothing was read: only a message.
 5. The dialog "Save"; it comes again after a failure. "Cancel" keeps the values: the status line says that they are not
    saved, and "Save" stays available, also offline.
 
