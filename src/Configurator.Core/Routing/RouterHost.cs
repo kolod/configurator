@@ -49,6 +49,7 @@ namespace Configurator.Core.Routing
         private Thread _calling;
 
         private CancellationTokenSource _callingEnd;
+        private AdapterMemory _adapters;
         private RouterCertificate _certificate;
         private ScramSecret _secret;
         private RouterClient _client;
@@ -85,6 +86,9 @@ namespace Configurator.Core.Routing
             }
         }
 
+        /// <summary>The addresses under which a main program can call this computer, the most likely one first.</summary>
+        public static IReadOnlyList<string> GetReachableAddresses() => ReachableAddresses.Get();
+
         /// <summary>The network port that is open, or 0.</summary>
         internal int Port => _waiter?.Port ?? 0;
 
@@ -104,6 +108,10 @@ namespace Configurator.Core.Routing
             {
                 _certificate = new RouterCertificate();
                 _secret = new ScramSecret(_settings.Key);
+                _adapters = new AdapterMemory();
+                var present = _access.GetAdapters();
+                foreach (var port in _settings.Ports)
+                    _adapters.Find(port, present);
                 if (!IsCalling)
                     _waiter = new RouteWaiter(_settings.NetworkPort, _access.IsLocal, Accept);
             }
@@ -254,7 +262,7 @@ namespace Configurator.Core.Routing
                 {
                     if (_isRunning && _client == null)
                     {
-                        _client = client = new RouterClient(protection, _settings, _access, Report);
+                        _client = client = new RouterClient(protection, _settings, _access, _adapters, Report);
                         _callers.Remove(caller);
                     }
                 }

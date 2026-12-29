@@ -5,7 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Configurator.App.Localization;
+using Configurator.App.Tests;
 using Configurator.Core.Resources;
+using Configurator.Core.Routing;
 using Configurator.Core.Tests.Archives;
 using Xunit;
 
@@ -38,18 +40,42 @@ namespace Configurator.Router.Tests
             }
         }
 
-        /// <summary>The program needs no other file and leaves none (FR-022).</summary>
-        [Fact]
+        /// <summary>The program needs no other file, and writes only its settings (FR-022). Its window opens nothing by itself.</summary>
+        [WindowFact]
         public async Task StartsFromAnEmptyFolder()
         {
             var home = Directory.CreateDirectory(Path.Combine(Folder, "empty folder")).FullName;
             var program = Path.Combine(home, "ConfiguratorRouter.exe");
             File.Copy(BuiltProgram, program);
-            var result = await Run(program);
-            Assert.Equal((0, ""), (result.Code, result.Error));
-            Assert.Contains(TextTables.Languages, l => result.Output.StartsWith(AppText.GetTable(l)["AppName"], StringComparison.Ordinal));
             Assert.Equal(0, (await Run(program, "--list")).Code);
             Assert.Equal(new[] { "ConfiguratorRouter.exe" }, Directory.GetFileSystemEntries(home).Select(Path.GetFileName));
+
+            // Started by the shell of Windows, as with a double click.
+            using (var process = Process.Start(new ProcessStartInfo(program) { UseShellExecute = true, WorkingDirectory = home }))
+            {
+                try
+                {
+                    var titles = TextTables.Languages.Select(l => AppText.GetTable(l)["AppName"]).ToList();
+                    for (var i = 0; i < 600 && !process.HasExited && !titles.Contains(process.MainWindowTitle); i++)
+                    {
+                        await Task.Delay(50);
+                        process.Refresh();
+                    }
+
+                    Assert.Contains(process.MainWindowTitle, titles);
+                    Assert.True(process.CloseMainWindow());
+                    Assert.True(process.WaitForExit(10000));
+                    Assert.Equal(0, process.ExitCode);
+                }
+                finally
+                {
+                    if (!process.HasExited)
+                        process.Kill();
+                }
+            }
+
+            Assert.Equal(new[] { "ConfiguratorRouter.exe", RouterSettings.FileName }, Directory.GetFileSystemEntries(home).Select(Path.GetFileName).OrderBy(n => n));
+            Assert.NotNull(RouterSettings.Load(Path.Combine(home, RouterSettings.FileName)).Key);
         }
 
         [Fact]

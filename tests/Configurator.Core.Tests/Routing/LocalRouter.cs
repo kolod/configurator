@@ -18,6 +18,7 @@ namespace Configurator.Core.Tests.Routing
         private readonly RouteTimes _times = TestRouter.CreateTimes();
         private RouterHost _host;
         private RouteConnection _main;
+        private ILine _line;
 
         public LocalRouter(SimulatedLines lines) => _lines = lines;
 
@@ -68,7 +69,7 @@ namespace Configurator.Core.Tests.Routing
         {
             try
             {
-                _main.OpenLine(_main.Adapters[index], settings);
+                _line = _main.OpenLine(_main.Adapters[index], settings);
                 return true;
             }
             catch (PortException)
@@ -76,6 +77,13 @@ namespace Configurator.Core.Tests.Routing
                 return false;
             }
         }
+
+        /// <summary>The main program reads a parameter through the line that it has opened.</summary>
+        /// <returns>The number of received bytes.</returns>
+        public int Read(int address = 1) => _line.Exchange(TestRouter.Read(address), CancellationToken.None).Received.Length;
+
+        /// <summary>Why the main program has lost the connection, or null.</summary>
+        public PortFailureKind? Loss => _main.Failure?.Kind;
 
         /// <summary>The adapter is gone.</summary>
         public static void PullOut(SimulatedLine line) => line.Failure = PortFailure.FromOpening(2);

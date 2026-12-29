@@ -20,6 +20,7 @@ namespace Configurator.Core.Routing
         private readonly ProtectedStream _stream;
         private readonly RouterSettings _settings;
         private readonly RouterAccess _access;
+        private readonly AdapterMemory _adapters;
         private readonly Action<Func<RouterStatus, RouterStatus>> _report;
         private readonly BlockingCollection<Work> _work = new BlockingCollection<Work>();
         private readonly object _lock = new object();
@@ -35,11 +36,12 @@ namespace Configurator.Core.Routing
         private int _lineNumber;
 
         /// <param name="report">Changes the status of the router.</param>
-        public RouterClient(ProtectedStream stream, RouterSettings settings, RouterAccess access, Action<Func<RouterStatus, RouterStatus>> report)
+        public RouterClient(ProtectedStream stream, RouterSettings settings, RouterAccess access, AdapterMemory adapters, Action<Func<RouterStatus, RouterStatus>> report)
         {
             _stream = stream;
             _settings = settings;
             _access = access;
+            _adapters = adapters;
             _report = report;
         }
 
@@ -216,8 +218,8 @@ namespace Configurator.Core.Routing
             }).ToList();
         }
 
-        private static AdapterInfo Find(IReadOnlyList<AdapterInfo> adapters, string port) =>
-            adapters.FirstOrDefault(a => string.Equals(a.Port, port, StringComparison.OrdinalIgnoreCase)) ?? new AdapterInfo(port, null, null, null);
+        /// <summary>For the main program it keeps the name under which it was chosen.</summary>
+        private AdapterInfo Find(IReadOnlyList<AdapterInfo> present, string port) => _adapters.Find(port, present) ?? new AdapterInfo(port, null, null, null);
 
         /// <summary>Opens the line, or changes the settings of the open one. Null after success.</summary>
         private PortFailure Open(int number, ModbusRtuConnection settings)

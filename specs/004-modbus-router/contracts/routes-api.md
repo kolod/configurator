@@ -54,7 +54,9 @@ Signatures are indicative; names and responsibilities are binding. "Internal" me
 | Member | Responsibility |
 |--------|----------------|
 | `RouterHost(RouterSettings)` | `Start()`, `Stop()`, `Status`, `Changed` on any thread. Has all rules of the router: one main program, ports only while used, calling again, closing |
-| `RouterSettings.Load(path)`, `Save()` | never throws because of the file |
+| `RouterHost.GetReachableAddresses()` | the addresses of this computer, for the person at the main program |
+| `RouterSettings.Load(path)`, `Save()` | never throws because of the file; the name of the computer is not written, so that a prepared folder can be used on another one |
+| `AdapterMemory` | `Find(port, present)`, `Forget(port)`: finds the adapter of a chosen port again under another name, by its serial number if it is the only one with it. Used by `RouterHost` and the window |
 | `SerialAdapters.GetPresent()` | as before |
 | `RouterCommandLine.Parse(arguments)` | settings and command, or the mistake; opens nothing |
 

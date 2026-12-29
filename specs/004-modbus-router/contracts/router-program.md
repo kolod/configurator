@@ -5,26 +5,28 @@
 ## Window
 
 ```text
-┌ configurator router ─────────────────────────────────────────┐
-│ Name       [Hall 3                    ]     Language [▾]     │
+┌ Configurator router ─────────────────────────────────────────┐
+│ Name           [Hall 3                    ]                  │
+│ Language       [English  ▾]                                  │
 │ Serial ports   ☑ COM5  USB Serial Port                       │
 │                ☐ COM7  USB Serial Port                       │
-│ ◉ Wait for the main program     port [47502]                 │
-│     Addresses of this computer: 192.168.1.20                 │
-│ ○ Call the main program         address [            ] [47502]│
-│ Key   7K2M-…                         [Copy] [New key]        │
-│ ──────────────────────────────────────────────────────────── │
-│ State      Connected with 192.168.1.35                       │
-│ Line       COM5, 19200 8E1                                   │
-│ Requests 1240 · Answers 1238 · No answer 2                   │
-│ [Start]                                             [Close]  │
+│                ◉ Wait for the main program                   │
+│                ○ Call the main program                       │
+│ Address, port  [192.168.1.20              ] [47502]          │
+│ Key            [7K2M-…                    ] [Copy] [New key] │
+│ State          Connected with 192.168.1.35                   │
+│ Line           COM5, 19200 8E1                               │
+│ Requests: 1240 · Answers: 1238 · No answer: 2                │
+│ What to do next, and what is wrong                           │
+│ [Start]                                              [Close] │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- Starting the program opens nothing. "Start" needs a port, a key and, for calling, an address; it becomes "Stop", and the settings are disabled meanwhile.
-- At the first start a key is made and shown. "New key" asks first.
-- With one serial port present it is ticked at first. The list follows adapters that are plugged in and out; a ticked one that comes back under another name is recognised by its serial number.
-- A failure is shown at "State" with what to do; for waiting also that the firewall of Windows may ask, needs an administrator for that, and that calling is the other way.
+- Starting the program opens nothing. "Start" needs a port, a key and, for calling, an address; it becomes "Stop", and the settings are disabled meanwhile. What is missing is told below; the language can always be changed.
+- While waiting, "Address, port" shows the addresses of this computer, which can only be copied; for calling, the address of the main program is entered there.
+- At the first start a key is made and shown. It can be replaced by one that was agreed on before. "New key" asks first.
+- If nothing is chosen yet and only one serial port is present, it is ticked. The list follows adapters that are plugged in and out; a ticked one that comes back under another name is recognised by its serial number, if it has one of its own. While the router runs, the main program keeps the former name, and the list shows both; a missing port stays in the list.
+- A failure is shown below "State" and "Line" with what to do; for waiting also that the firewall of Windows may ask, needs an administrator for that, and that calling is the other way.
 - "Stop" and closing ask first while a main program is connected; "Cancel" is preselected. The present request is finished.
 - Settings are kept when "Start" is pressed and at the end.
 

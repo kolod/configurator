@@ -123,14 +123,14 @@ code of their phase and must fail first.
 
 ### Tests for User Story 3
 
-- [ ] T037 [P] [US3] Tests of the settings in `Tests/Routing/RouterSettingsTests.cs`: missing, damaged and unwritable file; every field of [data-model.md](data-model.md) `RouterSettings` optional (FR-022)
-- [ ] T038 [P] [US3] Tests of the window in `RouterTests/RouterFormTests.cs`: nothing open at the start; "Start" only with everything needed; state, line and numbers; port in use; adapter that comes back under another name; question before stopping, "Cancel" preselected; no content of a request anywhere (acceptance scenarios 1 to 5, FR-016, FR-023, FR-025, FR-026)
-- [ ] T039 [P] [US3] Tests of the texts and layout in `RouterTests/LayoutTests.cs` and `RouterTests/AppTextTests.cs`: same keys in six languages, no cut text at normal and double font size, no text in the code (FR-027)
+- [X] T037 [P] [US3] Tests of the settings in `Tests/Routing/RouterSettingsTests.cs`: missing, damaged and unwritable file; every field of [data-model.md](data-model.md) `RouterSettings` optional (FR-022)
+- [X] T038 [P] [US3] Tests of the window in `RouterTests/RouterFormTests.cs`: nothing open at the start; "Start" only with everything needed; state, line and numbers; port in use; adapter that comes back under another name; question before stopping, "Cancel" preselected; no content of a request anywhere (acceptance scenarios 1 to 5, FR-016, FR-023, FR-025, FR-026)
+- [X] T039 [P] [US3] Tests of the texts and layout in `RouterTests/LayoutTests.cs` and `RouterTests/RouterTextTests.cs`: same keys in six languages, no cut text at normal and double font size, no text in the code (FR-027)
 
 ### Implementation for User Story 3
 
-- [ ] T040 [US3] Load and save the file in `Core/Routing/RouterSettings.cs`, with all fields per [data-model.md](data-model.md) `RouterSettings.ports`, `RouterSettings.direction`, `RouterSettings.host`, `RouterSettings.network port`, `RouterSettings.key`, `RouterSettings.name`, `RouterSettings.language` and `RouterSettings.window` (depends on T023)
-- [ ] T041 [US3] Implement `Router/RouterForm.cs` per [contracts/router-program.md](contracts/router-program.md), and start it from `Router/Program.cs` without arguments, leaving a console of its own (research R-13) (depends on T035, T040)
+- [X] T040 [US3] Load and save the file in `Core/Routing/RouterSettings.cs`, with all fields per [data-model.md](data-model.md) `RouterSettings.ports`, `RouterSettings.direction`, `RouterSettings.host`, `RouterSettings.network port`, `RouterSettings.key`, `RouterSettings.name`, `RouterSettings.language` and `RouterSettings.window` (depends on T023)
+- [X] T041 [US3] Implement `Router/RouterForm.cs` per [contracts/router-program.md](contracts/router-program.md), and start it from `Router/Program.cs` without arguments, leaving a console of its own (research R-13) (depends on T035, T040)
 
 **Checkpoint**: step 5 "by hand, at once" in [quickstart.md](quickstart.md).
 

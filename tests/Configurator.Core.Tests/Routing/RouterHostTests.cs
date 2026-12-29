@@ -98,6 +98,30 @@ namespace Configurator.Core.Tests.Routing
             Assert.Equal(0, _lines.OpenPorts);
         }
 
+        /// <summary>Plugged in again, an adapter can have another name; the main program goes on with the one that it knows.</summary>
+        [Fact]
+        public void AnAdapterIsRecognisedUnderAnotherName()
+        {
+            var present = new List<AdapterInfo> { new AdapterInfo("COM5", "A", "0403", "6001"), new AdapterInfo("COM6", "B", "0403", "6001") };
+            var opened = new List<string>();
+            using (var router = new TestRouter((adapter, settings) =>
+            {
+                opened.Add(adapter.Port);
+                return new RecordingLine();
+            }, present, _lines.Clock, ports: new[] { "COM5" }))
+            {
+                // Before any main program was there.
+                present[0] = new AdapterInfo("COM9", "A", "0403", "6001", "USB Serial Port (COM9)");
+                using (var main = router.Connect())
+                using (main.OpenLine(main.Adapters.Single(), Settings))
+                {
+                    Assert.Equal(("COM5", "A"), (main.Adapters[0].Port, main.Adapters[0].Serial));
+                    Assert.Equal(new[] { "COM9" }, opened);
+                    Assert.Equal("COM5", router.Host.Status.Port);
+                }
+            }
+        }
+
         [Fact]
         public void AFailedPortIsTriedAgain()
         {

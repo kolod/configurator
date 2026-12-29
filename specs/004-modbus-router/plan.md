@@ -74,10 +74,11 @@ src/Configurator.Core/
 │   ├── RouterMessage.cs, Scram.cs, RouterCertificate.cs, ProtectedStream.cs
 │   ├── RouteConnection.cs, RouteWaiter.cs, RouteReceiver.cs, RouteCaller.cs, ReachableAddresses.cs, RouterLine.cs      # main program
 │   ├── ConverterLine.cs, NetworkChannel.cs                    # foreign converters
-│   └── RouterHost.cs, RouterSettings.cs, RouterStatus.cs, RouterCommandLine.cs   # router
+│   └── RouterHost.cs, RouterSettings.cs, RouterStatus.cs, RouterCommandLine.cs, AdapterMemory.cs   # router
 ├── Interfaces/ConnectionAttempt.cs, SearchPlan.cs             # AdapterInfo.Route; two kinds of one converter
 ├── Archives/ValueVersion.cs, VersionReader.cs, VersionWriter.cs   # connection.route
 ├── Workspaces/Workspace.cs, DeviceWorker.cs, ConnectionRequest.cs, SearchRequest.cs, ProgramSettings.cs
+├── Text/SettingsFile.cs                 # new: the ini file of both programs
 └── Resources/Messages*.resx, Device*.resx
 src/Configurator.App/
 ├── Controls/RoutePanel.cs               # new: the part of the dialog for the route
@@ -85,9 +86,9 @@ src/Configurator.App/
 ├── Forms/ConnectionDialog.cs, MainForm.cs, WritePlanDialog.cs, WriteReportDialog.cs, FramesWindow.cs, IDialogs.cs
 └── Resources/App*.resx
 src/Configurator.Router/                 # new: ConfiguratorRouter.exe
-├── Program.cs, CommandLine.cs, RouterForm.cs, app.manifest
+├── Program.cs, CommandLine.cs, RouterForm.cs, QuestionForm.cs, StatusText.cs, NativeMethods.cs, app.manifest
 ├── Resources/App*.resx                  # own tables
-└── (links: LocalizedForm, UiFont, AppText, EmbeddedLibraries, ErrorDialog, TextDialog)
+└── (links: LocalizedForm, UiFont, AppText, EmbeddedLibraries, ErrorDialog, TextDialog, QuestionDialog)
 tests/Configurator.Core.Tests/Routing/   # exchange, protection, faults, converters
 tests/Configurator.App.Tests/            # dialog, texts
 tests/Configurator.Router.Tests/         # new: window, command line, single file

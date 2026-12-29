@@ -111,4 +111,100 @@
   <data name="Failure_NotTheProgram" xml:space="preserve">
     <value>L’autre côté n’est pas un programme principal qui attend un routeur.</value>
   </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>Nom :</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>Langue :</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>Ports série :</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>Attendre le programme principal</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>Appeler le programme principal</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>Adresse, port :</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>Port réseau</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>Clé :</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>État :</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>Ligne :</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>Demandes : {0} · Réponses : {1} · Sans réponse : {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>Non démarré</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Démarrage…</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Fin de la demande en cours…</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>Non utilisée</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0} (non connecté)</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0} (maintenant {1})</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Démarrer</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Nouvelle clé</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>Aucun port série n’est présent. Branchez l’adaptateur auquel l’appareil est relié.</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>Cochez le port série auquel l’appareil est relié.</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>Saisissez le nom ou l’adresse de l’ordinateur du programme principal, sans port.</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>Le port réseau est un nombre de {0} à {1}.</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>La clé manque ou contient une erreur. « {0} » en crée une.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Rien n’est encore ouvert. « {0} » lance le routeur ; le programme principal a besoin de la même clé.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>Le programme principal doit appeler une adresse affichée ci-dessus, avec ce port et cette clé.</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>Cet ordinateur n’a pas d’adresse réseau ; seul un programme principal sur ce même ordinateur peut appeler.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Si le pare-feu Windows le demande, autorisez l’accès ; un administrateur peut être nécessaire. Sinon, faites appeler le programme principal par le routeur.</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>Un programme principal est connecté ({0}). Si le routeur est arrêté, il perd la liaison avec l’appareil. La demande en cours est d’abord terminée.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>Avec une nouvelle clé, les programmes principaux qui ont la clé actuelle ne pourront plus se connecter tant que la nouvelle n’y est pas saisie.</value>
+  </data>
 </root>

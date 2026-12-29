@@ -111,4 +111,100 @@
   <data name="Failure_NotTheProgram" xml:space="preserve">
     <value>Die Gegenseite ist kein Hauptprogramm, das auf einen Router wartet.</value>
   </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>Sprache:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>Serielle Anschlüsse:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>Auf das Hauptprogramm warten</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>Das Hauptprogramm anrufen</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>Adresse, Port:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>Netzwerkport</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>Schlüssel:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>Zustand:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>Leitung:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>Anfragen: {0} · Antworten: {1} · Keine Antwort: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>Nicht gestartet</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Wird gestartet …</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Die laufende Anfrage wird beendet …</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>Nicht in Benutzung</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0} (nicht angeschlossen)</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0} (jetzt {1})</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Anhalten</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Neuer Schlüssel</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>Es ist kein serieller Anschluss vorhanden. Stecken Sie den Adapter ein, an dem das Gerät angeschlossen ist.</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>Wählen Sie den seriellen Anschluss aus, an dem das Gerät angeschlossen ist.</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>Geben Sie Name oder Adresse des Computers mit dem Hauptprogramm ein, ohne Port.</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>Der Netzwerkport ist eine Zahl von {0} bis {1}.</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>Der Schlüssel fehlt oder enthält einen Fehler. „{0}“ erzeugt einen.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Noch ist nichts geöffnet. „{0}“ beginnt; das Hauptprogramm braucht denselben Schlüssel.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>Das Hauptprogramm muss eine der oben gezeigten Adressen anrufen, mit diesem Port und Schlüssel.</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>Dieser Computer hat keine Adresse in einem Netzwerk; nur ein Hauptprogramm auf ihm selbst kann anrufen.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Falls die Windows-Firewall fragt, erlauben Sie den Zugriff; dafür kann ein Administrator nötig sein. Sonst lassen Sie den Router das Hauptprogramm anrufen.</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>Ein Hauptprogramm ist verbunden ({0}). Wird der Router angehalten, verliert es die Verbindung zum Gerät. Die laufende Anfrage wird vorher beendet.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>Mit einem neuen Schlüssel können sich Hauptprogramme mit dem jetzigen nicht mehr verbinden, bis dort der neue eingegeben ist.</value>
+  </data>
 </root>

@@ -111,4 +111,100 @@
   <data name="Failure_NotTheProgram" xml:space="preserve">
     <value>相手はルーターを待っているメインプログラムではありません。</value>
   </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>名前:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>言語:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>シリアルポート:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>メインプログラムを待つ</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>メインプログラムを呼び出す</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>アドレス、ポート:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>ネットワークポート</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>キー:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>状態:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>回線:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>要求: {0} · 応答: {1} · 応答なし: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>開始していません</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>開始しています…</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>現在の要求を終了しています…</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>使用していません</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0}（未接続）</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0}（現在は {1}）</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>開始</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>新しいキー</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>シリアルポートがありません。機器がつながっているアダプターを接続してください。</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>機器がつながっているシリアルポートにチェックを付けてください。</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>メインプログラムのコンピューターの名前またはアドレスを、ポートなしで入力してください。</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>ネットワークポートは {0}～{1} の数値です。</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>キーがないか、間違いがあります。「{0}」で作成できます。</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>まだ何も開いていません。「{0}」で開始します。メインプログラムには同じキーが必要です。</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>メインプログラムから、上に表示されたアドレスをこのポートとキーで呼び出してください。</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>このコンピューターにはネットワークのアドレスがありません。同じコンピューターのメインプログラムだけが呼び出せます。</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Windows ファイアウォールの確認が出たら、アクセスを許可してください。管理者が必要な場合があります。できない場合は、ルーターからメインプログラムを呼び出してください。</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>メインプログラムが接続されています（{0}）。ルーターを停止すると、機器との接続が切れます。現在の要求は先に完了します。</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>新しいキーにすると、現在のキーを使うメインプログラムは、新しいキーを入力するまで接続できなくなります。</value>
+  </data>
 </root>

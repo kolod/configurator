@@ -111,4 +111,100 @@
   <data name="Failure_NotTheProgram" xml:space="preserve">
     <value>Інша сторона – не основна програма, що чекає на роутер.</value>
   </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>Назва:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>Мова:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>Послідовні порти:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>Чекати на основну програму</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>Викликати основну програму</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>Адреса, порт:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>Мережевий порт</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>Ключ:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>Стан:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>Лінія:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>Запити: {0} · Відповіді: {1} · Без відповіді: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>Не запущено</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Запуск…</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Завершення поточного запиту…</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>Не використовується</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0} (не під’єднано)</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0} (тепер {1})</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Запустити</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Зупинити</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Новий ключ</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>Послідовних портів немає. Під’єднайте адаптер, до якого підключено пристрій.</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>Позначте послідовний порт, до якого підключено пристрій.</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>Введіть назву або адресу комп’ютера з основною програмою, без порту.</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>Мережевий порт – число від {0} до {1}.</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>Ключа немає або в ньому помилка. Створити його можна кнопкою «{0}».</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Ще нічого не відкрито. Щоб почати, натисніть «{0}»; основній програмі потрібен той самий ключ.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>Основна програма має викликати одну з адрес, показаних вище, з цим портом і ключем.</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>Цей комп’ютер не має адреси в мережі, тож викликати може лише основна програма на ньому самому.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Якщо запитає брандмауер Windows, дозвольте доступ; для цього може знадобитися адміністратор. Інакше нехай роутер викликає основну програму.</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>З’єднано з основною програмою ({0}). Якщо зупинити роутер, вона втратить зв’язок із пристроєм. Поточний запит спершу буде завершено.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>З новим ключем основні програми, у яких записано теперішній, не зможуть з’єднатися, доки в них не введуть новий.</value>
+  </data>
 </root>

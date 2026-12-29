@@ -66,7 +66,7 @@ namespace Configurator.Router
             return values.ContainsKey(List) ? ShowPorts() : Route(values, end);
         }
 
-        private static string GetVersion() => typeof(CommandLine).Assembly.GetName().Version.ToString(3);
+        public static string GetVersion() => typeof(CommandLine).Assembly.GetName().Version.ToString(3);
         private static string GetName() => AppText.Get("AppName") + " " + GetVersion();
         private static string GetUsage() => AppText.Format("Usage", Path.GetFileNameWithoutExtension(Assembly.GetExecutingAssembly().Location));
 
@@ -165,11 +165,6 @@ namespace Configurator.Router
                 settings.NetworkPort = port;
             }
 
-            // As the user knows it.
-            var idle = settings.Direction == RouteDirection.Calls
-                ? AppText.Format("State_Calling", settings.Host, settings.NetworkPort)
-                : AppText.Format("State_Waiting", settings.NetworkPort);
-
             var isNew = !values.TryGetValue(KeyFile, out var file);
             if (isNew)
                 settings.Key = RouterKey.Create();
@@ -187,10 +182,10 @@ namespace Configurator.Router
                     _output.WriteLine(AppText.Format("Key_New", settings.Key.Text));
                 _output.WriteLine(AppText.Get("End_Hint"));
                 _shown = host.Status;
-                host.Changed += (sender, e) => Show(host, idle);
+                host.Changed += (sender, e) => Show(host, StatusText.DescribeIdle(settings));
                 var failure = host.Start();
                 if (failure != null)
-                    return Fail(Describe(failure));
+                    return Fail(StatusText.Describe(failure, false));
                 end.WaitOne();
                 host.Stop();
                 return Success;
@@ -233,7 +228,7 @@ namespace Configurator.Router
                 if (status.State != RouterState.Connected)
                     ShowState(status, before, idle);
                 if (status.State != RouterState.Stopped && status.Failure != null && status.Failure != before.Failure)
-                    Write(_error, status.State == RouterState.Calling ? DescribeCall(status.Failure) : Describe(status.Failure));
+                    Write(_error, StatusText.Describe(status.Failure, status.State == RouterState.Calling));
             }
         }
 
@@ -250,16 +245,10 @@ namespace Configurator.Router
             if (before.Port != null && status.Port != before.Port)
                 Write(_output, AppText.Format("Line_Released", before.Port));
             if (status.Port != null && (status.Port != before.Port || !Equals(status.Settings, before.Settings)))
-                Write(_output, AppText.Format("Line_Open", status.Port, status.Settings.BaudRate.ToString(CultureInfo.InvariantCulture), status.Settings.Frame));
+                Write(_output, AppText.Format("Line_Open", status.Port, StatusText.ToText(status.Settings.BaudRate), status.Settings.Frame));
             if (status.PortFailure != null && status.PortFailure != before.PortFailure)
-                Write(_error, status.FailedPort + ": " + DeviceText.Get(status.PortFailure, AppText.Language));
+                Write(_error, StatusText.DescribePortFailure(status));
         }
-
-        private static string Describe(RouteFailure failure) => DeviceText.Get(failure, AppText.Language);
-
-        /// <summary>The common texts are written for the main program; at the router some would point to the wrong side.</summary>
-        private static string DescribeCall(RouteFailure failure) => failure.Kind == RouteFailureKind.NotReachable ? AppText.Get("Failure_NotReachable") :
-            failure.Kind == RouteFailureKind.NotARouter ? AppText.Get("Failure_NotTheProgram") : Describe(failure);
 
         private static void Write(TextWriter writer, string text) =>
             writer.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ", CultureInfo.InvariantCulture) + text);

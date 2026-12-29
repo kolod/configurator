@@ -10,10 +10,21 @@
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
     <ProjectReference Include="..\..\src\Configurator.Router\Configurator.Router.csproj" />
     <ProjectReference Include="..\..\src\Configurator.Core\Configurator.Core.csproj" />
     <!-- For its fixtures and the simulated lines. -->
     <ProjectReference Include="..\Configurator.Core.Tests\Configurator.Core.Tests.csproj" />
+  </ItemGroup>
+
+  <!-- Common to the tests of both programs. -->
+  <ItemGroup>
+    <Compile Include="..\Configurator.App.Tests\WindowThread.cs;..\Configurator.App.Tests\LayoutCheck.cs;..\Configurator.App.Tests\NativeMethods.cs" Link="Common\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- To look for texts that do not come from the tables. -->
+  <ItemGroup>
+    <None Include="..\..\src\Configurator.Router\*.cs;..\..\src\Configurator.App\Forms\TextDialog.cs;..\..\src\Configurator.App\Forms\ErrorDialog.cs" Link="Sources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

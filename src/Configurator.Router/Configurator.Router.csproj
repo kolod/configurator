@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
     <ProjectReference Include="..\Configurator.Core\Configurator.Core.csproj" />
     <InternalsVisibleTo Include="Configurator.Router.Tests" />
   </ItemGroup>
@@ -30,7 +31,7 @@
   <ItemGroup>
     <Compile Include="..\Configurator.App\EmbeddedLibraries.cs" Link="Common\EmbeddedLibraries.cs" />
     <Compile Include="..\Configurator.App\Localization\*.cs" Link="Common\%(Filename)%(Extension)" />
-    <Compile Include="..\Configurator.App\Forms\LocalizedForm.cs;..\Configurator.App\Forms\TextDialog.cs;..\Configurator.App\Forms\ErrorDialog.cs" Link="Common\%(Filename)%(Extension)" />
+    <Compile Include="..\Configurator.App\Forms\LocalizedForm.cs;..\Configurator.App\Forms\TextDialog.cs;..\Configurator.App\Forms\ErrorDialog.cs;..\Configurator.App\Forms\QuestionDialog.cs" Link="Common\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

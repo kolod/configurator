@@ -111,4 +111,100 @@
   <data name="Failure_NotTheProgram" xml:space="preserve">
     <value>The other side is not a main program that waits for a router.</value>
   </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>Language:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>Serial ports:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>Wait for the main program</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>Call the main program</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>Address, port:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>Network port</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>Key:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>State:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>Line:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>Requests: {0} · Answers: {1} · No answer: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>Not started</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Starting …</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Finishing the present request …</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>Not in use</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0} (not connected)</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0} (now {1})</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>New key</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>No serial port is present. Plug in the adapter to which the device is connected.</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>Tick the serial port to which the device is connected.</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>Enter the name or address of the computer with the main program, without a port.</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>The network port is a number from {0} to {1}.</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>The key is missing or has a mistake. “{0}” makes one.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Nothing is open yet. “{0}” begins; the main program needs the same key.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>The main program has to call an address shown above, with this port and key.</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>This computer has no address in a network, so only a main program on this computer can call.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>If the Windows firewall asks, allow the access; an administrator may be needed for that. Otherwise let the router call the main program.</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>A main program is connected ({0}). If the router is stopped, it loses the connection to the device. The present request is finished first.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>With a new key, main programs that have the present one cannot connect any more until the new one is entered there.</value>
+  </data>
 </root>

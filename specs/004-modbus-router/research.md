@@ -160,7 +160,7 @@ asked again. On the command line the key comes from the settings file or from a 
 
 ## R-16 Code common to both programs
 
-**Decision**: everything about the exchange is in `Configurator.Core`. The router is a new project `Configurator.Router` that compiles the few common files of the window (`LocalizedForm`, `UiFont`, `AppText`, `EmbeddedLibraries`, `ErrorDialog`, `TextDialog`) as links and has text tables of its own.
+**Decision**: everything about the exchange is in `Configurator.Core`. The router is a new project `Configurator.Router` that compiles the few common files of the window (`LocalizedForm`, `UiFont`, `AppText`, `EmbeddedLibraries`, `ErrorDialog`, `TextDialog`, `QuestionDialog`) as links and has text tables of its own.
 
 **Rationale**: no file moves, and no further library has to be embedded. The router uses only public members of the library, among which nothing can write a parameter.
 

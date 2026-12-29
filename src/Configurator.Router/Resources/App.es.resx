@@ -111,4 +111,100 @@
   <data name="Failure_NotTheProgram" xml:space="preserve">
     <value>El otro lado no es un programa principal que espere a un router.</value>
   </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>Nombre:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>Idioma:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>Puertos serie:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>Esperar al programa principal</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>Llamar al programa principal</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>Dirección, puerto:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>Puerto de red</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>Clave:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>Estado:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>Línea:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>Solicitudes: {0} · Respuestas: {1} · Sin respuesta: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>No iniciado</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Iniciando…</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Terminando la solicitud actual…</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>Sin usar</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0} (no conectado)</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0} (ahora {1})</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Clave nueva</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>No hay ningún puerto serie. Conecte el adaptador al que está unido el dispositivo.</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>Marque el puerto serie al que está conectado el dispositivo.</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>Escriba el nombre o la dirección del ordenador con el programa principal, sin puerto.</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>El puerto de red es un número de {0} a {1}.</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>Falta la clave o contiene un error. «{0}» crea una.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Todavía no hay nada abierto. «{0}» empieza; el programa principal necesita la misma clave.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>El programa principal debe llamar a una de las direcciones de arriba, con este puerto y esta clave.</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>Este ordenador no tiene dirección de red; solo puede llamar un programa principal en este mismo ordenador.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Si el cortafuegos de Windows pregunta, permita el acceso; puede hacer falta un administrador. Si no, deje que el router llame al programa principal.</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>Hay un programa principal conectado ({0}). Si se detiene el router, pierde la conexión con el dispositivo. Antes se termina la solicitud actual.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>Con una clave nueva, los programas principales que tienen la actual no podrán conectarse hasta que se escriba en ellos la nueva.</value>
+  </data>
 </root>
