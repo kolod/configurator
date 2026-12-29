@@ -1,0 +1,986 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator</value>
+  </data>
+  <data name="Keys_Control" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>&amp;Archivo</value>
+  </data>
+  <data name="Menu_Open" xml:space="preserve">
+    <value>&amp;Abrir…</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>&amp;Salir</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>&amp;Ver</value>
+  </data>
+  <data name="Menu_OpenAll" xml:space="preserve">
+    <value>&amp;Expandir todas las filas</value>
+  </data>
+  <data name="Menu_CloseAll" xml:space="preserve">
+    <value>&amp;Contraer todas las filas</value>
+  </data>
+  <data name="Menu_ShowHidden" xml:space="preserve">
+    <value>Mostrar parámetros &amp;ocultos</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>&amp;Buscar</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>&amp;Idioma</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>Ay&amp;uda</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>&amp;Acerca de…</value>
+  </data>
+  <data name="Bar_Open" xml:space="preserve">
+    <value>A&amp;brir…</value>
+  </data>
+  <data name="Bar_Version" xml:space="preserve">
+    <value>Ve&amp;rsión:</value>
+  </data>
+  <data name="Bar_Search" xml:space="preserve">
+    <value>Bus&amp;car:</value>
+  </data>
+  <data name="Column_Number" xml:space="preserve">
+    <value>Número</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="Column_Value" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="Column_Unit" xml:space="preserve">
+    <value>Unidad</value>
+  </data>
+  <data name="Column_Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="Row_Other" xml:space="preserve">
+    <value>Otros</value>
+  </data>
+  <data name="Row_Unknown" xml:space="preserve">
+    <value>Parámetros desconocidos</value>
+  </data>
+  <data name="Hint_NoFile" xml:space="preserve">
+    <value>Abra un archivo de parámetros ({0}) o arrástrelo a esta ventana, o conecte un dispositivo ({1}).</value>
+  </data>
+  <data name="ValueOrigin_Device" xml:space="preserve">
+    <value>leído del dispositivo</value>
+  </data>
+  <data name="ValueOrigin_Manual" xml:space="preserve">
+    <value>editado a mano</value>
+  </data>
+  <data name="ValueOrigin_BeforeRestore" xml:space="preserve">
+    <value>copia hecha antes de escribir</value>
+  </data>
+  <data name="Version_Complete" xml:space="preserve">
+    <value>completa</value>
+  </data>
+  <data name="Version_Incomplete" xml:space="preserve">
+    <value>incompleta</value>
+  </data>
+  <data name="Source_Version" xml:space="preserve">
+    <value>versión {0}</value>
+  </data>
+  <data name="Source_Verified" xml:space="preserve">
+    <value>descripción verificada en un dispositivo real</value>
+  </data>
+  <data name="Source_NotVerified" xml:space="preserve">
+    <value>descripción no verificada en un dispositivo real</value>
+  </data>
+  <data name="RowState_RawOnly" xml:space="preserve">
+    <value>Se muestra el valor sin convertir.</value>
+  </data>
+  <data name="RowState_Waiting" xml:space="preserve">
+    <value>El valor se está leyendo.</value>
+  </data>
+  <data name="RowState_NotRead" xml:space="preserve">
+    <value>El valor no se conoce.</value>
+  </data>
+  <data name="RowState_Unread" xml:space="preserve">
+    <value>No hay ningún valor.</value>
+  </data>
+  <data name="RowState_Old" xml:space="preserve">
+    <value>El valor se leyó antes de perder la conexión.</value>
+  </data>
+  <data name="RowState_Masked" xml:space="preserve">
+    <value>El valor es secreto.</value>
+  </data>
+  <data name="Row_UnknownItem" xml:space="preserve">
+    <value>La descripción no contiene este parámetro.</value>
+  </data>
+  <data name="Row_Hidden" xml:space="preserve">
+    <value>El parámetro no se usa con los valores actuales.</value>
+  </data>
+  <data name="Mark_Edited" xml:space="preserve">
+    <value>Cambiado y no guardado.</value>
+  </data>
+  <data name="Mark_Dangerous" xml:space="preserve">
+    <value>Un cambio puede ser peligroso.</value>
+  </data>
+  <data name="Mark_ReadOnly" xml:space="preserve">
+    <value>Solo lectura.</value>
+  </data>
+  <data name="Mark_Restricted" xml:space="preserve">
+    <value>La escritura está limitada por una condición.</value>
+  </data>
+  <data name="Mark_NotDefault" xml:space="preserve">
+    <value>No es el valor predeterminado.</value>
+  </data>
+  <data name="Mark_DiffersFromFile" xml:space="preserve">
+    <value>Difiere del archivo. Valor en el archivo: {0}</value>
+  </data>
+  <data name="ItemFlags_Communication" xml:space="preserve">
+    <value>Forma parte de los ajustes de comunicación.</value>
+  </data>
+  <data name="ItemFlags_DeviceSpecific" xml:space="preserve">
+    <value>Pertenece solo a este ejemplar del dispositivo.</value>
+  </data>
+  <data name="Mark_Diagnostic" xml:space="preserve">
+    <value>Valor de diagnóstico, tal como era al leer el dispositivo.</value>
+  </data>
+  <data name="Mark_NotCompared" xml:space="preserve">
+    <value>No comparado, porque solo se comparan los ajustes.</value>
+  </data>
+  <data name="DetailKind_Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="DetailKind_RawValue" xml:space="preserve">
+    <value>Valor sin convertir</value>
+  </data>
+  <data name="DetailKind_BitsSet" xml:space="preserve">
+    <value>Bits activos</value>
+  </data>
+  <data name="DetailKind_Minimum" xml:space="preserve">
+    <value>Mínimo</value>
+  </data>
+  <data name="DetailKind_Maximum" xml:space="preserve">
+    <value>Máximo</value>
+  </data>
+  <data name="DetailKind_Step" xml:space="preserve">
+    <value>Paso</value>
+  </data>
+  <data name="DetailKind_Default" xml:space="preserve">
+    <value>Valor predeterminado</value>
+  </data>
+  <data name="DetailKind_Options" xml:space="preserve">
+    <value>Opciones</value>
+  </data>
+  <data name="DetailKind_SpecialValues" xml:space="preserve">
+    <value>Valores especiales</value>
+  </data>
+  <data name="DetailKind_Bits" xml:space="preserve">
+    <value>Bits</value>
+  </data>
+  <data name="DetailKind_VisibleIf" xml:space="preserve">
+    <value>Se usa</value>
+  </data>
+  <data name="DetailKind_WriteIf" xml:space="preserve">
+    <value>Se puede cambiar</value>
+  </data>
+  <data name="Detail_Line" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="MissingStep_WaitForOperation" xml:space="preserve">
+    <value>Espere a que termine la operación en curso.</value>
+  </data>
+  <data name="MissingStep_OpenFile" xml:space="preserve">
+    <value>Abra primero un archivo.</value>
+  </data>
+  <data name="Problems_Title" xml:space="preserve">
+    <value>Problemas del archivo</value>
+  </data>
+  <data name="Problems_NotOpened" xml:space="preserve">
+    <value>El archivo «{0}» no se puede abrir.</value>
+  </data>
+  <data name="Problems_Kept" xml:space="preserve">
+    <value>El archivo «{0}» sigue abierto.</value>
+  </data>
+  <data name="Problems_Opened" xml:space="preserve">
+    <value>El archivo «{0}» está abierto, pero no todo su contenido es como se esperaba.</value>
+  </data>
+  <data name="Open_OneFile" xml:space="preserve">
+    <value>Solo se puede abrir un archivo a la vez.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Uso: {0} [archivo{1}]</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Copiar</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Otro programa está usando el portapapeles. Inténtelo de nuevo.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Error inesperado</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Se ha producido un error inesperado. Si el programa sigue abierto, puede continuar. Copie este texto y envíelo al autor.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Acerca del programa</value>
+  </data>
+  <data name="About_Text" xml:space="preserve">
+    <value>Configurator {0}
+{1}
+Ajuste, copia de seguridad y restauración de parámetros de dispositivos industriales.
+Software libre con licencia MIT. Componentes de otros autores:</value>
+  </data>
+  <data name="FileType_Parameters" xml:space="preserve">
+    <value>Archivos de parámetros</value>
+  </data>
+  <data name="FileType_All" xml:space="preserve">
+    <value>Todos los archivos</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>&amp;Dispositivo</value>
+  </data>
+  <data name="Menu_Connect" xml:space="preserve">
+    <value>&amp;Conectar…</value>
+  </data>
+  <data name="Menu_Disconnect" xml:space="preserve">
+    <value>&amp;Desconectar</value>
+  </data>
+  <data name="Menu_ReadAgain" xml:space="preserve">
+    <value>&amp;Leer de nuevo</value>
+  </data>
+  <data name="Menu_Frames" xml:space="preserve">
+    <value>&amp;Tramas intercambiadas</value>
+  </data>
+  <data name="Menu_FileAndDevice" xml:space="preserve">
+    <value>&amp;Archivo y dispositivo</value>
+  </data>
+  <data name="Bar_Connect" xml:space="preserve">
+    <value>C&amp;onectar</value>
+  </data>
+  <data name="Bar_ConnectAgain" xml:space="preserve">
+    <value>Volver a c&amp;onectar</value>
+  </data>
+  <data name="Bar_Disconnect" xml:space="preserve">
+    <value>Desco&amp;nectar</value>
+  </data>
+  <data name="Bar_Show" xml:space="preserve">
+    <value>&amp;Mostrar:</value>
+  </data>
+  <data name="WorkspaceDisplay_Values" xml:space="preserve">
+    <value>Valores</value>
+  </data>
+  <data name="WorkspaceDisplay_FileAndDevice" xml:space="preserve">
+    <value>Archivo y dispositivo</value>
+  </data>
+  <data name="Source_File" xml:space="preserve">
+    <value>Archivo</value>
+  </data>
+  <data name="Source_Device" xml:space="preserve">
+    <value>Dispositivo</value>
+  </data>
+  <data name="Source_Identity" xml:space="preserve">
+    <value>identidad: {0}</value>
+  </data>
+  <data name="ConnectionState_Offline" xml:space="preserve">
+    <value>Sin conexión</value>
+  </data>
+  <data name="ConnectionState_Connecting" xml:space="preserve">
+    <value>Conectando</value>
+  </data>
+  <data name="ConnectionState_Online" xml:space="preserve">
+    <value>En línea</value>
+  </data>
+  <data name="ConnectionState_Lost" xml:space="preserve">
+    <value>Conexión perdida</value>
+  </data>
+  <data name="WorkspaceOperation_Opening" xml:space="preserve">
+    <value>Abriendo el archivo…</value>
+  </data>
+  <data name="WorkspaceOperation_Connecting" xml:space="preserve">
+    <value>Conectando…</value>
+  </data>
+  <data name="WorkspaceOperation_Disconnecting" xml:space="preserve">
+    <value>Desconectando…</value>
+  </data>
+  <data name="Status_Attempt" xml:space="preserve">
+    <value>Búsqueda, intento {0} de {1}</value>
+  </data>
+  <data name="MissingStep_Connect" xml:space="preserve">
+    <value>Conecte primero el dispositivo.</value>
+  </data>
+  <data name="MissingStep_Disconnect" xml:space="preserve">
+    <value>Desconecte primero el dispositivo.</value>
+  </data>
+  <data name="Connect_NoInterface" xml:space="preserve">
+    <value>La descripción de este dispositivo no tiene una interfaz Modbus RTU, por lo que el programa no puede conectarse a él.</value>
+  </data>
+  <data name="RowResult_Equal" xml:space="preserve">
+    <value>Los valores son iguales.</value>
+  </data>
+  <data name="RowResult_Different" xml:space="preserve">
+    <value>Los valores son diferentes.</value>
+  </data>
+  <data name="RowResult_OnlyFirst" xml:space="preserve">
+    <value>Solo la primera fuente tiene un valor.</value>
+  </data>
+  <data name="RowResult_OnlySecond" xml:space="preserve">
+    <value>Solo la segunda fuente tiene un valor.</value>
+  </data>
+  <data name="RowResult_NotComparable" xml:space="preserve">
+    <value>Los valores no se pueden comparar porque uno de ellos no se conoce.</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Button_Connect" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="Button_Next" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="OtherDescription_Title" xml:space="preserve">
+    <value>Otro dispositivo</value>
+  </data>
+  <data name="OtherDescription_Question" xml:space="preserve">
+    <value>El archivo «{0}» tiene una descripción distinta de la del dispositivo conectado. Para abrirlo hay que desconectar el dispositivo.</value>
+  </data>
+  <data name="OtherDescription_Accept" xml:space="preserve">
+    <value>Desconectar y abrir</value>
+  </data>
+  <data name="DeviceFound_Title" xml:space="preserve">
+    <value>Dispositivo conectado</value>
+  </data>
+  <data name="DeviceFound_Mismatch" xml:space="preserve">
+    <value>El dispositivo conectado no es el esperado.</value>
+  </data>
+  <data name="DeviceFound_Unknown" xml:space="preserve">
+    <value>No es seguro que el dispositivo conectado sea el esperado.</value>
+  </data>
+  <data name="DeviceFound_NoChecks" xml:space="preserve">
+    <value>La descripción no indica cómo reconocer el dispositivo.</value>
+  </data>
+  <data name="DeviceFound_Check" xml:space="preserve">
+    <value>{0}: {1}
+    esperado: {2}
+    dispositivo: {3}</value>
+  </data>
+  <data name="IdentityProperty_Rule" xml:space="preserve">
+    <value>Regla de la descripción</value>
+  </data>
+  <data name="IdentityProperty_FirmwareRange" xml:space="preserve">
+    <value>Versiones de firmware de la descripción</value>
+  </data>
+  <data name="IdentityProperty_Model" xml:space="preserve">
+    <value>Modelo</value>
+  </data>
+  <data name="IdentityProperty_Firmware" xml:space="preserve">
+    <value>Firmware</value>
+  </data>
+  <data name="IdentityProperty_Serial" xml:space="preserve">
+    <value>Número de serie</value>
+  </data>
+  <data name="IdentityState_Match" xml:space="preserve">
+    <value>coincide</value>
+  </data>
+  <data name="IdentityState_Mismatch" xml:space="preserve">
+    <value>difiere</value>
+  </data>
+  <data name="IdentityState_Unknown" xml:space="preserve">
+    <value>no segura</value>
+  </data>
+  <data name="Frames_Title" xml:space="preserve">
+    <value>Tramas intercambiadas</value>
+  </data>
+  <data name="Frames_Time" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="Frames_Direction" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="Frames_Bytes" xml:space="preserve">
+    <value>Bytes</value>
+  </data>
+  <data name="Frames_Sent" xml:space="preserve">
+    <value>enviada</value>
+  </data>
+  <data name="Frames_Received" xml:space="preserve">
+    <value>recibida</value>
+  </data>
+  <data name="WorkspaceOperation_Searching" xml:space="preserve">
+    <value>Buscando dispositivos…</value>
+  </data>
+  <data name="Button_Scan" xml:space="preserve">
+    <value>&amp;Buscar</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>&amp;Detener</value>
+  </data>
+  <data name="Connection_Devices" xml:space="preserve">
+    <value>Dispositivos encontrados</value>
+  </data>
+  <data name="Connection_Protocol" xml:space="preserve">
+    <value>Protocolo:</value>
+  </data>
+  <data name="Connection_ModbusRtu" xml:space="preserve">
+    <value>Modbus RTU</value>
+  </data>
+  <data name="Connection_ModbusSettings" xml:space="preserve">
+    <value>Ajustes de Modbus</value>
+  </data>
+  <data name="Connection_Any" xml:space="preserve">
+    <value>Cualquiera</value>
+  </data>
+  <data name="Connection_WrongAddress" xml:space="preserve">
+    <value>La dirección debe ser un número entero de {0} a {1}.</value>
+  </data>
+  <data name="Connection_FirstSaved" xml:space="preserve">
+    <value>Primero se prueban en cada puerto los ajustes de la sesión anterior ({0}) y los de fábrica.</value>
+  </data>
+  <data name="Connection_FirstFactory" xml:space="preserve">
+    <value>Primero se prueban en cada puerto los ajustes de fábrica.</value>
+  </data>
+  <data name="Connection_OnlyReads" xml:space="preserve">
+    <value>Los demás dispositivos de la misma línea también reciben las peticiones, que solo leen. Los ajustes conocidos acortan mucho la búsqueda.</value>
+  </data>
+  <data name="Connection_Rest" xml:space="preserve">
+    <value>{0} – quedan como máximo {1} min</value>
+  </data>
+  <data name="Connection_Count" xml:space="preserve">
+    <value>{0} Dispositivos encontrados: {1}.</value>
+  </data>
+  <data name="Connection_NothingFound" xml:space="preserve">
+    <value>Ningún dispositivo respondió. Compruebe el cable, la alimentación del dispositivo y si la comunicación está activada en él.</value>
+  </data>
+  <data name="Connection_ChooseDevice" xml:space="preserve">
+    <value>Elija un dispositivo.</value>
+  </data>
+  <data name="DeviceKind_Previous" xml:space="preserve">
+    <value>Sesión anterior</value>
+  </data>
+  <data name="DeviceKind_Identified" xml:space="preserve">
+    <value>Encontrados</value>
+  </data>
+  <data name="DeviceKind_NotIdentified" xml:space="preserve">
+    <value>No identificados</value>
+  </data>
+  <data name="DeviceKind_OtherType" xml:space="preserve">
+    <value>Otro tipo</value>
+  </data>
+  <data name="Connection_NotIdentified" xml:space="preserve">
+    <value>No es seguro que este sea el dispositivo descrito. Puede ser de otro tipo y entonces sus valores se muestran mal.</value>
+  </data>
+  <data name="Connection_OtherType" xml:space="preserve">
+    <value>Este dispositivo contradice la descripción: su tipo o firmware es otro. Sus valores se muestran mal y no se puede cargar nada en él.</value>
+  </data>
+  <data name="Source_NotIdentified" xml:space="preserve">
+    <value>dispositivo no identificado</value>
+  </data>
+  <data name="Connection_Title" xml:space="preserve">
+    <value>Conectar el dispositivo</value>
+  </data>
+  <data name="Connection_Port" xml:space="preserve">
+    <value>Puerto:</value>
+  </data>
+  <data name="Connection_Speed" xml:space="preserve">
+    <value>Velocidad, bit/s:</value>
+  </data>
+  <data name="Connection_Frame" xml:space="preserve">
+    <value>Formato de carácter:</value>
+  </data>
+  <data name="Connection_Address" xml:space="preserve">
+    <value>Dirección:</value>
+  </data>
+  <data name="Connection_Timeout" xml:space="preserve">
+    <value>Tiempo de respuesta, ms:</value>
+  </data>
+  <data name="Connection_Repetitions" xml:space="preserve">
+    <value>Repeticiones:</value>
+  </data>
+  <data name="Connection_Settings" xml:space="preserve">
+    <value>{0}, {1} {2}, dirección {3}</value>
+  </data>
+  <data name="Connection_NoPorts" xml:space="preserve">
+    <value>No hay ningún puerto serie. Conecte el adaptador.</value>
+  </data>
+  <data name="Connection_WrongSpeed" xml:space="preserve">
+    <value>La velocidad debe ser un número entero de {0} a {1}.</value>
+  </data>
+  <data name="Description_Title" xml:space="preserve">
+    <value>Elegir el dispositivo</value>
+  </data>
+  <data name="Description_Heading" xml:space="preserve">
+    <value>¿Qué dispositivo se conectará?</value>
+  </data>
+  <data name="Description_None" xml:space="preserve">
+    <value>El programa no tiene descripciones de dispositivos. Elija un archivo con una descripción o abra un archivo de parámetros.</value>
+  </data>
+  <data name="Description_Other" xml:space="preserve">
+    <value>Otro archivo…</value>
+  </data>
+  <data name="Description_Manufacturer" xml:space="preserve">
+    <value>Fabricante</value>
+  </data>
+  <data name="Description_Revision" xml:space="preserve">
+    <value>Revisión</value>
+  </data>
+  <data name="Description_Verified" xml:space="preserve">
+    <value>En un dispositivo real</value>
+  </data>
+  <data name="Description_Place" xml:space="preserve">
+    <value>Ubicación</value>
+  </data>
+  <data name="Description_Damaged" xml:space="preserve">
+    <value>tiene errores</value>
+  </data>
+  <data name="Description_IsVerified" xml:space="preserve">
+    <value>verificada</value>
+  </data>
+  <data name="Description_IsNotVerified" xml:space="preserve">
+    <value>no verificada</value>
+  </data>
+  <data name="DescriptionPlace_Shipped" xml:space="preserve">
+    <value>en el programa</value>
+  </data>
+  <data name="FileType_Descriptions" xml:space="preserve">
+    <value>Descripciones de dispositivos</value>
+  </data>
+  <data name="Menu_Save" xml:space="preserve">
+    <value>&amp;Guardar…</value>
+  </data>
+  <data name="Menu_Load" xml:space="preserve">
+    <value>Car&amp;gar desde el dispositivo…</value>
+  </data>
+  <data name="Bar_Save" xml:space="preserve">
+    <value>&amp;Guardar…</value>
+  </data>
+  <data name="Bar_Load" xml:space="preserve">
+    <value>Cargar desde e&amp;l dispositivo…</value>
+  </data>
+  <data name="MissingStep_NothingToSave" xml:space="preserve">
+    <value>No hay nada que guardar.</value>
+  </data>
+  <data name="WorkspaceOperation_Loading" xml:space="preserve">
+    <value>Cargando desde el dispositivo…</value>
+  </data>
+  <data name="WorkspaceOperation_Saving" xml:space="preserve">
+    <value>Guardando el archivo…</value>
+  </data>
+  <data name="Status_Progress" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Source_NotSaved" xml:space="preserve">
+    <value>valores cargados sin guardar</value>
+  </data>
+  <data name="Load_OtherDescription" xml:space="preserve">
+    <value>El archivo «{0}» tiene una descripción distinta de la del dispositivo conectado, por lo que los valores no se pueden guardar en él. No se ha leído nada.</value>
+  </data>
+  <data name="SaveFile_NewOrExisting" xml:space="preserve">
+    <value>Archivo nuevo, o existente para una versión más</value>
+  </data>
+  <data name="SaveFile_New" xml:space="preserve">
+    <value>Archivo nuevo</value>
+  </data>
+  <data name="Save_Title" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="SaveTarget_NewVersion" xml:space="preserve">
+    <value>Versión nueva en el archivo abierto</value>
+  </data>
+  <data name="SaveTarget_UpdateLast" xml:space="preserve">
+    <value>Actualizar la última versión</value>
+  </data>
+  <data name="SaveTarget_NewFile" xml:space="preserve">
+    <value>Archivo nuevo…</value>
+  </data>
+  <data name="Save_File" xml:space="preserve">
+    <value>Archivo nuevo «{0}»</value>
+  </data>
+  <data name="Save_Comment" xml:space="preserve">
+    <value>Comentario:</value>
+  </data>
+  <data name="Save_Secrets" xml:space="preserve">
+    <value>Guardar también los valores secretos, legibles para quien tenga el archivo</value>
+  </data>
+  <data name="Save_WithoutSecrets" xml:space="preserve">
+    <value>Los valores secretos se omiten.</value>
+  </data>
+  <data name="Save_SecretsLost" xml:space="preserve">
+    <value>La última versión contiene valores secretos que se perderán.</value>
+  </data>
+  <data name="Save_MissingMeasured" xml:space="preserve">
+    <value>Valores medidos que faltan: {0}</value>
+  </data>
+  <data name="UpdateLast_Title" xml:space="preserve">
+    <value>Actualizar la última versión</value>
+  </data>
+  <data name="UpdateLast_Question" xml:space="preserve">
+    <value>La versión {0} del {1} se eliminará y se sustituirá por los valores nuevos.</value>
+  </data>
+  <data name="UpdateLast_Loss_Device" xml:space="preserve">
+    <value>Se leyó del dispositivo. Esta copia de seguridad se perderá.</value>
+  </data>
+  <data name="UpdateLast_Loss_Manual" xml:space="preserve">
+    <value>Se editó a mano. Estos cambios se perderán.</value>
+  </data>
+  <data name="UpdateLast_Loss_BeforeRestore" xml:space="preserve">
+    <value>Es la copia hecha antes de escribir en el dispositivo. El estado del dispositivo antes de escribir se perderá.</value>
+  </data>
+  <data name="UpdateLast_Secrets" xml:space="preserve">
+    <value>Estos valores secretos se perderán: {0}.</value>
+  </data>
+  <data name="UpdateLast_Accept" xml:space="preserve">
+    <value>Eliminar y sustituir</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>Valores sin guardar</value>
+  </data>
+  <data name="Unsaved_Question" xml:space="preserve">
+    <value>Los valores cargados desde el dispositivo no se han guardado y se perderían.</value>
+  </data>
+  <data name="Unsaved_Save" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>No guardar</value>
+  </data>
+  <data name="Incomplete_Title" xml:space="preserve">
+    <value>No se ha leído todo</value>
+  </data>
+  <data name="Incomplete_Question" xml:space="preserve">
+    <value>Faltan {0} valores, se han leído {1}. ¿Guardar una versión incompleta?</value>
+  </data>
+  <data name="Incomplete_OnlyMeasured" xml:space="preserve">
+    <value>Solo faltan valores medidos: {0}. La versión está completa sin ellos. ¿Guardarla?</value>
+  </data>
+  <data name="Incomplete_Save" xml:space="preserve">
+    <value>Guardar incompleta</value>
+  </data>
+  <data name="Incomplete_DoNotSave" xml:space="preserve">
+    <value>Ahora no</value>
+  </data>
+  <data name="Menu_Compare" xml:space="preserve">
+    <value>Co&amp;mparar…</value>
+  </data>
+  <data name="Menu_OnlyDifferences" xml:space="preserve">
+    <value>Solo &amp;diferencias</value>
+  </data>
+  <data name="Menu_CompareEverything" xml:space="preserve">
+    <value>Comparar también &amp;valores de diagnóstico</value>
+  </data>
+  <data name="Menu_NextDifference" xml:space="preserve">
+    <value>Diferencia &amp;siguiente</value>
+  </data>
+  <data name="Menu_PreviousDifference" xml:space="preserve">
+    <value>Diferencia an&amp;terior</value>
+  </data>
+  <data name="Keys_Shift" xml:space="preserve">
+    <value>Mayús</value>
+  </data>
+  <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
+    <value>Comparación…</value>
+  </data>
+  <data name="ComparisonMode_Settings" xml:space="preserve">
+    <value>Comparación: ajustes</value>
+  </data>
+  <data name="ComparisonMode_Everything" xml:space="preserve">
+    <value>Comparación: todo</value>
+  </data>
+  <data name="MissingStep_Compare" xml:space="preserve">
+    <value>Inicie primero una comparación.</value>
+  </data>
+  <data name="Header_Version" xml:space="preserve">
+    <value>Versión {0}</value>
+  </data>
+  <data name="Row_Differences" xml:space="preserve">
+    <value>diferencias: {0}</value>
+  </data>
+  <data name="Source_Comparison" xml:space="preserve">
+    <value>comparación: {0} – {1}</value>
+  </data>
+  <data name="Source_DifferentSettings" xml:space="preserve">
+    <value>comparado: ajustes, diferencias: {0}, no comparables: {1}</value>
+  </data>
+  <data name="Source_DifferentEverything" xml:space="preserve">
+    <value>comparado: todo, diferencias: {0}, no comparables: {1}</value>
+  </data>
+  <data name="Status_Comparison" xml:space="preserve">
+    <value>Lectura para la comparación…</value>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
+  <data name="Compare_First" xml:space="preserve">
+    <value>&amp;Primera fuente:</value>
+  </data>
+  <data name="Compare_Second" xml:space="preserve">
+    <value>&amp;Segunda fuente:</value>
+  </data>
+  <data name="Compare_File" xml:space="preserve">
+    <value>Segundo &amp;archivo…</value>
+  </data>
+  <data name="Compare_Accept" xml:space="preserve">
+    <value>&amp;Comparar</value>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>Elija dos fuentes distintas.</value>
+  </data>
+  <data name="Compare_OtherDescription" xml:space="preserve">
+    <value>El segundo archivo tiene otra descripción del dispositivo. Todos los valores se muestran según la descripción del archivo abierto, por lo que un parámetro cuyo significado ha cambiado puede inducir a error.</value>
+  </data>
+  <data name="Compare_OtherDevice" xml:space="preserve">
+    <value>El archivo «{0}» pertenece a otro tipo de dispositivo y no se puede comparar.</value>
+  </data>
+  <data name="Compare_NoDifference" xml:space="preserve">
+    <value>No se ha encontrado ninguna diferencia entre las filas comparadas hasta ahora.</value>
+  </data>
+  <data name="Menu_LoadInto" xml:space="preserve">
+    <value>Cargar &amp;en el dispositivo…</value>
+  </data>
+  <data name="Bar_LoadInto" xml:space="preserve">
+    <value>Cargar &amp;en el dispositivo…</value>
+  </data>
+  <data name="WorkspaceOperation_Planning" xml:space="preserve">
+    <value>Preparando los cambios…</value>
+  </data>
+  <data name="WorkspaceOperation_Writing" xml:space="preserve">
+    <value>Escribiendo en el dispositivo…</value>
+  </data>
+  <data name="Write_Title" xml:space="preserve">
+    <value>Cargar en el dispositivo</value>
+  </data>
+  <data name="Write_Device" xml:space="preserve">
+    <value>Dispositivo: {0}</value>
+  </data>
+  <data name="Write_Version" xml:space="preserve">
+    <value>Versión: {0}</value>
+  </data>
+  <data name="Write_Include" xml:space="preserve">
+    <value>Incluir</value>
+  </data>
+  <data name="Write_Remark" xml:space="preserve">
+    <value>Observación</value>
+  </data>
+  <data name="Write_Changes" xml:space="preserve">
+    <value>Se escribirá: {0}</value>
+  </data>
+  <data name="Write_Excluded" xml:space="preserve">
+    <value>No se escribirá: {0}</value>
+  </data>
+  <data name="Write_Measured" xml:space="preserve">
+    <value>Valores medidos, nunca se escriben: {0}</value>
+  </data>
+  <data name="Write_Equal" xml:space="preserve">
+    <value>El dispositivo ya tiene estos valores: {0}</value>
+  </data>
+  <data name="Write_AfterOthers" xml:space="preserve">
+    <value>Será posible gracias a los valores escritos antes.</value>
+  </data>
+  <data name="Write_ConditionUnknown" xml:space="preserve">
+    <value>No se sabe si se cumple la condición: {0}</value>
+  </data>
+  <data name="Write_Unlock" xml:space="preserve">
+    <value>Antes de escribir, para desbloquear el dispositivo: {0}</value>
+  </data>
+  <data name="Write_Commit" xml:space="preserve">
+    <value>Después de escribir, para que el dispositivo conserve los valores: {0}</value>
+  </data>
+  <data name="Write_Restart" xml:space="preserve">
+    <value>Después hay que reiniciar el dispositivo.</value>
+  </data>
+  <data name="Write_CopyFirst" xml:space="preserve">
+    <value>Primero se guardan los valores actuales como una versión más del archivo.</value>
+  </data>
+  <data name="Write_IncludeDangerous" xml:space="preserve">
+    <value>Incluir todos los parámetros peligrosos ({0})</value>
+  </data>
+  <data name="Write_IncludeCommunication" xml:space="preserve">
+    <value>Incluir todos los ajustes de comunicación ({0})</value>
+  </data>
+  <data name="Write_IncludeDeviceSpecific" xml:space="preserve">
+    <value>Incluir todos los parámetros propios de un solo dispositivo ({0})</value>
+  </data>
+  <data name="Write_ModelConfirmed" xml:space="preserve">
+    <value>No se ha podido identificar el dispositivo con certeza. He comprobado que es el modelo de la descripción.</value>
+  </data>
+  <data name="Write_OtherDevice" xml:space="preserve">
+    <value>La versión es de un dispositivo con otro número de serie o firmware. Los valores son para este dispositivo.</value>
+  </data>
+  <data name="Write_Condition" xml:space="preserve">
+    <value>El programa no puede comprobar esta condición: {0} (parámetros: {1}). Se cumple.</value>
+  </data>
+  <data name="Write_IncompleteCopy" xml:space="preserve">
+    <value>No se han podido leer todos los valores actuales (faltan: {0}). Basta con una copia incompleta.</value>
+  </data>
+  <data name="Write_DeclineCopy" xml:space="preserve">
+    <value>No guardar antes los valores actuales. Entonces no será posible volver a ellos.</value>
+  </data>
+  <data name="Write_Password" xml:space="preserve">
+    <value>{0}:</value>
+  </data>
+  <data name="Write_Needed" xml:space="preserve">
+    <value>Necesario antes de escribir:</value>
+  </data>
+  <data name="Write_Accept" xml:space="preserve">
+    <value>&amp;Escribir</value>
+  </data>
+  <data name="Write_NotStarted" xml:space="preserve">
+    <value>La conexión terminó antes de empezar a escribir. No se ha escrito nada.</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>Informe de escritura</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>Los valores anteriores a la escritura están guardados como versión {0}.</value>
+  </data>
+  <data name="Report_NoCopy" xml:space="preserve">
+    <value>Los valores anteriores a la escritura no se han guardado.</value>
+  </data>
+  <data name="Report_Results" xml:space="preserve">
+    <value>Parámetros ({0}):</value>
+  </data>
+  <data name="Report_Result" xml:space="preserve">
+    <value>{0}: {1} → {2}. {3}</value>
+  </data>
+  <data name="Report_Held" xml:space="preserve">
+    <value>El dispositivo contiene: {0}</value>
+  </data>
+  <data name="Report_Unlock" xml:space="preserve">
+    <value>Desbloqueo: {0}</value>
+  </data>
+  <data name="Report_Commit" xml:space="preserve">
+    <value>Orden de conservar los valores: {0}</value>
+  </data>
+  <data name="Report_Compared" xml:space="preserve">
+    <value>Leído de nuevo tras escribir: ninguna diferencia con la versión.</value>
+  </data>
+  <data name="Report_NotCompared" xml:space="preserve">
+    <value>Después de escribir no se han vuelto a leer todos los valores.</value>
+  </data>
+  <data name="Report_Differences" xml:space="preserve">
+    <value>Leído de nuevo tras escribir, distinto de la versión ({0}):</value>
+  </data>
+  <data name="Report_Difference" xml:space="preserve">
+    <value>{0}: {1} en lugar de {2}</value>
+  </data>
+  <data name="MissingStep_SaveEdits" xml:space="preserve">
+    <value>Guarde primero los cambios del archivo.</value>
+  </data>
+  <data name="MissingStep_NothingToUndo" xml:space="preserve">
+    <value>No hay cambios que deshacer.</value>
+  </data>
+  <data name="EditObstacle_NoValue" xml:space="preserve">
+    <value>Esta fila no tiene un valor propio.</value>
+  </data>
+  <data name="EditObstacle_UnknownItem" xml:space="preserve">
+    <value>La descripción no contiene este parámetro, por lo que su valor no se puede cambiar.</value>
+  </data>
+  <data name="EditObstacle_ReadOnly" xml:space="preserve">
+    <value>Este parámetro es de solo lectura.</value>
+  </data>
+  <data name="EditObstacle_Diagnostic" xml:space="preserve">
+    <value>Es un valor medido. El programa nunca escribe estos valores.</value>
+  </data>
+  <data name="EditObstacle_WaitForOperation" xml:space="preserve">
+    <value>Espere a que termine la operación en curso.</value>
+  </data>
+  <data name="EditObstacle_Comparison" xml:space="preserve">
+    <value>En una comparación no se pueden cambiar valores. Muestre primero los valores.</value>
+  </data>
+  <data name="EditObstacle_Lost" xml:space="preserve">
+    <value>Se ha perdido la conexión. Vuelva a conectar, o desconecte para cambiar los valores del archivo.</value>
+  </data>
+  <data name="EditObstacle_NotWritable" xml:space="preserve">
+    <value>El programa no puede escribir este parámetro: no corresponde a un registro completo.</value>
+  </data>
+  <data name="EditObstacle_OpenFile" xml:space="preserve">
+    <value>Abra primero un archivo.</value>
+  </data>
+  <data name="EditObstacle_SaveFirst" xml:space="preserve">
+    <value>Guarde primero los valores cargados desde el dispositivo.</value>
+  </data>
+  <data name="EditObstacle_NotInFile" xml:space="preserve">
+    <value>Un parámetro así no tiene valor en un archivo.</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Ed&amp;ición</value>
+  </data>
+  <data name="Menu_SaveAs" xml:space="preserve">
+    <value>Guardar &amp;como…</value>
+  </data>
+  <data name="Menu_EditValue" xml:space="preserve">
+    <value>&amp;Modificar el valor</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>&amp;Deshacer el cambio</value>
+  </data>
+  <data name="Menu_UndoAll" xml:space="preserve">
+    <value>Deshacer &amp;todos los cambios</value>
+  </data>
+  <data name="Mark_Invalid" xml:space="preserve">
+    <value>Ya no es válido después de otros cambios.</value>
+  </data>
+  <data name="Edit_Nearest" xml:space="preserve">
+    <value>Valores válidos más próximos: {0}</value>
+  </data>
+  <data name="Edit_Undone" xml:space="preserve">
+    <value>{0}: el cambio se ha deshecho.</value>
+  </data>
+  <data name="Edit_Equal" xml:space="preserve">
+    <value>{0}: el dispositivo ya tiene este valor.</value>
+  </data>
+  <data name="Source_Edited" xml:space="preserve">
+    <value>cambios sin guardar: {0}</value>
+  </data>
+  <data name="Change_Title" xml:space="preserve">
+    <value>Cambiar un valor en el dispositivo</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Change_Condition" xml:space="preserve">
+    <value>El programa no puede comprobar esta condición: {0}. Se cumple.</value>
+  </data>
+  <data name="GoingOffline_Title" xml:space="preserve">
+    <value>Valores cambiados en el dispositivo</value>
+  </data>
+  <data name="GoingOffline_Question" xml:space="preserve">
+    <value>Estos valores se han cambiado en el dispositivo y todavía no están en el archivo. ¿Cargar ahora desde el dispositivo para que el archivo también los tenga?</value>
+  </data>
+  <data name="GoingOffline_Lost" xml:space="preserve">
+    <value>Se ha perdido la conexión. Estos valores se han cambiado en el dispositivo y todavía no están en el archivo. Lo que se conoce del dispositivo se puede guardar, aunque no esté completo.</value>
+  </data>
+  <data name="GoingOffline_Load" xml:space="preserve">
+    <value>Cargar ahora</value>
+  </data>
+  <data name="GoingOffline_Without" xml:space="preserve">
+    <value>Continuar sin ellos</value>
+  </data>
+  <data name="GoingOffline_Stay" xml:space="preserve">
+    <value>Seguir en línea</value>
+  </data>
+  <data name="Unsaved_Edits" xml:space="preserve">
+    <value>Los cambios del archivo no se han guardado y se perderían.</value>
+  </data>
+  <data name="Save_Unknown" xml:space="preserve">
+    <value>Se omiten porque la descripción no los contiene: {0}</value>
+  </data>
+</root>

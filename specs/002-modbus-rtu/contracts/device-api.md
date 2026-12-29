@@ -11,17 +11,19 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 | `DeviceSession.Open(description, attempt, options)` | opens the port and reads the identification items; a failure is a result with its code, not an exception |
 | `session.Identity`, `session.Compare(savedIdentity)` | what the device tells; `IdentityResult` of feature 001 |
 | `session.Frames` | frame record and an event for new frames |
-| `DeviceFinder.Find(description, savedConnection, adapters, options)` | `FindResult`: the first attempt with a valid answer or a refusal, as an open session, or the end reason; the number of attempts and the ports that could not be used |
-| `DeviceReader.ReadAll(session, created, program)` | `ReadOutcome` with a draft version |
+| `DeviceFinder.Find(request, found, progress, token)` | tells `found` about every device that gives a valid answer or a refusal, at once; then `SearchResult`: the end reason, the numbers of devices and attempts and the ports that could not be used. No session stays open; the types are described in the [surface for the window](../../003-user-interface/contracts/workspace-api.md) |
+| `DeviceReader.ReadAll(session, created, program)` | `ReadOutcome` with a draft version of everything that can be read, the volatile items last |
 | `DeviceReader.Read(session, items)` | `ItemValues`: some items, also volatile ones, for conditions and screens |
-| `ChangePlanner.PlanChanges(session, newValues)` | plan for values chosen by the user |
-| `ChangePlanner.PlanRestore(session, version, created, program, include)` | plan for a version; reads all present values, which are also the copy (`created` and `program` are saved with it); `include` names marked items chosen explicitly |
+| `ChangePlanner.PlanChanges(session, newValues)` | plan for values chosen by the user; volatile items are excluded here too |
+| `ChangePlanner.PlanRestore(session, version, created, program, include)` | plan for a version; reads all present values, also the volatile ones, which are also the copy (`created` and `program` are saved with it); `include` names marked items chosen explicitly |
+| `ChangePlanner.WithIncluded(plan, include)` | the same restore with another choice of marked items, made from the values that the plan has read, without a request |
 | `plan.NeededDecisions`, `plan.Blocks` | what the user must decide; why nothing can be written |
 | `plan.Writes`, `plan.Exclusions`, `plan.EqualCount` | what is written, with present and new values; what is not and why; how many values are equal already |
 | `plan.Unlock`, `plan.Commit` | the additional writes of a restore, to be shown before the confirmation |
 | `plan.PresentValues`, `plan.PlannedValues` | lookups for showing present and new values, because a planned value may be the scale of another one |
 | `plan.Confirm(decisions)` | `ConfirmResult`: `Confirmation`, or the missing decisions; a blocked plan throws |
-| `ChangeExecutor.Execute(confirmation, archive)` | carries out the plan and returns `ChangeReport` (end, result of every item, unlocking, commit, copy, differences, reconnection, restart); `archive` receives the copy and may be missing only for single changes or with "copy declined" |
+| `plan.ReadPassword(step, text)` | the entered text as the value of an unlocking step that asks, or null if it cannot be sent |
+| `ChangeExecutor.Execute(confirmation, archive)` | carries out the plan and returns `ChangeReport` (end, result of every item, unlocking, commit, copy, whether everything was read again, differences, reconnection, restart); `archive` receives the copy and may be missing only for single changes or with "copy declined" |
 | `DeviceText.Get(code, language)` | localized text of every result code, exclusion, block, decision, write result and report |
 
 - Errors of the device, line and port are results. Exceptions are for wrong use: a disposed session, a second call at the same time, a used
@@ -31,7 +33,7 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 - `ConnectionAttempt.Manual` refuses settings of another interface type, address 0 and addresses above 247. Values outside the search
   ranges of the description are allowed, because the user may know better.
 - A search opens a port once and changes its speed and frame in place. A port that cannot be used, or is removed, is left out with its
-  failure; if an adapter refuses only some settings, the others are still tried. The found device may be a wrong one: `Compare` tells.
+  failure; if an adapter refuses only some settings, the others are still tried. A device found may be a wrong one: `FoundDevice.Kind` and, after connecting, `Compare` tell.
 - `ChangeReport` is returned also after a cancellation, a lost device and a failed copy.
 - The writing method of the master is internal and called only by `ChangeExecutor`.
 - The copy is saved with the origin `before-restore`. If the present values were read incompletely, "incomplete copy accepted" is a needed

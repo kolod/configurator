@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication.Ports;
@@ -68,7 +69,7 @@ namespace Configurator.Core.Communication
             EqualCount = equalCount;
             ReadEnd = present.End;
             PortFailure = present.PortFailure;
-            PresentValues = present;
+            Present = present;
             PlannedValues = Overlay(present);
             Blocks = GetBlocks().ToList();
             NeededDecisions = GetNeededDecisions().ToList();
@@ -112,7 +113,7 @@ namespace Configurator.Core.Communication
         public PortFailure PortFailure { get; }
 
         /// <summary>For showing the present values.</summary>
-        public IValueLookup PresentValues { get; }
+        public IValueLookup PresentValues => Present;
 
         /// <summary>For showing the new values: a planned value may be the scale or the limit of another one.</summary>
         public IValueLookup PlannedValues { get; }
@@ -123,6 +124,9 @@ namespace Configurator.Core.Communication
         public IReadOnlyList<Decision> NeededDecisions { get; }
 
         internal DeviceSession Session { get; }
+
+        /// <summary>What was read for the plan.</summary>
+        internal ItemValues Present { get; }
 
         /// <summary>
         /// Read once more after a restore: everything that was written and what already was equal, because writing one
@@ -161,6 +165,21 @@ namespace Configurator.Core.Communication
                         return false; // the executor asks for an archive or this decision
                 }
             }
+        }
+
+        /// <summary>What the user entered for an unlocking step that asks; null if it cannot be sent.</summary>
+        public RawValue ReadPassword(WriteStep step, string text)
+        {
+            if (step == null)
+                throw new ArgumentNullException(nameof(step));
+            var type = step.Item == null ? step.Type : Description.Find(step.Item.Key).Representation.Type;
+            RawValue value;
+            if (type == DataType.Text)
+                value = string.IsNullOrEmpty(text) ? null : RawValue.FromText(text);
+            else
+                value = long.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite,
+                    CultureInfo.InvariantCulture, out var number) ? RawValue.FromInteger(number) : null;
+            return Session.Fits(step, value) ? value : null;
         }
 
         /// <summary>The planned values laid over others.</summary>

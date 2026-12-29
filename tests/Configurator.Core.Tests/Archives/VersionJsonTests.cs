@@ -163,12 +163,46 @@ namespace Configurator.Core.Tests.Archives
         }
 
         [Fact]
-        public void VolatileValuesAreNotSaved()
+        public void MeasuredValuesAreSaved()
         {
             var values = ArchiveFixtures.RelayValues();
             values.Add(ArchiveFixtures.Key("010"), RawValue.FromFloat(21.5f));
-            var version = new ValueVersion(Relay, ArchiveFixtures.Time, ValueOrigin.Device, "1", values);
-            Assert.DoesNotContain("010", ArchiveFixtures.Write(version, Relay));
+            var json = ArchiveFixtures.Write(new ValueVersion(Relay, ArchiveFixtures.Time, ValueOrigin.Device, "1", values), Relay);
+            Assert.Contains("\"format\": 1,", json);
+            var read = ArchiveFixtures.Read(json, Relay, out var problems);
+            Assert.Empty(problems);
+            Assert.Equal(21.5f, read.Find(ArchiveFixtures.Key("010")).Float);
+            Assert.True(read.IsComplete);
+        }
+
+        [Theory]
+        [InlineData("010", UnreadReason.Timeout, true)] // measured
+        [InlineData("010", UnreadReason.Unsupported, true)]
+        [InlineData("SN", UnreadReason.Timeout, false)] // read-only, but not measured
+        public void OnlyAMissingMeasuredValueLeavesTheVersionComplete(string key, UnreadReason reason, bool isComplete)
+        {
+            var values = ArchiveFixtures.RelayValues();
+            values.Remove(ArchiveFixtures.Key(key));
+            var version = new ValueVersion(Relay, ArchiveFixtures.Time, ValueOrigin.Device, "1", values,
+                new Dictionary<ItemKey, UnreadReason> { [ArchiveFixtures.Key(key)] = reason });
+            var read = ArchiveFixtures.Read(ArchiveFixtures.Write(version, Relay), Relay, out var problems);
+            Assert.Empty(problems);
+            Assert.Equal((reason, isComplete), (read.Unread[ArchiveFixtures.Key(key)], read.IsComplete));
+        }
+
+        [Fact]
+        public void ASecretMeasuredValueNeedsConsentToo()
+        {
+            var text = DescriptionFixtures.DeviceText("relay.yaml");
+            Assert.Contains("flags: [volatile]", text);
+            var description = DescriptionFixtures.ReadText(text.Replace("flags: [volatile]", "flags: [volatile, secret]")).Value;
+            var values = ArchiveFixtures.RelayValues();
+            values.Add(ArchiveFixtures.Key("010"), RawValue.FromFloat(4711));
+            var version = new ValueVersion(description, ArchiveFixtures.Time, ValueOrigin.Device, "1", values);
+            var without = ArchiveFixtures.Write(version, description);
+            Assert.DoesNotContain("4711", without);
+            Assert.Equal(UnreadReason.Secret, ArchiveFixtures.Read(without, description, out _).Unread[ArchiveFixtures.Key("010")]);
+            Assert.Contains("4711", ArchiveFixtures.Write(version, description, true));
         }
 
         [Fact]

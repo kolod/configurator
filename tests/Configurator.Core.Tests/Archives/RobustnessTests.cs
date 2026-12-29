@@ -52,7 +52,7 @@ namespace Configurator.Core.Tests.Archives
         private static byte[] CreateVersion()
         {
             var device = DescriptionFixtures.Device("converter.yaml");
-            var values = device.Items.Where(i => i.Access != Access.Write && !i.Flags.HasFlag(ItemFlags.Volatile))
+            var values = device.Items.Where(i => i.Access != Access.Write)
                 .ToDictionary(i => i.Key, i => RawValue.FromInteger(1));
             var connection = new ConnectionData(device.Interfaces[0], new ModbusRtuConnection(9600, new SerialFrame('N', 1), 3),
                 Adapters[0].ToIdentity());
@@ -162,9 +162,11 @@ namespace Configurator.Core.Tests.Archives
                         converter.ToRaw(item, display.Number.Value, version);
                 }
 
-                VersionComparer.Compare(device, first, version);
+                VersionComparer.Compare(device, first, version, ComparisonMode.Everything);
                 IdentityComparer.Compare(device, version.Device, version);
-                Assert.True(ConnectionPlanner.GetCandidates(device, version.Connection, Adapters).Take(100).All(a => a.Settings != null));
+                ConnectionPlanner.FindSaved(device, version.Connection, Adapters);
+                foreach (var definition in device.Interfaces.Where(d => d.Settings is ModbusRtuSettings))
+                    Assert.True(new SearchPlan(device, definition, Adapters, version.Connection).GetAttempts().Take(100).All(a => a.Settings != null));
             }
         }
     }

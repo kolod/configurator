@@ -118,6 +118,21 @@ namespace Configurator.Core.Interfaces
             return new IdentityResult(state, checks);
         }
 
+        /// <summary>
+        /// Whether a device is the one of the previous session (research R-19): by its serial number or, if there is none on
+        /// both sides, by its model at the same settings. The firmware does not count, because it can be updated.
+        /// </summary>
+        internal static bool IsSame(DeviceIdentity saved, ConnectionSettings savedSettings, DeviceIdentity read, ConnectionSettings settings)
+        {
+            if (saved == null)
+                return false;
+            var (model, serial) = (Normalize(saved.Model), Normalize(saved.Serial));
+            var (readModel, readSerial) = (Normalize(read.Model), Normalize(read.Serial));
+            if (model != null && readModel != null && model != readModel || serial != readSerial)
+                return false;
+            return serial != null || model != null && model == readModel && settings.Equals(savedSettings);
+        }
+
         private static IdentityState ToState(ConditionState state) =>
             state == ConditionState.True ? IdentityState.Match :
             state == ConditionState.False ? IdentityState.Mismatch : IdentityState.Unknown;

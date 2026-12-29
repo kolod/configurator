@@ -137,6 +137,10 @@ namespace Configurator.Core.Archives
             IsComplete = isComplete;
         }
 
+        /// <summary>The same draft with a comment of the user; an empty one is left out.</summary>
+        internal ValueVersion WithComment(string comment) => new ValueVersion(Number, DescriptionId, DescriptionRevision, Created, Origin, Program,
+            string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(), Author, Device, Connection, Values, Unread, IsComplete);
+
         /// <summary>Position in the history, from 1; 0 for a draft.</summary>
         public int Number { get; }
 

@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>Le genre de la valeur ne correspond pas au paramètre.</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>Entrez un nombre. La virgule ou le point sépare les décimales ; les milliers ne sont pas séparés.</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>La valeur n'est pas un nombre utilisable.</value>
   </data>
@@ -276,23 +279,44 @@
   <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
     <value>L'archive n'a pas pu être remplacée. La nouvelle se trouve dans le fichier {0}.</value>
   </data>
+  <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
+    <value>Un autre programme a modifié le fichier entre-temps. La dernière version n’est pas celle qui devait être remplacée ; rien n’a été enregistré.</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>Redémarrez l'appareil pour que toutes les modifications prennent effet.</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>Un appareil répond.</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>La recherche est terminée.</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>Aucun appareil n'a répondu. Vérifiez le câble, l'alimentation de l'appareil et si la communication y est activée.</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>La recherche a été arrêtée.</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>La recherche a été annulée.</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>Aucun adaptateur n'est utilisable pour la recherche.</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>La description ne permet pas de recherche. Saisissez les réglages de connexion.</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>La description n'a aucun paramètre lisible pendant une recherche.</value>
+  </data>
+  <data name="UnreadReason_Timeout" xml:space="preserve">
+    <value>pas de réponse</value>
+  </data>
+  <data name="UnreadReason_Rejected" xml:space="preserve">
+    <value>refusé par l’appareil</value>
+  </data>
+  <data name="UnreadReason_InvalidResponse" xml:space="preserve">
+    <value>réponse incorrecte</value>
+  </data>
+  <data name="UnreadReason_Cancelled" xml:space="preserve">
+    <value>non lu : annulé</value>
+  </data>
+  <data name="UnreadReason_WriteOnly" xml:space="preserve">
+    <value>écriture seule</value>
+  </data>
+  <data name="UnreadReason_Secret" xml:space="preserve">
+    <value>secret, non enregistré</value>
+  </data>
+  <data name="UnreadReason_Unsupported" xml:space="preserve">
+    <value>inaccessible par cette connexion</value>
   </data>
   <data name="Code" xml:space="preserve">
     <value>code {0}</value>

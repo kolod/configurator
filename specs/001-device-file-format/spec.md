@@ -137,7 +137,8 @@ adapters (same adapter on another port, other adapter, none) and check the order
 1. **Given** the saved adapter is present under another port name, **When** connection candidates are
    prepared, **Then** that adapter with the saved speed, frame format and address is the first one.
 2. **Given** the saved adapter is absent, or has no serial number and cannot be told apart, **When**
-   candidates are prepared, **Then** the full search defined by the description is used.
+   candidates are prepared, **Then** the full search defined by the description is used. (Since
+   [feature 003](../003-user-interface/spec.md) this search begins with the saved settings on every port.)
 3. **Given** a device answers at the saved address, **When** its identity differs from the saved one,
    **Then** the mismatch is reported and the device is not treated as the saved one.
 
@@ -194,6 +195,9 @@ adapters (same adapter on another port, other adapter, none) and check the order
 - **FR-006**: The search order MUST be defined: factory settings first, then the remaining combinations.
   A search MUST use only the read requests declared for identification, or one declared harmless probe
   read if the device cannot be identified. If neither is declared, no search is offered.
+  *Replaced by FR-015a and FR-015c of [feature 003](../003-user-interface/spec.md): the settings of the previous session
+  come first, then the factory ones, then the speeds from the highest to the lowest; the search lists every
+  device and is offered for every description.*
 - **FR-007**: The description MUST state how to identify the device: which values to read and what is
   expected, and where the model, firmware and serial number are read; or state explicitly that the
   device cannot be identified. Firmware versions MUST be compared part by part as numbers (1.10 is newer
@@ -229,9 +233,11 @@ adapters (same adapter on another port, other adapter, none) and check the order
   to come from another parameter. Converting a device value to the displayed value and back MUST give
   the same device value. Arbitrary formulas are not supported.
 - **FR-018**: A parameter MUST be markable as: dangerous; communication setting; device-specific (such
-  as calibration or serial number); secret (password); and volatile (a measured value that is not part
-  of a backup). Dangerous, communication and device-specific parameters are excluded from a restore by
-  default; volatile and secret values are not saved, except a secret with the user's explicit consent.
+  as calibration or serial number); secret (password); and volatile (a measured value). Dangerous,
+  communication and device-specific parameters are excluded from a restore by default. Secret values are not
+  saved, except with the user's explicit consent. Volatile values are saved for diagnosis, but MUST never be
+  written; a missing one does not make a version incomplete (changed by FR-022a of
+  [feature 003](../003-user-interface/spec.md)).
 - **FR-019**: The description MUST be able to state what restoring needs: order of writing, pause after
   a write, a restart of the device, an unlocking step, and a command that makes the values permanent if
   the device otherwise loses them at power-off. A password for unlocking MUST be asked from the user; only

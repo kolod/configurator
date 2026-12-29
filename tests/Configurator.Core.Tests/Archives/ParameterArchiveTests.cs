@@ -282,7 +282,7 @@ namespace Configurator.Core.Tests.Archives
         }
 
         /// <summary>The real files with one step that fails.</summary>
-        private sealed class FailingFiles : IArchiveFiles
+        internal sealed class FailingFiles : IArchiveFiles
         {
             private readonly string _step;
             private bool _isSaving;

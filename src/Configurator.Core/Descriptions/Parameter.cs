@@ -84,6 +84,11 @@ namespace Configurator.Core.Descriptions
         public Condition VisibleIf { get; }
         public ItemFlags Flags { get; }
 
+        /// <summary>
+        /// A value for diagnosis and not a setting: it can only be read, or it is measured. It is saved, but never written.
+        /// </summary>
+        public bool IsDiagnostic => Access == Access.Read || Flags.HasFlag(ItemFlags.Volatile);
+
         /// <summary>Write order in a restore; equal numbers keep the file order.</summary>
         public int Order { get; }
 

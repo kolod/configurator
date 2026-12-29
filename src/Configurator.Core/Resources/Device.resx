@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>The value is of another kind than the parameter.</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>Enter a number. A comma or a point separates the decimals; thousands are not separated.</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>The value is not a usable number.</value>
   </data>
@@ -276,23 +279,44 @@
   <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
     <value>The archive could not be replaced. The new one is in the file {0}.</value>
   </data>
+  <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
+    <value>Another program has changed the file meanwhile. The last version is not the one that was to be replaced; nothing was saved.</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>Restart the device so that all changes take effect.</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>A device answers.</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>The search has finished.</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>No device answered. Check the cable, the power supply of the device and whether communication is switched on in it.</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>The search was stopped.</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>The search was cancelled.</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>There is no adapter that can be used for the search.</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>The description does not allow a search. Enter the connection settings.</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>The description has no parameter that can be read during a search.</value>
+  </data>
+  <data name="UnreadReason_Timeout" xml:space="preserve">
+    <value>no answer</value>
+  </data>
+  <data name="UnreadReason_Rejected" xml:space="preserve">
+    <value>refused by the device</value>
+  </data>
+  <data name="UnreadReason_InvalidResponse" xml:space="preserve">
+    <value>invalid answer</value>
+  </data>
+  <data name="UnreadReason_Cancelled" xml:space="preserve">
+    <value>not read: cancelled</value>
+  </data>
+  <data name="UnreadReason_WriteOnly" xml:space="preserve">
+    <value>write-only</value>
+  </data>
+  <data name="UnreadReason_Secret" xml:space="preserve">
+    <value>secret, not saved</value>
+  </data>
+  <data name="UnreadReason_Unsupported" xml:space="preserve">
+    <value>not reachable through this connection</value>
   </data>
   <data name="Code" xml:space="preserve">
     <value>code {0}</value>

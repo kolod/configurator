@@ -31,8 +31,8 @@ namespace Configurator.Core.Descriptions
         public ItemReference Firmware { get; }
         public ItemReference Serial { get; }
 
+        /// <summary>There are rules that confirm the type of a device.</summary>
         public bool IsIdentifiable => Match.Count > 0;
-        public bool IsSearchable => IsIdentifiable || Probe != null;
     }
 
     /// <summary>One write of a raw value during unlocking or permanent storing.</summary>

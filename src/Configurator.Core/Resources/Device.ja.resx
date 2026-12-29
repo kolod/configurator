@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>値の種類がパラメータと一致しません。</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>数値を入力してください。小数点にはコンマまたはピリオドを使い、桁区切りは使わないでください。</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>値は使用できる数値ではありません。</value>
   </data>
@@ -276,23 +279,44 @@
   <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
     <value>アーカイブを置き換えられませんでした。新しいものはファイル {0} にあります。</value>
   </data>
+  <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
+    <value>別のプログラムがファイルを変更しました。最新のバージョンは置き換える対象のものではないため、何も保存していません。</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>すべての変更を有効にするため、機器を再起動してください。</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>機器が応答しています。</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>検索が終了しました。</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>応答した機器はありません。ケーブル、機器の電源、機器の通信が有効になっているかを確認してください。</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>検索を停止しました。</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>検索はキャンセルされました。</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>検索に使用できるアダプターがありません。</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>記述ファイルは検索を許可していません。接続設定を入力してください。</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>記述ファイルには、検索中に読み取れるパラメーターがありません。</value>
+  </data>
+  <data name="UnreadReason_Timeout" xml:space="preserve">
+    <value>応答なし</value>
+  </data>
+  <data name="UnreadReason_Rejected" xml:space="preserve">
+    <value>機器が拒否</value>
+  </data>
+  <data name="UnreadReason_InvalidResponse" xml:space="preserve">
+    <value>無効な応答</value>
+  </data>
+  <data name="UnreadReason_Cancelled" xml:space="preserve">
+    <value>未読取(中止)</value>
+  </data>
+  <data name="UnreadReason_WriteOnly" xml:space="preserve">
+    <value>書き込み専用</value>
+  </data>
+  <data name="UnreadReason_Secret" xml:space="preserve">
+    <value>非公開のため未保存</value>
+  </data>
+  <data name="UnreadReason_Unsupported" xml:space="preserve">
+    <value>この接続では読取不可</value>
   </data>
   <data name="Code" xml:space="preserve">
     <value>コード {0}</value>

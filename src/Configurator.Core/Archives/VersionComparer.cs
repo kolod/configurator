@@ -6,6 +6,16 @@ using Configurator.Core.Values;
 
 namespace Configurator.Core.Archives
 {
+    /// <summary>What a comparison is about (FR-027a).</summary>
+    public enum ComparisonMode
+    {
+        /// <summary>Without diagnostic values, which differ almost always and say nothing about the settings.</summary>
+        Settings,
+
+        /// <summary>Diagnostic values too, for example the record of faults.</summary>
+        Everything
+    }
+
     public enum DifferenceKind { Different, OnlyInFirst, OnlyInSecond, UnreadInFirst, UnreadInSecond }
 
     /// <summary>One item whose device value is not the same in two versions.</summary>
@@ -43,18 +53,21 @@ namespace Configurator.Core.Archives
     public static class VersionComparer
     {
         /// <summary>
-        /// The differences in display order, then items unknown to the description by number. Volatile items are
-        /// left out, because they are not part of a backup.
+        /// The differences in display order, then items unknown to the description by number. The caller has to say
+        /// whether diagnostic values count, so that they are never left out without notice.
         /// </summary>
-        public static IReadOnlyList<VersionDifference> Compare(DeviceDescription description, ValueVersion first, ValueVersion second)
+        public static IReadOnlyList<VersionDifference> Compare(DeviceDescription description, ValueVersion first, ValueVersion second, ComparisonMode mode)
         {
             var unknown = first.Values.Keys.Concat(second.Values.Keys).Distinct()
                 .Where(k => description.Find(k) == null)
                 .OrderBy(k => k.ToString(), StringComparer.Ordinal);
-            return description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)).Select(i => i.Key).Concat(unknown)
+            return description.Items.Where(i => IsCompared(i, mode)).Select(i => i.Key).Concat(unknown)
                 .Select(k => Compare(k, description.Find(k), first, second))
                 .Where(d => d != null).ToList();
         }
+
+        /// <param name="item">Null when the description does not have it; then it counts as a setting.</param>
+        internal static bool IsCompared(Item item, ComparisonMode mode) => mode == ComparisonMode.Everything || item?.IsDiagnostic != true;
 
         private static VersionDifference Compare(ItemKey key, Item item, ValueVersion first, ValueVersion second)
         {

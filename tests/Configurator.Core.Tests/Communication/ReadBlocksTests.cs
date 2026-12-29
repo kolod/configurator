@@ -11,7 +11,7 @@ namespace Configurator.Core.Tests.Communication
     public class ReadBlocksTests
     {
         private static IReadOnlyList<ReadBlock> Create(int maxRegisters, out IReadOnlyList<Item> unsupported) =>
-            ReadBlocks.Create(DriveFixtures.Kept.Where(i => i.Access != Access.Write), DriveFixtures.Drive.Interfaces[0], maxRegisters, out unsupported);
+            ReadBlocks.Create(DriveFixtures.Kept.Where(i => i.Access != Access.Write), DriveFixtures.Drive.Interfaces[0], maxRegisters, ReadBlocks.FindSecret(DriveFixtures.Drive, DriveFixtures.Drive.Interfaces[0]), out unsupported);
 
         [Theory]
         [InlineData(1)]
@@ -56,7 +56,7 @@ namespace Configurator.Core.Tests.Communication
             var text = DescriptionFixtures.DeviceText("drive.yaml") +
                        "  - { id: X, name: X, address: { modbus: { area: holding, register: 0xF01A } }, type: uint32, access: read }\n";
             var device = DescriptionFixtures.ReadText(text).Value;
-            var blocks = ReadBlocks.Create(new[] { "F0.19", "F0.20", "F0.21", "F0.22", "X" }.Select(device.Find), device.Interfaces[0], 12, out _);
+            var blocks = ReadBlocks.Create(new[] { "F0.19", "F0.20", "F0.21", "F0.22", "X" }.Select(device.Find), device.Interfaces[0], 12, ReadBlocks.FindSecret(device, device.Interfaces[0]), out _);
             Assert.All(blocks.Where(b => b.Items.Any(i => i.Key.ToString() == "X" || i.Key.ToString() == "F0.21")),
                 b => Assert.True(b.Units.Single().IsSecret));
         }
@@ -65,7 +65,7 @@ namespace Configurator.Core.Tests.Communication
         public void ItemWithoutAnAddressOnTheInterfaceIsUnsupported()
         {
             var device = DescriptionFixtures.Device("relay.yaml");
-            ReadBlocks.Create(device.Items, device.Interfaces[0], 125, out var unsupported);
+            ReadBlocks.Create(device.Items, device.Interfaces[0], 125, ReadBlocks.FindSecret(device, device.Interfaces[0]), out var unsupported);
             Assert.Contains("1-20", unsupported.Select(i => i.Key.ToString())); // a coil
         }
     }

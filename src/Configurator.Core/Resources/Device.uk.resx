@@ -195,6 +195,9 @@
   <data name="ValueReason_WrongKind" xml:space="preserve">
     <value>Вид значення не відповідає параметру.</value>
   </data>
+  <data name="ValueReason_MalformedNumber" xml:space="preserve">
+    <value>Введіть число. Кома або крапка відокремлює дробову частину; тисячі не відокремлюються.</value>
+  </data>
   <data name="ValueReason_NotANumber" xml:space="preserve">
     <value>Значення не є придатним числом.</value>
   </data>
@@ -276,23 +279,44 @@
   <data name="SaveFailure_ReplaceFailed" xml:space="preserve">
     <value>Архів не вдалося замінити. Новий збережено у файлі {0}.</value>
   </data>
+  <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
+    <value>Інша програма тим часом змінила файл. Остання версія вже не та, яку треба було замінити; нічого не збережено.</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>Перезапустіть пристрій, щоб усі зміни почали діяти.</value>
   </data>
-  <data name="FindEnd_Found" xml:space="preserve">
-    <value>Пристрій відповідає.</value>
+  <data name="SearchEnd_Finished" xml:space="preserve">
+    <value>Пошук завершено.</value>
   </data>
-  <data name="FindEnd_NotFound" xml:space="preserve">
-    <value>Жоден пристрій не відповів. Перевірте кабель, живлення пристрою і чи ввімкнено в ньому зв’язок.</value>
+  <data name="SearchEnd_Cancelled" xml:space="preserve">
+    <value>Пошук зупинено.</value>
   </data>
-  <data name="FindEnd_Cancelled" xml:space="preserve">
-    <value>Пошук скасовано.</value>
-  </data>
-  <data name="FindEnd_NoPort" xml:space="preserve">
+  <data name="SearchEnd_NoPort" xml:space="preserve">
     <value>Немає адаптера, який можна використати для пошуку.</value>
   </data>
-  <data name="FindEnd_NotSearchable" xml:space="preserve">
-    <value>Опис не дозволяє пошук. Введіть налаштування підключення.</value>
+  <data name="SearchEnd_NotSearchable" xml:space="preserve">
+    <value>В описі немає параметра, який можна прочитати під час пошуку.</value>
+  </data>
+  <data name="UnreadReason_Timeout" xml:space="preserve">
+    <value>немає відповіді</value>
+  </data>
+  <data name="UnreadReason_Rejected" xml:space="preserve">
+    <value>пристрій відмовив</value>
+  </data>
+  <data name="UnreadReason_InvalidResponse" xml:space="preserve">
+    <value>хибна відповідь</value>
+  </data>
+  <data name="UnreadReason_Cancelled" xml:space="preserve">
+    <value>не прочитано: скасовано</value>
+  </data>
+  <data name="UnreadReason_WriteOnly" xml:space="preserve">
+    <value>лише для запису</value>
+  </data>
+  <data name="UnreadReason_Secret" xml:space="preserve">
+    <value>секретне, не збережено</value>
+  </data>
+  <data name="UnreadReason_Unsupported" xml:space="preserve">
+    <value>недоступне через це підключення</value>
   </data>
   <data name="Code" xml:space="preserve">
     <value>код {0}</value>

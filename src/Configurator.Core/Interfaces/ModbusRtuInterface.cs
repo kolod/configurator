@@ -203,25 +203,5 @@ namespace Configurator.Core.Interfaces
         public bool IsReserved(InterfaceSettings settings, DeviceAddress address) =>
             ((ModbusRtuSettings)settings).ErrorAnswer is ModbusErrorAnswer answer && address is ModbusAddress modbus &&
             modbus.Area == ModbusArea.Holding && modbus.Register == answer.Register;
-
-        public IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings)
-        {
-            var s = (ModbusRtuSettings)settings;
-            yield return s.Factory;
-            foreach (var address in Enumerable.Range(s.AddressMin, s.AddressMax - s.AddressMin + 1))
-            {
-                if (address != s.Factory.Address)
-                    yield return new ModbusRtuConnection(s.Factory.BaudRate, s.Factory.Frame, address);
-            }
-
-            foreach (var baud in s.BaudRates)
-            foreach (var frame in s.Frames)
-            {
-                if (baud == s.Factory.BaudRate && frame.Equals(s.Factory.Frame))
-                    continue;
-                for (var address = s.AddressMin; address <= s.AddressMax; address++)
-                    yield return new ModbusRtuConnection(baud, frame, address);
-            }
-        }
     }
 }

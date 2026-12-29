@@ -75,9 +75,6 @@ namespace Configurator.Core.Interfaces
 
         void WriteConnection(ConnectionSettings settings, JsonWriter json);
 
-        /// <summary>All combinations worth trying, the most probable first.</summary>
-        IEnumerable<ConnectionSettings> GetSearchAttempts(InterfaceSettings settings);
-
         /// <summary>Whether settings entered by the user can be used with this type at all.</summary>
         bool Accepts(ConnectionSettings settings);
 

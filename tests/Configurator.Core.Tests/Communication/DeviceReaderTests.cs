@@ -10,6 +10,8 @@ using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Descriptions;
+using Configurator.Core.Tests.Workspaces;
+using Configurator.Core.Values;
 using Xunit;
 
 namespace Configurator.Core.Tests.Communication
@@ -30,7 +32,7 @@ namespace Configurator.Core.Tests.Communication
         {
             foreach (var value in version.Values)
                 Assert.Equal(DriveFixtures.Expected(_device, DriveFixtures.Drive.Find(value.Key)), value.Value);
-            Assert.Equal(DriveFixtures.Kept.Count, version.Values.Count + version.Unread.Count);
+            Assert.Equal(DriveFixtures.Drive.Items.Count, version.Values.Count + version.Unread.Count);
             Assert.Empty(_device.Writes);
         }
 
@@ -57,7 +59,7 @@ namespace Configurator.Core.Tests.Communication
             Assert.Equal(("22", "3.31", "SN-0042"), (version.Device.Model, version.Device.Firmware, version.Device.Serial));
             Assert.Equal(DriveFixtures.Settings, version.Connection.Settings);
             Assert.Equal(("rs485", "COM7", "7523"), (version.Connection.InterfaceId, version.Connection.Adapter.LastPort, version.Connection.Adapter.Pid));
-            Assert.Null(version.Find(ArchiveFixtures.Key("U0.00"))); // volatile
+            Assert.NotNull(version.Find(ArchiveFixtures.Key("U0.01"))); // measured
 
             // A write-only item is never asked for.
             Assert.DoesNotContain(_device.Requests, r => r.Register <= 0xF063 && r.Register + r.Value > 0xF063);
@@ -190,6 +192,117 @@ namespace Configurator.Core.Tests.Communication
             AssertValuesAreRight(outcome.Version);
         }
 
+        private ReadOutcome ReadMeasured(string yaml, CancellationToken token = default(CancellationToken))
+        {
+            using (var session = DriveFixtures.Open(_device, description: DescriptionFixtures.ReadText(yaml).Value))
+                return DeviceReader.ReadAll(session, ArchiveFixtures.Time, "1.0", null, token);
+        }
+
+        private static bool IsMeasured(ReceivedRequest request) => request.Register == 0x3000 || request.Register == 0x3001 ||
+            request.Register >= DriveFixtures.MeasuredRegister && request.Register < 0x6000;
+
+        /// <summary>For example "1 2 - 4": the values of the measured parameters, "-" for a reason, "." for nothing at all.</summary>
+        private static string Measured(ValueVersion version, int count) => string.Join(" ", Enumerable.Range(0, count).Select(i => ArchiveFixtures.Key($"U9.{i:D2}"))
+            .Select(k => version.Find(k)?.ToString() ?? (version.Unread.ContainsKey(k) ? "-" : ".")));
+
+        private void AssertSettingsAreThere(ValueVersion version)
+        {
+            foreach (var item in DriveFixtures.Kept.Where(i => i.Access != Access.Write && i.Key.ToString() != "U0.02" && i.Key.ToString() != "F0.24"))
+                Assert.Equal(DriveFixtures.Expected(_device, item), version.Find(item.Key));
+        }
+
+        [Theory]
+        [InlineData(1, false)]
+        [InlineData(16, false)]
+        [InlineData(1, true)]
+        public void MeasuredValuesAreReadLast(int distance, bool refusesJointReads)
+        {
+            _device.RefusesJointReads = refusesJointReads;
+            var outcome = ReadMeasured(DriveFixtures.AddMeasured(_device, 6, distance));
+            // Such a device also refuses the settings of several registers.
+            Assert.Equal((ReadEnd.Finished, !refusesJointReads, "1 2 3 4 5 6"), (outcome.End, outcome.Version.IsComplete, Measured(outcome.Version, 6)));
+            if (!refusesJointReads)
+                AssertSettingsAreThere(outcome.Version);
+            Assert.Equal(new[] { false, true }, _device.Requests.Select(IsMeasured).Where((m, i) => i == 0 || m != IsMeasured(_device.Requests[i - 1])));
+        }
+
+        [Theory]
+        [InlineData(1, "1", "2", "1 - - 4 5 6")]
+        [InlineData(16, "1", "2", "1 - - 4 5 6")]
+        [InlineData(1, "", "0", "- 2 3 4 5 6")] // the first register of a block
+        [InlineData(16, "", "0 1 2 4 5", "- - - 4 - -")]
+        [InlineData(1, "", "0 1 2 3 4 5", "- - - - - -")]
+        [InlineData(16, "", "0 1 2 3 4 5", "- - - - - -")]
+        public void SilentMeasuredValuesCostNothingElse(int distance, string refused, string ignored, string expected)
+        {
+            int[] Registers(string text) => text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(t => DriveFixtures.MeasuredRegister + int.Parse(t) * distance).ToArray();
+            var yaml = DriveFixtures.AddMeasured(_device, 6, distance);
+            foreach (var register in Registers(refused))
+                _device.Registers.Remove(register);
+            _device.IgnoredRegisters.UnionWith(Registers(ignored));
+            var outcome = ReadMeasured(yaml);
+            var version = outcome.Version;
+            Assert.Equal((ReadEnd.Finished, true, expected), (outcome.End, version.IsComplete, Measured(version, 6)));
+            AssertSettingsAreThere(version);
+            Assert.All(Registers(refused), r => Assert.Equal(UnreadReason.Rejected, version.Unread[ArchiveFixtures.Key($"U9.{(r - DriveFixtures.MeasuredRegister) / distance:D2}")]));
+            Assert.All(Registers(ignored), r => Assert.Equal(UnreadReason.Timeout, version.Unread[ArchiveFixtures.Key($"U9.{(r - DriveFixtures.MeasuredRegister) / distance:D2}")]));
+        }
+
+        [Fact]
+        public void ASecretRegisterIsNotAskedAgain()
+        {
+            var yaml = DriveFixtures.AddMeasured(_device, 5, 16).Replace("name: Measured 0, address: { modbus: { area: holding, register: 20480 } }, type: uint16, access: read, flags: [volatile]",
+                "name: Measured 0, address: { modbus: { area: holding, register: 20480 } }, type: uint16, access: read, flags: [volatile, secret]");
+            Assert.Contains("secret]", yaml.Split('\n').First(l => l.Contains("U9.00")));
+            _device.IgnoredRegisters.UnionWith(Enumerable.Range(1, 4).Select(i => DriveFixtures.MeasuredRegister + i * 16));
+            var outcome = ReadMeasured(yaml);
+            Assert.Equal((ReadEnd.Finished, "1 - - - -"), (outcome.End, Measured(outcome.Version, 5)));
+            Assert.Single(_device.Requests, r => r.Register == DriveFixtures.MeasuredRegister);
+        }
+
+        /// <summary>The device answers only a secret register, so nothing tells that it is still there.</summary>
+        [Fact]
+        public void WithoutARegisterToAskAgainTheDeviceIsLost()
+        {
+            string Parameter(int register, string access, string flag) => $"  - {{ id: \"P{register}\", name: P, address: {{ modbus: {{ area: holding, register: {register} }} }}, type: uint16, access: {access}, flags: [{flag}] }}\n";
+            var yaml = WorkspaceFixtures.Yaml.Substring(0, WorkspaceFixtures.Yaml.IndexOf("groups:", StringComparison.Ordinal)).Replace("\r\n", "\n").Replace("\"B1\"", "\"P1\"") +
+                       "parameters:\n" + Parameter(1, "read-write", "secret") + string.Concat(Enumerable.Range(2, 5).Select(i => Parameter(i * 16, "read", "volatile")));
+            var read = DescriptionFixtures.ReadText(yaml);
+            Assert.True(read.Value != null, DescriptionFixtures.Describe(read));
+            var settings = new ModbusRtuConnection(9600, new SerialFrame('N', 1), 1);
+            var device = new SimulatedDevice(settings) { Registers = { [1] = 7 } };
+            device.IgnoredRegisters.UnionWith(Enumerable.Range(2, 5).Select(i => i * 16));
+            using (var session = DriveFixtures.TryOpen(device, description: read.Value, attempt: ConnectionAttempt.Manual(read.Value.Interfaces[0], settings, DriveFixtures.Adapter)).Session)
+            {
+                var opened = device.Requests.Count;
+                var outcome = DeviceReader.ReadAll(session, ArchiveFixtures.Time, "1");
+                Assert.Equal((ReadEnd.DeviceLost, true), (outcome.End, outcome.Version.IsComplete));
+                Assert.Equal(1 + 3 * 3, device.Requests.Count - opened);
+            }
+        }
+
+        /// <summary>The check is only made for measured values: a device that is silent to three settings is lost.</summary>
+        [Fact]
+        public void ThreeSilentSettingsStillMeanALostDevice()
+        {
+            _device.IgnoresJointReads = true;
+            _device.IgnoredRegisters.UnionWith(new[] { "F1.01", "F1.02", "F1.03" }.Select(k => ChangeFixtures.Register(k)));
+            Assert.Equal(ReadEnd.DeviceLost, ReadAll().End);
+            Assert.Equal(ChangeFixtures.Register("F1.03"), _device.Requests.Last().Register);
+        }
+
+        /// <summary>A measured parameter in the register of a password is not read with the password, but its register is just as secret.</summary>
+        [Fact]
+        public void ARegisterSharedWithASecretSettingStaysSecret()
+        {
+            var yaml = DriveFixtures.AddMeasured(_device, 1).Replace("register: 20480", "register: 0xF01B"); // F0.21
+            using (var session = DriveFixtures.Open(_device, description: DescriptionFixtures.ReadText(yaml).Value))
+            {
+                Assert.Equal(0xABCD, DeviceReader.ReadAll(session, ArchiveFixtures.Time, "1.0").Version.Find(ArchiveFixtures.Key("U9.00")).Integer);
+                Assert.DoesNotContain("AB CD", string.Join("\n", session.Frames.GetFrames().Select(e => e.ToString())));
+            }
+        }
+
         [Fact]
         public void RemovedAdapterEndsTheReadingAtOnce()
         {
@@ -206,8 +319,8 @@ namespace Configurator.Core.Tests.Communication
         {
             var steps = new List<OperationProgress>();
             ReadAll(progress: new Steps(steps));
-            Assert.Equal(Enumerable.Range(1, DriveFixtures.Kept.Count), steps.Select(s => s.Done));
-            Assert.All(steps, s => Assert.Equal(DriveFixtures.Kept.Count, s.Total));
+            Assert.Equal(Enumerable.Range(1, DriveFixtures.Drive.Items.Count), steps.Select(s => s.Done));
+            Assert.All(steps, s => Assert.Equal(DriveFixtures.Drive.Items.Count, s.Total));
             Assert.All(steps, s => Assert.NotNull(s.Item));
         }
 

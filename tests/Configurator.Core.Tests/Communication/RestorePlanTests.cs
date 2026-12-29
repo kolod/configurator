@@ -5,6 +5,7 @@ using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Tests.Archives;
+using Configurator.Core.Tests.Descriptions;
 using Configurator.Core.Values;
 using Xunit;
 
@@ -70,6 +71,47 @@ namespace Configurator.Core.Tests.Communication
                          "F0.21=Secret F0.22=Communication F0.24=ReadOnly F0.99=Secret F1.01=NoValueInVersion F1.03=InvalidValue " +
                          "F1.06=DeviceSpecific F1.07=PresentValueUnknown", Reasons(plan));
             Assert.Equal("F1.02", ChangeFixtures.Keys(plan.Writes));
+        }
+
+        /// <summary>Also if the description allows it and the user names them.</summary>
+        [Fact]
+        public void MeasuredValuesAreNeverWritten()
+        {
+            var version = Backup();
+            var writable = ChangeFixtures.Changed(("access: read, flags: [volatile]", "access: read-write, flags: [volatile]"));
+            DriveFixtures.Set(_device, "U0.01", 4711);
+            DriveFixtures.Set(_device, "F1.01", 1);
+            using (var session = DriveFixtures.Open(_device, description: writable))
+            {
+                var plan = ChangeFixtures.PlanRestore(session, version, "U0.00", "U0.01");
+                Assert.Equal("F1.01", ChangeFixtures.Keys(plan.Writes));
+                // The other one is equal and is counted.
+                Assert.Equal("U0.01=Volatile U0.02=ReadOnly F0.24=ReadOnly F0.99=Secret", Reasons(plan));
+                Assert.Equal(version.Values.Count - 2, plan.EqualCount);
+                Assert.Equal(4711, plan.Copy.Find(ArchiveFixtures.Key("U0.01")).Integer);
+                Assert.Equal(ChangeEnd.Finished, ChangeFixtures.Execute(plan, ChangeFixtures.Decide(true)).End);
+                Assert.Equal("F063 F101 2000", ChangeFixtures.WrittenRegisters(_device));
+            }
+        }
+
+        [Fact]
+        public void SilentMeasuredValuesDoNotPreventARestore()
+        {
+            var description = DescriptionFixtures.ReadText(DriveFixtures.AddMeasured(_device, 5, 16)).Value;
+            using (var session = DriveFixtures.Open(_device, description: description))
+            {
+                var version = ChangeFixtures.Backup(session);
+                Assert.Equal(1, version.Find(ArchiveFixtures.Key("U9.00")).Integer);
+                _device.IgnoredRegisters.UnionWith(Enumerable.Range(0, 5).Select(i => DriveFixtures.MeasuredRegister + i * 16));
+                DriveFixtures.Set(_device, "F1.01", 1);
+                var plan = ChangeFixtures.PlanRestore(session, version);
+                Assert.Equal((ReadEnd.Finished, "F1.01"), (plan.ReadEnd, ChangeFixtures.Keys(plan.Writes)));
+                Assert.Empty(plan.Blocks);
+                // The copy is as complete as one without measured values.
+                Assert.Equal((true, UnreadReason.Timeout), (plan.Copy.IsComplete, plan.Copy.Unread[ArchiveFixtures.Key("U9.00")]));
+                Assert.DoesNotContain(Decision.IncompleteCopyAccepted, plan.NeededDecisions);
+                Assert.Equal(5, plan.Exclusions.Count(e => e.Reason == ExclusionReason.Volatile));
+            }
         }
 
         [Fact]

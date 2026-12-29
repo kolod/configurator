@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Configurator.App.Forms;
+using Configurator.App.Localization;
+using Configurator.Core.Archives;
+using Configurator.Core.Communication;
+using Configurator.Core.Descriptions;
+using Configurator.Core.Interfaces;
+using Configurator.Core.Workspaces;
+using OpenResult = Configurator.Core.Workspaces.OpenResult;
+
+namespace Configurator.App.Tests
+{
+    /// <summary>Answers instead of the user and keeps what was shown.</summary>
+    internal sealed class TestDialogs : IDialogs
+    {
+        public string FileToOpen { get; set; }
+        public string AskedFolder { get; private set; }
+        public List<string> Messages { get; } = new List<string>();
+        public List<(OpenResult Result, string KeptFile)> Problems { get; } = new List<(OpenResult, string)>();
+
+        /// <summary>Null gives up.</summary>
+        public Func<IReadOnlyList<DescriptionEntry>, DescriptionEntry> OnChoose { get; set; } = entries => null;
+
+        /// <summary>Null gives up.</summary>
+        public Func<ConnectionProposal, ConnectionRequest> OnConnect { get; set; } = proposal => null;
+
+        /// <summary>If it is set, the real dialog is shown, and this acts for the user.</summary>
+        public Action<ConnectionDialog> OnSearch { get; set; }
+
+        public List<IdentityResult> Devices { get; } = new List<IdentityResult>();
+        public bool Disconnects { get; set; }
+        public List<string> OtherDescriptions { get; } = new List<string>();
+
+        public DescriptionEntry ChooseDescription(IWin32Window owner, IReadOnlyList<DescriptionEntry> entries) => OnChoose(entries);
+        public ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref SearchRequest settings)
+        {
+            if (OnSearch == null)
+                return OnConnect(proposal);
+            using (var dialog = AppFixtures.Place(new ConnectionDialog(workspace, proposal, settings)))
+            {
+                dialog.Shown += (sender, e) => OnSearch(dialog);
+                var request = dialog.ShowDialog() == DialogResult.OK ? dialog.Request : null;
+                settings = dialog.Settings;
+                return request;
+            }
+        }
+        public void ShowDevice(IWin32Window owner, DeviceDescription description, IdentityResult result) => Devices.Add(result);
+
+        public bool AskOtherDescription(IWin32Window owner, string file)
+        {
+            OtherDescriptions.Add(file);
+            return Disconnects;
+        }
+
+        public string SaveFile { get; set; }
+        public List<(string Name, bool CanExist)> SaveFiles { get; } = new List<(string, bool)>();
+
+        /// <summary>Null gives up.</summary>
+        public Func<SaveOffer, SaveChoice, SaveChoice> OnSave { get; set; } = (offer, start) => null;
+
+        public bool Updates { get; set; }
+        public bool SavesIncomplete { get; set; } = true;
+        public List<ReadEnd> Incomplete { get; } = new List<ReadEnd>();
+        public DialogResult Unsaved { get; set; } = DialogResult.Cancel;
+        public int UnsavedCount { get; private set; }
+
+        public string ChooseSaveFile(IWin32Window owner, string folder, string name, bool canExist)
+        {
+            SaveFiles.Add((name, canExist));
+            return SaveFile;
+        }
+
+        public SaveChoice AskSave(IWin32Window owner, SaveOffer offer, SaveChoice start) => OnSave(offer, start);
+        public bool AskUpdateLast(IWin32Window owner, SaveOffer offer, bool includesSecrets) => Updates;
+
+        public bool AskIncomplete(IWin32Window owner, SaveOffer offer, ReadEnd end)
+        {
+            Incomplete.Add(end);
+            return SavesIncomplete;
+        }
+
+        /// <summary>Null gives up.</summary>
+        public Func<ComparisonOffer, Func<Task<ParameterArchive>>, (ComparisonSource, ComparisonSource)?> OnCompare { get; set; } = (offer, open) => null;
+
+        public (ComparisonSource First, ComparisonSource Second)? AskComparison(IWin32Window owner, ComparisonOffer offer, Func<IWin32Window, Task<ParameterArchive>> openOther) =>
+            OnCompare(offer, () => openOther(owner));
+
+        /// <summary>Null gives up.</summary>
+        public Func<ChangePlan, Confirmation> OnWrite { get; set; } = plan => null;
+
+        public List<ChangeReport> Reports { get; } = new List<ChangeReport>();
+
+        /// <summary>Called while the report is shown.</summary>
+        public Action OnReport { get; set; } = () => { };
+
+        public Confirmation AskWrite(IWin32Window owner, ChangePlan plan) => OnWrite(plan);
+
+        public void ShowReport(IWin32Window owner, ChangeReport report)
+        {
+            Reports.Add(report);
+            OnReport();
+        }
+
+        /// <summary>Null gives up.</summary>
+        public Func<ChangePlan, Confirmation> OnChange { get; set; } = plan => null;
+
+        public List<ChangePlan> Changes { get; } = new List<ChangePlan>();
+
+        public Confirmation AskChange(IWin32Window owner, ChangePlan plan)
+        {
+            Changes.Add(plan);
+            return OnChange(plan);
+        }
+
+        public Func<GoingOfflineReason, DialogResult> OnGoingOffline { get; set; } = reason => DialogResult.Cancel;
+
+        /// <summary>For each question the reason and the changed values.</summary>
+        public List<string> GoingOffline { get; } = new List<string>();
+
+        public DialogResult AskGoingOffline(IWin32Window owner, IReadOnlyList<ChangedValue> changed, GoingOfflineReason reason)
+        {
+            GoingOffline.Add(reason + ": " + string.Join(", ", changed.Select(c => c.Item.Key + "=" + c.Text)));
+            return OnGoingOffline(reason);
+        }
+
+        public PendingLoss LastLoss { get; private set; }
+
+        public DialogResult AskUnsaved(IWin32Window owner, PendingLoss loss)
+        {
+            UnsavedCount++;
+            LastLoss = loss;
+            return Unsaved;
+        }
+
+        public string ChooseFile(IWin32Window owner, string folder)
+        {
+            AskedFolder = folder;
+            return FileToOpen;
+        }
+
+        public void ShowMessage(IWin32Window owner, string text) => Messages.Add(text);
+        public void ShowProblems(IWin32Window owner, OpenResult result, string keptFile) => Problems.Add((result, keptFile));
+        public void ShowAbout(IWin32Window owner) => Messages.Add("About");
+    }
+
+    internal static class AppFixtures
+    {
+        /// <summary>The main window outside the screen, in English.</summary>
+        public static MainForm CreateMain(string folder, IDialogs dialogs = null, string startFile = null, Workspace workspace = null)
+        {
+            AppText.SetLanguage("en");
+            return Place(new MainForm(ProgramSettings.Load(Path.Combine(folder, ProgramSettings.FileName)), dialogs ?? new TestDialogs(), startFile, workspace));
+        }
+
+        public static T Place<T>(T form) where T : Form
+        {
+            form.StartPosition = FormStartPosition.Manual;
+            form.Location = new Point(-10000, -10000);
+            form.ShowInTaskbar = false;
+            return form;
+        }
+    }
+}

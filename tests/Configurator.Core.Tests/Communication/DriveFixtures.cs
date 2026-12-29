@@ -25,9 +25,9 @@ namespace Configurator.Core.Tests.Communication
             ConnectionAttempt.Manual((device ?? Drive).Interfaces[0], settings ?? Settings, Adapter);
 
         /// <summary>Every readable register has a value that depends on its number and lies within the limits.</summary>
-        public static SimulatedDevice Create()
+        public static SimulatedDevice Create(ModbusRtuConnection settings = null, VirtualClock clock = null)
         {
-            var device = new SimulatedDevice(Settings);
+            var device = new SimulatedDevice(settings ?? Settings, clock);
             foreach (var item in Drive.Items.Where(i => i.Access != Access.Write))
             {
                 var address = Address(item);
@@ -54,6 +54,27 @@ namespace Configurator.Core.Tests.Communication
             return device;
         }
 
+        /// <summary>
+        /// The description without the two items that function 03 cannot reach, but with more measured parameters: U9.00 at
+        /// register 0x5000 and so on. The device gets a value for each, from 1.
+        /// </summary>
+        /// <param name="distance">1 for neighbours, which are asked for together.</param>
+        public static string AddMeasured(SimulatedDevice device, int count, int distance = 1, string flags = "volatile")
+        {
+            var lines = DescriptionFixtures.DeviceText("drive.yaml").Replace("\r\n", "\n").Split('\n')
+                .Where(l => !l.Contains("\"U0.02\"") && !l.Contains("\"F0.24\"")).ToList();
+            for (var i = count - 1; i >= 0; i--)
+            {
+                lines.Insert(lines.IndexOf("parameters:") + 1, $"  - {{ id: \"U9.{i:D2}\", group: U0, name: Measured {i}, " +
+                    $"address: {{ modbus: {{ area: holding, register: {MeasuredRegister + i * distance} }} }}, type: uint16, access: read, flags: [{flags}] }}");
+                device.Registers[MeasuredRegister + i * distance] = (ushort)(i + 1);
+            }
+
+            return string.Join("\n", lines);
+        }
+
+        public const int MeasuredRegister = 0x5000;
+
         public static ModbusAddress Address(Item item) => (ModbusAddress)item.GetAddress(Drive.Interfaces[0]);
 
         public static int Count(Item item) => item.Representation.Type == DataType.Text ? (item.Representation.Length + 1) / 2 :
@@ -62,7 +83,7 @@ namespace Configurator.Core.Tests.Communication
         public static void Set(SimulatedDevice device, string key, ushort value) =>
             device.Registers[Address(Drive.Find(key)).Register] = value;
 
-        private static void SetText(SimulatedDevice device, string key, string text)
+        public static void SetText(SimulatedDevice device, string key, string text)
         {
             var item = Drive.Find(key);
             var bytes = Encoding.UTF8.GetBytes(text);

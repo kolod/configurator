@@ -16,17 +16,22 @@ responsibilities are binding.
 | `ParameterArchive.Create(path, descriptionBytes, version, includeSecrets = false)` | new archive; refuses an existing file |
 | `ParameterArchive.Open(path)` → `ReadResult<ParameterArchive>` | checked content; the object is the state of the file at that moment |
 | `ParameterArchive.AddVersion(version, includeSecrets = false)` | saves and returns the new state of the archive, whose last version is the added one, or the problems; `includeSecrets` only with the user's consent. A failure of the file itself is an `ArchiveSaveException` or another I/O exception |
-| `VersionComparer.Compare(description, first, second)` | differences in display order, items unknown to the description last |
-| `ConnectionPlanner.GetCandidates(description, connection, adapters)` | ordered attempts: quick connection, then the search |
+| `ParameterArchive.ReplaceLast(expected, version, includeSecrets = false)` | the same, but deletes the last version in the same save; refused (`SaveFailure.LastVersionChanged`) if the last version in the file is no longer the expected one. Only after a confirmation by the user |
+| `ParameterArchive.Path`, `.Description`, `.Versions`, `.DescriptionBytes` | file, description, versions in order of their numbers, and a copy of the description as stored |
+| `VersionComparer.Compare(description, first, second, mode)` | differences in display order, items unknown to the description last; `mode` is `Settings`, without diagnostic items, or `Everything` |
+| `Item.IsDiagnostic` | can only be read, or is volatile: saved, but never written |
+| `ConnectionPlanner.FindSaved(description, saved, adapters)` | the saved connection on its adapter, if this is recognised without doubt; otherwise null |
 | `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |
 | `IdentityComparer.GetIdentity(description, values)` | model, firmware and serial number to save in a version |
 | `ProblemText.Get(problem, language)` | localized message |
-| `IInterfaceType` | name, address family, reading of settings and addresses, address step, search attempts |
+| `IInterfaceType` | name, address family, reading of settings and addresses, address step |
 
 Communication with devices (sessions, reading, search, changes and restore) is described in the
-[library surface for devices](../../002-modbus-rtu/contracts/device-api.md).
+[library surface for devices](../../002-modbus-rtu/contracts/device-api.md), and the state of an open file and a connection in
+the [library surface for the window](../../003-user-interface/contracts/workspace-api.md).
 
 - `values` is a read-only lookup from item to raw value; a missing item is unknown.
+- Classes that only carry data, such as `Item` or `ValueVersion`, and enumerations are not listed.
 - Models are immutable after reading and may be used from several threads.
 - The current time and the program version are passed in by the caller.
 - The description is stored in the archive byte for byte as it was supplied, including comments.

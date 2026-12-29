@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Configurator.App.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <Reference Include="System.Windows.Forms" />
+    <ProjectReference Include="..\..\src\Configurator.App\Configurator.App.csproj" />
+    <ProjectReference Include="..\..\src\Configurator.Core\Configurator.Core.csproj" />
+    <!-- For its fixtures and the simulated device. -->
+    <ProjectReference Include="..\Configurator.Core.Tests\Configurator.Core.Tests.csproj" />
+  </ItemGroup>
+
+  <!-- To look for texts that do not come from the tables. -->
+  <ItemGroup>
+    <None Include="..\..\src\Configurator.App\Program.cs;..\..\src\Configurator.App\Forms\*.cs;..\..\src\Configurator.App\Controls\*.cs" Link="Sources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

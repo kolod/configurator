@@ -1,0 +1,986 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator</value>
+  </data>
+  <data name="Keys_Control" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>&amp;Файл</value>
+  </data>
+  <data name="Menu_Open" xml:space="preserve">
+    <value>&amp;Відкрити…</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>Ви&amp;йти</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>&amp;Вигляд</value>
+  </data>
+  <data name="Menu_OpenAll" xml:space="preserve">
+    <value>Розкрити &amp;всі рядки</value>
+  </data>
+  <data name="Menu_CloseAll" xml:space="preserve">
+    <value>&amp;Згорнути всі рядки</value>
+  </data>
+  <data name="Menu_ShowHidden" xml:space="preserve">
+    <value>Показувати &amp;приховані параметри</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>По&amp;шук</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>&amp;Мова</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>&amp;Довідка</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>&amp;Про програму…</value>
+  </data>
+  <data name="Bar_Open" xml:space="preserve">
+    <value>В&amp;ідкрити…</value>
+  </data>
+  <data name="Bar_Version" xml:space="preserve">
+    <value>В&amp;ерсія:</value>
+  </data>
+  <data name="Bar_Search" xml:space="preserve">
+    <value>&amp;Пошук:</value>
+  </data>
+  <data name="Column_Number" xml:space="preserve">
+    <value>Номер</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Column_Value" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="Column_Unit" xml:space="preserve">
+    <value>Одиниці</value>
+  </data>
+  <data name="Column_Description" xml:space="preserve">
+    <value>Опис</value>
+  </data>
+  <data name="Row_Other" xml:space="preserve">
+    <value>Інші</value>
+  </data>
+  <data name="Row_Unknown" xml:space="preserve">
+    <value>Невідомі параметри</value>
+  </data>
+  <data name="Hint_NoFile" xml:space="preserve">
+    <value>Відкрийте файл параметрів ({0}) чи перетягніть його в це вікно або з’єднайтеся з пристроєм ({1}).</value>
+  </data>
+  <data name="ValueOrigin_Device" xml:space="preserve">
+    <value>прочитано з пристрою</value>
+  </data>
+  <data name="ValueOrigin_Manual" xml:space="preserve">
+    <value>змінено вручну</value>
+  </data>
+  <data name="ValueOrigin_BeforeRestore" xml:space="preserve">
+    <value>копія перед записом</value>
+  </data>
+  <data name="Version_Complete" xml:space="preserve">
+    <value>повна</value>
+  </data>
+  <data name="Version_Incomplete" xml:space="preserve">
+    <value>неповна</value>
+  </data>
+  <data name="Source_Version" xml:space="preserve">
+    <value>версія {0}</value>
+  </data>
+  <data name="Source_Verified" xml:space="preserve">
+    <value>опис перевірено на справжньому пристрої</value>
+  </data>
+  <data name="Source_NotVerified" xml:space="preserve">
+    <value>опис не перевірено на справжньому пристрої</value>
+  </data>
+  <data name="RowState_RawOnly" xml:space="preserve">
+    <value>Показано необроблене значення.</value>
+  </data>
+  <data name="RowState_Waiting" xml:space="preserve">
+    <value>Значення читається.</value>
+  </data>
+  <data name="RowState_NotRead" xml:space="preserve">
+    <value>Значення невідоме.</value>
+  </data>
+  <data name="RowState_Unread" xml:space="preserve">
+    <value>Значення немає.</value>
+  </data>
+  <data name="RowState_Old" xml:space="preserve">
+    <value>Значення прочитано до втрати зв’язку.</value>
+  </data>
+  <data name="RowState_Masked" xml:space="preserve">
+    <value>Значення секретне.</value>
+  </data>
+  <data name="Row_UnknownItem" xml:space="preserve">
+    <value>В описі немає цього параметра.</value>
+  </data>
+  <data name="Row_Hidden" xml:space="preserve">
+    <value>За поточних значень параметр не використовується.</value>
+  </data>
+  <data name="Mark_Edited" xml:space="preserve">
+    <value>Змінено й не збережено.</value>
+  </data>
+  <data name="Mark_Dangerous" xml:space="preserve">
+    <value>Зміна може бути небезпечною.</value>
+  </data>
+  <data name="Mark_ReadOnly" xml:space="preserve">
+    <value>Лише для читання.</value>
+  </data>
+  <data name="Mark_Restricted" xml:space="preserve">
+    <value>Запис обмежено умовою.</value>
+  </data>
+  <data name="Mark_NotDefault" xml:space="preserve">
+    <value>Не типове значення.</value>
+  </data>
+  <data name="Mark_DiffersFromFile" xml:space="preserve">
+    <value>Відрізняється від файлу. Значення у файлі: {0}</value>
+  </data>
+  <data name="ItemFlags_Communication" xml:space="preserve">
+    <value>Належить до налаштувань зв’язку.</value>
+  </data>
+  <data name="ItemFlags_DeviceSpecific" xml:space="preserve">
+    <value>Стосується лише цього екземпляра пристрою.</value>
+  </data>
+  <data name="Mark_Diagnostic" xml:space="preserve">
+    <value>Діагностичне значення, яким воно було під час читання з пристрою.</value>
+  </data>
+  <data name="Mark_NotCompared" xml:space="preserve">
+    <value>Не порівняно, бо порівнюються лише налаштування.</value>
+  </data>
+  <data name="DetailKind_Description" xml:space="preserve">
+    <value>Опис</value>
+  </data>
+  <data name="DetailKind_RawValue" xml:space="preserve">
+    <value>Необроблене значення</value>
+  </data>
+  <data name="DetailKind_BitsSet" xml:space="preserve">
+    <value>Встановлені біти</value>
+  </data>
+  <data name="DetailKind_Minimum" xml:space="preserve">
+    <value>Мінімум</value>
+  </data>
+  <data name="DetailKind_Maximum" xml:space="preserve">
+    <value>Максимум</value>
+  </data>
+  <data name="DetailKind_Step" xml:space="preserve">
+    <value>Крок</value>
+  </data>
+  <data name="DetailKind_Default" xml:space="preserve">
+    <value>Типове значення</value>
+  </data>
+  <data name="DetailKind_Options" xml:space="preserve">
+    <value>Варіанти</value>
+  </data>
+  <data name="DetailKind_SpecialValues" xml:space="preserve">
+    <value>Особливі значення</value>
+  </data>
+  <data name="DetailKind_Bits" xml:space="preserve">
+    <value>Біти</value>
+  </data>
+  <data name="DetailKind_VisibleIf" xml:space="preserve">
+    <value>Використовується</value>
+  </data>
+  <data name="DetailKind_WriteIf" xml:space="preserve">
+    <value>Можна змінювати</value>
+  </data>
+  <data name="Detail_Line" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="MissingStep_WaitForOperation" xml:space="preserve">
+    <value>Зачекайте, доки закінчиться поточна операція.</value>
+  </data>
+  <data name="MissingStep_OpenFile" xml:space="preserve">
+    <value>Спочатку відкрийте файл.</value>
+  </data>
+  <data name="Problems_Title" xml:space="preserve">
+    <value>Проблеми файлу</value>
+  </data>
+  <data name="Problems_NotOpened" xml:space="preserve">
+    <value>Файл «{0}» неможливо відкрити.</value>
+  </data>
+  <data name="Problems_Kept" xml:space="preserve">
+    <value>Файл «{0}» залишається відкритим.</value>
+  </data>
+  <data name="Problems_Opened" xml:space="preserve">
+    <value>Файл «{0}» відкрито, але не все в ньому так, як очікувалося.</value>
+  </data>
+  <data name="Open_OneFile" xml:space="preserve">
+    <value>Одночасно можна відкрити лише один файл.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Використання: {0} [файл{1}]</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Копіювати</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Буфер обміну зайнятий іншою програмою. Спробуйте ще раз.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Неочікувана помилка</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Сталася неочікувана помилка. Якщо програма ще відкрита, можна продовжувати роботу. Скопіюйте цей текст і надішліть його автору.</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Про програму</value>
+  </data>
+  <data name="About_Text" xml:space="preserve">
+    <value>Configurator {0}
+{1}
+Налаштування, резервне копіювання та відновлення параметрів промислових пристроїв.
+Вільна програма за ліцензією MIT. Компоненти інших авторів:</value>
+  </data>
+  <data name="FileType_Parameters" xml:space="preserve">
+    <value>Файли параметрів</value>
+  </data>
+  <data name="FileType_All" xml:space="preserve">
+    <value>Усі файли</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>П&amp;ристрій</value>
+  </data>
+  <data name="Menu_Connect" xml:space="preserve">
+    <value>&amp;З’єднати…</value>
+  </data>
+  <data name="Menu_Disconnect" xml:space="preserve">
+    <value>&amp;Роз’єднати</value>
+  </data>
+  <data name="Menu_ReadAgain" xml:space="preserve">
+    <value>Прочитати &amp;ще раз</value>
+  </data>
+  <data name="Menu_Frames" xml:space="preserve">
+    <value>&amp;Обмін з пристроєм</value>
+  </data>
+  <data name="Menu_FileAndDevice" xml:space="preserve">
+    <value>&amp;Файл і пристрій</value>
+  </data>
+  <data name="Bar_Connect" xml:space="preserve">
+    <value>&amp;З’єднати</value>
+  </data>
+  <data name="Bar_ConnectAgain" xml:space="preserve">
+    <value>&amp;З’єднати знову</value>
+  </data>
+  <data name="Bar_Disconnect" xml:space="preserve">
+    <value>Роз’&amp;єднати</value>
+  </data>
+  <data name="Bar_Show" xml:space="preserve">
+    <value>Показ&amp;увати:</value>
+  </data>
+  <data name="WorkspaceDisplay_Values" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="WorkspaceDisplay_FileAndDevice" xml:space="preserve">
+    <value>Файл і пристрій</value>
+  </data>
+  <data name="Source_File" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="Source_Device" xml:space="preserve">
+    <value>Пристрій</value>
+  </data>
+  <data name="Source_Identity" xml:space="preserve">
+    <value>відповідність: {0}</value>
+  </data>
+  <data name="ConnectionState_Offline" xml:space="preserve">
+    <value>Офлайн</value>
+  </data>
+  <data name="ConnectionState_Connecting" xml:space="preserve">
+    <value>З’єднання</value>
+  </data>
+  <data name="ConnectionState_Online" xml:space="preserve">
+    <value>Онлайн</value>
+  </data>
+  <data name="ConnectionState_Lost" xml:space="preserve">
+    <value>Зв’язок втрачено</value>
+  </data>
+  <data name="WorkspaceOperation_Opening" xml:space="preserve">
+    <value>Відкриття файлу…</value>
+  </data>
+  <data name="WorkspaceOperation_Connecting" xml:space="preserve">
+    <value>З’єднання…</value>
+  </data>
+  <data name="WorkspaceOperation_Disconnecting" xml:space="preserve">
+    <value>Роз’єднання…</value>
+  </data>
+  <data name="Status_Attempt" xml:space="preserve">
+    <value>Пошук, спроба {0} з {1}</value>
+  </data>
+  <data name="MissingStep_Connect" xml:space="preserve">
+    <value>Спочатку з’єднайтеся з пристроєм.</value>
+  </data>
+  <data name="MissingStep_Disconnect" xml:space="preserve">
+    <value>Спочатку роз’єднайтеся з пристроєм.</value>
+  </data>
+  <data name="Connect_NoInterface" xml:space="preserve">
+    <value>В описі цього пристрою немає інтерфейсу Modbus RTU, тому програма не може з ним з’єднатися.</value>
+  </data>
+  <data name="RowResult_Equal" xml:space="preserve">
+    <value>Значення однакові.</value>
+  </data>
+  <data name="RowResult_Different" xml:space="preserve">
+    <value>Значення відрізняються.</value>
+  </data>
+  <data name="RowResult_OnlyFirst" xml:space="preserve">
+    <value>Значення є лише в першому джерелі.</value>
+  </data>
+  <data name="RowResult_OnlySecond" xml:space="preserve">
+    <value>Значення є лише в другому джерелі.</value>
+  </data>
+  <data name="RowResult_NotComparable" xml:space="preserve">
+    <value>Значення неможливо порівняти, бо одне з них невідоме.</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Button_Connect" xml:space="preserve">
+    <value>З’єднати</value>
+  </data>
+  <data name="Button_Next" xml:space="preserve">
+    <value>Далі</value>
+  </data>
+  <data name="OtherDescription_Title" xml:space="preserve">
+    <value>Інший пристрій</value>
+  </data>
+  <data name="OtherDescription_Question" xml:space="preserve">
+    <value>Файл «{0}» має інший опис, ніж під’єднаний пристрій. Щоб відкрити його, треба роз’єднатися з пристроєм.</value>
+  </data>
+  <data name="OtherDescription_Accept" xml:space="preserve">
+    <value>Роз’єднати й відкрити</value>
+  </data>
+  <data name="DeviceFound_Title" xml:space="preserve">
+    <value>Під’єднаний пристрій</value>
+  </data>
+  <data name="DeviceFound_Mismatch" xml:space="preserve">
+    <value>Під’єднано не той пристрій, який очікувався.</value>
+  </data>
+  <data name="DeviceFound_Unknown" xml:space="preserve">
+    <value>Немає певності, що під’єднано саме той пристрій, який очікувався.</value>
+  </data>
+  <data name="DeviceFound_NoChecks" xml:space="preserve">
+    <value>В описі не вказано, як розпізнати пристрій.</value>
+  </data>
+  <data name="DeviceFound_Check" xml:space="preserve">
+    <value>{0}: {1}
+    очікувалося: {2}
+    пристрій: {3}</value>
+  </data>
+  <data name="IdentityProperty_Rule" xml:space="preserve">
+    <value>Правило опису</value>
+  </data>
+  <data name="IdentityProperty_FirmwareRange" xml:space="preserve">
+    <value>Версії прошивки за описом</value>
+  </data>
+  <data name="IdentityProperty_Model" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="IdentityProperty_Firmware" xml:space="preserve">
+    <value>Прошивка</value>
+  </data>
+  <data name="IdentityProperty_Serial" xml:space="preserve">
+    <value>Серійний номер</value>
+  </data>
+  <data name="IdentityState_Match" xml:space="preserve">
+    <value>збігається</value>
+  </data>
+  <data name="IdentityState_Mismatch" xml:space="preserve">
+    <value>відрізняється</value>
+  </data>
+  <data name="IdentityState_Unknown" xml:space="preserve">
+    <value>не визначено</value>
+  </data>
+  <data name="Frames_Title" xml:space="preserve">
+    <value>Обмін з пристроєм</value>
+  </data>
+  <data name="Frames_Time" xml:space="preserve">
+    <value>Час</value>
+  </data>
+  <data name="Frames_Direction" xml:space="preserve">
+    <value>Напрямок</value>
+  </data>
+  <data name="Frames_Bytes" xml:space="preserve">
+    <value>Байти</value>
+  </data>
+  <data name="Frames_Sent" xml:space="preserve">
+    <value>надіслано</value>
+  </data>
+  <data name="Frames_Received" xml:space="preserve">
+    <value>отримано</value>
+  </data>
+  <data name="WorkspaceOperation_Searching" xml:space="preserve">
+    <value>Пошук пристроїв…</value>
+  </data>
+  <data name="Button_Scan" xml:space="preserve">
+    <value>&amp;Шукати</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>&amp;Зупинити</value>
+  </data>
+  <data name="Connection_Devices" xml:space="preserve">
+    <value>Знайдені пристрої</value>
+  </data>
+  <data name="Connection_Protocol" xml:space="preserve">
+    <value>Протокол:</value>
+  </data>
+  <data name="Connection_ModbusRtu" xml:space="preserve">
+    <value>Modbus RTU</value>
+  </data>
+  <data name="Connection_ModbusSettings" xml:space="preserve">
+    <value>Налаштування Modbus</value>
+  </data>
+  <data name="Connection_Any" xml:space="preserve">
+    <value>Будь-який</value>
+  </data>
+  <data name="Connection_WrongAddress" xml:space="preserve">
+    <value>Адреса має бути цілим числом від {0} до {1}.</value>
+  </data>
+  <data name="Connection_FirstSaved" xml:space="preserve">
+    <value>Спершу на кожному порту перевіряються налаштування попереднього сеансу ({0}) і заводські.</value>
+  </data>
+  <data name="Connection_FirstFactory" xml:space="preserve">
+    <value>Спершу на кожному порту перевіряються заводські налаштування.</value>
+  </data>
+  <data name="Connection_OnlyReads" xml:space="preserve">
+    <value>Інші пристрої на тій самій лінії теж отримують запити, які лише читають. Відомі налаштування значно скорочують пошук.</value>
+  </data>
+  <data name="Connection_Rest" xml:space="preserve">
+    <value>{0} – залишилось не більше {1} хв</value>
+  </data>
+  <data name="Connection_Count" xml:space="preserve">
+    <value>{0} Знайдено пристроїв: {1}.</value>
+  </data>
+  <data name="Connection_NothingFound" xml:space="preserve">
+    <value>Жоден пристрій не відповів. Перевірте кабель, живлення пристрою і чи ввімкнено в ньому зв’язок.</value>
+  </data>
+  <data name="Connection_ChooseDevice" xml:space="preserve">
+    <value>Виберіть пристрій.</value>
+  </data>
+  <data name="DeviceKind_Previous" xml:space="preserve">
+    <value>Попередній сеанс</value>
+  </data>
+  <data name="DeviceKind_Identified" xml:space="preserve">
+    <value>Знайдено</value>
+  </data>
+  <data name="DeviceKind_NotIdentified" xml:space="preserve">
+    <value>Не ідентифіковано</value>
+  </data>
+  <data name="DeviceKind_OtherType" xml:space="preserve">
+    <value>Інший тип</value>
+  </data>
+  <data name="Connection_NotIdentified" xml:space="preserve">
+    <value>Немає певності, що це описаний пристрій. Він може бути іншого типу, і тоді його значення показуються неправильно.</value>
+  </data>
+  <data name="Connection_OtherType" xml:space="preserve">
+    <value>Цей пристрій суперечить опису: у нього інший тип або прошивка. Його значення показуються неправильно, і завантажити в нього нічого не можна.</value>
+  </data>
+  <data name="Source_NotIdentified" xml:space="preserve">
+    <value>пристрій не ідентифіковано</value>
+  </data>
+  <data name="Connection_Title" xml:space="preserve">
+    <value>З’єднання з пристроєм</value>
+  </data>
+  <data name="Connection_Port" xml:space="preserve">
+    <value>Порт:</value>
+  </data>
+  <data name="Connection_Speed" xml:space="preserve">
+    <value>Швидкість, біт/с:</value>
+  </data>
+  <data name="Connection_Frame" xml:space="preserve">
+    <value>Формат символу:</value>
+  </data>
+  <data name="Connection_Address" xml:space="preserve">
+    <value>Адреса:</value>
+  </data>
+  <data name="Connection_Timeout" xml:space="preserve">
+    <value>Час на відповідь, мс:</value>
+  </data>
+  <data name="Connection_Repetitions" xml:space="preserve">
+    <value>Повтори:</value>
+  </data>
+  <data name="Connection_Settings" xml:space="preserve">
+    <value>{0}, {1} {2}, адреса {3}</value>
+  </data>
+  <data name="Connection_NoPorts" xml:space="preserve">
+    <value>Немає послідовного порту. Під’єднайте адаптер.</value>
+  </data>
+  <data name="Connection_WrongSpeed" xml:space="preserve">
+    <value>Швидкість має бути цілим числом від {0} до {1}.</value>
+  </data>
+  <data name="Description_Title" xml:space="preserve">
+    <value>Вибір пристрою</value>
+  </data>
+  <data name="Description_Heading" xml:space="preserve">
+    <value>Який пристрій буде під’єднано?</value>
+  </data>
+  <data name="Description_None" xml:space="preserve">
+    <value>Програма не має описів пристроїв. Виберіть файл з описом або відкрийте файл параметрів.</value>
+  </data>
+  <data name="Description_Other" xml:space="preserve">
+    <value>Інший файл…</value>
+  </data>
+  <data name="Description_Manufacturer" xml:space="preserve">
+    <value>Виробник</value>
+  </data>
+  <data name="Description_Revision" xml:space="preserve">
+    <value>Редакція</value>
+  </data>
+  <data name="Description_Verified" xml:space="preserve">
+    <value>На справжньому пристрої</value>
+  </data>
+  <data name="Description_Place" xml:space="preserve">
+    <value>Розташування</value>
+  </data>
+  <data name="Description_Damaged" xml:space="preserve">
+    <value>має помилки</value>
+  </data>
+  <data name="Description_IsVerified" xml:space="preserve">
+    <value>перевірено</value>
+  </data>
+  <data name="Description_IsNotVerified" xml:space="preserve">
+    <value>не перевірено</value>
+  </data>
+  <data name="DescriptionPlace_Shipped" xml:space="preserve">
+    <value>у програмі</value>
+  </data>
+  <data name="FileType_Descriptions" xml:space="preserve">
+    <value>Описи пристроїв</value>
+  </data>
+  <data name="Menu_Save" xml:space="preserve">
+    <value>&amp;Зберегти…</value>
+  </data>
+  <data name="Menu_Load" xml:space="preserve">
+    <value>З&amp;авантажити з пристрою…</value>
+  </data>
+  <data name="Bar_Save" xml:space="preserve">
+    <value>З&amp;берегти…</value>
+  </data>
+  <data name="Bar_Load" xml:space="preserve">
+    <value>З&amp;авантажити з пристрою…</value>
+  </data>
+  <data name="MissingStep_NothingToSave" xml:space="preserve">
+    <value>Немає чого зберігати.</value>
+  </data>
+  <data name="WorkspaceOperation_Loading" xml:space="preserve">
+    <value>Завантаження з пристрою…</value>
+  </data>
+  <data name="WorkspaceOperation_Saving" xml:space="preserve">
+    <value>Збереження файлу…</value>
+  </data>
+  <data name="Status_Progress" xml:space="preserve">
+    <value>{0} з {1}</value>
+  </data>
+  <data name="Source_NotSaved" xml:space="preserve">
+    <value>завантажені значення не збережено</value>
+  </data>
+  <data name="Load_OtherDescription" xml:space="preserve">
+    <value>Файл «{0}» має інший опис, ніж під’єднаний пристрій, тому значення не можна зберегти в ньому. Нічого не прочитано.</value>
+  </data>
+  <data name="SaveFile_NewOrExisting" xml:space="preserve">
+    <value>Новий файл або наявний файл для ще однієї версії</value>
+  </data>
+  <data name="SaveFile_New" xml:space="preserve">
+    <value>Новий файл</value>
+  </data>
+  <data name="Save_Title" xml:space="preserve">
+    <value>Збереження</value>
+  </data>
+  <data name="SaveTarget_NewVersion" xml:space="preserve">
+    <value>Нова версія у відкритому файлі</value>
+  </data>
+  <data name="SaveTarget_UpdateLast" xml:space="preserve">
+    <value>Оновити останню версію</value>
+  </data>
+  <data name="SaveTarget_NewFile" xml:space="preserve">
+    <value>Новий файл…</value>
+  </data>
+  <data name="Save_File" xml:space="preserve">
+    <value>Новий файл «{0}»</value>
+  </data>
+  <data name="Save_Comment" xml:space="preserve">
+    <value>Коментар:</value>
+  </data>
+  <data name="Save_Secrets" xml:space="preserve">
+    <value>Зберегти й секретні значення; їх прочитає кожен, хто має файл</value>
+  </data>
+  <data name="Save_WithoutSecrets" xml:space="preserve">
+    <value>Секретні значення не зберігаються.</value>
+  </data>
+  <data name="Save_SecretsLost" xml:space="preserve">
+    <value>Остання версія містить секретні значення, які буде втрачено.</value>
+  </data>
+  <data name="Save_MissingMeasured" xml:space="preserve">
+    <value>Бракує виміряних величин: {0}</value>
+  </data>
+  <data name="UpdateLast_Title" xml:space="preserve">
+    <value>Оновлення останньої версії</value>
+  </data>
+  <data name="UpdateLast_Question" xml:space="preserve">
+    <value>Версію {0} від {1} буде видалено й замінено новими значеннями.</value>
+  </data>
+  <data name="UpdateLast_Loss_Device" xml:space="preserve">
+    <value>Її прочитано з пристрою. Цю резервну копію буде втрачено.</value>
+  </data>
+  <data name="UpdateLast_Loss_Manual" xml:space="preserve">
+    <value>Її змінено вручну. Ці зміни буде втрачено.</value>
+  </data>
+  <data name="UpdateLast_Loss_BeforeRestore" xml:space="preserve">
+    <value>Це копія, зроблена перед записом у пристрій. Стан пристрою до запису буде втрачено.</value>
+  </data>
+  <data name="UpdateLast_Secrets" xml:space="preserve">
+    <value>Ці секретні значення буде втрачено: {0}.</value>
+  </data>
+  <data name="UpdateLast_Accept" xml:space="preserve">
+    <value>Видалити й замінити</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>Значення не збережено</value>
+  </data>
+  <data name="Unsaved_Question" xml:space="preserve">
+    <value>Завантажені з пристрою значення не збережено, їх буде втрачено.</value>
+  </data>
+  <data name="Unsaved_Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>Не зберігати</value>
+  </data>
+  <data name="Incomplete_Title" xml:space="preserve">
+    <value>Прочитано не все</value>
+  </data>
+  <data name="Incomplete_Question" xml:space="preserve">
+    <value>Бракує значень: {0}, прочитано: {1}. Зберегти неповну версію?</value>
+  </data>
+  <data name="Incomplete_OnlyMeasured" xml:space="preserve">
+    <value>Бракує лише виміряних величин: {0}. Версія повна й без них. Зберегти її?</value>
+  </data>
+  <data name="Incomplete_Save" xml:space="preserve">
+    <value>Зберегти як неповну</value>
+  </data>
+  <data name="Incomplete_DoNotSave" xml:space="preserve">
+    <value>Не зараз</value>
+  </data>
+  <data name="Menu_Compare" xml:space="preserve">
+    <value>Пор&amp;івняти…</value>
+  </data>
+  <data name="Menu_OnlyDifferences" xml:space="preserve">
+    <value>&amp;Лише відмінності</value>
+  </data>
+  <data name="Menu_CompareEverything" xml:space="preserve">
+    <value>Порівнювати й &amp;діагностичні значення</value>
+  </data>
+  <data name="Menu_NextDifference" xml:space="preserve">
+    <value>&amp;Наступна відмінність</value>
+  </data>
+  <data name="Menu_PreviousDifference" xml:space="preserve">
+    <value>Попе&amp;редня відмінність</value>
+  </data>
+  <data name="Keys_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
+    <value>Порівняння…</value>
+  </data>
+  <data name="ComparisonMode_Settings" xml:space="preserve">
+    <value>Порівняння: налаштування</value>
+  </data>
+  <data name="ComparisonMode_Everything" xml:space="preserve">
+    <value>Порівняння: усе</value>
+  </data>
+  <data name="MissingStep_Compare" xml:space="preserve">
+    <value>Спершу почніть порівняння.</value>
+  </data>
+  <data name="Header_Version" xml:space="preserve">
+    <value>Версія {0}</value>
+  </data>
+  <data name="Row_Differences" xml:space="preserve">
+    <value>відмінностей: {0}</value>
+  </data>
+  <data name="Source_Comparison" xml:space="preserve">
+    <value>порівняння: {0} – {1}</value>
+  </data>
+  <data name="Source_DifferentSettings" xml:space="preserve">
+    <value>порівняно: налаштування, відмінностей: {0}, не порівняно: {1}</value>
+  </data>
+  <data name="Source_DifferentEverything" xml:space="preserve">
+    <value>порівняно: усе, відмінностей: {0}, не порівняно: {1}</value>
+  </data>
+  <data name="Status_Comparison" xml:space="preserve">
+    <value>Читання для порівняння…</value>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>Порівняння</value>
+  </data>
+  <data name="Compare_First" xml:space="preserve">
+    <value>&amp;Перше джерело:</value>
+  </data>
+  <data name="Compare_Second" xml:space="preserve">
+    <value>&amp;Друге джерело:</value>
+  </data>
+  <data name="Compare_File" xml:space="preserve">
+    <value>Другий &amp;файл…</value>
+  </data>
+  <data name="Compare_Accept" xml:space="preserve">
+    <value>По&amp;рівняти</value>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>Виберіть два різні джерела.</value>
+  </data>
+  <data name="Compare_OtherDescription" xml:space="preserve">
+    <value>Другий файл має інший опис пристрою. Усі значення показано за описом відкритого файлу, тому параметр, зміст якого змінився, може ввести в оману.</value>
+  </data>
+  <data name="Compare_OtherDevice" xml:space="preserve">
+    <value>Файл «{0}» належить пристрою іншого типу, його не можна порівняти.</value>
+  </data>
+  <data name="Compare_NoDifference" xml:space="preserve">
+    <value>Серед уже порівняних рядків відмінностей не знайдено.</value>
+  </data>
+  <data name="Menu_LoadInto" xml:space="preserve">
+    <value>Заван&amp;тажити в пристрій…</value>
+  </data>
+  <data name="Bar_LoadInto" xml:space="preserve">
+    <value>Заван&amp;тажити в пристрій…</value>
+  </data>
+  <data name="WorkspaceOperation_Planning" xml:space="preserve">
+    <value>Підготовка змін…</value>
+  </data>
+  <data name="WorkspaceOperation_Writing" xml:space="preserve">
+    <value>Запис у пристрій…</value>
+  </data>
+  <data name="Write_Title" xml:space="preserve">
+    <value>Завантаження в пристрій</value>
+  </data>
+  <data name="Write_Device" xml:space="preserve">
+    <value>Пристрій: {0}</value>
+  </data>
+  <data name="Write_Version" xml:space="preserve">
+    <value>Версія: {0}</value>
+  </data>
+  <data name="Write_Include" xml:space="preserve">
+    <value>Включити</value>
+  </data>
+  <data name="Write_Remark" xml:space="preserve">
+    <value>Примітка</value>
+  </data>
+  <data name="Write_Changes" xml:space="preserve">
+    <value>Буде записано: {0}</value>
+  </data>
+  <data name="Write_Excluded" xml:space="preserve">
+    <value>Не буде записано: {0}</value>
+  </data>
+  <data name="Write_Measured" xml:space="preserve">
+    <value>Виміряні величини, ніколи не записуються: {0}</value>
+  </data>
+  <data name="Write_Equal" xml:space="preserve">
+    <value>Пристрій уже має ці значення: {0}</value>
+  </data>
+  <data name="Write_AfterOthers" xml:space="preserve">
+    <value>Стане можливим завдяки значенням, записаним раніше.</value>
+  </data>
+  <data name="Write_ConditionUnknown" xml:space="preserve">
+    <value>Невідомо, чи виконано умову: {0}</value>
+  </data>
+  <data name="Write_Unlock" xml:space="preserve">
+    <value>Перед записом, щоб розблокувати пристрій: {0}</value>
+  </data>
+  <data name="Write_Commit" xml:space="preserve">
+    <value>Після запису, щоб пристрій зберіг значення: {0}</value>
+  </data>
+  <data name="Write_Restart" xml:space="preserve">
+    <value>Потім пристрій треба перезапустити.</value>
+  </data>
+  <data name="Write_CopyFirst" xml:space="preserve">
+    <value>Спочатку поточні значення зберігаються як ще одна версія у файлі.</value>
+  </data>
+  <data name="Write_IncludeDangerous" xml:space="preserve">
+    <value>Включити всі небезпечні параметри ({0})</value>
+  </data>
+  <data name="Write_IncludeCommunication" xml:space="preserve">
+    <value>Включити всі налаштування зв’язку ({0})</value>
+  </data>
+  <data name="Write_IncludeDeviceSpecific" xml:space="preserve">
+    <value>Включити всі параметри, що стосуються лише одного екземпляра ({0})</value>
+  </data>
+  <data name="Write_ModelConfirmed" xml:space="preserve">
+    <value>Пристрій не вдалося впевнено розпізнати. Модель перевірено: вона відповідає опису.</value>
+  </data>
+  <data name="Write_OtherDevice" xml:space="preserve">
+    <value>Версія належить пристрою з іншим серійним номером або прошивкою. Значення призначені для цього пристрою.</value>
+  </data>
+  <data name="Write_Condition" xml:space="preserve">
+    <value>Програма не може перевірити умову: {0} (параметрів: {1}). Умову виконано.</value>
+  </data>
+  <data name="Write_IncompleteCopy" xml:space="preserve">
+    <value>Не всі поточні значення вдалося прочитати (бракує: {0}). Достатньо неповної копії.</value>
+  </data>
+  <data name="Write_DeclineCopy" xml:space="preserve">
+    <value>Не зберігати спершу поточні значення. Тоді повернутися до них буде неможливо.</value>
+  </data>
+  <data name="Write_Password" xml:space="preserve">
+    <value>{0}:</value>
+  </data>
+  <data name="Write_Needed" xml:space="preserve">
+    <value>Потрібно перед записом:</value>
+  </data>
+  <data name="Write_Accept" xml:space="preserve">
+    <value>&amp;Записати</value>
+  </data>
+  <data name="Write_NotStarted" xml:space="preserve">
+    <value>З’єднання завершилося до початку запису. Нічого не записано.</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>Звіт про запис</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>Значення до запису збережено як версію {0}.</value>
+  </data>
+  <data name="Report_NoCopy" xml:space="preserve">
+    <value>Значення до запису не збережено.</value>
+  </data>
+  <data name="Report_Results" xml:space="preserve">
+    <value>Параметри ({0}):</value>
+  </data>
+  <data name="Report_Result" xml:space="preserve">
+    <value>{0}: {1} → {2}. {3}</value>
+  </data>
+  <data name="Report_Held" xml:space="preserve">
+    <value>У пристрої: {0}</value>
+  </data>
+  <data name="Report_Unlock" xml:space="preserve">
+    <value>Розблокування: {0}</value>
+  </data>
+  <data name="Report_Commit" xml:space="preserve">
+    <value>Команда зберегти значення в пристрої: {0}</value>
+  </data>
+  <data name="Report_Compared" xml:space="preserve">
+    <value>Прочитано ще раз після запису: відмінностей від версії немає.</value>
+  </data>
+  <data name="Report_NotCompared" xml:space="preserve">
+    <value>Після запису не всі значення прочитано ще раз.</value>
+  </data>
+  <data name="Report_Differences" xml:space="preserve">
+    <value>Прочитано ще раз після запису, відрізняється від версії ({0}):</value>
+  </data>
+  <data name="Report_Difference" xml:space="preserve">
+    <value>{0}: {1} замість {2}</value>
+  </data>
+  <data name="MissingStep_SaveEdits" xml:space="preserve">
+    <value>Спочатку збережіть зміни у файлі.</value>
+  </data>
+  <data name="MissingStep_NothingToUndo" xml:space="preserve">
+    <value>Немає змін, які можна скасувати.</value>
+  </data>
+  <data name="EditObstacle_NoValue" xml:space="preserve">
+    <value>Цей рядок не має власного значення.</value>
+  </data>
+  <data name="EditObstacle_UnknownItem" xml:space="preserve">
+    <value>В описі немає цього параметра, тому його значення не можна змінити.</value>
+  </data>
+  <data name="EditObstacle_ReadOnly" xml:space="preserve">
+    <value>Цей параметр лише для читання.</value>
+  </data>
+  <data name="EditObstacle_Diagnostic" xml:space="preserve">
+    <value>Це виміряна величина. Програма ніколи не записує таких значень.</value>
+  </data>
+  <data name="EditObstacle_WaitForOperation" xml:space="preserve">
+    <value>Дочекайтеся завершення поточної операції.</value>
+  </data>
+  <data name="EditObstacle_Comparison" xml:space="preserve">
+    <value>Під час порівняння значення змінювати не можна. Спочатку перейдіть до показу значень.</value>
+  </data>
+  <data name="EditObstacle_Lost" xml:space="preserve">
+    <value>З’єднання втрачено. З’єднайтеся знову або роз’єднайтеся, щоб змінювати значення у файлі.</value>
+  </data>
+  <data name="EditObstacle_NotWritable" xml:space="preserve">
+    <value>Програма не може записати цей параметр: він не відповідає одному цілому регістру.</value>
+  </data>
+  <data name="EditObstacle_OpenFile" xml:space="preserve">
+    <value>Спочатку відкрийте файл.</value>
+  </data>
+  <data name="EditObstacle_SaveFirst" xml:space="preserve">
+    <value>Спочатку збережіть значення, завантажені з пристрою.</value>
+  </data>
+  <data name="EditObstacle_NotInFile" xml:space="preserve">
+    <value>Такий параметр не має значення у файлі.</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Редагува&amp;ння</value>
+  </data>
+  <data name="Menu_SaveAs" xml:space="preserve">
+    <value>Зберегти &amp;як…</value>
+  </data>
+  <data name="Menu_EditValue" xml:space="preserve">
+    <value>&amp;Змінити значення</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>&amp;Скасувати зміну</value>
+  </data>
+  <data name="Menu_UndoAll" xml:space="preserve">
+    <value>Скасувати &amp;всі зміни</value>
+  </data>
+  <data name="Mark_Invalid" xml:space="preserve">
+    <value>Після інших змін це значення вже недопустиме.</value>
+  </data>
+  <data name="Edit_Nearest" xml:space="preserve">
+    <value>Найближчі допустимі значення: {0}</value>
+  </data>
+  <data name="Edit_Undone" xml:space="preserve">
+    <value>{0}: зміну скасовано.</value>
+  </data>
+  <data name="Edit_Equal" xml:space="preserve">
+    <value>{0}: пристрій уже має це значення.</value>
+  </data>
+  <data name="Source_Edited" xml:space="preserve">
+    <value>незбережених змін: {0}</value>
+  </data>
+  <data name="Change_Title" xml:space="preserve">
+    <value>Зміна значення в пристрої</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Change_Condition" xml:space="preserve">
+    <value>Програма не може перевірити умову: {0}. Умову виконано.</value>
+  </data>
+  <data name="GoingOffline_Title" xml:space="preserve">
+    <value>Значення, змінені в пристрої</value>
+  </data>
+  <data name="GoingOffline_Question" xml:space="preserve">
+    <value>Ці значення змінено в пристрої, але у файлі їх ще немає. Завантажити з пристрою зараз, щоб вони були й у файлі?</value>
+  </data>
+  <data name="GoingOffline_Lost" xml:space="preserve">
+    <value>З’єднання втрачено. Ці значення змінено в пристрої, але у файлі їх ще немає. Відомі значення пристрою можна зберегти, хоча вони неповні.</value>
+  </data>
+  <data name="GoingOffline_Load" xml:space="preserve">
+    <value>Завантажити зараз</value>
+  </data>
+  <data name="GoingOffline_Without" xml:space="preserve">
+    <value>Продовжити без цього</value>
+  </data>
+  <data name="GoingOffline_Stay" xml:space="preserve">
+    <value>Лишитися онлайн</value>
+  </data>
+  <data name="Unsaved_Edits" xml:space="preserve">
+    <value>Зміни у файлі не збережено, їх буде втрачено.</value>
+  </data>
+  <data name="Save_Unknown" xml:space="preserve">
+    <value>Не зберігаються, бо їх немає в описі: {0}</value>
+  </data>
+</root>

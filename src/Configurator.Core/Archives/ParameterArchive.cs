@@ -20,9 +20,12 @@ namespace Configurator.Core.Archives
         private const string TemporaryExtension = ".tmp";
 
         private readonly IArchiveFiles _files;
+        private readonly byte[] _descriptionBytes;
 
-        private ParameterArchive(string path, IArchiveFiles files, DeviceDescription description, IReadOnlyList<ValueVersion> versions)
+        private ParameterArchive(string path, IArchiveFiles files, byte[] descriptionBytes, DeviceDescription description,
+            IReadOnlyList<ValueVersion> versions)
         {
+            _descriptionBytes = descriptionBytes;
             Path = path;
             _files = files;
             Description = description;
@@ -31,6 +34,9 @@ namespace Configurator.Core.Archives
 
         public string Path { get; }
         public DeviceDescription Description { get; }
+
+        /// <summary>A copy of the description as it is stored, for another file and for comparing.</summary>
+        public byte[] DescriptionBytes => (byte[])_descriptionBytes.Clone();
 
         /// <summary>Ordered by number, which is the order in which they were saved.</summary>
         public IReadOnlyList<ValueVersion> Versions { get; }
@@ -57,7 +63,25 @@ namespace Configurator.Core.Archives
         /// <returns>The new state of the archive, or the problems that prevented saving.</returns>
         /// <exception cref="IOException">See also <see cref="ArchiveSaveException"/>.</exception>
         /// <exception cref="UnauthorizedAccessException">The file cannot be written.</exception>
-        public ReadResult<ParameterArchive> AddVersion(ValueVersion version, bool includeSecrets = false)
+        public ReadResult<ParameterArchive> AddVersion(ValueVersion version, bool includeSecrets = false) => Add(version, null, includeSecrets);
+
+        /// <summary>
+        /// Adds a version with the next number and leaves out the last one, in one save. It is refused with
+        /// <see cref="SaveFailure.LastVersionChanged"/> if the last version on the disk is not the expected one.
+        /// </summary>
+        /// <param name="expected">The version to be replaced, as it was shown to the user: the last one of this archive.</param>
+        /// <param name="includeSecrets">Only with the user's consent for this save.</param>
+        /// <returns>The new state of the archive, or the problems that prevented saving.</returns>
+        /// <exception cref="IOException">See also <see cref="ArchiveSaveException"/>.</exception>
+        /// <exception cref="UnauthorizedAccessException">The file cannot be written.</exception>
+        public ReadResult<ParameterArchive> ReplaceLast(ValueVersion expected, ValueVersion version, bool includeSecrets = false)
+        {
+            if (expected != Versions.Last())
+                throw new ArgumentException("Only the last version can be replaced.", nameof(expected));
+            return Add(version, expected, includeSecrets);
+        }
+
+        private ReadResult<ParameterArchive> Add(ValueVersion version, ValueVersion replaced, bool includeSecrets)
         {
             return Save(Path, true, _files, AddToCurrent);
 
@@ -70,8 +94,17 @@ namespace Configurator.Core.Archives
                     return null;
                 }
 
+                if (replaced != null)
+                {
+                    // The number alone would also fit another file that was put in this place.
+                    var last = current.Value.Versions.Last();
+                    if (last.Number != replaced.Number || last.Created != replaced.Created || !current.Value._descriptionBytes.SequenceEqual(_descriptionBytes))
+                        throw new ArchiveSaveException(SaveFailure.LastVersionChanged, Path);
+                }
+
+                // Also the number of a replaced version is not used again (research R-7 of feature 003).
                 var entry = CreateEntry(version, entries.Max(e => e.Number) + 1, current.Value.Description, includeSecrets, problems);
-                return entry == null ? null : entries.Concat(new[] { entry }).ToList();
+                return entry == null ? null : entries.Where(e => replaced == null || e.Number != replaced.Number).Concat(new[] { entry }).ToList();
             }
         }
 
@@ -230,7 +263,7 @@ namespace Configurator.Core.Archives
             }
 
             return new ReadResult<ParameterArchive>(
-                errorCount > 0 ? null : new ParameterArchive(path, files, description.Value, versions), all);
+                errorCount > 0 ? null : new ParameterArchive(path, files, entries[0].Content, description.Value, versions), all);
         }
     }
 }

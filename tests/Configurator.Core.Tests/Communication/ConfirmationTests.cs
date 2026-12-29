@@ -7,6 +7,7 @@ using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Tests.Archives;
+using Configurator.Core.Workspaces;
 using Xunit;
 
 namespace Configurator.Core.Tests.Communication
@@ -104,7 +105,11 @@ namespace Configurator.Core.Tests.Communication
 
             var takers = types.Where(t => t.IsVisible).SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
                 .Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(Confirmation)));
-            Assert.Equal("Execute", takers.Single().Name);
+            Assert.Equal(new[] { (typeof(ChangeExecutor), "Execute"), (typeof(Workspace), "Execute") },
+                takers.Select(m => (m.DeclaringType, m.Name)).OrderBy(m => m.DeclaringType.Name));
+            // The workspace only hands the confirmation on, by its worker.
+            Assert.All(Callers(types, typeof(ChangeExecutor).GetMethod("Execute")), c => Assert.Equal(typeof(DeviceWorker), c.DeclaringType.DeclaringType ?? c.DeclaringType));
+            Assert.NotEmpty(Callers(types, typeof(ChangeExecutor).GetMethod("Execute")));
             var makers = types.SelectMany(t => t.GetMethods(All).Cast<MethodBase>().Concat(t.GetConstructors(All)))
                 .Where(m => Calls(m, typeof(Confirmation).GetConstructors(All).Single()));
             Assert.Equal((typeof(ChangePlan), "Confirm"), (makers.Single().DeclaringType, makers.Single().Name));

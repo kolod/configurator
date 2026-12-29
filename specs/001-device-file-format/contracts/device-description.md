@@ -45,10 +45,13 @@ Common: `id` (req.; must not equal an address family name), `type` (req.), `name
 | `modbus-rtu` | `modbus` | `baudRates` (req.), `frames` (req.; `8N1`, `8E1`, `8O1`, `8N2`…), `addresses: { min, max }` (default 1–247), `factory: { baudRate, frame, address }` (req.), `timeoutMs` (500), `pauseMs` (0), `maxRegisters` (125), `errorAnswer` (see below) |
 | `modbus-tcp` | `modbus` | `port` (502), `unitId` (1), `timeoutMs` (1000), `maxRegisters` (125) |
 
-An unknown type gives a warning; its fields and addresses are not checked. Search order: factory
-settings; then all addresses with the factory speed and frame; then the other combinations in the order
-listed. Only the items named in `identification` may be read during a search. With `identification: none`
-no search is offered; the user enters the connection settings.
+An unknown type gives a warning; its fields and addresses are not checked.
+
+**Search**: only on `modbus-rtu`. After the settings of the previous session the `factory` settings are tried on every
+port; then the `baudRates` from the highest to the lowest, for each of them the `frames` in the order listed, and for each
+of these all `addresses`. After the first answer on a port only its other addresses follow. An attempt reads one item with
+function 03: the `probe`, otherwise the first suitable item of `match`, otherwise the first suitable parameter of the file;
+a secret one is never read. A device that answers is also asked for `model`, `firmware`, `serial` and the items of `match`.
 
 **`errorAnswer`** describes a device that reports a refused request not by a Modbus exception, but by an answer with
 function 06: `{ register, codes }`. `register` (req.; 0–65535) is the register in such an answer; `codes` is a list
@@ -91,6 +94,12 @@ unlocking or commit step, at the same register is a `field-conflict` error.
 | `order` | yes | no | integer, write order in a restore; default 0, equal numbers in file order |
 | `pauseAfterMs` | yes | no | pause after writing |
 | `sub` | no | no | subparameters |
+
+**`flags`**: `dangerous`, `communication` and `device-specific` values are restored only if the user chooses them; a `secret` value is
+masked, saved only with the consent of the user and never restored. `volatile` marks a measured value, such as a reading, a counter
+or a record of faults. It is read last and saved for diagnosis, but never written to a device, neither in a restore nor singly,
+also if `access` allows it; a missing one does not make a version incomplete. A parameter with `access: read`
+that is not `volatile`, such as the rated power, is needed for a complete version.
 
 `unit`, `options` and `bits` exclude each other. `options` need an integer type or `bool` (values 0 and 1);
 `special` needs a numeric type. `min`, `max`, `step` and `display` are not allowed with
@@ -156,6 +165,10 @@ restore:
 valid answer, including an error answer of the protocol, means that a device is present, and the user
 confirms the model. Items used here must be readable. `firmware` of `device` is compared part by part as
 numbers.
+
+A search is possible with `identification: none` too, and then reads the first readable parameter. If reading any parameter
+of the device has an effect, name a harmless one as `probe`. Without `match` every device that answers is shown as "not
+identified", because it may be of another type.
 
 `unlock` and `commit` are write steps with **raw** values; `restart: true` means that the user must restart
 the device. An `unlock` step has either `ask` (text; the value is requested from the user each time and is

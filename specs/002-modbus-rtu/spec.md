@@ -116,6 +116,10 @@ restorable values are equal to the version, and the archive holds the values fro
 The technician does not know the speed, frame or address of the device, or Windows gave the adapter another
 port number. The program finds the device by the saved connection or by the search of the description.
 
+*Since [feature 003](../003-user-interface/spec.md) (FR-015a to FR-015c) the search does not end at the first device, goes
+through the speeds from the highest to the lowest after the saved and the factory settings, and is offered
+without identification data too. Scenario 2 and FR-035 apply in this form.*
+
 **Why this priority**: it saves time, but the settings can also be entered by hand.
 
 **Independent Test**: give a simulated device non-factory settings; the search finds it with the attempts
@@ -180,7 +184,7 @@ in the defined order and only the declared read requests.
 - **FR-006**: The results MUST be told apart: success, refusal by the device (with its code), no answer,
   invalid answer, port error, cancelled.
 - **FR-007**: A read without a valid answer MUST be repeated, by default twice, except during the search
-  (FR-035), which makes one request per attempt. A refusal MUST NOT be repeated. A write MUST NOT be repeated automatically.
+  (FR-035), which makes one request per attempt except with the saved and the factory settings. A refusal MUST NOT be repeated. A write MUST NOT be repeated automatically.
 - **FR-008**: Only functions 03 and 06 MUST be used. Broadcast (address 0) MUST NOT be used.
 
 **Reading**
@@ -240,7 +244,8 @@ in the defined order and only the declared read requests.
   parameters that differ. Equal parameters MUST NOT be written, which also spares the memory of the device.
 - **FR-029**: Dangerous, communication and device-specific parameters MUST be excluded unless the user chooses them
   explicitly. Read-only, volatile, secret, not writable (FR-024) and missing values are excluded always. Every
-  exclusion MUST be listed with its reason.
+  exclusion MUST be listed with its reason. Volatile (measured) values are shown apart from the others, and a single change of one is
+  refused too (changed by FR-022a of [feature 003](../003-user-interface/spec.md)).
 - **FR-030**: Before the first write, the present values MUST be saved as a new version with the origin "before
   restore", unless the user explicitly declines. If saving fails or the reading was incomplete, the user MUST
   be told; without a saved copy or an explicit decision nothing is written. The copy of a replacement device is saved
@@ -261,7 +266,8 @@ in the defined order and only the declared read requests.
 **Search and identification**
 
 - **FR-035**: The search MUST use the attempts, their order and the permitted requests defined by feature
-  001, MUST show progress, and MUST be cancellable between any two requests.
+  001, as changed by FR-015a and FR-015c of [feature 003](../003-user-interface/spec.md), MUST show progress, and MUST
+  be cancellable between any two requests.
 - **FR-036**: After connecting, the identity MUST be read and compared with the description and with the
   saved identity, and the result MUST be shown.
 

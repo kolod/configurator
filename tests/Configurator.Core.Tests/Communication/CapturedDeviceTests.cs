@@ -68,16 +68,18 @@ namespace Configurator.Core.Tests.Communication
                 outcome = DeviceReader.ReadAll(open.Session, DateTimeOffset.Now, "1");
 
             Assert.Equal(ReadEnd.Finished, outcome.End);
-            Assert.DoesNotContain(VersionComparer.Compare(description, saved, outcome.Version), d => saved.Find(d.Key) != null);
+            Assert.DoesNotContain(VersionComparer.Compare(description, saved, outcome.Version, ComparisonMode.Everything), d => saved.Find(d.Key) != null);
             Assert.InRange(device.Clock.Elapsed.TotalSeconds, 1, 40); // SC-002
 
-            // Every request of one register was also sent by the program of the manufacturer, and got the same answer.
+            // Every request of one register was also sent by the program of the manufacturer, and got the same answer. It
+            // did not ask for the measured values.
+            var measured = new HashSet<string>(description.Items.Where(i => i.Flags.HasFlag(ItemFlags.Volatile)).Select(i => Register(i).ToString("X4")));
             var frames = open.Frames.GetFrames();
             var compared = 0;
             for (var i = 0; i + 1 < frames.Count; i++)
             {
                 var request = Text(frames[i]);
-                if (!frames[i].IsSent || !request.EndsWith("-00-01", StringComparison.Ordinal))
+                if (!frames[i].IsSent || measured.Contains(request.Substring(6, 5).Replace("-", "")) || !request.EndsWith("-00-01", StringComparison.Ordinal))
                     continue;
                 Assert.True(captured.TryGetValue(frames[i].ToString(), out var answers), frames[i].ToString());
                 Assert.Contains(frames[i + 1].ToString(), answers);

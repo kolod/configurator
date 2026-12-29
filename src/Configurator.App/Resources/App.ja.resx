@@ -1,0 +1,986 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator</value>
+  </data>
+  <data name="Keys_Control" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="Menu_File" xml:space="preserve">
+    <value>ファイル(&amp;F)</value>
+  </data>
+  <data name="Menu_Open" xml:space="preserve">
+    <value>開く(&amp;O)…</value>
+  </data>
+  <data name="Menu_Exit" xml:space="preserve">
+    <value>終了(&amp;X)</value>
+  </data>
+  <data name="Menu_View" xml:space="preserve">
+    <value>表示(&amp;V)</value>
+  </data>
+  <data name="Menu_OpenAll" xml:space="preserve">
+    <value>すべての行を展開(&amp;A)</value>
+  </data>
+  <data name="Menu_CloseAll" xml:space="preserve">
+    <value>すべての行を折りたたむ(&amp;C)</value>
+  </data>
+  <data name="Menu_ShowHidden" xml:space="preserve">
+    <value>非表示のパラメーターを表示(&amp;H)</value>
+  </data>
+  <data name="Menu_Search" xml:space="preserve">
+    <value>検索(&amp;S)</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>言語(&amp;L)</value>
+  </data>
+  <data name="Menu_Help" xml:space="preserve">
+    <value>ヘルプ(&amp;H)</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>バージョン情報(&amp;A)…</value>
+  </data>
+  <data name="Bar_Open" xml:space="preserve">
+    <value>開く(&amp;O)…</value>
+  </data>
+  <data name="Bar_Version" xml:space="preserve">
+    <value>バージョン(&amp;R):</value>
+  </data>
+  <data name="Bar_Search" xml:space="preserve">
+    <value>検索(&amp;S):</value>
+  </data>
+  <data name="Column_Number" xml:space="preserve">
+    <value>番号</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Column_Value" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="Column_Unit" xml:space="preserve">
+    <value>単位</value>
+  </data>
+  <data name="Column_Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="Row_Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Row_Unknown" xml:space="preserve">
+    <value>不明なパラメーター</value>
+  </data>
+  <data name="Hint_NoFile" xml:space="preserve">
+    <value>パラメーターファイルを開く({0})かこのウィンドウにドロップするか、機器に接続してください({1})。</value>
+  </data>
+  <data name="ValueOrigin_Device" xml:space="preserve">
+    <value>機器から読み取り</value>
+  </data>
+  <data name="ValueOrigin_Manual" xml:space="preserve">
+    <value>手動で編集</value>
+  </data>
+  <data name="ValueOrigin_BeforeRestore" xml:space="preserve">
+    <value>書き込み前のコピー</value>
+  </data>
+  <data name="Version_Complete" xml:space="preserve">
+    <value>完全</value>
+  </data>
+  <data name="Version_Incomplete" xml:space="preserve">
+    <value>不完全</value>
+  </data>
+  <data name="Source_Version" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
+  <data name="Source_Verified" xml:space="preserve">
+    <value>説明は実機で検証済み</value>
+  </data>
+  <data name="Source_NotVerified" xml:space="preserve">
+    <value>説明は実機で未検証</value>
+  </data>
+  <data name="RowState_RawOnly" xml:space="preserve">
+    <value>未変換の値を表示しています。</value>
+  </data>
+  <data name="RowState_Waiting" xml:space="preserve">
+    <value>値を読み取り中です。</value>
+  </data>
+  <data name="RowState_NotRead" xml:space="preserve">
+    <value>値は不明です。</value>
+  </data>
+  <data name="RowState_Unread" xml:space="preserve">
+    <value>値がありません。</value>
+  </data>
+  <data name="RowState_Old" xml:space="preserve">
+    <value>接続が切れる前に読み取った値です。</value>
+  </data>
+  <data name="RowState_Masked" xml:space="preserve">
+    <value>値は非公開です。</value>
+  </data>
+  <data name="Row_UnknownItem" xml:space="preserve">
+    <value>説明にこのパラメーターはありません。</value>
+  </data>
+  <data name="Row_Hidden" xml:space="preserve">
+    <value>現在の値ではこのパラメーターは使用されません。</value>
+  </data>
+  <data name="Mark_Edited" xml:space="preserve">
+    <value>変更済み、未保存です。</value>
+  </data>
+  <data name="Mark_Dangerous" xml:space="preserve">
+    <value>変更は危険な場合があります。</value>
+  </data>
+  <data name="Mark_ReadOnly" xml:space="preserve">
+    <value>読み取り専用です。</value>
+  </data>
+  <data name="Mark_Restricted" xml:space="preserve">
+    <value>書き込みは条件により制限されています。</value>
+  </data>
+  <data name="Mark_NotDefault" xml:space="preserve">
+    <value>初期値ではありません。</value>
+  </data>
+  <data name="Mark_DiffersFromFile" xml:space="preserve">
+    <value>ファイルと異なります。ファイルの値: {0}</value>
+  </data>
+  <data name="ItemFlags_Communication" xml:space="preserve">
+    <value>通信設定の一部です。</value>
+  </data>
+  <data name="ItemFlags_DeviceSpecific" xml:space="preserve">
+    <value>この個体だけの値です。</value>
+  </data>
+  <data name="Mark_Diagnostic" xml:space="preserve">
+    <value>診断用の値です(機器を読み取った時点の値)。</value>
+  </data>
+  <data name="Mark_NotCompared" xml:space="preserve">
+    <value>設定だけを比較しているため、比較していません。</value>
+  </data>
+  <data name="DetailKind_Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="DetailKind_RawValue" xml:space="preserve">
+    <value>未変換の値</value>
+  </data>
+  <data name="DetailKind_BitsSet" xml:space="preserve">
+    <value>オンのビット</value>
+  </data>
+  <data name="DetailKind_Minimum" xml:space="preserve">
+    <value>最小値</value>
+  </data>
+  <data name="DetailKind_Maximum" xml:space="preserve">
+    <value>最大値</value>
+  </data>
+  <data name="DetailKind_Step" xml:space="preserve">
+    <value>刻み</value>
+  </data>
+  <data name="DetailKind_Default" xml:space="preserve">
+    <value>初期値</value>
+  </data>
+  <data name="DetailKind_Options" xml:space="preserve">
+    <value>選択肢</value>
+  </data>
+  <data name="DetailKind_SpecialValues" xml:space="preserve">
+    <value>特別な値</value>
+  </data>
+  <data name="DetailKind_Bits" xml:space="preserve">
+    <value>ビット</value>
+  </data>
+  <data name="DetailKind_VisibleIf" xml:space="preserve">
+    <value>使用条件</value>
+  </data>
+  <data name="DetailKind_WriteIf" xml:space="preserve">
+    <value>変更条件</value>
+  </data>
+  <data name="Detail_Line" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="MissingStep_WaitForOperation" xml:space="preserve">
+    <value>現在の処理が終わるまでお待ちください。</value>
+  </data>
+  <data name="MissingStep_OpenFile" xml:space="preserve">
+    <value>先にファイルを開いてください。</value>
+  </data>
+  <data name="Problems_Title" xml:space="preserve">
+    <value>ファイルの問題</value>
+  </data>
+  <data name="Problems_NotOpened" xml:space="preserve">
+    <value>ファイル「{0}」を開けません。</value>
+  </data>
+  <data name="Problems_Kept" xml:space="preserve">
+    <value>ファイル「{0}」は開いたままです。</value>
+  </data>
+  <data name="Problems_Opened" xml:space="preserve">
+    <value>ファイル「{0}」を開きましたが、内容の一部が想定と異なります。</value>
+  </data>
+  <data name="Open_OneFile" xml:space="preserve">
+    <value>一度に開けるファイルは 1 つだけです。</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>使い方: {0} [ファイル{1}]</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>コピー(&amp;C)</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>クリップボードは他のプログラムが使用中です。もう一度お試しください。</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>予期しないエラー</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>予期しないエラーが発生しました。プログラムが開いたままであれば、作業を続けられます。このテキストをコピーして作者に送ってください。</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>プログラムについて</value>
+  </data>
+  <data name="About_Text" xml:space="preserve">
+    <value>Configurator {0}
+{1}
+産業用機器のパラメーターの設定、バックアップ、復元。
+MIT ライセンスのフリーソフトウェアです。他の作者による部分:</value>
+  </data>
+  <data name="FileType_Parameters" xml:space="preserve">
+    <value>パラメーターファイル</value>
+  </data>
+  <data name="FileType_All" xml:space="preserve">
+    <value>すべてのファイル</value>
+  </data>
+  <data name="Menu_Device" xml:space="preserve">
+    <value>機器(&amp;D)</value>
+  </data>
+  <data name="Menu_Connect" xml:space="preserve">
+    <value>接続(&amp;C)…</value>
+  </data>
+  <data name="Menu_Disconnect" xml:space="preserve">
+    <value>切断(&amp;D)</value>
+  </data>
+  <data name="Menu_ReadAgain" xml:space="preserve">
+    <value>再読み取り(&amp;R)</value>
+  </data>
+  <data name="Menu_Frames" xml:space="preserve">
+    <value>送受信フレーム(&amp;E)</value>
+  </data>
+  <data name="Menu_FileAndDevice" xml:space="preserve">
+    <value>ファイルと機器(&amp;F)</value>
+  </data>
+  <data name="Bar_Connect" xml:space="preserve">
+    <value>接続(&amp;C)</value>
+  </data>
+  <data name="Bar_ConnectAgain" xml:space="preserve">
+    <value>再接続(&amp;C)</value>
+  </data>
+  <data name="Bar_Disconnect" xml:space="preserve">
+    <value>切断(&amp;N)</value>
+  </data>
+  <data name="Bar_Show" xml:space="preserve">
+    <value>表示(&amp;W):</value>
+  </data>
+  <data name="WorkspaceDisplay_Values" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="WorkspaceDisplay_FileAndDevice" xml:space="preserve">
+    <value>ファイルと機器</value>
+  </data>
+  <data name="Source_File" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="Source_Device" xml:space="preserve">
+    <value>機器</value>
+  </data>
+  <data name="Source_Identity" xml:space="preserve">
+    <value>照合: {0}</value>
+  </data>
+  <data name="ConnectionState_Offline" xml:space="preserve">
+    <value>オフライン</value>
+  </data>
+  <data name="ConnectionState_Connecting" xml:space="preserve">
+    <value>接続中</value>
+  </data>
+  <data name="ConnectionState_Online" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="ConnectionState_Lost" xml:space="preserve">
+    <value>接続が切れました</value>
+  </data>
+  <data name="WorkspaceOperation_Opening" xml:space="preserve">
+    <value>ファイルを開いています…</value>
+  </data>
+  <data name="WorkspaceOperation_Connecting" xml:space="preserve">
+    <value>接続しています…</value>
+  </data>
+  <data name="WorkspaceOperation_Disconnecting" xml:space="preserve">
+    <value>切断しています…</value>
+  </data>
+  <data name="Status_Attempt" xml:space="preserve">
+    <value>検索中、試行 {0} / {1}</value>
+  </data>
+  <data name="MissingStep_Connect" xml:space="preserve">
+    <value>先に機器に接続してください。</value>
+  </data>
+  <data name="MissingStep_Disconnect" xml:space="preserve">
+    <value>先に機器を切断してください。</value>
+  </data>
+  <data name="Connect_NoInterface" xml:space="preserve">
+    <value>この機器の説明には Modbus RTU インターフェイスがないため、接続できません。</value>
+  </data>
+  <data name="RowResult_Equal" xml:space="preserve">
+    <value>値は同じです。</value>
+  </data>
+  <data name="RowResult_Different" xml:space="preserve">
+    <value>値が異なります。</value>
+  </data>
+  <data name="RowResult_OnlyFirst" xml:space="preserve">
+    <value>最初のソースにだけ値があります。</value>
+  </data>
+  <data name="RowResult_OnlySecond" xml:space="preserve">
+    <value>2 番目のソースにだけ値があります。</value>
+  </data>
+  <data name="RowResult_NotComparable" xml:space="preserve">
+    <value>一方の値が不明なため、比較できません。</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Button_Connect" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="Button_Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="OtherDescription_Title" xml:space="preserve">
+    <value>別の機器</value>
+  </data>
+  <data name="OtherDescription_Question" xml:space="preserve">
+    <value>ファイル「{0}」の説明は、接続中の機器のものと異なります。開くには機器を切断する必要があります。</value>
+  </data>
+  <data name="OtherDescription_Accept" xml:space="preserve">
+    <value>切断して開く</value>
+  </data>
+  <data name="DeviceFound_Title" xml:space="preserve">
+    <value>接続した機器</value>
+  </data>
+  <data name="DeviceFound_Mismatch" xml:space="preserve">
+    <value>接続した機器は想定したものと異なります。</value>
+  </data>
+  <data name="DeviceFound_Unknown" xml:space="preserve">
+    <value>接続した機器が想定したものかどうか確認できません。</value>
+  </data>
+  <data name="DeviceFound_NoChecks" xml:space="preserve">
+    <value>説明に機器の識別方法がありません。</value>
+  </data>
+  <data name="DeviceFound_Check" xml:space="preserve">
+    <value>{0}: {1}
+    想定: {2}
+    機器: {3}</value>
+  </data>
+  <data name="IdentityProperty_Rule" xml:space="preserve">
+    <value>説明の条件</value>
+  </data>
+  <data name="IdentityProperty_FirmwareRange" xml:space="preserve">
+    <value>説明の対象ファームウェア</value>
+  </data>
+  <data name="IdentityProperty_Model" xml:space="preserve">
+    <value>型式</value>
+  </data>
+  <data name="IdentityProperty_Firmware" xml:space="preserve">
+    <value>ファームウェア</value>
+  </data>
+  <data name="IdentityProperty_Serial" xml:space="preserve">
+    <value>シリアル番号</value>
+  </data>
+  <data name="IdentityState_Match" xml:space="preserve">
+    <value>一致</value>
+  </data>
+  <data name="IdentityState_Mismatch" xml:space="preserve">
+    <value>不一致</value>
+  </data>
+  <data name="IdentityState_Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Frames_Title" xml:space="preserve">
+    <value>送受信フレーム</value>
+  </data>
+  <data name="Frames_Time" xml:space="preserve">
+    <value>時刻</value>
+  </data>
+  <data name="Frames_Direction" xml:space="preserve">
+    <value>方向</value>
+  </data>
+  <data name="Frames_Bytes" xml:space="preserve">
+    <value>バイト</value>
+  </data>
+  <data name="Frames_Sent" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="Frames_Received" xml:space="preserve">
+    <value>受信</value>
+  </data>
+  <data name="WorkspaceOperation_Searching" xml:space="preserve">
+    <value>機器を検索しています…</value>
+  </data>
+  <data name="Button_Scan" xml:space="preserve">
+    <value>検索(&amp;S)</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>停止(&amp;S)</value>
+  </data>
+  <data name="Connection_Devices" xml:space="preserve">
+    <value>見つかった機器</value>
+  </data>
+  <data name="Connection_Protocol" xml:space="preserve">
+    <value>プロトコル:</value>
+  </data>
+  <data name="Connection_ModbusRtu" xml:space="preserve">
+    <value>Modbus RTU</value>
+  </data>
+  <data name="Connection_ModbusSettings" xml:space="preserve">
+    <value>Modbus 設定</value>
+  </data>
+  <data name="Connection_Any" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Connection_WrongAddress" xml:space="preserve">
+    <value>アドレスは {0} から {1} までの整数にしてください。</value>
+  </data>
+  <data name="Connection_FirstSaved" xml:space="preserve">
+    <value>最初に各ポートで前回の接続設定 ({0}) と工場出荷時の設定を試します。</value>
+  </data>
+  <data name="Connection_FirstFactory" xml:space="preserve">
+    <value>最初に各ポートで工場出荷時の設定を試します。</value>
+  </data>
+  <data name="Connection_OnlyReads" xml:space="preserve">
+    <value>同じ回線の他の機器にも要求が届きますが、読み取りだけを行います。分かっている設定を指定すると、検索時間を大幅に短縮できます。</value>
+  </data>
+  <data name="Connection_Rest" xml:space="preserve">
+    <value>{0} – 残り最大 {1} 分</value>
+  </data>
+  <data name="Connection_Count" xml:space="preserve">
+    <value>{0} 見つかった機器: {1}。</value>
+  </data>
+  <data name="Connection_NothingFound" xml:space="preserve">
+    <value>応答した機器はありません。ケーブル、機器の電源、機器の通信が有効になっているかを確認してください。</value>
+  </data>
+  <data name="Connection_ChooseDevice" xml:space="preserve">
+    <value>機器を選んでください。</value>
+  </data>
+  <data name="DeviceKind_Previous" xml:space="preserve">
+    <value>前回の接続</value>
+  </data>
+  <data name="DeviceKind_Identified" xml:space="preserve">
+    <value>検出</value>
+  </data>
+  <data name="DeviceKind_NotIdentified" xml:space="preserve">
+    <value>未識別</value>
+  </data>
+  <data name="DeviceKind_OtherType" xml:space="preserve">
+    <value>別の型式</value>
+  </data>
+  <data name="Connection_NotIdentified" xml:space="preserve">
+    <value>説明にある機器かどうか確実ではありません。別の型式の場合、値は正しく表示されません。</value>
+  </data>
+  <data name="Connection_OtherType" xml:space="preserve">
+    <value>この機器は説明と一致しません。型式またはファームウェアが異なります。値は正しく表示されず、書き込みもできません。</value>
+  </data>
+  <data name="Source_NotIdentified" xml:space="preserve">
+    <value>機器は未識別</value>
+  </data>
+  <data name="Connection_Title" xml:space="preserve">
+    <value>機器に接続</value>
+  </data>
+  <data name="Connection_Port" xml:space="preserve">
+    <value>ポート:</value>
+  </data>
+  <data name="Connection_Speed" xml:space="preserve">
+    <value>通信速度 (bit/s):</value>
+  </data>
+  <data name="Connection_Frame" xml:space="preserve">
+    <value>文字形式:</value>
+  </data>
+  <data name="Connection_Address" xml:space="preserve">
+    <value>アドレス:</value>
+  </data>
+  <data name="Connection_Timeout" xml:space="preserve">
+    <value>応答待ち時間 (ms):</value>
+  </data>
+  <data name="Connection_Repetitions" xml:space="preserve">
+    <value>再試行回数:</value>
+  </data>
+  <data name="Connection_Settings" xml:space="preserve">
+    <value>{0}, {1} {2}, アドレス {3}</value>
+  </data>
+  <data name="Connection_NoPorts" xml:space="preserve">
+    <value>シリアルポートがありません。アダプターを接続してください。</value>
+  </data>
+  <data name="Connection_WrongSpeed" xml:space="preserve">
+    <value>通信速度は {0} から {1} までの整数にしてください。</value>
+  </data>
+  <data name="Description_Title" xml:space="preserve">
+    <value>機器の選択</value>
+  </data>
+  <data name="Description_Heading" xml:space="preserve">
+    <value>どの機器に接続しますか?</value>
+  </data>
+  <data name="Description_None" xml:space="preserve">
+    <value>機器の説明がありません。説明ファイルを選ぶか、パラメーターファイルを開いてください。</value>
+  </data>
+  <data name="Description_Other" xml:space="preserve">
+    <value>他のファイル…</value>
+  </data>
+  <data name="Description_Manufacturer" xml:space="preserve">
+    <value>メーカー</value>
+  </data>
+  <data name="Description_Revision" xml:space="preserve">
+    <value>改訂</value>
+  </data>
+  <data name="Description_Verified" xml:space="preserve">
+    <value>実機での検証</value>
+  </data>
+  <data name="Description_Place" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="Description_Damaged" xml:space="preserve">
+    <value>エラーあり</value>
+  </data>
+  <data name="Description_IsVerified" xml:space="preserve">
+    <value>検証済み</value>
+  </data>
+  <data name="Description_IsNotVerified" xml:space="preserve">
+    <value>未検証</value>
+  </data>
+  <data name="DescriptionPlace_Shipped" xml:space="preserve">
+    <value>プログラム内</value>
+  </data>
+  <data name="FileType_Descriptions" xml:space="preserve">
+    <value>機器の説明</value>
+  </data>
+  <data name="Menu_Save" xml:space="preserve">
+    <value>保存(&amp;S)…</value>
+  </data>
+  <data name="Menu_Load" xml:space="preserve">
+    <value>機器から読み込み(&amp;L)…</value>
+  </data>
+  <data name="Bar_Save" xml:space="preserve">
+    <value>保存(&amp;A)…</value>
+  </data>
+  <data name="Bar_Load" xml:space="preserve">
+    <value>機器から読み込み(&amp;L)…</value>
+  </data>
+  <data name="MissingStep_NothingToSave" xml:space="preserve">
+    <value>保存するものがありません。</value>
+  </data>
+  <data name="WorkspaceOperation_Loading" xml:space="preserve">
+    <value>機器から読み込んでいます…</value>
+  </data>
+  <data name="WorkspaceOperation_Saving" xml:space="preserve">
+    <value>ファイルを保存しています…</value>
+  </data>
+  <data name="Status_Progress" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Source_NotSaved" xml:space="preserve">
+    <value>読み込んだ値は未保存</value>
+  </data>
+  <data name="Load_OtherDescription" xml:space="preserve">
+    <value>ファイル「{0}」の説明は接続中の機器のものと異なるため、値を保存できません。何も読み取っていません。</value>
+  </data>
+  <data name="SaveFile_NewOrExisting" xml:space="preserve">
+    <value>新しいファイル、またはバージョンを追加する既存のファイル</value>
+  </data>
+  <data name="SaveFile_New" xml:space="preserve">
+    <value>新しいファイル</value>
+  </data>
+  <data name="Save_Title" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="SaveTarget_NewVersion" xml:space="preserve">
+    <value>開いているファイルの新しいバージョン</value>
+  </data>
+  <data name="SaveTarget_UpdateLast" xml:space="preserve">
+    <value>最新のバージョンを更新</value>
+  </data>
+  <data name="SaveTarget_NewFile" xml:space="preserve">
+    <value>新しいファイル…</value>
+  </data>
+  <data name="Save_File" xml:space="preserve">
+    <value>新しいファイル「{0}」</value>
+  </data>
+  <data name="Save_Comment" xml:space="preserve">
+    <value>コメント:</value>
+  </data>
+  <data name="Save_Secrets" xml:space="preserve">
+    <value>非公開の値も保存する(ファイルを持つ人は誰でも読めます)</value>
+  </data>
+  <data name="Save_WithoutSecrets" xml:space="preserve">
+    <value>非公開の値は保存されません。</value>
+  </data>
+  <data name="Save_SecretsLost" xml:space="preserve">
+    <value>最新のバージョンにある非公開の値が失われます。</value>
+  </data>
+  <data name="Save_MissingMeasured" xml:space="preserve">
+    <value>欠けている測定値: {0}</value>
+  </data>
+  <data name="UpdateLast_Title" xml:space="preserve">
+    <value>最新のバージョンの更新</value>
+  </data>
+  <data name="UpdateLast_Question" xml:space="preserve">
+    <value>バージョン {0}({1})は削除され、新しい値に置き換えられます。</value>
+  </data>
+  <data name="UpdateLast_Loss_Device" xml:space="preserve">
+    <value>機器から読み取ったものです。このバックアップは失われます。</value>
+  </data>
+  <data name="UpdateLast_Loss_Manual" xml:space="preserve">
+    <value>手動で編集したものです。この変更は失われます。</value>
+  </data>
+  <data name="UpdateLast_Loss_BeforeRestore" xml:space="preserve">
+    <value>機器への書き込み前に作成したコピーです。書き込み前の機器の状態は失われます。</value>
+  </data>
+  <data name="UpdateLast_Secrets" xml:space="preserve">
+    <value>次の非公開の値は失われます: {0}</value>
+  </data>
+  <data name="UpdateLast_Accept" xml:space="preserve">
+    <value>削除して置き換える</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>未保存の値</value>
+  </data>
+  <data name="Unsaved_Question" xml:space="preserve">
+    <value>機器から読み込んだ値は保存されておらず、失われます。</value>
+  </data>
+  <data name="Unsaved_Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>保存しない</value>
+  </data>
+  <data name="Incomplete_Title" xml:space="preserve">
+    <value>すべては読み取れませんでした</value>
+  </data>
+  <data name="Incomplete_Question" xml:space="preserve">
+    <value>{0} 個の値がありません({1} 個を読み取り済み)。不完全なバージョンを保存しますか?</value>
+  </data>
+  <data name="Incomplete_OnlyMeasured" xml:space="preserve">
+    <value>測定値だけが欠けています({0} 個)。それらがなくてもバージョンは完全です。保存しますか?</value>
+  </data>
+  <data name="Incomplete_Save" xml:space="preserve">
+    <value>不完全なまま保存</value>
+  </data>
+  <data name="Incomplete_DoNotSave" xml:space="preserve">
+    <value>今は保存しない</value>
+  </data>
+  <data name="Menu_Compare" xml:space="preserve">
+    <value>比較(&amp;M)…</value>
+  </data>
+  <data name="Menu_OnlyDifferences" xml:space="preserve">
+    <value>相違のみ(&amp;O)</value>
+  </data>
+  <data name="Menu_CompareEverything" xml:space="preserve">
+    <value>診断値も比較(&amp;D)</value>
+  </data>
+  <data name="Menu_NextDifference" xml:space="preserve">
+    <value>次の相違(&amp;N)</value>
+  </data>
+  <data name="Menu_PreviousDifference" xml:space="preserve">
+    <value>前の相違(&amp;P)</value>
+  </data>
+  <data name="Keys_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
+    <value>比較…</value>
+  </data>
+  <data name="ComparisonMode_Settings" xml:space="preserve">
+    <value>比較: 設定</value>
+  </data>
+  <data name="ComparisonMode_Everything" xml:space="preserve">
+    <value>比較: すべて</value>
+  </data>
+  <data name="MissingStep_Compare" xml:space="preserve">
+    <value>先に比較を開始してください。</value>
+  </data>
+  <data name="Header_Version" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
+  <data name="Row_Differences" xml:space="preserve">
+    <value>相違: {0}</value>
+  </data>
+  <data name="Source_Comparison" xml:space="preserve">
+    <value>比較: {0} – {1}</value>
+  </data>
+  <data name="Source_DifferentSettings" xml:space="preserve">
+    <value>比較対象: 設定、相違: {0}、比較不可: {1}</value>
+  </data>
+  <data name="Source_DifferentEverything" xml:space="preserve">
+    <value>比較対象: すべて、相違: {0}、比較不可: {1}</value>
+  </data>
+  <data name="Status_Comparison" xml:space="preserve">
+    <value>比較のために読み取っています…</value>
+  </data>
+  <data name="Compare_Title" xml:space="preserve">
+    <value>比較</value>
+  </data>
+  <data name="Compare_First" xml:space="preserve">
+    <value>1 つ目の対象(&amp;F):</value>
+  </data>
+  <data name="Compare_Second" xml:space="preserve">
+    <value>2 つ目の対象(&amp;S):</value>
+  </data>
+  <data name="Compare_File" xml:space="preserve">
+    <value>2 つ目のファイル(&amp;E)…</value>
+  </data>
+  <data name="Compare_Accept" xml:space="preserve">
+    <value>比較(&amp;C)</value>
+  </data>
+  <data name="Compare_Same" xml:space="preserve">
+    <value>異なる 2 つの対象を選択してください。</value>
+  </data>
+  <data name="Compare_OtherDescription" xml:space="preserve">
+    <value>2 つ目のファイルは機器の説明が異なります。すべての値は開いているファイルの説明に従って表示されるため、意味が変わったパラメーターは誤解を招くことがあります。</value>
+  </data>
+  <data name="Compare_OtherDevice" xml:space="preserve">
+    <value>ファイル「{0}」は別の種類の機器のものなので、比較できません。</value>
+  </data>
+  <data name="Compare_NoDifference" xml:space="preserve">
+    <value>これまでに比較した行に相違は見つかりませんでした。</value>
+  </data>
+  <data name="Menu_LoadInto" xml:space="preserve">
+    <value>機器へ書き込み(&amp;I)…</value>
+  </data>
+  <data name="Bar_LoadInto" xml:space="preserve">
+    <value>機器へ書き込み(&amp;I)…</value>
+  </data>
+  <data name="WorkspaceOperation_Planning" xml:space="preserve">
+    <value>変更を準備しています…</value>
+  </data>
+  <data name="WorkspaceOperation_Writing" xml:space="preserve">
+    <value>機器に書き込んでいます…</value>
+  </data>
+  <data name="Write_Title" xml:space="preserve">
+    <value>機器への書き込み</value>
+  </data>
+  <data name="Write_Device" xml:space="preserve">
+    <value>機器: {0}</value>
+  </data>
+  <data name="Write_Version" xml:space="preserve">
+    <value>バージョン: {0}</value>
+  </data>
+  <data name="Write_Include" xml:space="preserve">
+    <value>含める</value>
+  </data>
+  <data name="Write_Remark" xml:space="preserve">
+    <value>備考</value>
+  </data>
+  <data name="Write_Changes" xml:space="preserve">
+    <value>書き込む: {0}</value>
+  </data>
+  <data name="Write_Excluded" xml:space="preserve">
+    <value>書き込まない: {0}</value>
+  </data>
+  <data name="Write_Measured" xml:space="preserve">
+    <value>測定値(書き込み対象外): {0}</value>
+  </data>
+  <data name="Write_Equal" xml:space="preserve">
+    <value>機器がすでに持っている値: {0}</value>
+  </data>
+  <data name="Write_AfterOthers" xml:space="preserve">
+    <value>先に書き込む値によって可能になります。</value>
+  </data>
+  <data name="Write_ConditionUnknown" xml:space="preserve">
+    <value>条件を満たしているか不明です: {0}</value>
+  </data>
+  <data name="Write_Unlock" xml:space="preserve">
+    <value>書き込み前に、機器のロックを解除するために送信: {0}</value>
+  </data>
+  <data name="Write_Commit" xml:space="preserve">
+    <value>書き込み後に、機器が値を保持するために送信: {0}</value>
+  </data>
+  <data name="Write_Restart" xml:space="preserve">
+    <value>その後、機器の再起動が必要です。</value>
+  </data>
+  <data name="Write_CopyFirst" xml:space="preserve">
+    <value>最初に現在の値をファイルの新しいバージョンとして保存します。</value>
+  </data>
+  <data name="Write_IncludeDangerous" xml:space="preserve">
+    <value>危険なパラメーターをすべて含める({0})</value>
+  </data>
+  <data name="Write_IncludeCommunication" xml:space="preserve">
+    <value>通信設定をすべて含める({0})</value>
+  </data>
+  <data name="Write_IncludeDeviceSpecific" xml:space="preserve">
+    <value>個体固有のパラメーターをすべて含める({0})</value>
+  </data>
+  <data name="Write_ModelConfirmed" xml:space="preserve">
+    <value>機器を確実に識別できませんでした。説明と同じ機種であることを確認しました。</value>
+  </data>
+  <data name="Write_OtherDevice" xml:space="preserve">
+    <value>このバージョンはシリアル番号またはファームウェアが異なる機器のものです。値はこの機器に書き込むものです。</value>
+  </data>
+  <data name="Write_Condition" xml:space="preserve">
+    <value>プログラムはこの条件を確認できません: {0}(パラメーター: {1})。条件は満たされています。</value>
+  </data>
+  <data name="Write_IncompleteCopy" xml:space="preserve">
+    <value>現在の値の一部を読み取れませんでした(不足: {0})。不完全なコピーで構いません。</value>
+  </data>
+  <data name="Write_DeclineCopy" xml:space="preserve">
+    <value>現在の値を先に保存しない。元の値に戻すことはできなくなります。</value>
+  </data>
+  <data name="Write_Password" xml:space="preserve">
+    <value>{0}:</value>
+  </data>
+  <data name="Write_Needed" xml:space="preserve">
+    <value>書き込み前に必要な確認:</value>
+  </data>
+  <data name="Write_Accept" xml:space="preserve">
+    <value>書き込む(&amp;W)</value>
+  </data>
+  <data name="Write_NotStarted" xml:space="preserve">
+    <value>書き込みを始める前に接続が終了しました。何も書き込んでいません。</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>書き込みの報告</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>書き込み前の値はバージョン {0} として保存されています。</value>
+  </data>
+  <data name="Report_NoCopy" xml:space="preserve">
+    <value>書き込み前の値は保存されていません。</value>
+  </data>
+  <data name="Report_Results" xml:space="preserve">
+    <value>パラメーター({0}):</value>
+  </data>
+  <data name="Report_Result" xml:space="preserve">
+    <value>{0}: {1} → {2}。{3}</value>
+  </data>
+  <data name="Report_Held" xml:space="preserve">
+    <value>機器の値: {0}</value>
+  </data>
+  <data name="Report_Unlock" xml:space="preserve">
+    <value>ロック解除: {0}</value>
+  </data>
+  <data name="Report_Commit" xml:space="preserve">
+    <value>値を保持する指示: {0}</value>
+  </data>
+  <data name="Report_Compared" xml:space="preserve">
+    <value>書き込み後に再読み取り: バージョンとの相違はありません。</value>
+  </data>
+  <data name="Report_NotCompared" xml:space="preserve">
+    <value>書き込み後にすべての値を再読み取りしてはいません。</value>
+  </data>
+  <data name="Report_Differences" xml:space="preserve">
+    <value>書き込み後に再読み取り、バージョンとの相違({0}):</value>
+  </data>
+  <data name="Report_Difference" xml:space="preserve">
+    <value>{0}: {2} ではなく {1}</value>
+  </data>
+  <data name="MissingStep_SaveEdits" xml:space="preserve">
+    <value>先にファイルの変更を保存してください。</value>
+  </data>
+  <data name="MissingStep_NothingToUndo" xml:space="preserve">
+    <value>元に戻す変更がありません。</value>
+  </data>
+  <data name="EditObstacle_NoValue" xml:space="preserve">
+    <value>この行には値がありません。</value>
+  </data>
+  <data name="EditObstacle_UnknownItem" xml:space="preserve">
+    <value>説明にないパラメーターなので、値を変更できません。</value>
+  </data>
+  <data name="EditObstacle_ReadOnly" xml:space="preserve">
+    <value>このパラメーターは読み取り専用です。</value>
+  </data>
+  <data name="EditObstacle_Diagnostic" xml:space="preserve">
+    <value>これは測定値です。測定値を書き込むことはありません。</value>
+  </data>
+  <data name="EditObstacle_WaitForOperation" xml:space="preserve">
+    <value>実行中の操作が終わるまでお待ちください。</value>
+  </data>
+  <data name="EditObstacle_Comparison" xml:space="preserve">
+    <value>比較中は値を変更できません。先に値の表示に切り替えてください。</value>
+  </data>
+  <data name="EditObstacle_Lost" xml:space="preserve">
+    <value>接続が切れました。再接続するか、切断してからファイルの値を変更してください。</value>
+  </data>
+  <data name="EditObstacle_NotWritable" xml:space="preserve">
+    <value>このパラメーターは 1 つのレジスターに対応しないため、書き込めません。</value>
+  </data>
+  <data name="EditObstacle_OpenFile" xml:space="preserve">
+    <value>先にファイルを開いてください。</value>
+  </data>
+  <data name="EditObstacle_SaveFirst" xml:space="preserve">
+    <value>先に機器から読み込んだ値を保存してください。</value>
+  </data>
+  <data name="EditObstacle_NotInFile" xml:space="preserve">
+    <value>このようなパラメーターの値はファイルにありません。</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>編集(&amp;E)</value>
+  </data>
+  <data name="Menu_SaveAs" xml:space="preserve">
+    <value>名前を付けて保存(&amp;A)…</value>
+  </data>
+  <data name="Menu_EditValue" xml:space="preserve">
+    <value>値を編集(&amp;E)</value>
+  </data>
+  <data name="Menu_Undo" xml:space="preserve">
+    <value>変更を元に戻す(&amp;U)</value>
+  </data>
+  <data name="Menu_UndoAll" xml:space="preserve">
+    <value>すべての変更を元に戻す(&amp;A)</value>
+  </data>
+  <data name="Mark_Invalid" xml:space="preserve">
+    <value>ほかの変更により無効になりました。</value>
+  </data>
+  <data name="Edit_Nearest" xml:space="preserve">
+    <value>最も近い有効な値: {0}</value>
+  </data>
+  <data name="Edit_Undone" xml:space="preserve">
+    <value>{0}: 変更を元に戻しました。</value>
+  </data>
+  <data name="Edit_Equal" xml:space="preserve">
+    <value>{0}: 機器はすでにこの値です。</value>
+  </data>
+  <data name="Source_Edited" xml:space="preserve">
+    <value>未保存の変更: {0}</value>
+  </data>
+  <data name="Change_Title" xml:space="preserve">
+    <value>機器の値の変更</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Change_Condition" xml:space="preserve">
+    <value>プログラムはこの条件を確認できません: {0}。条件は満たされています。</value>
+  </data>
+  <data name="GoingOffline_Title" xml:space="preserve">
+    <value>機器で変更した値</value>
+  </data>
+  <data name="GoingOffline_Question" xml:space="preserve">
+    <value>これらの値は機器で変更されましたが、まだファイルにありません。ファイルにも反映するため、今すぐ機器から読み込みますか?</value>
+  </data>
+  <data name="GoingOffline_Lost" xml:space="preserve">
+    <value>接続が切れました。これらの値は機器で変更されましたが、まだファイルにありません。機器について分かっている値は、不完全でも保存できます。</value>
+  </data>
+  <data name="GoingOffline_Load" xml:space="preserve">
+    <value>今すぐ読み込む</value>
+  </data>
+  <data name="GoingOffline_Without" xml:space="preserve">
+    <value>反映せずに続行</value>
+  </data>
+  <data name="GoingOffline_Stay" xml:space="preserve">
+    <value>オンラインのまま</value>
+  </data>
+  <data name="Unsaved_Edits" xml:space="preserve">
+    <value>ファイルの変更は保存されておらず、失われます。</value>
+  </data>
+  <data name="Save_Unknown" xml:space="preserve">
+    <value>説明にないため保存されません: {0}</value>
+  </data>
+</root>

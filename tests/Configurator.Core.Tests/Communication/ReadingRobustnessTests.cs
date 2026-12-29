@@ -1,8 +1,11 @@
 using System;
 using System.Linq;
 using System.Threading;
+using Configurator.Core.Archives;
 using Configurator.Core.Communication;
+using Configurator.Core.Descriptions;
 using Configurator.Core.Tests.Archives;
+using Configurator.Core.Tests.Descriptions;
 using Xunit;
 
 namespace Configurator.Core.Tests.Communication
@@ -67,7 +70,7 @@ namespace Configurator.Core.Tests.Communication
                 foreach (var value in version.Values)
                     Assert.Equal(DriveFixtures.Expected(device, DriveFixtures.Drive.Find(value.Key)), value.Value);
                 values += version.Values.Count;
-                Assert.Equal(DriveFixtures.Kept.Count, version.Values.Count + version.Unread.Count);
+                Assert.Equal(DriveFixtures.Drive.Items.Count, version.Values.Count + version.Unread.Count);
                 Assert.Empty(device.Writes);
                 Assert.Equal(0, device.OpenPorts);
             }
@@ -112,6 +115,56 @@ namespace Configurator.Core.Tests.Communication
                     ReadAll(cancelled, source.Token);
                     Assert.Equal(moment, cancelled.Requests.Count);
                     Assert.InRange((cancelled.Clock.Elapsed - start).TotalSeconds, 0, 2);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The measured values are read last, and some of them are never answered. Whenever the device is gone, that is
+        /// noticed after three requests and the check, and whatever was read before is kept (research R-24).
+        /// </summary>
+        [Fact]
+        public void EndAmongTheMeasuredValuesKeepsEverythingElse()
+        {
+            SimulatedDevice Prepare(out DeviceDescription description)
+            {
+                var device = DriveFixtures.Create();
+                description = DescriptionFixtures.ReadText(DriveFixtures.AddMeasured(device, 12, 16)).Value;
+                device.IgnoredRegisters.UnionWith(new[] { 3, 4, 5, 6 }.Select(i => DriveFixtures.MeasuredRegister + i * 16));
+                return device;
+            }
+
+            ReadOutcome Read(SimulatedDevice device, DeviceDescription description, CancellationToken token = default(CancellationToken))
+            {
+                using (var session = DriveFixtures.Open(device, description: description))
+                    return DeviceReader.ReadAll(session, ArchiveFixtures.Time, "1", null, token);
+            }
+
+            var full = Prepare(out var all);
+            Assert.Equal(ReadEnd.Finished, Read(full, all).End);
+            var first = full.Requests.FindIndex(r => r.Register == 0x3000) + 1;
+            Assert.InRange(first, 10, full.Requests.Count - 20);
+            for (var moment = first - 4; moment <= full.Requests.Count; moment++)
+            {
+                var lost = Prepare(out var description);
+                lost.GetFault = (n, r) => n >= moment ? Fault.Silent : null;
+                var outcome = Read(lost, description);
+                // At the very end there are not enough requests left to notice it.
+                Assert.True(outcome.End == ReadEnd.DeviceLost || moment > full.Requests.Count - 12, moment.ToString());
+                Assert.InRange(lost.Requests.Count - moment + 1, 1, 6 + 4 * 3);
+                Assert.Equal(moment >= first, outcome.Version.IsComplete);
+
+                using (var source = new CancellationTokenSource())
+                {
+                    var cancelled = Prepare(out description);
+                    cancelled.BeforeAnswer = n =>
+                    {
+                        if (n == moment)
+                            source.Cancel();
+                    };
+                    outcome = Read(cancelled, description, source.Token);
+                    if (moment >= first && moment < full.Requests.Count)
+                        Assert.Equal((ReadEnd.Cancelled, true, true), (outcome.End, outcome.Version.IsComplete, outcome.Version.Unread.Values.Contains(UnreadReason.Cancelled)));
                 }
             }
         }
