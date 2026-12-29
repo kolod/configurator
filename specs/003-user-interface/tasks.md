@@ -215,7 +215,7 @@ device and check its registers and the file
 ---
 
 Phases 10 to 12 are the second part of [plan.md](plan.md): the new search and the new connection dialog. They replace parts of T023,
-T027, T030 and T032. T066 stays the last task before a release.
+T027, T030 and T032. Phases 13 to 16 are the third part: diagnostic values, the modes of a comparison and the colours of rows. T066 stays the last task before a release.
 
 ---
 
@@ -280,24 +280,121 @@ values
 
 ---
 
+## Phase 13: User Story 3, third part - Save diagnostic values (Priority: P3)
+
+**Goal**: a backup also holds the record of faults, counters and momentary readings, and nothing gets worse by it: neither the
+settings of the backup, nor its completeness, nor the list before a restore
+
+**Independent Test**: load from a simulated device with measured registers of which some are refused and some silent; all readable
+values are in the file, the others have a reason, the version is complete, and a restore can be planned without writing any of them
+
+The tasks of US5 and US6 belong to this phase, because the program must not have versions with measured values before they are
+kept away from writing and from the list of exclusions.
+
+### Tests
+
+- [ ] T086 [P] [US3] Tests of the file in `Tests/Archives/VersionJsonTests.cs` (instead of `VolatileValuesAreNotSaved`), `Tests/Archives/RobustnessTests.cs` and `Tests/Archives/CompatibilityTests.cs`: measured values and the reasons of missing ones are written and read back; a secret one only with consent; a missing measured one leaves the version complete, a missing read-only one that is not measured does not; a file without measured values, `format-1.dpar` among them, stays complete and unchanged; the format number stays 1 (FR-022a, FR-025, research R-25)
+- [ ] T087 [P] [US3] Tests of the reading in `Tests/Communication/DeviceReaderTests.cs` and `Tests/Communication/ReadingRobustnessTests.cs`, with more measured parameters than `drive.yaml` has: every readable value is saved; measured ones are asked last; refused and silent ones get their reason, and the reading ends as finished; the register asked again is never a secret one; a device lost before, during and after the change to the measured values is noticed after three requests and the check; cancelling among them keeps everything else; three silent settings still mean a lost device; progress counts every item once (FR-022a, SC-010b, research R-24)
+- [ ] T088 [P] [US5] Tests in `Tests/Communication/RestorePlanTests.cs`, `Tests/Communication/ChangePlannerTests.cs` and `Tests/Communication/RestoreRoundTripTests.cs`: a version with other measured values leads to no write request for them, also if the description allows writing them and if they are named in `include`; each that differs has the reason `Volatile`; the copy before a restore holds them; silent measured registers do not block the plan; a single change of a measured item is refused (FR-022a, SC-006, research R-24, R-26)
+- [ ] T089 [P] [US6] Tests in `Tests/Workspaces/OfflineEditTests.cs`, `Tests/Workspaces/OnlineEditTests.cs` and `Tests/Workspaces/LoadFromDeviceTests.cs`: `EditObstacle.Diagnostic` offline and online; a version made by editing takes over the measured values and their reasons; a missing one is not in `SaveOffer.Missing`; `KeepKnown` keeps those that were read; three silent measured rows in view do not end the connection (FR-022a, FR-016)
+- [ ] T090 [P] [US5] Tests in `AppTests/WriteDialogTests.cs`: measured values stand last under a heading with their number, all others before it with their boxes as today; no such heading without them (research R-26). In `AppTests/BackupTests.cs`: they are not in the list of missing parameters
+
+### Implementation
+
+- [ ] T091 [US3] Add `Item.IsDiagnostic` to `Core/Descriptions/Parameter.cs` per "Emphases of a row" in [data-model.md](data-model.md), and write measured items in `Core/Archives/VersionWriter.cs` (depends on T086)
+- [ ] T092 [US3] Keep the last register that answered and is not secret in `Core/Communication/DeviceSession.cs`, and ask it in `Core/Communication/ItemReading.cs` before silent measured items end the reading, per "Reading from the device" in [data-model.md](data-model.md) (depends on T087)
+- [ ] T093 [US3] Read and keep all items in `Core/Communication/DeviceReader.cs`, measured ones in a second step, also for `KeepKnown` (depends on T091, T092)
+- [ ] T094 [US5] Read them in the same way for the copy in `Core/Communication/ChangePlanner.cs`, and exclude measured items from `PlanChanges` (depends on T088, T093)
+- [ ] T095 [US6] Add `EditObstacle.Diagnostic` to `Core/Workspaces/Workspace.cs` with its text in `App/Resources/App*.resx`; `NotInFile` stays for write-only parameters (depends on T089)
+- [ ] T096 [US5] Show measured values under a heading of their own in `App/Controls/PlanGrid.cs`, with the text in `App/Resources/App*.resx`, and add them to the dialog in `AppTests/LayoutTests.cs` (depends on T090, T094)
+- [ ] T097 [US3] Say in the details of every diagnostic parameter that it is one, as it was when the device was read, in `App/Controls/RowText.cs`, instead of the text "not part of a backup" in `App/Resources/App*.resx`; tests in `AppTests/OpenFileTests.cs` (FR-022a) (depends on T091)
+
+**Checkpoint**: loading from the device saves the record of faults; comparisons still leave measured values out.
+
+---
+
+## Phase 14: User Story 4, third part - Two modes of a comparison (Priority: P4)
+
+**Goal**: a comparison shows the settings that differ, and on request everything
+
+**Independent Test**: two versions that differ in one setting and two diagnostic values: 1 difference with "settings", 3 with "everything",
+and back again without choosing the sources anew
+
+### Tests
+
+- [ ] T098 [P] [US4] Tests in `Tests/Archives/VersionComparerTests.cs` and `Tests/Workspaces/ComparisonTests.cs`: both modes with every kind of diagnostic item (read-only, measured, both, secret) and every result; an item that the description does not have counts as a setting; the row and `VersionComparer` agree in each mode (FR-027, FR-027a, FR-029, SC-010b)
+- [ ] T099 [P] [US4] Tests in `Tests/Workspaces/CompareSourcesTests.cs`: every new comparison begins with "settings"; the mode changes while versions, two files or the device are shown, without changing the sources, what is opened and "only differences"; numbers, "only differences" and next and previous follow the mode; from the device only what the mode compares is read, with progress, and what is known is not asked again; file and device side by side always follow "settings"; the mode stays after a loss and after saving (FR-013, FR-027a, FR-030)
+- [ ] T100 [P] [US4] Tests in `AppTests/CompareTests.cs`: the list "Show" with and without a comparison, the menu item with its tick, the mode in the source line, and the words "not compared" in the details; all by the keyboard too (FR-010, FR-027a, research R-27)
+
+### Implementation
+
+- [ ] T101 [US4] Implement the modes per [data-model.md](data-model.md) `ComparisonMode` in `Core/Archives/VersionComparer.cs` and `Core/Workspaces/Comparison.cs`, and adapt all callers in `Core/` and `Tests/` (depends on T091, T098)
+- [ ] T102 [US4] Add `ComparisonMode`, `SetComparisonMode` and the command for it to `Core/Workspaces/Workspace.cs`, with `CanDo` and what has to be read, and hand the mode to `Core/Workspaces/RowValues.cs`, per [contracts/workspace-api.md](contracts/workspace-api.md) (depends on T099, T101)
+- [ ] T103 [US4] Offer the mode in `App/Forms/MainForm.cs`: list "Show", menu "View", source line; the words in `App/Controls/RowText.cs`; texts in `App/Resources/App*.resx`; check the width of the list in `AppTests/LayoutTests.cs` and the command in `AppTests/CommandTests.cs` (depends on T100, T102)
+
+**Checkpoint**: the record of faults of two backups can be compared.
+
+---
+
+## Phase 15: User Stories 1 and 2, third part - Colours of rows (Priority: P1)
+
+**Goal**: the table shows at a glance what differs from the file, what is not the default value, and what can be written
+
+**Independent Test**: open a file with every combination of access and default value, then connect to a simulated device with other
+values; colours, weight and the words in the details are those of the table "Emphases of a row", and the device gets the same requests
+as without a file
+
+It comes after phase 14, although its stories have a higher priority, because the background follows the rules of the mode "settings".
+
+### Tests
+
+- [ ] T104 [P] [US1] Tests in `Tests/Workspaces/RowValuesTests.cs`: default values of every kind (number with a fixed scale, with one from another parameter, unknown scale, option, special value, `bool`, bits, text, none); each of two values for itself; entries not saved yet and invalid ones; an old value; never for waiting, unread, diagnostic and secret values; the access of every kind of row (FR-009a, FR-009c, research R-23)
+- [ ] T105 [P] [US2] Tests in `Tests/Workspaces/OnlineEditTests.cs` and `Tests/Workspaces/ComparisonTests.cs`: `IsDifferent` and `FileValue` with one value, side by side and in a comparison in both modes, for every line of "Comparison result of a row"; with changes of the file not saved yet; no file; after a loss, connecting again, reading again and writing one value; never for diagnostic values outside "everything"; a secret one is only masked; the requests are the same as without a file (FR-009b, SC-010a)
+- [ ] T106 [P] [US1] Tests in `AppTests/ParameterGridTests.cs`: every combination of the emphases, also chosen and in the editor, has a contrast of at least 4.5 to 1, calculated in the test; high contrast and other colours of windows give only colours of the theme, and bold stays; a change of the theme takes effect at once; every emphasis is named in the details; headings and signs are as before; scrolling 2,000 rows stays under 0.1 s (FR-009a, FR-009d, SC-001, SC-010a, research R-22)
+
+### Implementation
+
+- [ ] T107 [US1] Implement [data-model.md](data-model.md) `RowValue.isNotDefault` in `Core/Workspaces/RowValues.cs`, with the conversion of research R-23, and `Row.Access` in `Core/Workspaces/RowTree.cs` (depends on T104)
+- [ ] T108 [US2] Implement [data-model.md](data-model.md) `RowValue.isDifferent` and `RowValue.value of the file` in `Core/Workspaces/RowValues.cs`, and give it the version of the file while a connection is shown in `Core/Workspaces/Workspace.cs` (depends on T102, T105, T107)
+- [ ] T109 [P] [US1] Implement the colours and the decision about the theme in `App/Controls/RowColors.cs`, the only place that names them (research R-22)
+- [ ] T110 [US1] Use them while drawing in `App/Controls/ParameterGrid.cs` and `App/Controls/TreeCell.cs`, for the chosen row, the editor and the headings too (depends on T106, T108, T109)
+- [ ] T111 [US1] Name every emphasis in the details in `App/Controls/RowText.cs`, with the value of the file, and the texts in `App/Resources/App*.resx` (depends on T106, T108)
+
+**Checkpoint**: the user can judge the colours with their own file and device; nothing is written for this.
+
+---
+
+## Phase 16: Polish of the third part
+
+- [ ] T112 [P] Change the documents of features 001 and 002 as listed under "Because of the third part" in [plan.md](plan.md), and update `README.md` and `devices/README.md` where they describe measured values
+- [ ] T113 [P] Compare [contracts/screens.md](contracts/screens.md) and [contracts/workspace-api.md](contracts/workspace-api.md) with the program
+- [ ] T114 Break the rules of FR-009a to FR-009d, FR-022a and FR-027a in a temporary copy of `Core/` and `App/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
+- [ ] T115 Review the third part with Principle I (diagnostic values are never written, no exclusion is overlooked, a lost device is still noticed before a write) and add the result to `specs/003-user-interface/checklists/safety.md`
+- [ ] T116 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status` and the embedded files show nothing private (depends on T096, T097, T103, T110 to T115)
+
+---
+
 ## Dependencies & Execution Order
 
 ```text
 Setup ─> Foundational ─> US1 ─> US2 ─> US3 ─┬─> US4 ─┐
                                             ├─> US5 ─┼─> Polish
                                             └─> US6 ─┘
-Polish ─> Phase 10 (search) ─> Phase 11 (dialog) ─> Phase 12 ─> T066 (release)
+Polish ─> Phase 10 (search) ─> Phase 11 (dialog) ─> Phase 12
+Phase 12 ─> Phase 13 (saving) ─> Phase 14 (modes) ─> Phase 15 (colours) ─> Phase 16 ─> T066 (release)
 ```
 
 - US3 needs the connection of US2. US4 needs the online values of US2, for its two offline comparisons only US1.
 - US5 and US6 need US3, because saving and its dialogs are made there. The offline half of US6 (T049, T050, T053 to
   T055) needs only US1 and T035 to T038. The order in the list is the recommended one: first everything that only reads.
 - Phases 10 to 12 change only US2; the other stories use its connection and must pass their tests unchanged.
+- Phases 13 to 15 are in the order of what they need, not of the priority of their stories: the modes need values to compare, and
+  the background needs the mode "settings". Each can be used and committed alone.
 - T066 needs the user, other computers and a real device, and ends the feature before a release, not before a merge.
 
-Tasks that share files are not parallel: `MainForm.cs` (T014, T019, T032, T038, T042, T048, T059, T080), `Workspace.cs` (T018,
-T029, T036, T041, T045, T055, T056, T075), `DeviceWorker.cs` (T027, T036, T041, T045, T056), `ParameterGrid.cs` (T013, T032, T057),
-`RowTree.cs` and `RowValues.cs` (T009, T010, T026, T040), `Comparison.cs` and `ComparisonTests.cs` (T023, T026, T039, T040), `App*.resx` (every task with texts), `LayoutTests.cs` (every dialog).
+Tasks that share files are not parallel: `MainForm.cs` (T014, T019, T032, T038, T042, T048, T059, T080, T103), `Workspace.cs` (T018,
+T029, T036, T041, T045, T055, T056, T075, T095, T102, T108), `DeviceWorker.cs` (T027, T036, T041, T045, T056), `ParameterGrid.cs` (T013, T032, T057, T110),
+`RowTree.cs` and `RowValues.cs` (T009, T010, T026, T040, T102, T107, T108), `Comparison.cs` and `ComparisonTests.cs` (T023, T026, T039, T040, T098, T101, T105), `RowText.cs` (T097, T103, T111), `App*.resx` (every task with texts), `LayoutTests.cs` (every dialog).
 
 ## Parallel Examples
 
@@ -312,6 +409,10 @@ T029, T036, T041, T045, T055, T056, T075), `DeviceWorker.cs` (T027, T036, T041, 
 - **Phase 10**: T067, T068, T069, T070 together; T074 beside T071 to T073
 - **Phase 11**: T076, T077, T078 together
 - **Phase 12**: T081, T082 together
+- **Phase 13**: T086 to T090 together; T095 beside T091 to T094
+- **Phase 14**: T098, T099, T100 together; the rest in order
+- **Phase 15**: T104, T105, T106 together; T109 beside T107 and T108
+- **Phase 16**: T112, T113 together
 
 ## Implementation Strategy
 
@@ -322,4 +423,6 @@ T029, T036, T041, T045, T055, T056, T075), `DeviceWorker.cs` (T027, T036, T041, 
 4. **US5**, **US6**: writing, each with its safety tests.
 5. **Second part**: phase 10 without any visible change, then phase 11, after which the user judges the dialog. A trial search on the
    real converter only reads, and only on the port that the user names.
-6. After each phase: all tests pass, the new windows are in `LayoutTests.cs`, then a commit when the user asks for it.
+6. **Third part**: phase 13 is worth using at once, because a backup without the record of faults cannot be completed later. Then
+   phase 14, and phase 15, after which the user judges the colours.
+7. After each phase: all tests pass, the new windows are in `LayoutTests.cs`, then a commit when the user asks for it.
