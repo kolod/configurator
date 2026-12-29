@@ -150,6 +150,9 @@
   <data name="Mark_Diagnostic" xml:space="preserve">
     <value>診断用の値です(機器を読み取った時点の値)。</value>
   </data>
+  <data name="Mark_NotCompared" xml:space="preserve">
+    <value>設定だけを比較しているため、比較していません。</value>
+  </data>
   <data name="DetailKind_Description" xml:space="preserve">
     <value>説明</value>
   </data>
@@ -671,6 +674,9 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Menu_OnlyDifferences" xml:space="preserve">
     <value>相違のみ(&amp;O)</value>
   </data>
+  <data name="Menu_CompareEverything" xml:space="preserve">
+    <value>診断値も比較(&amp;D)</value>
+  </data>
   <data name="Menu_NextDifference" xml:space="preserve">
     <value>次の相違(&amp;N)</value>
   </data>
@@ -682,6 +688,12 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   </data>
   <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
     <value>比較…</value>
+  </data>
+  <data name="ComparisonMode_Settings" xml:space="preserve">
+    <value>比較: 設定</value>
+  </data>
+  <data name="ComparisonMode_Everything" xml:space="preserve">
+    <value>比較: すべて</value>
   </data>
   <data name="MissingStep_Compare" xml:space="preserve">
     <value>先に比較を開始してください。</value>
@@ -695,8 +707,11 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Source_Comparison" xml:space="preserve">
     <value>比較: {0} – {1}</value>
   </data>
-  <data name="Source_Differences" xml:space="preserve">
-    <value>相違: {0}、比較不可: {1}</value>
+  <data name="Source_DifferentSettings" xml:space="preserve">
+    <value>比較対象: 設定、相違: {0}、比較不可: {1}</value>
+  </data>
+  <data name="Source_DifferentEverything" xml:space="preserve">
+    <value>比較対象: すべて、相違: {0}、比較不可: {1}</value>
   </data>
   <data name="Status_Comparison" xml:space="preserve">
     <value>比較のために読み取っています…</value>

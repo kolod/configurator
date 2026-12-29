@@ -150,6 +150,9 @@
   <data name="Mark_Diagnostic" xml:space="preserve">
     <value>Valor de diagnóstico, tal como era al leer el dispositivo.</value>
   </data>
+  <data name="Mark_NotCompared" xml:space="preserve">
+    <value>No comparado, porque solo se comparan los ajustes.</value>
+  </data>
   <data name="DetailKind_Description" xml:space="preserve">
     <value>Descripción</value>
   </data>
@@ -671,6 +674,9 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Menu_OnlyDifferences" xml:space="preserve">
     <value>Solo &amp;diferencias</value>
   </data>
+  <data name="Menu_CompareEverything" xml:space="preserve">
+    <value>Comparar también &amp;valores de diagnóstico</value>
+  </data>
   <data name="Menu_NextDifference" xml:space="preserve">
     <value>Diferencia &amp;siguiente</value>
   </data>
@@ -682,6 +688,12 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   </data>
   <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
     <value>Comparación…</value>
+  </data>
+  <data name="ComparisonMode_Settings" xml:space="preserve">
+    <value>Comparación: ajustes</value>
+  </data>
+  <data name="ComparisonMode_Everything" xml:space="preserve">
+    <value>Comparación: todo</value>
   </data>
   <data name="MissingStep_Compare" xml:space="preserve">
     <value>Inicie primero una comparación.</value>
@@ -695,8 +707,11 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Source_Comparison" xml:space="preserve">
     <value>comparación: {0} – {1}</value>
   </data>
-  <data name="Source_Differences" xml:space="preserve">
-    <value>diferencias: {0}, no comparables: {1}</value>
+  <data name="Source_DifferentSettings" xml:space="preserve">
+    <value>comparado: ajustes, diferencias: {0}, no comparables: {1}</value>
+  </data>
+  <data name="Source_DifferentEverything" xml:space="preserve">
+    <value>comparado: todo, diferencias: {0}, no comparables: {1}</value>
   </data>
   <data name="Status_Comparison" xml:space="preserve">
     <value>Lectura para la comparación…</value>

@@ -52,6 +52,23 @@ parameters:
 
         public static DeviceDescription Panel => Shared.Value;
 
+        /// <summary>
+        /// A setting, and diagnostic items of every kind: read-only, measured but writable, both, and a secret one. The
+        /// relay itself is there too.
+        /// </summary>
+        public static readonly DeviceDescription WithDiagnostics = CreateWithDiagnostics();
+
+        private static DeviceDescription CreateWithDiagnostics()
+        {
+            var lines = Tests.Values.ValueFixtures.Text("SET type: uint16", "READ type: uint16", "MEAS type: uint16, flags: [volatile]",
+                "BOTH type: uint16, flags: [volatile]", "SECR type: uint16, flags: [secret]").Split('\n');
+            var result = DescriptionFixtures.ReadText(string.Join("\n", lines.Select(l =>
+                l.Contains("id: READ,") || l.Contains("id: BOTH,") || l.Contains("id: SECR,") ? l.Replace("access: read-write", "access: read") : l)));
+            Assert.True(result.Problems.Count == 0, DescriptionFixtures.Describe(result));
+            Assert.Equal(new[] { false, true, true, true, true }, new[] { "SET", "READ", "MEAS", "BOTH", "SECR" }.Select(k => result.Value.Find(k).IsDiagnostic));
+            return result.Value;
+        }
+
         /// <summary>Everything is known and has a meaning.</summary>
         public static Dictionary<ItemKey, RawValue> PanelValues(params (string Key, RawValue Value)[] changes)
         {

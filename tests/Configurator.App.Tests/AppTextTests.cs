@@ -23,7 +23,7 @@ namespace Configurator.App.Tests
             .Concat(Enum.GetValues(typeof(DetailKind)).Cast<Enum>())
             .Concat(Enum.GetValues(typeof(MissingStep)).Cast<Enum>().Where(m => !m.Equals(MissingStep.None)))
             .Concat(Enum.GetValues(typeof(RowResult)).Cast<Enum>().Where(r => !r.Equals(RowResult.None)))
-            .Concat(new[] { typeof(ConnectionState), typeof(WorkspaceDisplay), typeof(IdentityProperty), typeof(IdentityState), typeof(DeviceKind) }.SelectMany(t => Enum.GetValues(t).Cast<Enum>()))
+            .Concat(new[] { typeof(ConnectionState), typeof(WorkspaceDisplay), typeof(ComparisonMode), typeof(IdentityProperty), typeof(IdentityState), typeof(DeviceKind) }.SelectMany(t => Enum.GetValues(t).Cast<Enum>()))
             .Concat(Enum.GetValues(typeof(WorkspaceOperation)).Cast<Enum>().Where(o => !o.Equals(WorkspaceOperation.None)))
             .Concat(new Enum[] { DescriptionPlace.Shipped })
             .Concat(Enum.GetValues(typeof(EditObstacle)).Cast<Enum>().Where(o => !o.Equals(EditObstacle.None)))

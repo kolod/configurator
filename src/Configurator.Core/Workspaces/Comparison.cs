@@ -1,3 +1,4 @@
+using Configurator.Core.Archives;
 using Configurator.Core.Descriptions;
 
 namespace Configurator.Core.Workspaces
@@ -5,7 +6,7 @@ namespace Configurator.Core.Workspaces
     /// <summary>See "Comparison result of a row" in data-model.md.</summary>
     public enum RowResult
     {
-        /// <summary>There is nothing to compare.</summary>
+        /// <summary>There is nothing to compare, or the mode leaves the item out.</summary>
         None,
         Equal,
         Different,
@@ -23,10 +24,9 @@ namespace Configurator.Core.Workspaces
             result == RowResult.Different || result == RowResult.OnlyFirst || result == RowResult.OnlySecond;
 
         /// <param name="item">Null when the description does not have it.</param>
-        public static RowResult Compare(ItemKey key, Item item, IRowSource first, IRowSource second)
+        public static RowResult Compare(ItemKey key, Item item, IRowSource first, IRowSource second, ComparisonMode mode)
         {
-            // Measured values change by themselves.
-            if (item?.Flags.HasFlag(ItemFlags.Volatile) == true)
+            if (!VersionComparer.IsCompared(item, mode))
                 return RowResult.None;
             if (first.IsUnread(key) || second.IsUnread(key))
                 return RowResult.NotComparable;

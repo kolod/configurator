@@ -28,7 +28,7 @@ namespace Configurator.App.Tests
         {
             ["Open"] = "Ctrl+O", ["Save"] = "Ctrl+S", ["SaveAs"] = "Ctrl+Shift+S", ["Undo"] = "Ctrl+Z", ["UndoAll"] = null,
             ["Connect"] = "F9", ["Disconnect"] = "F9", ["ReadAgain"] = "F5", ["Load"] = "Ctrl+D", ["LoadInto"] = "Ctrl+U",
-            ["FileAndDevice"] = "Ctrl+B", ["Compare"] = "Ctrl+K", ["OnlyDifferences"] = null, ["NextDifference"] = "F8", ["PreviousDifference"] = "Shift+F8",
+            ["FileAndDevice"] = "Ctrl+B", ["Compare"] = "Ctrl+K", ["OnlyDifferences"] = null, ["CompareEverything"] = null, ["NextDifference"] = "F8", ["PreviousDifference"] = "Shift+F8",
             ["Search"] = "Ctrl+F", ["OpenAll"] = "Ctrl++", ["CloseAll"] = "Ctrl+-", ["ShowHidden"] = null, ["EditValue"] = "F2", ["Frames"] = "F12",
             ["Exit"] = null, ["Language"] = null, ["About"] = null
         };
@@ -110,7 +110,7 @@ namespace Configurator.App.Tests
         [WindowFact]
         public void ADisabledCommandNamesTheMissingStep() => WindowThread.Run(async () =>
         {
-            const string differences = "OnlyDifferences NextDifference PreviousDifference";
+            const string differences = "OnlyDifferences CompareEverything NextDifference PreviousDifference";
             const string undo = "Undo UndoAll";
             using (var form = Create())
             {
@@ -141,7 +141,7 @@ namespace Configurator.App.Tests
 
                 form.Workspace.Show(WorkspaceDisplay.FileAndDevice);
                 Choose(form, "F1.01");
-                AssertMissing(form, (MissingStep.Disconnect, "Connect"), (MissingStep.NothingToSave, "Save"), (MissingStep.NothingToUndo, undo), (MissingStep.Compare, "OnlyDifferences"));
+                AssertMissing(form, (MissingStep.Disconnect, "Connect"), (MissingStep.NothingToSave, "Save"), (MissingStep.NothingToUndo, undo), (MissingStep.Compare, "OnlyDifferences CompareEverything"));
 
                 var offer = form.Workspace.GetComparisonOffer();
                 form.Workspace.Compare(offer.First, offer.Second);

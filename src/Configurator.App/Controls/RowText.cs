@@ -93,6 +93,8 @@ namespace Configurator.App.Controls
             {
                 lines.Add(AppText.Format("Detail_Line", second ?? AppText.Get("Source_Device"), (GetValue(row, value.Second) + " " + value.Second.Unit).Trim()));
                 lines.Add(ExplainSecond(row, value));
+                if (values.IsLeftOut(row))
+                    lines.Add(AppText.Get("Mark_NotCompared"));
             }
 
             if (row.Key == null && row.Differences > 0)

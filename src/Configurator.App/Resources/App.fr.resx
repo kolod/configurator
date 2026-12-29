@@ -150,6 +150,9 @@
   <data name="Mark_Diagnostic" xml:space="preserve">
     <value>Valeur de diagnostic, telle qu’elle était à la lecture de l’appareil.</value>
   </data>
+  <data name="Mark_NotCompared" xml:space="preserve">
+    <value>Non comparé, car seuls les réglages sont comparés.</value>
+  </data>
   <data name="DetailKind_Description" xml:space="preserve">
     <value>Description</value>
   </data>
@@ -671,6 +674,9 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Menu_OnlyDifferences" xml:space="preserve">
     <value>Différences &amp;seulement</value>
   </data>
+  <data name="Menu_CompareEverything" xml:space="preserve">
+    <value>Comparer &amp;aussi les valeurs de diagnostic</value>
+  </data>
   <data name="Menu_NextDifference" xml:space="preserve">
     <value>Différence s&amp;uivante</value>
   </data>
@@ -682,6 +688,12 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   </data>
   <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
     <value>Comparaison…</value>
+  </data>
+  <data name="ComparisonMode_Settings" xml:space="preserve">
+    <value>Comparaison : réglages</value>
+  </data>
+  <data name="ComparisonMode_Everything" xml:space="preserve">
+    <value>Comparaison : tout</value>
   </data>
   <data name="MissingStep_Compare" xml:space="preserve">
     <value>Commencez d’abord une comparaison.</value>
@@ -695,8 +707,11 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Source_Comparison" xml:space="preserve">
     <value>comparaison : {0} – {1}</value>
   </data>
-  <data name="Source_Differences" xml:space="preserve">
-    <value>différences : {0}, non comparables : {1}</value>
+  <data name="Source_DifferentSettings" xml:space="preserve">
+    <value>comparé : réglages, différences : {0}, non comparables : {1}</value>
+  </data>
+  <data name="Source_DifferentEverything" xml:space="preserve">
+    <value>comparé : tout, différences : {0}, non comparables : {1}</value>
   </data>
   <data name="Status_Comparison" xml:space="preserve">
     <value>Lecture pour la comparaison…</value>

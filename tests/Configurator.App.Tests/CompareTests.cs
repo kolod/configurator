@@ -99,6 +99,67 @@ namespace Configurator.App.Tests
             }
         });
 
+        /// <summary>The list, the menu and the line of the sources show the same mode (research R-27).</summary>
+        [WindowFact]
+        public void TheModeIsChosenInTheListAndInTheMenu() => WindowThread.Run(async () =>
+        {
+            WorkspaceFixtures.WritePanelFile(ArchivePath);
+            Assert.True(ParameterArchive.Open(ArchivePath).Value.AddVersion(WorkspaceFixtures.Version(values: WorkspaceFixtures.PanelValues(
+                ("LIM", WorkspaceFixtures.Number(6)), ("IO", WorkspaceFixtures.Number(9)))), true).Succeeded);
+            _dialogs.OnCompare = (offer, open) => (Find(offer, 1), Find(offer, 4));
+            using (var form = Create())
+            {
+                await form.OpenFile(ArchivePath);
+                var item = form.MainMenuStrip.Items.Cast<ToolStripMenuItem>().SelectMany(m => m.DropDownItems.OfType<ToolStripMenuItem>()).Single(i => i.Name == "Menu_CompareEverything");
+                Assert.Equal(new[] { "Values", "Compare…" }, form.DisplayList.Items.Cast<string>());
+                Assert.Equal((false, false), (item.Enabled, item.Checked));
+
+                form.DisplayList.SelectedIndex = 1;
+                Assert.Equal(new[] { "Values", "Comparison: settings", "Comparison: everything" }, form.DisplayList.Items.Cast<string>());
+                AssertMode(1, false, "compared: settings, different: 1, not comparable: 1");
+                form.Workspace.Rows.OpenAll();
+                form.Grid.Choose(OnlineFixtures.Find(form.Workspace, "IO"));
+                Assert.Contains("Not compared, because only the settings are compared.", form.DetailsText);
+                Assert.DoesNotContain("≠", Show(form, "IO", ParameterGrid.SecondColumn));
+
+                // The dialog is not asked again.
+                _dialogs.OnCompare = null;
+                form.DisplayList.SelectedIndex = 2;
+                AssertMode(2, true, "compared: everything, different: 2, not comparable: 1");
+                Assert.Equal("IO", form.Grid.CurrentTreeRow.ToString());
+                Assert.DoesNotContain("Not compared", form.DetailsText);
+                Assert.StartsWith("≠ ", Show(form, "IO", ParameterGrid.SecondColumn));
+
+                item.PerformClick();
+                AssertMode(1, false, "compared: settings, ");
+                item.PerformClick();
+                AssertMode(2, true, "compared: everything, ");
+
+                // The keys of the list do the same.
+                form.DisplayList.Focus();
+                SendMessage(form.DisplayList.Handle, 0x100, (IntPtr)(int)Keys.Up, IntPtr.Zero);
+                AssertMode(1, false, "compared: settings, ");
+                SendMessage(form.DisplayList.Handle, 0x100, (IntPtr)(int)Keys.Down, IntPtr.Zero);
+                AssertMode(2, true, "compared: everything, ");
+
+                form.DisplayList.SelectedIndex = 0;
+                Assert.Equal(new[] { "Values", "Compare…" }, form.DisplayList.Items.Cast<string>());
+                Assert.Equal((false, false), (item.Enabled, item.Checked));
+                Assert.DoesNotContain("compared: ", form.SourceText);
+                Assert.Empty(_dialogs.Messages);
+
+                void AssertMode(int index, bool isEverything, string text)
+                {
+                    Assert.Equal((index, true, isEverything), (form.DisplayList.SelectedIndex, item.Enabled, item.Checked));
+                    Assert.Equal(isEverything ? ComparisonMode.Everything : ComparisonMode.Settings, form.Workspace.ComparisonMode);
+                    Assert.Contains(text, form.SourceText);
+                }
+            }
+        });
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
+
         [WindowFact]
         public void GivingUpChangesNothing() => WindowThread.Run(async () =>
         {

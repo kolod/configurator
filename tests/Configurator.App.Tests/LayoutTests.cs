@@ -9,6 +9,7 @@ using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Archives;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Communication;
 using Configurator.Core.Resources;
@@ -155,6 +156,17 @@ namespace Configurator.App.Tests
                     Check(form);
                     await opening;
                     Check(form);
+
+                    // The list has the modes only during a comparison, and its text must not be cut off either.
+                    var offer = form.Workspace.GetComparisonOffer();
+                    form.Workspace.Compare(offer.First, offer.Second);
+                    foreach (var mode in new[] { ComparisonMode.Settings, ComparisonMode.Everything })
+                    {
+                        form.Workspace.SetComparisonMode(mode);
+                        Check(form);
+                        Assert.All(form.DisplayList.Items.Cast<string>(), t => Assert.True(
+                            TextRenderer.MeasureText(t, form.DisplayList.Font).Width + SystemInformation.VerticalScrollBarWidth <= form.DisplayList.Width, t));
+                    }
                 }
                 finally
                 {

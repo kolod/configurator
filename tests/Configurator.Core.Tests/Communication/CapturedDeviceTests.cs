@@ -68,7 +68,7 @@ namespace Configurator.Core.Tests.Communication
                 outcome = DeviceReader.ReadAll(open.Session, DateTimeOffset.Now, "1");
 
             Assert.Equal(ReadEnd.Finished, outcome.End);
-            Assert.DoesNotContain(VersionComparer.Compare(description, saved, outcome.Version), d => saved.Find(d.Key) != null);
+            Assert.DoesNotContain(VersionComparer.Compare(description, saved, outcome.Version, ComparisonMode.Everything), d => saved.Find(d.Key) != null);
             Assert.InRange(device.Clock.Elapsed.TotalSeconds, 1, 40); // SC-002
 
             // Every request of one register was also sent by the program of the manufacturer, and got the same answer. It

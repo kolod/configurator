@@ -34,7 +34,8 @@ namespace Configurator.Core.Tests.Communication
                 var report = ChangeExecutor.Execute(ChangeFixtures.Confirm(plan, ChangeFixtures.Decide(true)));
                 Assert.Equal((ChangeEnd.Finished, true), (report.End, report.Results.All(r => r.State == WriteState.Written)));
                 var after = ChangeFixtures.Backup(session);
-                Assert.Empty(VersionComparer.Compare(DriveFixtures.Drive, backup, after));
+                Assert.Empty(VersionComparer.Compare(DriveFixtures.Drive, backup, after, ComparisonMode.Settings));
+                Assert.Equal("U0.01", Assert.Single(VersionComparer.Compare(DriveFixtures.Drive, backup, after, ComparisonMode.Everything)).Key.ToString());
                 // The output frequency is only measured, so it stays as it is.
                 Assert.NotEqual(4711, backup.Find(ArchiveFixtures.Key("U0.01")).Integer);
                 Assert.Equal(4711, after.Find(ArchiveFixtures.Key("U0.01")).Integer);

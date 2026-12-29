@@ -150,6 +150,9 @@
   <data name="Mark_Diagnostic" xml:space="preserve">
     <value>Diagnostic value, as it was when the device was read.</value>
   </data>
+  <data name="Mark_NotCompared" xml:space="preserve">
+    <value>Not compared, because only the settings are compared.</value>
+  </data>
   <data name="DetailKind_Description" xml:space="preserve">
     <value>Description</value>
   </data>
@@ -671,6 +674,9 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Menu_OnlyDifferences" xml:space="preserve">
     <value>&amp;Only differences</value>
   </data>
+  <data name="Menu_CompareEverything" xml:space="preserve">
+    <value>Compare &amp;diagnostic values too</value>
+  </data>
   <data name="Menu_NextDifference" xml:space="preserve">
     <value>&amp;Next difference</value>
   </data>
@@ -682,6 +688,12 @@ Free software under the MIT licence. Parts by others:</value>
   </data>
   <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
     <value>Compare…</value>
+  </data>
+  <data name="ComparisonMode_Settings" xml:space="preserve">
+    <value>Comparison: settings</value>
+  </data>
+  <data name="ComparisonMode_Everything" xml:space="preserve">
+    <value>Comparison: everything</value>
   </data>
   <data name="MissingStep_Compare" xml:space="preserve">
     <value>Start a comparison first.</value>
@@ -695,8 +707,11 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Source_Comparison" xml:space="preserve">
     <value>comparison: {0} – {1}</value>
   </data>
-  <data name="Source_Differences" xml:space="preserve">
-    <value>different: {0}, not comparable: {1}</value>
+  <data name="Source_DifferentSettings" xml:space="preserve">
+    <value>compared: settings, different: {0}, not comparable: {1}</value>
+  </data>
+  <data name="Source_DifferentEverything" xml:space="preserve">
+    <value>compared: everything, different: {0}, not comparable: {1}</value>
   </data>
   <data name="Status_Comparison" xml:space="preserve">
     <value>Reading for the comparison…</value>

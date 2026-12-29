@@ -22,6 +22,7 @@ namespace Configurator.App.Forms
         private const string DescriptionFolder = "devices";
 
         private static readonly WorkspaceDisplay[] Displays = { WorkspaceDisplay.Values, WorkspaceDisplay.FileAndDevice, WorkspaceDisplay.Comparison };
+        private static readonly ComparisonMode[] Modes = { ComparisonMode.Settings, ComparisonMode.Everything };
 
         private readonly Workspace _workspace;
         private readonly ProgramSettings _settings;
@@ -36,6 +37,7 @@ namespace Configurator.App.Forms
         private readonly ToolStripMenuItem _disconnectItem;
         private readonly ToolStripMenuItem _fileAndDevice;
         private readonly ToolStripMenuItem _onlyDifferences;
+        private readonly ToolStripMenuItem _compareEverything;
         private readonly ToolStripMenuItem _editItem;
 
         private readonly FlowLayoutPanel _bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
@@ -66,7 +68,7 @@ namespace Configurator.App.Forms
         private FramesWindow _frames;
 
         /// <summary>Those that can be chosen now, in the order of the list.</summary>
-        private IReadOnlyList<WorkspaceDisplay> _displays = new WorkspaceDisplay[0];
+        private List<WorkspaceDisplay> _displays = new List<WorkspaceDisplay>();
         private bool _isFillingLists;
         private bool _isAsking;
         private bool _isAskingToClose;
@@ -113,11 +115,12 @@ namespace Configurator.App.Forms
                 AddItem("Menu_Frames", Keys.F12, ShowFrames, WorkspaceCommand.ShowFrames));
             _fileAndDevice = AddItem("Menu_FileAndDevice", Keys.Control | Keys.B, ToggleDisplay, WorkspaceCommand.ShowFileAndDevice);
             _onlyDifferences = AddItem("Menu_OnlyDifferences", Keys.None, ShowOnlyDifferences, WorkspaceCommand.OnlyDifferences);
+            _compareEverything = AddItem("Menu_CompareEverything", Keys.None, ToggleComparisonMode, WorkspaceCommand.SetComparisonMode);
             _showHidden = AddItem("Menu_ShowHidden", Keys.None, ShowHidden, WorkspaceCommand.ChangeRows);
             _languages = AddItem("Menu_Language", Keys.None, null);
             AddMenu("Menu_View", AddItem("Menu_OpenAll", Keys.Control | Keys.Add, () => _workspace.Rows.OpenAll(), WorkspaceCommand.ChangeRows),
                 AddItem("Menu_CloseAll", Keys.Control | Keys.Subtract, () => _workspace.Rows.CloseAll(), WorkspaceCommand.ChangeRows),
-                _showHidden, _fileAndDevice, AddItem("Menu_Compare", Keys.Control | Keys.K, () => Compare(), WorkspaceCommand.Compare), _onlyDifferences,
+                _showHidden, _fileAndDevice, AddItem("Menu_Compare", Keys.Control | Keys.K, () => Compare(), WorkspaceCommand.Compare), _compareEverything, _onlyDifferences,
                 AddItem("Menu_NextDifference", Keys.F8, () => GoToDifference(true), WorkspaceCommand.GoToDifference),
                 AddItem("Menu_PreviousDifference", Keys.Shift | Keys.F8, () => GoToDifference(false), WorkspaceCommand.GoToDifference),
                 AddItem("Menu_Search", Keys.Control | Keys.F, StartSearch, WorkspaceCommand.Search), _languages);
@@ -811,7 +814,7 @@ namespace Configurator.App.Forms
             // With its height, because otherwise the panel centres the list as if it had the height of the usual font.
             _version.Size = new Size(Em(24), _version.PreferredHeight);
             _search.Width = Em(12);
-            _show.Size = new Size(Displays.Max(d => TextRenderer.MeasureText(AppText.Get(d), Font).Width) + SystemInformation.VerticalScrollBarWidth + Em(0.5), _show.PreferredHeight);
+            _show.Size = new Size(Displays.Select(d => AppText.Get(d)).Concat(Modes.Select(m => AppText.Get(m))).Max(t => TextRenderer.MeasureText(t, Font).Width) + SystemInformation.VerticalScrollBarWidth + Em(0.5), _show.PreferredHeight);
             _operation.MaximumSize = new Size(Em(16), 0);
             _progress.Size = new Size(Em(6), Em(0.8));
             _source.Padding = _operation.Padding = new Padding(Em(0.25));
@@ -972,11 +975,14 @@ namespace Configurator.App.Forms
             _toolTip.SetToolTip(_source, file?.Path ?? "");
 
             _isFillingLists = true;
+            var isComparison = _workspace.Display == WorkspaceDisplay.Comparison;
             _displays = Displays.Where(d => d == WorkspaceDisplay.Values || d == _workspace.Display ||
                 (d == WorkspaceDisplay.Comparison ? file != null : _workspace.CanDo(WorkspaceCommand.ShowFileAndDevice) == MissingStep.None)).ToList();
             _show.Items.Clear();
-            _show.Items.AddRange(_displays.Select(d => (object)AppText.Get(d)).ToArray());
-            _show.SelectedIndex = _displays.ToList().IndexOf(_workspace.Display);
+            // A comparison that is shown is in the list with its modes; other sources are chosen by the command.
+            _show.Items.AddRange(_displays.Where(d => !isComparison || d != WorkspaceDisplay.Comparison).Select(d => (object)AppText.Get(d))
+                .Concat(isComparison ? Modes.Select(m => (object)AppText.Get(m)) : new object[0]).ToArray());
+            _show.SelectedIndex = _displays.IndexOf(_workspace.Display) + (isComparison ? Array.IndexOf(Modes, _workspace.ComparisonMode) : 0);
             _version.BeginUpdate();
             _version.Items.Clear();
             if (file != null)
@@ -1048,7 +1054,7 @@ namespace Configurator.App.Forms
 
             // Side by side only the visible rows are read, so numbers would mislead.
             if (_workspace.Display == WorkspaceDisplay.Comparison)
-                parts.Add(AppText.Format("Source_Differences", _workspace.Rows.Differences, _workspace.Rows.NotComparable));
+                parts.Add(AppText.Format(_workspace.ComparisonMode == ComparisonMode.Settings ? "Source_DifferentSettings" : "Source_DifferentEverything", _workspace.Rows.Differences, _workspace.Rows.NotComparable));
             if (_workspace.Description != null)
                 parts.Add(AppText.Get(_workspace.Description.Device.IsVerified ? "Source_Verified" : "Source_NotVerified"));
             return string.Join(SourceNames.Separator, parts);
@@ -1110,6 +1116,7 @@ namespace Configurator.App.Forms
             Update(_search, _searchLabel, WorkspaceCommand.Search);
             _showHidden.Checked = _workspace.Rows?.ShowHidden == true;
             _onlyDifferences.Checked = _workspace.Rows?.OnlyDifferences == true;
+            _compareEverything.Checked = _workspace.ComparisonMode == ComparisonMode.Everything;
             _show.Enabled = _displays.Count > 1;
             _toolTip.SetToolTip(_showLabel, GetText(_workspace.CanDo(WorkspaceCommand.ShowFileAndDevice)));
             _fileAndDevice.Checked = _workspace.Display == WorkspaceDisplay.FileAndDevice;
@@ -1186,12 +1193,17 @@ namespace Configurator.App.Forms
         {
             if (_isFillingLists || _show.SelectedIndex < 0)
                 return;
-            var display = _displays[_show.SelectedIndex];
-            if (display != WorkspaceDisplay.Comparison)
-                _workspace.Show(display);
+            var first = _displays.IndexOf(WorkspaceDisplay.Comparison);
+            if (first < 0 || _show.SelectedIndex < first)
+                _workspace.Show(_displays[_show.SelectedIndex]);
+            else if (_workspace.Display == WorkspaceDisplay.Comparison)
+                _workspace.SetComparisonMode(Modes[_show.SelectedIndex - first]);
             else if (!Compare())
                 ShowFile();
         }
+
+        private void ToggleComparisonMode() =>
+            _workspace.SetComparisonMode(_workspace.ComparisonMode == ComparisonMode.Everything ? ComparisonMode.Settings : ComparisonMode.Everything);
 
         private void ToggleDisplay() =>
             _workspace.Show(_workspace.Display == WorkspaceDisplay.FileAndDevice ? WorkspaceDisplay.Values : WorkspaceDisplay.FileAndDevice);

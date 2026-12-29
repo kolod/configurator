@@ -58,6 +58,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>Leaving out the rows that do not differ.</summary>
         OnlyDifferences,
 
+        /// <summary>Whether the comparison is about the settings or about everything.</summary>
+        SetComparisonMode,
+
         /// <summary>The next or the previous row that differs.</summary>
         GoToDifference,
         ShowFrames
@@ -289,6 +292,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>Null without a comparison.</summary>
         public ComparisonSource SecondSource { get; private set; }
 
+        /// <summary>Every comparison begins with the settings, and so does everything that is no comparison (FR-027a).</summary>
+        public ComparisonMode ComparisonMode { get; private set; }
+
         /// <summary>
         /// How much of the device a comparison has read; null when nothing more will come. This is no operation:
         /// everything else stays possible.
@@ -348,6 +354,7 @@ namespace Configurator.Core.Workspaces
                 case WorkspaceCommand.Compare:
                     return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
                 case WorkspaceCommand.OnlyDifferences:
+                case WorkspaceCommand.SetComparisonMode:
                     return Display != WorkspaceDisplay.Comparison ? MissingStep.Compare : MissingStep.None;
                 case WorkspaceCommand.GoToDifference:
                     return Display == WorkspaceDisplay.Values ? MissingStep.Compare : MissingStep.None;
@@ -913,8 +920,8 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>
-        /// Shows two sources side by side and compares them completely. From the device everything that belongs in a
-        /// backup is read for this, the visible rows first (FR-030).
+        /// Shows two sources side by side and compares their settings completely. From the device everything that is
+        /// compared is read for this, the visible rows first (FR-030).
         /// </summary>
         /// <param name="first">One of <see cref="GetComparisonOffer"/>.</param>
         public void Compare(ComparisonSource first, ComparisonSource second)
@@ -930,7 +937,20 @@ namespace Configurator.Core.Workspaces
                 throw new ArgumentException("The device types are different.");
             FirstSource = first;
             SecondSource = second;
+            ComparisonMode = ComparisonMode.Settings;
             Display = WorkspaceDisplay.Comparison;
+            SendNeeded();
+            ShowValues();
+            OnChanged(WorkspaceChange.Connection | WorkspaceChange.State);
+        }
+
+        /// <summary>Goes on with the same sources. What is still missing from the device for this is read.</summary>
+        public void SetComparisonMode(ComparisonMode mode)
+        {
+            Require(WorkspaceCommand.SetComparisonMode);
+            if (mode == ComparisonMode)
+                return;
+            ComparisonMode = mode;
             SendNeeded();
             ShowValues();
             OnChanged(WorkspaceChange.Connection | WorkspaceChange.State);
@@ -1035,6 +1055,7 @@ namespace Configurator.Core.Workspaces
         {
             if (Rows == null)
                 return;
+            Values.Mode = ComparisonMode;
             if (Display == WorkspaceDisplay.Comparison)
             {
                 Values.Source = CreateSource(FirstSource);
@@ -1063,6 +1084,7 @@ namespace Configurator.Core.Workspaces
                 return;
             Display = WorkspaceDisplay.Values;
             FirstSource = SecondSource = null;
+            ComparisonMode = ComparisonMode.Settings;
             Rows.OnlyDifferences = false;
             SendNeeded();
         }
@@ -1071,7 +1093,7 @@ namespace Configurator.Core.Workspaces
         private void SendNeeded()
         {
             var isNeeded = _online != null && (FirstSource?.IsDevice == true || SecondSource?.IsDevice == true);
-            _needed = isNeeded ? Description.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)).Select(i => i.Key).ToList() : new List<ItemKey>();
+            _needed = isNeeded ? Description.Items.Where(i => VersionComparer.IsCompared(i, ComparisonMode)).Select(i => i.Key).ToList() : new List<ItemKey>();
             _worker?.SetNeeded(_needed.Where(k => !_online.IsRead(k)).ToList());
         }
 

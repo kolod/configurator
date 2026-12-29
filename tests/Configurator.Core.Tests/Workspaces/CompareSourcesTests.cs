@@ -249,7 +249,7 @@ namespace Configurator.Core.Tests.Workspaces
             // The same as the comparison of versions says.
             var read = workspace.Load("1");
             Run(workspace);
-            Assert.Equal(new[] { "F0.07", "F1.00" }, VersionComparer.Compare(workspace.Description, workspace.Version, (await read).Version)
+            Assert.Equal(new[] { "F0.07", "F1.00" }, VersionComparer.Compare(workspace.Description, workspace.Version, (await read).Version, ComparisonMode.Settings)
                 .Where(d => d.Kind == DifferenceKind.Different).Select(d => d.Key.ToString()));
         }
 
@@ -334,6 +334,176 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Equal(isKept, workspace.Display == WorkspaceDisplay.Comparison);
             Assert.Equal(isKept, workspace.FirstSource?.Version.Number == 1);
             Assert.Equal(isKept, workspace.Values.SecondSource != null);
+        }
+
+        /// <summary>The panel with a version 4, in which one setting and two diagnostic values are different.</summary>
+        private async Task<Workspace> OpenPanelWithDiagnostics()
+        {
+            var workspace = await OpenPanel();
+            Assert.True(workspace.File.AddVersion(WorkspaceFixtures.Version(values: WorkspaceFixtures.PanelValues(("LIM", WorkspaceFixtures.Number(6)),
+                ("IO", WorkspaceFixtures.Number(9)), ("T", Configurator.Core.Values.RawValue.FromFloat(3)))), true).Succeeded);
+            Assert.True((await workspace.Open(ArchivePath)).Succeeded);
+            return workspace;
+        }
+
+        [Fact]
+        public async Task TheModeOfTwoVersions()
+        {
+            var workspace = await OpenPanelWithDiagnostics();
+            Assert.Equal(MissingStep.Compare, workspace.CanDo(WorkspaceCommand.SetComparisonMode));
+            Assert.Throws<InvalidOperationException>(() => workspace.SetComparisonMode(ComparisonMode.Everything));
+            Compare(workspace, 1, 4);
+            Assert.Equal(MissingStep.None, workspace.CanDo(WorkspaceCommand.SetComparisonMode));
+            Assert.Equal(ComparisonMode.Settings, workspace.ComparisonMode);
+            Assert.Equal(1, workspace.Rows.Differences);
+            // Both values are shown all the same.
+            Assert.Equal(RowResult.None, ResultOf(workspace, "T"));
+            Assert.Equal(("21.5", "3.0"), Texts("T"));
+            var sources = (workspace.FirstSource, workspace.SecondSource);
+
+            workspace.Rows.CloseAll();
+            var open = List(workspace.Rows.Rows);
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            Assert.Equal(open, List(workspace.Rows.Rows));
+            Assert.Equal(3, workspace.Rows.Differences);
+            Assert.Equal("LIM IO T LIM", Differences(4));
+            Assert.Equal(sources, (workspace.FirstSource, workspace.SecondSource));
+
+            workspace.Rows.OnlyDifferences = true;
+            Assert.Equal("LIM IO T", List(workspace.Rows.Rows.Where(r => r.Key != null)));
+            workspace.SetComparisonMode(ComparisonMode.Settings);
+            Assert.True(workspace.Rows.OnlyDifferences);
+            Assert.Equal("LIM", List(workspace.Rows.Rows.Where(r => r.Key != null)));
+            Assert.Equal("LIM LIM", Differences(2));
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            Assert.Equal("LIM IO T", List(workspace.Rows.Rows.Where(r => r.Key != null)));
+
+            // Every new comparison begins with the settings, and nothing remains after the last one.
+            Compare(workspace, 4, 1);
+            Assert.Equal((ComparisonMode.Settings, 1), (workspace.ComparisonMode, workspace.Rows.Differences));
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            workspace.Show(WorkspaceDisplay.Values);
+            Assert.Equal(ComparisonMode.Settings, workspace.ComparisonMode);
+            Assert.Equal(MissingStep.Compare, workspace.CanDo(WorkspaceCommand.SetComparisonMode));
+
+            (string, string) Texts(string name)
+            {
+                var value = workspace.Values.Get(Find(workspace, name));
+                return (value.Text.Replace(',', '.'), value.Second.Text.Replace(',', '.'));
+            }
+
+            string Differences(int count)
+            {
+                var found = new List<Row>();
+                for (var i = 0; i < count; i++)
+                    found.Add(workspace.Rows.FindDifference(found.LastOrDefault(), true));
+                return List(found);
+            }
+        }
+
+        [Fact]
+        public async Task TheModeOfTwoFiles()
+        {
+            var workspace = await OpenPanelWithDiagnostics();
+            File.Copy(ArchivePath, OtherPath);
+            var other = (await workspace.OpenOther(OtherPath)).File;
+            workspace.Compare(Source(workspace, 1), workspace.GetComparisonOffer().GetSources(other).Single(s => s.File == other && s.Version.Number == 4));
+            Assert.Equal(1, workspace.Rows.Differences);
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            Assert.Equal((3, OtherPath), (workspace.Rows.Differences, workspace.SecondSource.File.Path));
+        }
+
+        [Fact]
+        public async Task OnlyWhatTheModeComparesIsReadFromTheDevice()
+        {
+            var yaml = DriveFixtures.AddMeasured(_device, 30);
+            WriteDriveFile(ArchivePath, _device, yaml);
+            var workspace = Create(_device);
+            Assert.True((await workspace.Open(ArchivePath)).Succeeded);
+            await Connect(workspace, Direct(workspace.GetProposal(null).Description));
+            _device.Requests.Clear();
+            _device.Registers[DriveFixtures.MeasuredRegister + 7] = 999;
+            var offer = workspace.GetComparisonOffer();
+            workspace.Compare(offer.First, offer.Second);
+            var settings = workspace.ComparisonProgress.Total;
+            Run(workspace);
+            Assert.Null(workspace.ComparisonProgress);
+            Assert.Equal(0, workspace.Rows.Differences);
+            Assert.DoesNotContain(_device.Requests, r => r.Register < DriveFixtures.MeasuredRegister + 30 && DriveFixtures.MeasuredRegister < r.Register + r.Value);
+
+            // The rest is read with progress, and nothing twice.
+            var asked = _device.Requests.ToList();
+            _device.Requests.Clear();
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            Assert.InRange(workspace.ComparisonProgress.Done, settings, workspace.ComparisonProgress.Total - 30);
+            Assert.Equal(workspace.Description.Items.Count, workspace.ComparisonProgress.Total);
+            Assert.True(workspace.Rows.NotComparable >= 30);
+            Run(workspace);
+            Assert.Null(workspace.ComparisonProgress);
+            Assert.Equal(1, workspace.Rows.Differences);
+            Assert.Equal("U9.07", workspace.Rows.FindDifference(null, true).ToString());
+            Assert.NotEmpty(_device.Requests);
+            Assert.All(_device.Requests, r => Assert.DoesNotContain(asked, a => a.Register < r.Register + r.Value && r.Register < a.Register + a.Value));
+            _device.Requests.Clear();
+            workspace.SetComparisonMode(ComparisonMode.Settings);
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            Run(workspace);
+            Assert.Empty(_device.Requests);
+            Assert.Equal(1, workspace.Rows.Differences);
+
+            // Side by side it is always the settings.
+            workspace.Show(WorkspaceDisplay.FileAndDevice);
+            Assert.Equal(RowResult.None, ResultOf(workspace, "U9.07"));
+            Assert.Equal(0, workspace.Rows.Differences);
+            Assert.Empty(_device.Writes);
+        }
+
+        [Fact]
+        public async Task GoingBackToTheSettingsEndsReadingTheRest()
+        {
+            WriteDriveFile(ArchivePath, _device, DriveFixtures.AddMeasured(_device, 300, 3));
+            var workspace = Create(_device);
+            Assert.True((await workspace.Open(ArchivePath)).Succeeded);
+            await Connect(workspace, Direct(workspace.GetProposal(null).Description));
+            var offer = workspace.GetComparisonOffer();
+            workspace.Compare(offer.First, offer.Second);
+            Run(workspace);
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            Assert.True(workspace.Worker.RunNext());
+            Assert.NotNull(workspace.ComparisonProgress);
+            var requests = _device.Requests.Count;
+            workspace.SetComparisonMode(ComparisonMode.Settings);
+            Assert.Null(workspace.ComparisonProgress);
+            Run(workspace);
+            Assert.Equal(requests, _device.Requests.Count);
+        }
+
+        [Fact]
+        public async Task TheModeStaysAfterALossAndAfterSaving()
+        {
+            WriteDriveFile(ArchivePath, _device, DriveFixtures.AddMeasured(_device, 30));
+            var workspace = Create(_device);
+            Assert.True((await workspace.Open(ArchivePath)).Succeeded);
+            await Connect(workspace, Direct(workspace.GetProposal(null).Description));
+            var loading = workspace.Load("1");
+            Run(workspace);
+            await loading;
+            var offer = workspace.GetComparisonOffer();
+            workspace.Compare(offer.First, offer.Second);
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            Assert.True((await workspace.Save(SaveTarget.NewVersion)).Succeeded);
+            Assert.Equal((WorkspaceDisplay.Comparison, ComparisonMode.Everything), (workspace.Display, workspace.ComparisonMode));
+            Assert.Null(workspace.ComparisonProgress);
+
+            workspace.CheckAdapter(new AdapterInfo[0]);
+            Run(workspace);
+            Assert.Equal((ConnectionState.Lost, ComparisonMode.Everything), (workspace.Connection, workspace.ComparisonMode));
+            _device.Registers[DriveFixtures.MeasuredRegister + 7] = 999;
+            await Connect(workspace, workspace.LostRequest);
+            Run(workspace);
+            Assert.Equal(ComparisonMode.Everything, workspace.ComparisonMode);
+            Assert.Null(workspace.ComparisonProgress);
+            Assert.Equal(1, workspace.Rows.Differences);
         }
 
         [Fact]

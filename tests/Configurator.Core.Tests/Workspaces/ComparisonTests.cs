@@ -4,6 +4,7 @@ using System.Linq;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
+using Configurator.Core.Tests.Archives;
 using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
 using Xunit;
@@ -14,6 +15,8 @@ namespace Configurator.Core.Tests.Workspaces
     public class ComparisonTests
     {
         private static readonly Item Item = WorkspaceFixtures.Panel.Find("B4");
+
+        private static readonly ComparisonMode[] Modes = { ComparisonMode.Settings, ComparisonMode.Everything };
 
         /// <summary>A number is a value; null means no entry, otherwise there is a reason.</summary>
         private static IRowSource Version(string content) => new VersionSource(WorkspaceFixtures.Version(
@@ -43,7 +46,7 @@ namespace Configurator.Core.Tests.Workspaces
         [InlineData("reason", null, RowResult.NotComparable)]
         [InlineData(null, null, RowResult.None)]
         public void ComparesTwoVersions(string first, string second, RowResult expected) =>
-            Assert.Equal(expected, Comparison.Compare(Item.Key, Item, Version(first), Version(second)));
+            Assert.All(Modes, mode => Assert.Equal(expected, Comparison.Compare(Item.Key, Item, Version(first), Version(second), mode)));
 
         [Theory]
         [InlineData("1", "1", RowResult.Equal)]
@@ -54,23 +57,49 @@ namespace Configurator.Core.Tests.Workspaces
         [InlineData(null, "not read yet", RowResult.NotComparable)]
         [InlineData("reason", "1", RowResult.NotComparable)]
         public void ComparesAVersionWithTheDevice(string first, string second, RowResult expected) =>
-            Assert.Equal(expected, Comparison.Compare(Item.Key, Item, Version(first), Device(second)));
+            Assert.All(Modes, mode => Assert.Equal(expected, Comparison.Compare(Item.Key, Item, Version(first), Device(second), mode)));
 
         [Fact]
         public void AValueThatIsReadAgainIsNotCompared()
         {
             var device = (OnlineValues)Device("1");
             device.SetVisible(new[] { Item.Key });
-            Assert.Equal(RowResult.Equal, Comparison.Compare(Item.Key, Item, Version("1"), device));
+            Assert.Equal(RowResult.Equal, Comparison.Compare(Item.Key, Item, Version("1"), device, ComparisonMode.Settings));
             device.ReadAgain();
-            Assert.Equal(RowResult.NotComparable, Comparison.Compare(Item.Key, Item, Version("1"), device));
+            Assert.Equal(RowResult.NotComparable, Comparison.Compare(Item.Key, Item, Version("1"), device, ComparisonMode.Settings));
         }
 
-        [Fact]
-        public void MeasuredValuesHaveNoResult()
+        [Theory]
+        [InlineData("SET", true)]
+        [InlineData("READ", false)]
+        [InlineData("MEAS", false)]
+        [InlineData("BOTH", false)]
+        [InlineData("SECR", false)]
+        [InlineData("GONE", true)]
+        public void DiagnosticValuesHaveAResultOnlyWithEverything(string name, bool isSetting)
         {
-            var item = WorkspaceFixtures.Panel.Find("T");
-            Assert.Equal(RowResult.None, Comparison.Compare(item.Key, item, Version("1"), Device("1")));
+            var key = ArchiveFixtures.Key(name);
+            var item = WorkspaceFixtures.WithDiagnostics.Find(key);
+            foreach (var (first, second, expected) in new[]
+            {
+                (Of(1), Of(1), RowResult.Equal), (Of(1), Of(2), RowResult.Different), (Of(1), Of(null), RowResult.OnlyFirst), (Of(null), Of(1), RowResult.OnlySecond),
+                (Of(1), Of(null, UnreadReason.Timeout), RowResult.NotComparable), (Of(null), Of(null), RowResult.None)
+            })
+            {
+                Assert.Equal(expected, Comparison.Compare(key, item, first, second, ComparisonMode.Everything));
+                Assert.Equal(isSetting ? expected : RowResult.None, Comparison.Compare(key, item, first, second, ComparisonMode.Settings));
+            }
+
+            IRowSource Of(int? value, UnreadReason? reason = null)
+            {
+                var values = new Dictionary<ItemKey, RawValue>();
+                var unread = new Dictionary<ItemKey, UnreadReason>();
+                if (value != null)
+                    values[key] = WorkspaceFixtures.Number(value.Value);
+                if (reason != null)
+                    unread[key] = reason.Value;
+                return new VersionSource(new ValueVersion(WorkspaceFixtures.WithDiagnostics, ArchiveFixtures.Time, ValueOrigin.Device, "1", values, unread));
+            }
         }
 
         [Fact]
@@ -89,19 +118,23 @@ namespace Configurator.Core.Tests.Workspaces
         }
 
         /// <summary>Random versions: what the row says is what the comparison of versions says.</summary>
-        [Fact]
-        public void AgreesWithTheComparisonOfVersions()
+        [Theory]
+        [InlineData(ComparisonMode.Settings)]
+        [InlineData(ComparisonMode.Everything)]
+        public void AgreesWithTheComparisonOfVersions(ComparisonMode mode)
         {
             var random = new Random(7);
-            var keys = WorkspaceFixtures.PanelValues().Keys.ToList();
+            var keys = WorkspaceFixtures.PanelValues().Keys.Concat(new[] { ArchiveFixtures.Key("OLD.9") }).ToList();
             var seen = new HashSet<RowResult>();
             for (var round = 0; round < 50; round++)
             {
                 var (first, second) = (Create(), Create());
-                var differences = VersionComparer.Compare(WorkspaceFixtures.Panel, first, second).ToDictionary(d => d.Key, d => d.Kind);
+                var differences = VersionComparer.Compare(WorkspaceFixtures.Panel, first, second, mode).ToDictionary(d => d.Key, d => d.Kind);
                 foreach (var key in keys)
                 {
-                    var result = Comparison.Compare(key, WorkspaceFixtures.Panel.Find(key), new VersionSource(first), new VersionSource(second));
+                    var result = Comparison.Compare(key, WorkspaceFixtures.Panel.Find(key), new VersionSource(first), new VersionSource(second), mode);
+                    if (mode == ComparisonMode.Settings && WorkspaceFixtures.Panel.Find(key)?.IsDiagnostic == true)
+                        Assert.Equal(RowResult.None, result);
                     seen.Add(result);
                     var expected = !differences.TryGetValue(key, out var kind) ? (RowResult?)null :
                         kind == DifferenceKind.Different ? RowResult.Different :
@@ -111,7 +144,7 @@ namespace Configurator.Core.Tests.Workspaces
                         Assert.Equal(expected, result);
                     else
                         // Without any value there is no difference, but it is not said that both are equal.
-                        Assert.Contains(result, first.Find(key) == null ? new[] { RowResult.None, RowResult.NotComparable } : new[] { RowResult.Equal, RowResult.None });
+                        Assert.Contains(result, first.Find(key) == null ? new[] { RowResult.None, RowResult.NotComparable } : new[] { RowResult.Equal, WorkspaceFixtures.Panel.Find(key)?.IsDiagnostic == true && mode == ComparisonMode.Settings ? RowResult.None : RowResult.Equal });
                 }
             }
 

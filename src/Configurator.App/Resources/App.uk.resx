@@ -150,6 +150,9 @@
   <data name="Mark_Diagnostic" xml:space="preserve">
     <value>Діагностичне значення, яким воно було під час читання з пристрою.</value>
   </data>
+  <data name="Mark_NotCompared" xml:space="preserve">
+    <value>Не порівняно, бо порівнюються лише налаштування.</value>
+  </data>
   <data name="DetailKind_Description" xml:space="preserve">
     <value>Опис</value>
   </data>
@@ -671,6 +674,9 @@
   <data name="Menu_OnlyDifferences" xml:space="preserve">
     <value>&amp;Лише відмінності</value>
   </data>
+  <data name="Menu_CompareEverything" xml:space="preserve">
+    <value>Порівнювати й &amp;діагностичні значення</value>
+  </data>
   <data name="Menu_NextDifference" xml:space="preserve">
     <value>&amp;Наступна відмінність</value>
   </data>
@@ -682,6 +688,12 @@
   </data>
   <data name="WorkspaceDisplay_Comparison" xml:space="preserve">
     <value>Порівняння…</value>
+  </data>
+  <data name="ComparisonMode_Settings" xml:space="preserve">
+    <value>Порівняння: налаштування</value>
+  </data>
+  <data name="ComparisonMode_Everything" xml:space="preserve">
+    <value>Порівняння: усе</value>
   </data>
   <data name="MissingStep_Compare" xml:space="preserve">
     <value>Спершу почніть порівняння.</value>
@@ -695,8 +707,11 @@
   <data name="Source_Comparison" xml:space="preserve">
     <value>порівняння: {0} – {1}</value>
   </data>
-  <data name="Source_Differences" xml:space="preserve">
-    <value>відмінностей: {0}, не порівняно: {1}</value>
+  <data name="Source_DifferentSettings" xml:space="preserve">
+    <value>порівняно: налаштування, відмінностей: {0}, не порівняно: {1}</value>
+  </data>
+  <data name="Source_DifferentEverything" xml:space="preserve">
+    <value>порівняно: усе, відмінностей: {0}, не порівняно: {1}</value>
   </data>
   <data name="Status_Comparison" xml:space="preserve">
     <value>Читання для порівняння…</value>

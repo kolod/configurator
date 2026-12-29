@@ -162,7 +162,7 @@ namespace Configurator.Core.Tests.Archives
                         converter.ToRaw(item, display.Number.Value, version);
                 }
 
-                VersionComparer.Compare(device, first, version);
+                VersionComparer.Compare(device, first, version, ComparisonMode.Everything);
                 IdentityComparer.Compare(device, version.Device, version);
                 ConnectionPlanner.FindSaved(device, version.Connection, Adapters);
                 foreach (var definition in device.Interfaces.Where(d => d.Settings is ModbusRtuSettings))

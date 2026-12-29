@@ -67,7 +67,7 @@ namespace Configurator.Core.Tests.Archives
             Assert.Equal(new ModbusTcpConnection("10.0.0.5", 502, 1), second.Connection.Settings);
             Assert.Equal(UnreadReason.Timeout, second.Unread[ArchiveFixtures.Key("T")]);
             Assert.Equal("I Different, T UnreadInSecond",
-                string.Join(", ", VersionComparer.Compare(archive.Description, first, second).Select(d => $"{d.Key} {d.Kind}")));
+                string.Join(", ", VersionComparer.Compare(archive.Description, first, second, ComparisonMode.Everything).Select(d => $"{d.Key} {d.Kind}")));
         }
     }
 }

@@ -323,15 +323,15 @@ and back again without choosing the sources anew
 
 ### Tests
 
-- [ ] T098 [P] [US4] Tests in `Tests/Archives/VersionComparerTests.cs` and `Tests/Workspaces/ComparisonTests.cs`: both modes with every kind of diagnostic item (read-only, measured, both, secret) and every result; an item that the description does not have counts as a setting; the row and `VersionComparer` agree in each mode (FR-027, FR-027a, FR-029, SC-010b)
-- [ ] T099 [P] [US4] Tests in `Tests/Workspaces/CompareSourcesTests.cs`: every new comparison begins with "settings"; the mode changes while versions, two files or the device are shown, without changing the sources, what is opened and "only differences"; numbers, "only differences" and next and previous follow the mode; from the device only what the mode compares is read, with progress, and what is known is not asked again; file and device side by side always follow "settings"; the mode stays after a loss and after saving (FR-013, FR-027a, FR-030)
-- [ ] T100 [P] [US4] Tests in `AppTests/CompareTests.cs`: the list "Show" with and without a comparison, the menu item with its tick, the mode in the source line, and the words "not compared" in the details; all by the keyboard too (FR-010, FR-027a, research R-27)
+- [X] T098 [P] [US4] Tests in `Tests/Archives/VersionComparerTests.cs` and `Tests/Workspaces/ComparisonTests.cs`: both modes with every kind of diagnostic item (read-only, measured, both, secret) and every result; an item that the description does not have counts as a setting; the row and `VersionComparer` agree in each mode (FR-027, FR-027a, FR-029, SC-010b)
+- [X] T099 [P] [US4] Tests in `Tests/Workspaces/CompareSourcesTests.cs`: every new comparison begins with "settings"; the mode changes while versions, two files or the device are shown, without changing the sources, what is opened and "only differences"; numbers, "only differences" and next and previous follow the mode; from the device only what the mode compares is read, with progress, and what is known is not asked again; file and device side by side always follow "settings"; the mode stays after a loss and after saving (FR-013, FR-027a, FR-030)
+- [X] T100 [P] [US4] Tests in `AppTests/CompareTests.cs`: the list "Show" with and without a comparison, the menu item with its tick, the mode in the source line, and the words "not compared" in the details; all by the keyboard too (FR-010, FR-027a, research R-27)
 
 ### Implementation
 
-- [ ] T101 [US4] Implement the modes per [data-model.md](data-model.md) `ComparisonMode` in `Core/Archives/VersionComparer.cs` and `Core/Workspaces/Comparison.cs`, and adapt all callers in `Core/` and `Tests/` (depends on T091, T098)
-- [ ] T102 [US4] Add `ComparisonMode`, `SetComparisonMode` and the command for it to `Core/Workspaces/Workspace.cs`, with `CanDo` and what has to be read, and hand the mode to `Core/Workspaces/RowValues.cs`, per [contracts/workspace-api.md](contracts/workspace-api.md) (depends on T099, T101)
-- [ ] T103 [US4] Offer the mode in `App/Forms/MainForm.cs`: list "Show", menu "View", source line; the words in `App/Controls/RowText.cs`; texts in `App/Resources/App*.resx`; check the width of the list in `AppTests/LayoutTests.cs` and the command in `AppTests/CommandTests.cs` (depends on T100, T102)
+- [X] T101 [US4] Implement the modes per [data-model.md](data-model.md) `ComparisonMode` in `Core/Archives/VersionComparer.cs` and `Core/Workspaces/Comparison.cs`, and adapt all callers in `Core/` and `Tests/` (depends on T091, T098)
+- [X] T102 [US4] Add `ComparisonMode`, `SetComparisonMode` and the command for it to `Core/Workspaces/Workspace.cs`, with `CanDo` and what has to be read, and hand the mode to `Core/Workspaces/RowValues.cs`, per [contracts/workspace-api.md](contracts/workspace-api.md) (depends on T099, T101)
+- [X] T103 [US4] Offer the mode in `App/Forms/MainForm.cs`: list "Show", menu "View", source line; the words in `App/Controls/RowText.cs`; texts in `App/Resources/App*.resx`; check the width of the list in `AppTests/LayoutTests.cs` and the command in `AppTests/CommandTests.cs` (depends on T100, T102)
 
 **Checkpoint**: the record of faults of two backups can be compared.
 

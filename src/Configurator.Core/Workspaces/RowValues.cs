@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Values;
@@ -141,6 +142,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>Shown beside the first one and compared with it; null for one column of values.</summary>
         public IRowSource SecondSource { get; set; }
 
+        /// <summary>What is compared with <see cref="SecondSource"/>.</summary>
+        public ComparisonMode Mode { get; set; }
+
         /// <summary>For names, units and reasons.</summary>
         public string Language { get; set; } = "en";
 
@@ -171,7 +175,10 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>The result of a row with a value; none without a second source.</summary>
         public RowResult Compare(Row row) =>
-            Source == null || SecondSource == null ? RowResult.None : Comparison.Compare(row.Key, row.Item, Source, SecondSource);
+            Source == null || SecondSource == null ? RowResult.None : Comparison.Compare(row.Key, row.Item, Source, SecondSource, Mode);
+
+        /// <summary>Both values are shown, but the mode leaves them out.</summary>
+        public bool IsLeftOut(Row row) => SecondSource != null && row.Key != null && !VersionComparer.IsCompared(row.Item, Mode);
 
         /// <summary>What an editor for the row starts with.</summary>
         internal EntryOffer CreateOffer(Item item, IRowSource source)
