@@ -106,7 +106,17 @@ namespace Configurator.Router.Tests
         [InlineData("--ports , --listen", "A value is missing after --ports.")]
         [InlineData("--ports COM5 --listen --key-file", "A value is missing after --key-file.")]
         [InlineData("--listen", "--ports is missing.")]
-        [InlineData("--ports COM5", "--listen is missing.")]
+        [InlineData("--ports COM5", "Either --listen or --call is needed.")]
+        [InlineData("--ports COM5 --listen --call hall3", "--listen and --call exclude each other.")]
+        [InlineData("--ports COM5 --call", "A value is missing after --call.")]
+        [InlineData("--ports COM5 --call hall3:0", "“hall3:0” is not a name or address")]
+        [InlineData("--ports COM5 --call hall3:", "“hall3:” is not a name or address")]
+        [InlineData("--ports COM5 --call :47502", "“:47502” is not a name or address")]
+        [InlineData("--ports COM5 --call http://hall3", "“http://hall3” is not a name or address")]
+        [InlineData("--ports COM5 --call [::1", "“[::1” is not a name or address")]
+        [InlineData("--ports COM5 --call [::1]47502", "“[::1]47502” is not a name or address")]
+        [InlineData("--ports COM5 --call [hall3]:5", "“[hall3]:5” is not a name or address")]
+        [InlineData("--ports COM5 --call ]:5", "“]:5” is not a name or address")]
         [InlineData("--list --ports COM5", "--list cannot be used together with other arguments.")]
         [InlineData("--ports COM5 --listen 0", "“0” is not a network port.")]
         [InlineData("--ports COM5 --listen 65536", "“65536” is not a network port.")]
@@ -183,6 +193,45 @@ namespace Configurator.Router.Tests
             Assert.Equal(CommandLine.Success, await task);
             Assert.Equal(expected.Concat(new[] { "Stopped" }), States);
             Assert.Equal(("", 0), (Error, _lines.OpenPorts));
+        }
+
+        [Theory]
+        [InlineData("hall3", "hall3", 47502)]
+        [InlineData("192.168.1.35:502", "192.168.1.35", 502)]
+        [InlineData("[2001:db8::1]:50123", "2001:db8::1", 50123)]
+        [InlineData("[2001:db8::1]", "2001:db8::1", 47502)]
+        [InlineData("2001:db8::1", "2001:db8::1", 47502)]
+        public async Task TakesTheAddressToCall(string argument, string host, int port)
+        {
+            _router.RealPort = TestRouter.GetFreePort();
+            var task = Start("--ports", "COM5", "--call", argument);
+            Assert.Equal((RouteDirection.Calls, host, port), (_router.Settings.Direction, _router.Settings.Host, _router.Settings.NetworkPort));
+            Assert.Equal(new[] { $"Calling the main program at {host}, port {port}" }, States);
+            _end.Set();
+            Assert.Equal(CommandLine.Success, await task);
+        }
+
+        /// <summary>The router may be started first; it needs nobody while the main program comes and goes.</summary>
+        [Fact]
+        public async Task CallsTheMainProgramUntilItAnswers()
+        {
+            var key = RouterKey.Create();
+            _router.RealPort = TestRouter.GetFreePort();
+            var task = Start("--ports", "COM5", "--call", "office", "--key-file", WriteKey(key.Text));
+            TestRouter.Wait(() => Error.Contains("The main program does not answer yet."), Limit);
+            for (var i = 0; i < 2; i++)
+            {
+                await TestRouter.Run(() => _router.Connect(key));
+                Assert.True(_router.OpenLine(0, DriveFixtures.Settings));
+                _router.Disconnect();
+                TestRouter.Wait(() => States.Length == 1 + (i + 1) * 4, Limit);
+            }
+
+            const string Calling = "Calling the main program at office, port 47502";
+            var once = new[] { "Connected with 127.0.0.1", "COM5 is open: 38400 8N1", "COM5 is released", Calling };
+            Assert.Equal(new[] { Calling }.Concat(once).Concat(once), States);
+            _end.Set();
+            Assert.Equal(CommandLine.Success, await task);
         }
 
         private static (string, string) GetNames(RouteIdentity identity) => (identity.Name, identity.Version);

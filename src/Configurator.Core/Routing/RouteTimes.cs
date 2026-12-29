@@ -34,6 +34,9 @@ namespace Configurator.Core.Routing
         /// <summary>For opening or releasing a port; the drivers of some adapters are slow.</summary>
         public TimeSpan Port { get; set; } = TimeSpan.FromSeconds(30);
 
+        /// <summary>Before a router calls again, the last one for all further calls. A wrong key needs the user, so it takes the last one at once.</summary>
+        public TimeSpan[] CallAgain { get; set; } = { TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10) };
+
         /// <summary>How long a connection stays after the last message, so that it still arrives.</summary>
         public TimeSpan Farewell { get; set; } = TimeSpan.FromMilliseconds(500);
     }

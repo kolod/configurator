@@ -69,16 +69,20 @@ namespace Configurator.Core.Routing
         /// <summary>The connection has ended without <see cref="Dispose"/>. On any thread, once.</summary>
         public event Action<RouteConnection> Lost;
 
-        /// <summary>Calls a router. Blocks until the lines are known.</summary>
-        /// <param name="route">With the direction <see cref="RouteDirection.Calls"/>.</param>
+        /// <summary>Calls a router, or waits until one calls. Blocks until the lines are known.</summary>
         /// <param name="key">Null if none was entered; then no router can be used.</param>
+        /// <param name="onRefused">While waiting: for everybody who called and is not the router. On any thread.</param>
+        /// <param name="isLocal">Wait only for callers on this computer; then no firewall has to be asked.</param>
         /// <exception cref="RouteException">There is no connection.</exception>
-        public static RouteConnection Open(Route route, RouterKey key, IClock clock, RouteTimes times, CancellationToken token)
+        public static RouteConnection Open(Route route, RouterKey key, IClock clock, RouteTimes times, CancellationToken token,
+            Action<RouteRefusal> onRefused = null, bool isLocal = false)
         {
+            if (route.Direction == RouteDirection.Waits)
+                return RouteReceiver.Wait(route.Port, isLocal, (caller, address) => Protect(caller.GetStream(), route, key, clock, times, address), onRefused, token);
             TcpClient client = null;
             try
             {
-                client = Call(route, times, token);
+                client = RouteCaller.Call(route.Host, route.Port, times, token);
                 using (token.Register(client.Close))
                     return Protect(client.GetStream(), route, key, clock, times);
             }
@@ -160,62 +164,7 @@ namespace Configurator.Core.Routing
             Close();
         }
 
-        /// <summary>Tries the addresses of the name one after the other.</summary>
-        private static TcpClient Call(Route route, RouteTimes times, CancellationToken token)
-        {
-            var end = SystemClock.Instance.Elapsed + times.Connecting;
-            var addresses = Wait(Dns.GetHostAddressesAsync(route.Host), end)
-                .Where(a => a.AddressFamily == AddressFamily.InterNetwork || a.AddressFamily == AddressFamily.InterNetworkV6).ToList();
-            var failure = new RouteFailure(addresses.Count == 0 ? RouteFailureKind.NameUnknown : RouteFailureKind.NotReachable);
-            for (var i = 0; i < addresses.Count; i++)
-            {
-                var now = SystemClock.Instance.Elapsed;
-                var client = new TcpClient(addresses[i].AddressFamily) { NoDelay = true };
-                try
-                {
-                    // One that does not answer leaves time for the others.
-                    Wait(client.ConnectAsync(addresses[i], route.Port).ContinueWith(t =>
-                    {
-                        t.GetAwaiter().GetResult();
-                        return true;
-                    }, TaskScheduler), now + TimeSpan.FromTicks((end - now).Ticks / (addresses.Count - i)));
-                    return client;
-                }
-                catch (RouteException e)
-                {
-                    client.Close();
-                    failure = e.Failure;
-                }
-                catch
-                {
-                    client.Close();
-                    throw;
-                }
-            }
-
-            throw new RouteException(failure);
-
-            T Wait<T>(System.Threading.Tasks.Task<T> task, TimeSpan until)
-            {
-                try
-                {
-                    var rest = until - SystemClock.Instance.Elapsed;
-                    if (task.Wait(rest > TimeSpan.Zero ? (int)rest.TotalMilliseconds : 0, token))
-                        return task.Result;
-                    // Nobody looks at it any more.
-                    task.ContinueWith(t => t.Exception, TaskScheduler);
-                    throw new RouteException(RouteFailureKind.NotReachable);
-                }
-                catch (AggregateException e) when (e.GetBaseException() is SocketException error)
-                {
-                    throw new RouteException(RouteFailure.From(error), error);
-                }
-            }
-        }
-
-        private static System.Threading.Tasks.TaskScheduler TaskScheduler => System.Threading.Tasks.TaskScheduler.Default;
-
-        private static RouteConnection Protect(Stream stream, Route route, RouterKey key, IClock clock, RouteTimes times)
+        private static RouteConnection Protect(Stream stream, Route route, RouterKey key, IClock clock, RouteTimes times, string address = null)
         {
             Recognise(stream, times);
             if (key == null)
@@ -223,7 +172,7 @@ namespace Configurator.Core.Routing
             var connection = new RouteConnection(ProtectedStream.Open(stream, key, times), clock, times);
             try
             {
-                connection.Introduce(route);
+                connection.Introduce(route, address);
                 return connection;
             }
             catch
@@ -261,7 +210,7 @@ namespace Configurator.Core.Routing
         }
 
         /// <summary>Learns the name and the lines of the router.</summary>
-        private void Introduce(Route route)
+        private void Introduce(Route route, string address)
         {
             var answer = Request(RouterMessage.AskInformation, _times.Protection, CancellationToken.None, out _);
             if (answer == null)
@@ -271,8 +220,9 @@ namespace Configurator.Core.Routing
             try
             {
                 var (name, version, lines) = answer.ReadInformation();
-                Identity = new RouteIdentity(RouteKind.Router, name, version: version);
-                Route = new Route(route.Direction, route.Host, route.Port, RouteKind.Router, name);
+                Identity = new RouteIdentity(RouteKind.Router, name, version: version, address: address);
+                // One that has called has no address that the user knows.
+                Route = new Route(route.Direction, route.Host, route.Port, RouteKind.Router, Identity.Name ?? address);
                 // Names that cannot be shown or that are there twice cannot be chosen.
                 Lines = lines.Where(l => RouteIdentity.Clean(l.Port) == l.Port).GroupBy(l => l.Port).Select(g => g.First()).ToList();
                 Adapters = Lines.Select(l => new AdapterInfo(l.Port, Clean(l.Serial), Clean(l.Vid), Clean(l.Pid), Clean(l.Name), Route)).ToList();

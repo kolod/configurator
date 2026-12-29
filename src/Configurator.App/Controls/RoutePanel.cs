@@ -10,15 +10,21 @@ using Configurator.Core.Workspaces;
 namespace Configurator.App.Controls
 {
     /// <summary>
-    /// How the line is reached: directly, or through a router with its address and key (specs/004-modbus-router/contracts/screens.md).
+    /// How the line is reached: directly, or through a router that is called or that calls, with address and key (specs/004-modbus-router/contracts/screens.md).
     /// It only takes what is entered; the dialog around it connects.
     /// </summary>
     internal sealed class RoutePanel : TableLayoutPanel
     {
         private const int MaxPort = 65535;
+        private const int Calls = 1;
+        private const int Waits = 2;
 
         private readonly ComboBox _mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly TextBox _host = new TextBox();
+
+        /// <summary>Instead of the host while this program waits; they can be copied.</summary>
+        private readonly TextBox _addresses = new TextBox { ReadOnly = true };
+
         private readonly ComboBox _port = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown };
         private readonly TextBox _key = new TextBox { UseSystemPasswordChar = true };
         private readonly Button _show = CreateButton();
@@ -58,7 +64,7 @@ namespace Configurator.App.Controls
 
             _port.Items.AddRange(new object[] { ToText(Route.DefaultPort), ToText(Route.ConverterPort) });
             _port.SelectedIndex = 0;
-            _mode.Items.AddRange(new object[] { "", "" });
+            _mode.Items.AddRange(new object[] { "", "", "" });
             _mode.SelectedIndex = 0;
             _mode.SelectedIndexChanged += (sender, e) => OnEdited(true);
             _port.SelectedIndexChanged += (sender, e) => OnEdited(false);
@@ -81,8 +87,15 @@ namespace Configurator.App.Controls
 
         public bool IsRouter => _mode.SelectedIndex > 0;
 
+        /// <summary>The router calls, and this program waits.</summary>
+        public bool IsWaiting => _mode.SelectedIndex == Waits;
+
+        /// <summary>The addresses of this computer.</summary>
+        public Func<IReadOnlyList<string>> GetAddresses { get; set; } = () => new string[0];
+
         /// <summary>Null for a direct connection, and while something is not valid.</summary>
-        public Route Route => IsRouter && Route.IsHost(HostText) && TryGetPort(out var port) ? new Route(RouteDirection.Calls, HostText, port, RouteKind.Router) : null;
+        public Route Route => !IsRouter || !IsWaiting && !Route.IsHost(HostText) || !TryGetPort(out var port) ? null :
+            IsWaiting ? new Route(RouteDirection.Waits, null, port, RouteKind.Router) : new Route(RouteDirection.Calls, HostText, port, RouteKind.Router);
 
         /// <summary>Null while it is missing or has a mistake.</summary>
         public RouterKey Key => RouterKey.TryParse(_key.Text, out var key) ? key : null;
@@ -92,6 +105,7 @@ namespace Configurator.App.Controls
 
         internal ComboBox Mode => _mode;
         internal TextBox HostField => _host;
+        internal TextBox AddressesField => _addresses;
         internal ComboBox PortField => _port;
         internal TextBox KeyField => _key;
         internal CheckBox KeepField => _keep;
@@ -105,7 +119,7 @@ namespace Configurator.App.Controls
         public void SetEntry(Route route, RouterKey key, bool keepsKey)
         {
             _isFilling = true;
-            _mode.SelectedIndex = route == null ? 0 : 1;
+            _mode.SelectedIndex = route == null ? 0 : route.Direction == RouteDirection.Waits ? Waits : Calls;
             if (route != null)
             {
                 _host.Text = route.Host;
@@ -125,8 +139,8 @@ namespace Configurator.App.Controls
         {
             if (!IsRouter)
                 return null;
-            return HostText.Length == 0 ? AppText.Get("Route_EnterHost") :
-                !Route.IsHost(HostText) ? AppText.Get("Route_WrongHost") :
+            return !IsWaiting && HostText.Length == 0 ? AppText.Get("Route_EnterHost") :
+                !IsWaiting && !Route.IsHost(HostText) ? AppText.Get("Route_WrongHost") :
                 !TryGetPort(out _) ? AppText.Format("Route_WrongPort", 1, MaxPort) :
                 _key.Text.Trim().Length == 0 ? AppText.Get("Route_EnterKey") :
                 Key == null ? AppText.Get("Route_WrongKey") : null;
@@ -138,9 +152,11 @@ namespace Configurator.App.Controls
             var isClosed = state == RouteState.Closed || state == RouteState.Lost;
             foreach (var control in new Control[] { _mode, _host, _port, _key, _keep })
                 control.Enabled = isClosed && !isBusy;
-            _open.Text = AppText.Get(state == RouteState.Opening ? "Button_Cancel" : state == RouteState.Open ? "Button_CloseRoute" : "Button_OpenRoute");
+            _open.Text = AppText.Get(state == RouteState.Opening ? "Button_Cancel" : state == RouteState.Open ? "Button_CloseRoute" : IsWaiting ? "Button_Wait" : "Button_OpenRoute");
             _open.Enabled = !isBusy && (!isClosed || FindMistake() == null);
-            _identity.Text = identity == null ? "" : AppText.Format("Route_Identity", identity.Name ?? route.Host, identity.Version ?? "?");
+            _identity.Text = identity == null ? "" : identity.Address == null
+                ? AppText.Format("Route_Identity", identity.Name ?? route.Host, identity.Version ?? "?")
+                : AppText.Format("Route_IdentityCalled", identity.Name ?? "?", identity.Version ?? "?", identity.Address);
         }
 
         /// <param name="em">The height of the font.</param>
@@ -155,13 +171,14 @@ namespace Configurator.App.Controls
             _isFilling = true;
             var mode = _mode.SelectedIndex;
             _mode.Items[0] = AppText.Get("Route_Direct");
-            _mode.Items[1] = AppText.Get("Route_Call");
+            _mode.Items[Calls] = AppText.Get("Route_Call");
+            _mode.Items[Waits] = AppText.Get("Route_Wait");
             _mode.SelectedIndex = mode;
             _isFilling = false;
             _keep.Text = AppText.Get("Route_KeepKey");
             _key.AccessibleName = AppText.Get("Route_Key");
             _port.AccessibleName = AppText.Get("Route_Port");
-            foreach (var field in new Control[] { _mode, _host, _key })
+            foreach (var field in new Control[] { _mode, _host, _addresses, _key })
                 field.Size = new Size(14 * em, field.PreferredSize.Height);
             _port.Size = new Size(5 * em, _port.PreferredSize.Height);
             _open.Padding = _show.Padding = new Padding(em / 2, 0, em / 2, 0);
@@ -186,6 +203,9 @@ namespace Configurator.App.Controls
             _labels.Add(new KeyValuePair<Label, string>(label, key));
             Controls.Add(label);
             Controls.Add(control);
+            // One of the two is shown.
+            if (control == _host)
+                Controls.Add(_addresses);
             if (second == null)
             {
                 SetColumnSpan(control, 2);
@@ -205,7 +225,13 @@ namespace Configurator.App.Controls
             Edited?.Invoke(this, EventArgs.Empty);
         }
 
-        private void ShowDetails() => _details.ForEach(c => c.Visible = IsRouter);
+        private void ShowDetails()
+        {
+            _details.ForEach(c => c.Visible = IsRouter && (c != _host || !IsWaiting));
+            _addresses.Visible = IsWaiting;
+            if (IsWaiting)
+                _addresses.Text = string.Join(", ", GetAddresses());
+        }
 
         private void ShowKeyButton() => _show.Text = AppText.Get(_key.UseSystemPasswordChar ? "Button_ShowKey" : "Button_HideKey");
     }

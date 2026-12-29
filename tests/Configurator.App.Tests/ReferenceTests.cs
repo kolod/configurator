@@ -39,6 +39,17 @@ namespace Configurator.App.Tests
         private static readonly string[] RouteTypes =
         {
             "System.Net.Dns", "System.Net.EndPoint", "System.Net.IPAddress", "System.Net.IPEndPoint",
+            // Only to show the addresses of this computer.
+            "System.Net.NetworkInformation.GatewayIPAddressInformation",
+            "System.Net.NetworkInformation.GatewayIPAddressInformationCollection",
+            "System.Net.NetworkInformation.IPAddressInformation",
+            "System.Net.NetworkInformation.IPInterfaceProperties",
+            "System.Net.NetworkInformation.NetworkInformationException",
+            "System.Net.NetworkInformation.NetworkInterface",
+            "System.Net.NetworkInformation.NetworkInterfaceType",
+            "System.Net.NetworkInformation.OperationalStatus",
+            "System.Net.NetworkInformation.UnicastIPAddressInformation",
+            "System.Net.NetworkInformation.UnicastIPAddressInformationCollection",
             "System.Net.Security.AuthenticatedStream", "System.Net.Security.RemoteCertificateValidationCallback", "System.Net.Security.SslPolicyErrors",
             "System.Net.Security.SslStream", "System.Net.Sockets.AddressFamily", "System.Net.Sockets.NetworkStream", "System.Net.Sockets.Socket",
             "System.Net.Sockets.SocketError", "System.Net.Sockets.SocketException", "System.Net.Sockets.TcpClient", "System.Net.Sockets.TcpListener"

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Threading;
 using System.Threading.Tasks;
 using Configurator.Core.Archives;
@@ -45,11 +46,11 @@ namespace Configurator.Core.Tests.Workspaces
             OpenLine = (adapter, settings) => throw new InvalidOperationException("A port of this computer was opened."),
             GetAdapters = () => new[] { Local },
             Clock = _lines.Clock,
-            OpenRoute = (route, key, token) =>
+            OpenRoute = (route, key, onRefused, token) =>
             {
                 lock (_calls)
                     _calls.Add(route);
-                var connection = _instead != null ? _instead(token) : RouteConnection.Open(route, key, SystemClock.Instance, times ?? TestRouter.CreateTimes(), token);
+                var connection = _instead != null ? _instead(token) : RouteConnection.Open(route, key, SystemClock.Instance, times ?? TestRouter.CreateTimes(), token, onRefused, true);
                 lock (_made)
                     _made.Add(connection);
                 return connection;
@@ -335,6 +336,13 @@ namespace Configurator.Core.Tests.Workspaces
             await Assert.ThrowsAsync<ArgumentException>(() => workspace.Search(new SearchRequest(proposal, proposal.Interface, adapters)));
             workspace.CloseRoute();
             Assert.Equal((RouteState.Closed, null, null), (workspace.RouteState, workspace.RouteLoss, workspace.Route));
+
+            // Going offline does the same, also without a device.
+            router.Host.Start();
+            await Open(workspace, router.Route);
+            await workspace.Disconnect();
+            Assert.Equal((RouteState.Closed, null), (workspace.RouteState, workspace.Route));
+            await MessageThread.Until(() => router.IsFree);
         });
 
         [Fact]
@@ -389,6 +397,76 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Single(_calls);
         });
 
+        /// <summary>User story 2: everything as before, when the router calls.</summary>
+        [Fact]
+        public Task WorksWithARouterThatCalls() => MessageThread.Run(async () =>
+        {
+            using (var router = new TestRouter(_lines, direction: RouteDirection.Waits))
+            using (var workspace = Create())
+            {
+                await Open(workspace, router.Route);
+                Assert.Equal(("Hall 3", "127.0.0.1", router.Route), (workspace.RouteIdentity.Name, workspace.RouteIdentity.Address, workspace.Route));
+                Assert.Null(workspace.RouteRefusal);
+                await Connect(workspace, To(workspace));
+                var path = Path.Combine(Folder, "b.dpar");
+                await workspace.Load("1.0");
+                Assert.True((await workspace.Save(SaveTarget.NewFile, path)).Succeeded);
+                var saved = ParameterArchive.Open(path).Value.Versions.Last().Connection.Route;
+                Assert.Equal((router.Route, RouteDirection.Waits, "", "Hall 3"), (saved, saved.Direction, saved.Host, saved.Name));
+
+                // The router is restarted; connecting again waits for it, with the key of this run.
+                router.Host.Stop();
+                await MessageThread.Until(() => workspace.Connection == ConnectionState.Lost);
+                var connecting = workspace.Connect(workspace.LostRequest);
+                Assert.Equal((RouteState.Opening, WorkspaceOperation.Connecting), (workspace.RouteState, workspace.Operation));
+                await Task.Delay(100);
+                Assert.False(connecting.IsCompleted);
+                router.Host.Start();
+                Assert.True((await connecting).Succeeded);
+                Assert.Equal(2, _calls.Count);
+                await workspace.Disconnect();
+                await MessageThread.Until(() => router.IsFree);
+                Assert.Equal(0, _lines.OpenPorts);
+            }
+        });
+
+        [Fact]
+        public Task WaitingTellsWhoWasRefusedAndCanBeStopped() => MessageThread.Run(async () =>
+        {
+            using (var router = new TestRouter(_lines, direction: RouteDirection.Waits))
+            using (var workspace = Create())
+            {
+                var changes = 0;
+                workspace.Changed += (sender, e) => changes += workspace.RouteRefusal == null ? 0 : 1;
+                var opening = workspace.OpenRoute(router.Route, RouterKey.Create());
+                await MessageThread.Until(() => workspace.RouteRefusal != null);
+                Assert.Equal(("127.0.0.1", RouteFailureKind.WrongKey), (workspace.RouteRefusal.Address, workspace.RouteRefusal.Failure.Kind));
+                Assert.True(changes > 0);
+                Assert.False(opening.IsCompleted);
+                Assert.Equal(RouteState.Opening, workspace.RouteState);
+                workspace.Cancel();
+                Assert.True((await opening).IsCancelled);
+                Assert.Equal((RouteState.Closed, null, null), (workspace.RouteState, workspace.RouteRefusal, workspace.FindKey(router.Route)));
+
+                // The next one begins without the old reason.
+                await Open(workspace, router.Route);
+                Assert.Null(workspace.RouteRefusal);
+            }
+        });
+
+        [Fact]
+        public Task LeavingTheProgramEndsTheWaiting() => MessageThread.Run(async () =>
+        {
+            var route = new Route(RouteDirection.Waits, null, TestRouter.GetFreePort(), RouteKind.Router);
+            var workspace = Create();
+            _ = workspace.OpenRoute(route, TestRouter.Key);
+            await MessageThread.Until(IsOpen);
+            workspace.Dispose();
+            await MessageThread.Until(() => !IsOpen());
+
+            bool IsOpen() => IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(l => l.Port == route.Port);
+        });
+
         [Fact]
         public Task ADirectConnectionEndsTheRoute() => MessageThread.Run(async () =>
         {
@@ -396,7 +474,7 @@ namespace Configurator.Core.Tests.Workspaces
             {
                 var device = DriveFixtures.Create();
                 var access = new DeviceAccess { OpenLine = device.OpenLine, Clock = device.Clock, GetAdapters = () => new[] { DriveFixtures.Adapter },
-                    OpenRoute = (route, key, token) => RouteConnection.Open(route, key, SystemClock.Instance, router.Times, token) };
+                    OpenRoute = (route, key, onRefused, token) => RouteConnection.Open(route, key, SystemClock.Instance, router.Times, token, onRefused, true) };
                 using (var workspace = new Workspace(access))
                 {
                     await Open(workspace, router.Route);

@@ -33,21 +33,60 @@ namespace Configurator.Core.Tests.Routing
 
         /// <summary>Long enough for a busy computer, with signs of life more often than usual.</summary>
         public static RouteTimes CreateTimes() => new RouteTimes { Protection = TimeSpan.FromSeconds(30), Recognition = TimeSpan.FromSeconds(20),
-            Connecting = TimeSpan.FromSeconds(20), WrongKey = TimeSpan.FromMilliseconds(50), Alive = TimeSpan.FromMilliseconds(200) };
+            Connecting = TimeSpan.FromSeconds(20), WrongKey = TimeSpan.FromMilliseconds(50), Alive = TimeSpan.FromMilliseconds(200),
+            CallAgain = new[] { TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(100) } };
 
+        /// <param name="direction">Seen from the main program; the router does the opposite.</param>
+        /// <param name="hasNetwork">Between them stands <see cref="Network"/>.</param>
         public TestRouter(Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IReadOnlyList<AdapterInfo> adapters, IClock clock, RouteTimes times = null,
-            IReadOnlyList<string> ports = null)
+            IReadOnlyList<string> ports = null, RouteDirection direction = RouteDirection.Calls, bool hasNetwork = false)
         {
             Times = times ?? CreateTimes();
             Settings = new RouterSettings { Ports = ports ?? adapters.Select(a => a.Port).ToList(), NetworkPort = 0, Key = Key, Name = "Hall 3", Version = "1.0" };
             Access = new RouterAccess { OpenLine = openLine, GetAdapters = () => adapters, Clock = clock, Times = Times, IsLocal = true };
+            if (direction == RouteDirection.Waits)
+            {
+                var port = GetFreePort();
+                Network = hasNetwork ? new SimulatedNetwork(port) { IsMainTarget = true } : null;
+                (Settings.Direction, Settings.Host, Settings.NetworkPort) = (RouteDirection.Calls, "127.0.0.1", Network?.Port ?? port);
+                Route = new Route(RouteDirection.Waits, null, port, RouteKind.Router);
+            }
+
             Host = new RouterHost(Settings, Access);
             Assert.Null(Host.Start());
-            Route = new Route(RouteDirection.Calls, "127.0.0.1", Host.Port, RouteKind.Router);
+            if (direction == RouteDirection.Waits)
+                return;
+            // Started again, it is found at the same place.
+            Settings.NetworkPort = Host.Port;
+            Network = hasNetwork ? new SimulatedNetwork(Host.Port) : null;
+            Route = new Route(RouteDirection.Calls, "127.0.0.1", Network?.Port ?? Host.Port, RouteKind.Router);
         }
 
-        public TestRouter(SimulatedLines lines, RouteTimes times = null, IReadOnlyList<string> ports = null) : this(lines.OpenLine, lines.Adapters, lines.Clock, times, ports)
+        public TestRouter(SimulatedLines lines, RouteTimes times = null, IReadOnlyList<string> ports = null, RouteDirection direction = RouteDirection.Calls, bool hasNetwork = false)
+            : this(lines.OpenLine, lines.Adapters, lines.Clock, times, ports, direction, hasNetwork)
         {
+        }
+
+        private static int _lastPort = 20000 + System.Diagnostics.Process.GetCurrentProcess().Id * 7 % 20000;
+
+        /// <summary>
+        /// To wait on, for the main program; the port has to be known before. Below those that Windows gives to outgoing connections, so
+        /// that no other test gets it meanwhile.
+        /// </summary>
+        public static int GetFreePort()
+        {
+            while (true)
+            {
+                var port = Interlocked.Increment(ref _lastPort);
+                try
+                {
+                    new RouteWaiter(port, true, c => c.Close()).Dispose();
+                    return port;
+                }
+                catch (SocketException)
+                {
+                }
+            }
         }
 
         public static RouterKey Key { get; } = RouterKey.Create();
@@ -56,15 +95,19 @@ namespace Configurator.Core.Tests.Routing
         public RouterAccess Access { get; }
         public RouterHost Host { get; }
 
-        /// <summary>As at the beginning, also after the router was stopped.</summary>
+        /// <summary>Between the two programs, or null.</summary>
+        public SimulatedNetwork Network { get; }
+
+        /// <summary>Of the main program. As at the beginning, also after the router was stopped.</summary>
         public Route Route { get; }
 
+        /// <summary>No main program is connected.</summary>
+        public bool IsFree => Host.Status.State == RouterState.Waiting || Host.Status.State == RouterState.Calling;
+
         /// <summary>A main program.</summary>
-        /// <param name="port">Another one than that of the router, for a simulated network.</param>
-        public RouteConnection Connect(int? port = null, RouterKey key = null, RouteTimes times = null, CancellationToken token = default(CancellationToken))
+        public RouteConnection Connect(RouterKey key = null, RouteTimes times = null, CancellationToken token = default(CancellationToken), Action<RouteRefusal> onRefused = null)
         {
-            var connection = RouteConnection.Open(new Route(RouteDirection.Calls, "127.0.0.1", port ?? Host.Port, RouteKind.Router), key ?? Key,
-                SystemClock.Instance, times ?? Times, token);
+            var connection = RouteConnection.Open(Route, key ?? Key, SystemClock.Instance, times ?? Times, token, onRefused, true);
             _open.Add(connection);
             return connection;
         }
@@ -87,7 +130,7 @@ namespace Configurator.Core.Tests.Routing
         }
 
         /// <summary>The router has noticed the end of the connection and has released everything.</summary>
-        public void WaitForEnd(TimeSpan? limit = null) => Wait(() => Host.Status.State == RouterState.Waiting, limit);
+        public void WaitForEnd(TimeSpan? limit = null) => Wait(() => IsFree, limit);
 
         public static void Wait(Func<bool> condition, TimeSpan? limit = null) =>
             Assert.True(SpinWait.SpinUntil(condition, limit ?? TimeSpan.FromSeconds(20)));
@@ -121,6 +164,7 @@ namespace Configurator.Core.Tests.Routing
         {
             _open.ForEach(o => o.Dispose());
             Host.Dispose();
+            Network?.Dispose();
         }
     }
 

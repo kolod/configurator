@@ -33,10 +33,12 @@
   <data name="Usage" xml:space="preserve">
     <value>使い方:
   {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
   {0} --list
 
   --ports     メインプログラムが使用できるシリアルポート
   --listen    このネットワークポートでメインプログラムを待つ
+  --call      応答があるまでこのアドレスのメインプログラムを呼び出す
   --key-file  このファイルの 1 行目がキー。指定しない場合は今回の実行用のキーを作成
   --list      このコンピューターのシリアルポートを表示</value>
   </data>
@@ -90,5 +92,23 @@
   </data>
   <data name="Line_Released" xml:space="preserve">
     <value>{0} を解放しました</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>「{0}」は名前またはアドレスではありません。必要なら「:」と 1～65535 のポートを付けます。IPv6 アドレスは角かっこで囲みます。</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} と {1} は同時に指定できません。</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>{0} または {1} が必要です。</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>メインプログラムを呼び出しています: {0}、ポート {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>メインプログラムがまだ応答しません。このアドレスとポートでルーターを待っている必要があります。呼び出しを続けます。</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>相手はルーターを待っているメインプログラムではありません。</value>
   </data>
 </root>

@@ -1043,4 +1043,28 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Button_HideKey" xml:space="preserve">
     <value>Ocultar</value>
   </data>
+  <data name="Route_Wait" xml:space="preserve">
+    <value>Esperar a un router</value>
+  </data>
+  <data name="Button_Wait" xml:space="preserve">
+    <value>Esperar</value>
+  </data>
+  <data name="Route_WaitFirst" xml:space="preserve">
+    <value>«{0}» abre el puerto de red {1}. Entonces un router puede llamar.</value>
+  </data>
+  <data name="Route_Waiting" xml:space="preserve">
+    <value>Esperando al router. Debe llamar a una de estas direcciones, puerto {1}: {0}</value>
+  </data>
+  <data name="Route_Firewall" xml:space="preserve">
+    <value>Si el firewall de Windows pregunta, permita el acceso; puede hacer falta un administrador. Si no, deje que este programa llame al router.</value>
+  </data>
+  <data name="Route_Refused" xml:space="preserve">
+    <value>Se rechazó una llamada de {0}: {1}</value>
+  </data>
+  <data name="Route_NoNetwork" xml:space="preserve">
+    <value>Este ordenador no tiene ninguna dirección en una red.</value>
+  </data>
+  <data name="Route_IdentityCalled" xml:space="preserve">
+    <value>Router «{0}», versión {1}, según sus propios datos; llamada desde {2}</value>
+  </data>
 </root>

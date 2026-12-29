@@ -33,10 +33,12 @@
   <data name="Usage" xml:space="preserve">
     <value>Utilisation :
   {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
   {0} --list
 
   --ports     les ports série que le programme principal peut utiliser
   --listen    attendre le programme principal sur ce port réseau
+  --call      appeler le programme principal à cette adresse jusqu’à ce qu’il réponde
   --key-file  la première ligne de ce fichier est la clé ; sinon une clé est créée pour cette exécution
   --list      afficher les ports série de cet ordinateur</value>
   </data>
@@ -90,5 +92,23 @@
   </data>
   <data name="Line_Released" xml:space="preserve">
     <value>{0} est libéré</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>« {0} » n’est pas un nom ni une adresse, avec au besoin « : » et un port de 1 à 65535. Une adresse IPv6 s’écrit entre crochets.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} et {1} s’excluent mutuellement.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>Il faut {0} ou {1}.</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>Appel du programme principal : {0}, port {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>Le programme principal ne répond pas encore. Il doit attendre un routeur à cette adresse et sur ce port. Le routeur continue d’appeler.</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>L’autre côté n’est pas un programme principal qui attend un routeur.</value>
   </data>
 </root>

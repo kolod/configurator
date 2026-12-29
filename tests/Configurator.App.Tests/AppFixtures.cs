@@ -38,13 +38,13 @@ namespace Configurator.App.Tests
         public List<string> OtherDescriptions { get; } = new List<string>();
 
         public DescriptionEntry ChooseDescription(IWin32Window owner, IReadOnlyList<DescriptionEntry> entries) => OnChoose(entries);
-        public ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref ConnectionEntry entry)
+        public ConnectionRequest AskConnection(IWin32Window owner, Workspace workspace, ConnectionProposal proposal, ref ConnectionEntry entry, ConnectionRequest lost)
         {
-            if (OnSearch == null)
+            if (OnSearch == null && lost == null)
                 return OnConnect(proposal);
-            using (var dialog = AppFixtures.Place(new ConnectionDialog(workspace, proposal, entry)))
+            using (var dialog = AppFixtures.Place(new ConnectionDialog(workspace, proposal, entry, lost)))
             {
-                dialog.Shown += (sender, e) => OnSearch(dialog);
+                dialog.Shown += (sender, e) => OnSearch?.Invoke(dialog);
                 var request = dialog.ShowDialog() == DialogResult.OK ? dialog.Request : null;
                 entry = dialog.Entry;
                 return request;

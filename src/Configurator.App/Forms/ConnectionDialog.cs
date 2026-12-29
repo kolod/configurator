@@ -42,6 +42,11 @@ namespace Configurator.App.Forms
     /// </summary>
     internal sealed class ConnectionDialog : LocalizedForm
     {
+        private const int MaxPort = 65535;
+
+        /// <summary>Shown in the status line; the field has all of them.</summary>
+        private const int MaxAddresses = 4;
+
         private const int MinBaudRate = 50;
         private const int MaxBaudRate = 4000000;
         private const int MinAddress = 1;
@@ -56,6 +61,12 @@ namespace Configurator.App.Forms
 
         private SearchResult _result;
         private RouteFailure _routeFailure;
+
+        /// <summary>What to connect again without another decision; null as soon as the user wants something else.</summary>
+        private ConnectionRequest _lost;
+
+        /// <summary>The router has called again.</summary>
+        private bool _isRouterBack;
         private bool _isFilling;
 
         /// <summary>How the dialog ends as soon as what is running has ended.</summary>
@@ -85,8 +96,12 @@ namespace Configurator.App.Forms
 
         /// <param name="proposal">Must have an interface.</param>
         /// <param name="entry">What was entered before, if the dialog comes again; otherwise null.</param>
-        public ConnectionDialog(Workspace workspace, ConnectionProposal proposal, ConnectionEntry entry = null)
+        /// <param name="lost">
+        /// A connection through a router that calls. The dialog waits for the router at once, and goes on by itself as soon as it has called.
+        /// </param>
+        public ConnectionDialog(Workspace workspace, ConnectionProposal proposal, ConnectionEntry entry = null, ConnectionRequest lost = null)
         {
+            _lost = lost;
             var settings = entry?.Search;
             _workspace = workspace;
             _proposal = proposal;
@@ -140,8 +155,9 @@ namespace Configurator.App.Forms
             _repetitions.Value = options.Repetitions;
             // One that is open already counts before everything else.
             var isOpen = workspace.RouteState == RouteState.Open;
-            var route = isOpen ? workspace.Route : entry != null ? entry.Route : proposal.Route;
-            _route.SetEntry(route, (isOpen ? workspace.FindKey(route) : null) ?? entry?.Key ?? proposal.Key, entry?.KeepsKey ?? proposal.KeepsKey);
+            var route = isOpen ? workspace.Route : lost != null ? lost.Attempt.Adapter.Route : entry != null ? entry.Route : proposal.Route;
+            _route.GetAddresses = workspace.GetReachableAddresses;
+            _route.SetEntry(route, (isOpen || lost != null ? workspace.FindKey(route) : null) ?? entry?.Key ?? proposal.Key, entry?.KeepsKey ?? proposal.KeepsKey);
             ApplyLanguage();
             if (settings != null)
                 Restore(settings);
@@ -164,6 +180,7 @@ namespace Configurator.App.Forms
             {
                 _routeFailure = null;
                 _result = null;
+                _lost = null;
                 ShowAdapters();
                 ShowState();
             };
@@ -185,7 +202,7 @@ namespace Configurator.App.Forms
         }
 
         /// <summary>The chosen device; null without one.</summary>
-        public ConnectionRequest Request => _list.Chosen == null ? null : ConnectionRequest.Direct(_proposal.Description, _list.Chosen.Attempt, Options);
+        public ConnectionRequest Request => _isRouterBack ? _lost : _list.Chosen == null ? null : ConnectionRequest.Direct(_proposal.Description, _list.Chosen.Attempt, Options);
 
         /// <summary>What was entered for the search; null while something is not valid.</summary>
         public SearchRequest Settings
@@ -260,7 +277,8 @@ namespace Configurator.App.Forms
             _list.ApplyTexts(Em(2.75));
             // Room for the longest text from the beginning, so that the window does not jump while devices are chosen.
             Reserve(_details, 25, new string('\n', 3), AppText.Get("Connection_NotIdentified"), AppText.Get("Connection_OtherType"));
-            Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_NothingFound"), DeviceText.Get(RouteFailureKind.NotReachable, AppText.Language));
+            Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_NothingFound"), DeviceText.Get(RouteFailureKind.NotReachable, AppText.Language),
+                DescribeWaiting(MaxPort, null), DescribeWaiting(MaxPort, AppText.Format("Route_Refused", "192.168.100.100", DeviceText.Get(RouteFailureKind.WrongKey, AppText.Language))));
 
             _isFilling = true;
             var protocol = _protocol.SelectedIndex;
@@ -282,6 +300,13 @@ namespace Configurator.App.Forms
             label.MinimumSize = new Size(size.Width, texts.Max(t => TextRenderer.MeasureText(first + t, Font, size, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height));
         }
 
+        protected override async void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            if (_lost != null)
+                await ToggleRoute();
+        }
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
@@ -300,7 +325,7 @@ namespace Configurator.App.Forms
                 _workspace.CloseRoute();
         }
 
-        /// <summary>Esc ends the search, or calling the router, first.</summary>
+        /// <summary>Esc ends the search, or calling or waiting for the router, first.</summary>
         protected override bool ProcessDialogKey(Keys keyData)
         {
             if (keyData != Keys.Escape || !IsRunning)
@@ -440,7 +465,7 @@ namespace Configurator.App.Forms
             ShowState();
         }
 
-        /// <summary>Connects to the router, gives that up, or disconnects.</summary>
+        /// <summary>Connects to the router or waits for it, gives that up, or disconnects.</summary>
         private async Task ToggleRoute()
         {
             if (IsOpeningRoute)
@@ -465,6 +490,11 @@ namespace Configurator.App.Forms
             {
                 var result = await _workspace.OpenRoute(_route.Route, _route.Key);
                 _routeFailure = result.IsCancelled ? null : result.Failure;
+                _isRouterBack = _lost != null && result.Succeeded && _end == DialogResult.None;
+                if (_isRouterBack)
+                    _end = DialogResult.OK;
+                else
+                    _lost = null;
             }
             finally
             {
@@ -563,10 +593,23 @@ namespace Configurator.App.Forms
         private string GetHint() => _adapters.Count == 0 ? AppText.Get(_route.IsRouter ? "Route_NoPorts" : "Connection_NoPorts") : GetSearchHint();
 
         /// <summary>Why the ports of the router cannot be searched now.</summary>
-        private string DescribeRoute() => IsOpeningRoute ? AppText.Get(WorkspaceOperation.OpeningRoute) :
+        private string DescribeRoute() => IsOpeningRoute && _route.IsWaiting ? DescribeWaiting(_workspace.Route.Port, _workspace.RouteRefusal == null ? null :
+                AppText.Format("Route_Refused", _workspace.RouteRefusal.Address, DeviceText.Get(_workspace.RouteRefusal.Failure, AppText.Language))) :
+            IsOpeningRoute ? AppText.Get(WorkspaceOperation.OpeningRoute) :
             _routeFailure != null ? DeviceText.Get(_routeFailure, AppText.Language) :
             _route.FindMistake() ??
-            (_workspace.RouteLoss != null ? DeviceText.Get(_workspace.RouteLoss, AppText.Language) : AppText.Get("Route_First"));
+            (_workspace.RouteLoss != null ? DeviceText.Get(_workspace.RouteLoss, AppText.Language) :
+            _route.IsWaiting ? AppText.Format("Route_WaitFirst", AppText.Get("Button_Wait"), _route.Route.Port) + Environment.NewLine + AppText.Get("Route_Firewall") :
+            AppText.Get("Route_First"));
+
+        /// <summary>What to do at the router. As soon as somebody has called, the firewall is no question any more.</summary>
+        /// <param name="refusal">Who was not let in, or null.</param>
+        private string DescribeWaiting(int port, string refusal)
+        {
+            var addresses = _workspace.GetReachableAddresses().Take(MaxAddresses).ToList();
+            return (addresses.Count == 0 ? AppText.Get("Route_NoNetwork") : AppText.Format("Route_Waiting", string.Join(", ", addresses), port)) +
+                Environment.NewLine + (refusal ?? AppText.Get("Route_Firewall"));
+        }
 
         /// <summary>What the search will do, told before it starts.</summary>
         private string GetSearchHint()

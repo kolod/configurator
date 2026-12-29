@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using Configurator.Core.Communication;
 using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Interfaces;
@@ -49,6 +50,9 @@ namespace Configurator.Core.Tests.Routing
                 return received.ToArray();
             }
         }
+
+        private static bool Contains(byte[] bytes, byte[] part) =>
+            Enumerable.Range(0, Math.Max(0, bytes.Length - part.Length + 1)).Any(i => part.Select((b, j) => bytes[i + j] == b).All(e => e));
 
         private void AssertUntouched(TestRouter router)
         {
@@ -153,53 +157,140 @@ namespace Configurator.Core.Tests.Routing
             }
         }
 
-        /// <summary>A true beginning, and then every message damaged once.</summary>
+        /// <summary>The same for the port of a main program that waits: whatever comes, the waiting goes on (acceptance scenario of FR-018).</summary>
         [Fact]
-        public void DamagedMessagesEndTheConnection()
+        public async Task RandomDataDoesNotEndTheWaiting()
+        {
+            var times = CreateTimes();
+            // The router calls only now and then, so that the others come first.
+            times.CallAgain = new[] { TimeSpan.FromSeconds(4) };
+            times.Recognition = TimeSpan.FromSeconds(1);
+            using (var router = new TestRouter(_lines, times, direction: RouteDirection.Waits))
+            {
+                var refusals = new System.Collections.Concurrent.ConcurrentQueue<RouteRefusal>();
+                Wait(() => router.Host.Status.Failure != null);
+                var waiting = Run(() => router.Connect(onRefused: refusals.Enqueue));
+                var question = RouterMessage.Identify();
+                var random = new Random(5);
+                for (var i = 0; i < 60; i++)
+                {
+                    var bytes = new byte[random.Next(1, 2000)];
+                    random.NextBytes(bytes);
+                    // Also a true answer to the recognition with nonsense behind it, and the names of somebody else.
+                    if (i % 3 == 0)
+                        bytes = question.AnswerIdentity().ToBytes().Concat(bytes).ToArray();
+                    else if (i % 3 == 1)
+                        bytes = question.Refuse(RouterMessage.UnknownFunction).ToBytes();
+                    var answer = Send(router.Route.Port, bytes, true);
+                    if (waiting.IsCompleted)
+                        break;
+                    Assert.NotNull(answer);
+                    // The questions of the main program tell nothing but themselves.
+                    Assert.Equal(question.ToBytes(), answer.Take(11));
+                    Assert.DoesNotContain("SCRAM", Encoding.ASCII.GetString(answer));
+                    Assert.False(Contains(answer, Encoding.ASCII.GetBytes(Key.Password)));
+                }
+
+                Assert.NotEmpty(refusals);
+                Assert.All(refusals, r => Assert.Equal(("127.0.0.1", RouteFailureKind.NotARouter), (r.Address, r.Failure.Kind)));
+                using (var main = await waiting)
+                using (var line = main.OpenLine(main.Adapters[0], DriveFixtures.Settings))
+                    Assert.Equal(LineStatus.Done, line.Exchange(TestRouter.Read(), CancellationToken.None).Status);
+                Assert.Single(_lines.Requests);
+            }
+        }
+
+        /// <summary>Another device that can say who it is gets nothing but the question.</summary>
+        [Theory]
+        [InlineData(RouterMessage.Maker)]
+        [InlineData(RouterMessage.Product)]
+        public async Task OnlyARouterOfThisProjectIsAsked(string name)
+        {
+            var answer = RouterMessage.Identify().AnswerIdentity().ToBytes();
+            var at = Enumerable.Range(0, answer.Length - name.Length).First(i => Encoding.ASCII.GetString(answer, i, name.Length) == name);
+            answer[at] = (byte)'X';
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            try
+            {
+                var other = Run(() =>
+                {
+                    using (var client = listener.AcceptTcpClient())
+                    {
+                        client.ReceiveTimeout = 20000;
+                        var received = new MemoryStream();
+                        client.GetStream().Read(new byte[11], 0, 11);
+                        client.GetStream().Write(answer, 0, answer.Length);
+                        client.GetStream().CopyTo(received);
+                        return received.Length;
+                    }
+                });
+                var times = CreateTimes();
+                times.Protection = TimeSpan.FromSeconds(3);
+                var route = new Route(RouteDirection.Calls, "127.0.0.1", ((IPEndPoint)listener.LocalEndpoint).Port, RouteKind.Router);
+                var error = Assert.Throws<RouteException>(() => RouteConnection.Open(route, Key, SystemClock.Instance, times, CancellationToken.None));
+                Assert.Equal(RouteFailureKind.NotARouter, error.Failure.Kind);
+                Assert.Equal(0, await other);
+            }
+            finally
+            {
+                listener.Stop();
+            }
+        }
+
+        /// <summary>A true beginning, and then every message damaged once.</summary>
+        [Theory]
+        [InlineData(RouteDirection.Calls)]
+        [InlineData(RouteDirection.Waits)]
+        public void DamagedMessagesEndTheConnection(RouteDirection direction)
         {
             var times = CreateTimes();
             times.Validity = TimeSpan.FromMilliseconds(50);
-            using (var router = new TestRouter(_lines, times))
-            using (var network = new SimulatedNetwork(router.Host.Port))
+            // A damaged length makes the other side wait for more.
+            times.Protection = TimeSpan.FromSeconds(4);
+            using (var router = new TestRouter(_lines, times, direction: direction, hasNetwork: true))
             {
                 for (var damaged = 1; damaged <= 16; damaged++)
                 {
-                    var number = network.Count + damaged;
-                    network.Rule = p =>
+                    var number = router.Network.Count + damaged;
+                    router.Network.Rule = p =>
                     {
                         if (p.Number == number)
                             p.Bytes[p.Bytes.Length - 1] ^= 1;
                     };
                     // The four messages before the protection may have texts that nobody relies on; afterwards every bit counts.
+                    // A router that calls does so again, and then it goes well.
+                    var refusals = 0;
                     var error = Record.Exception(() =>
                     {
-                        using (var main = router.Connect(network.Port))
+                        using (var main = router.Connect(onRefused: r => refusals++))
                         using (var line = main.OpenLine(main.Adapters[0], DriveFixtures.Settings))
                         {
                             var status = line.Exchange(TestRouter.Read(), CancellationToken.None).Status;
-                            Assert.True(status == LineStatus.PortFailed || damaged <= 4, damaged + " " + status);
+                            Assert.True(status == LineStatus.PortFailed || damaged <= 4 || refusals == 1, damaged + " " + status);
                         }
                     });
                     Assert.True(error is RouteException || error is Configurator.Core.Communication.Ports.PortException || error == null, error?.ToString());
                     router.WaitForEnd();
                 }
 
-                network.Rule = p => { };
+                router.Network.Rule = p => { };
                 _lines.Requests.Clear();
                 AssertUntouched(router);
             }
         }
 
-        [Fact]
-        public void ARecordOfTheTrafficTellsNothing()
+        [Theory]
+        [InlineData(RouteDirection.Calls)]
+        [InlineData(RouteDirection.Waits)]
+        public void ARecordOfTheTrafficTellsNothing(RouteDirection direction)
         {
             const int marked = 0x5A7E;
             var device = _lines.AddDrive(_lines.Add("COM8"), DriveFixtures.Settings, "SERIAL-4711");
             var register = DriveFixtures.Address(DriveFixtures.Drive.Find("F0.07")).Register;
-            using (var router = new TestRouter(_lines))
-            using (var network = new SimulatedNetwork(router.Host.Port))
+            using (var router = new TestRouter(_lines, direction: direction, hasNetwork: true))
             {
-                using (var main = router.Connect(network.Port))
+                using (var main = router.Connect())
                 using (var line = main.OpenLine(main.Adapters.Single(a => a.Port == "COM8"), DriveFixtures.Settings))
                 {
                     for (var i = 0; i < 10; i++)
@@ -208,7 +299,7 @@ namespace Configurator.Core.Tests.Routing
                 }
 
                 Assert.Equal(marked, device.Registers[register]);
-                var record = network.GetRecord();
+                var record = router.Network.GetRecord();
                 Assert.True(record.Length > 3000);
                 foreach (var secret in new[]
                 {
@@ -219,8 +310,6 @@ namespace Configurator.Core.Tests.Routing
                 // The check itself works.
                 Assert.True(Contains(record, Encoding.ASCII.GetBytes("configurator")));
             }
-
-            bool Contains(byte[] bytes, byte[] part) => Enumerable.Range(0, bytes.Length - part.Length + 1).Any(i => part.Select((b, j) => bytes[i + j] == b).All(e => e));
         }
     }
 }

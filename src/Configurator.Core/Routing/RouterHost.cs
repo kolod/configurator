@@ -28,7 +28,7 @@ namespace Configurator.Core.Routing
     }
 
     /// <summary>
-    /// The router: waits for one main program that knows the key, and passes its requests on to the serial ports that were chosen. It
+    /// The router: waits for one main program that knows the key, or calls it again and again, and passes its requests on to the serial ports that were chosen. It
     /// knows nothing about devices and has no member that gives the contents of a request or answer.
     /// </summary>
     public sealed class RouterHost : IDisposable
@@ -44,6 +44,11 @@ namespace Configurator.Core.Routing
         private readonly HashSet<TcpClient> _callers = new HashSet<TcpClient>();
 
         private RouteWaiter _waiter;
+
+        /// <summary>Instead of the waiter, if the router calls.</summary>
+        private Thread _calling;
+
+        private CancellationTokenSource _callingEnd;
         private RouterCertificate _certificate;
         private ScramSecret _secret;
         private RouterClient _client;
@@ -62,6 +67,8 @@ namespace Configurator.Core.Routing
             // A number has to fit into one byte.
             if (settings.Ports.Count == 0 || settings.Ports.Count > byte.MaxValue)
                 throw new ArgumentException("A serial port is needed.", nameof(settings));
+            if (settings.Direction == RouteDirection.Calls && !Route.IsHost(settings.Host))
+                throw new ArgumentException("The address of the main program is needed.", nameof(settings));
             if (settings.Key == null)
                 throw new ArgumentException("A key is needed.", nameof(settings));
         }
@@ -81,8 +88,8 @@ namespace Configurator.Core.Routing
         /// <summary>The network port that is open, or 0.</summary>
         internal int Port => _waiter?.Port ?? 0;
 
-        /// <summary>Begins to wait. Serial ports are opened only when the main program uses them.</summary>
-        /// <returns>Null, or why it cannot wait.</returns>
+        /// <summary>Begins to wait or to call. Serial ports are opened only when the main program uses them.</summary>
+        /// <returns>Null, or why it cannot wait. A call without success is no reason to end; <see cref="Status"/> tells it.</returns>
         public RouteFailure Start()
         {
             lock (_lock)
@@ -97,7 +104,8 @@ namespace Configurator.Core.Routing
             {
                 _certificate = new RouterCertificate();
                 _secret = new ScramSecret(_settings.Key);
-                _waiter = new RouteWaiter(_settings.NetworkPort, _access.IsLocal, Accept);
+                if (!IsCalling)
+                    _waiter = new RouteWaiter(_settings.NetworkPort, _access.IsLocal, Accept);
             }
             catch (SocketException e)
             {
@@ -118,7 +126,14 @@ namespace Configurator.Core.Routing
                 return failure;
             }
 
-            Report(s => s.State == RouterState.Stopped ? new RouterStatus(RouterState.Waiting) : s);
+            Report(s => s.State == RouterState.Stopped ? new RouterStatus(Idle) : s);
+            if (IsCalling)
+            {
+                _callingEnd = new CancellationTokenSource();
+                _calling = new Thread(() => CallAgain(_callingEnd.Token)) { IsBackground = true, Name = "Router calling" };
+                _calling.Start();
+            }
+
             return null;
         }
 
@@ -136,6 +151,10 @@ namespace Configurator.Core.Routing
             }
 
             _waiter?.Dispose();
+            _callingEnd?.Cancel();
+            _calling?.Join();
+            _callingEnd?.Dispose();
+            (_calling, _callingEnd) = (null, null);
             lock (_lock)
                 while (_callers.Count > 0 || _client != null)
                     Monitor.Wait(_lock);
@@ -146,6 +165,53 @@ namespace Configurator.Core.Routing
         }
 
         public void Dispose() => Stop();
+
+        private bool IsCalling => _settings.Direction == RouteDirection.Calls;
+
+        /// <summary>Without a main program.</summary>
+        private RouterState Idle => IsCalling ? RouterState.Calling : RouterState.Waiting;
+
+        /// <summary>Calls until the end, also after a connection that was lost. Only one at a time.</summary>
+        private void CallAgain(CancellationToken token)
+        {
+            var pauses = _access.Times.CallAgain;
+            for (var i = 0; !token.IsCancellationRequested; i = Math.Min(i + 1, pauses.Length - 1))
+            {
+                RouteFailure failure = null;
+                try
+                {
+                    var client = RouteCaller.Call(_settings.Host, _settings.NetworkPort, _access.Times, token);
+                    lock (_lock)
+                    {
+                        if (!_isRunning)
+                        {
+                            client.Close();
+                            return;
+                        }
+
+                        _callers.Add(client);
+                    }
+
+                    if (Serve(client, out failure))
+                        i = 0;
+                }
+                catch (RouteException e)
+                {
+                    failure = e.Failure;
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (failure?.Kind == RouteFailureKind.WrongKey || failure?.Kind == RouteFailureKind.WrongVersion)
+                    i = pauses.Length - 1;
+                // The same reason again is nothing new.
+                if (failure != null)
+                    Report(s => !_isRunning || s.Failure?.Kind == failure.Kind && s.Failure.SystemCode == failure.SystemCode ? s : s.With(failure));
+                token.WaitHandle.WaitOne(pauses[i]);
+            }
+        }
 
         private void Accept(TcpClient caller)
         {
@@ -160,11 +226,23 @@ namespace Configurator.Core.Routing
                 _callers.Add(caller);
             }
 
-            new Thread(() => Serve(caller)) { IsBackground = true, Name = "Router connection" }.Start();
+            new Thread(() => ServeCaller(caller)) { IsBackground = true, Name = "Router connection" }.Start();
         }
 
-        private void Serve(TcpClient caller)
+        private void ServeCaller(TcpClient caller)
         {
+            Serve(caller, out var failure);
+            // Somebody without the key can be a mistake in typing; whoever says something else is not of interest.
+            if (failure?.Kind == RouteFailureKind.WrongKey)
+                Report(s => s.State == RouterState.Waiting ? s.With(failure) : s);
+        }
+
+        /// <summary>Works for the main program at the other end until the connection has ended, whoever has made it.</summary>
+        /// <param name="failure">Why it was not let in, or null.</param>
+        /// <returns>Whether it was let in.</returns>
+        private bool Serve(TcpClient caller, out RouteFailure failure)
+        {
+            failure = null;
             RouterClient client = null;
             try
             {
@@ -184,28 +262,29 @@ namespace Configurator.Core.Routing
                 if (client == null)
                 {
                     RouterClient.Refuse(protection, _access);
-                    return;
+                    return false;
                 }
 
                 Report(s => new RouterStatus(RouterState.Connected, address));
                 client.Run();
+                return true;
             }
             catch (RouteException e)
             {
-                // Somebody without the key can be a mistake in typing; whoever says something else is not of interest.
-                if (e.Failure.Kind == RouteFailureKind.WrongKey)
-                    Report(s => s.State == RouterState.Waiting ? s.With(e.Failure) : s);
+                failure = e.Failure;
+                return false;
             }
             catch (Exception e) when (e is SocketException || e is ObjectDisposedException || e is InvalidOperationException)
             {
-                // The caller has gone before anything could be said.
+                // The other side has gone before anything could be said.
+                return false;
             }
             finally
             {
                 caller.Close();
                 // Before the next main program can come in.
                 if (client != null)
-                    Report(s => _isRunning ? new RouterStatus(RouterState.Waiting) : s);
+                    Report(s => _isRunning ? new RouterStatus(Idle) : s);
                 lock (_lock)
                 {
                     _callers.Remove(caller);

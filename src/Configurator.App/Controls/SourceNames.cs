@@ -29,7 +29,7 @@ namespace Configurator.App.Controls
 
         /// <summary>The name of a port, with that of its router: two computers can have ports of the same name (FR-006 of feature 004).</summary>
         /// <param name="route">Null for a port of this computer.</param>
-        public static string GetPort(Route route, string port) => route == null ? port : (route.Name ?? route.Host) + " / " + port;
+        public static string GetPort(Route route, string port) => route == null ? port : (route.Name ?? (route.Host.Length > 0 ? route.Host : "?")) + " / " + port;
 
         public static string GetPort(AdapterInfo adapter) => GetPort(adapter.Route, adapter.Port);
 

@@ -101,15 +101,15 @@ code of their phase and must fail first.
 
 ### Tests for User Story 2
 
-- [ ] T031 [P] [US2] Run `Tests/Routing/RoutedDeviceTests.cs`, `Tests/Routing/CutConnectionTests.cs` and `Tests/Routing/ForeignDataTests.cs` in both directions (acceptance scenario 4, SC-001, SC-004, SC-007)
-- [ ] T032 [P] [US2] Tests in `Tests/Routing/RouteWaiterTests.cs`: port open only while waiting and closed at once by stopping, connecting and closing the dialog; a wrong caller does not end the waiting and, with a key entered, causes no question; the router calls before the program waits, and again after a loss; a second router is refused; port in use; the router calls only the address given (acceptance scenarios 1 to 3, FR-003, FR-014, FR-015, FR-018, FR-019)
-- [ ] T033 [P] [US2] Tests in `AppTests/RouteDialogTests.cs`: waiting, addresses of this computer, stopping by button, "Close" and Esc; connecting again after a loss brings the dialog, already waiting, and goes on by itself (FR-003)
+- [X] T031 [P] [US2] Run `Tests/Routing/RoutedDeviceTests.cs`, `Tests/Routing/CutConnectionTests.cs` and `Tests/Routing/ForeignDataTests.cs` in both directions (acceptance scenario 4, SC-001, SC-004, SC-007)
+- [X] T032 [P] [US2] Tests in `Tests/Routing/RouteWaiterTests.cs`: port open only while waiting and closed at once by stopping, connecting and closing the dialog; a wrong caller does not end the waiting and, with a key entered, causes no question; the router calls before the program waits, and again after a loss; a second router is refused; port in use; the router calls only the address given (acceptance scenarios 1 to 3, FR-003, FR-014, FR-015, FR-018, FR-019)
+- [X] T033 [P] [US2] Tests in `AppTests/RouteDialogTests.cs`: waiting, addresses of this computer, stopping by button, "Close" and Esc; connecting again after a loss brings the dialog, already waiting, and goes on by itself (FR-003)
 
 ### Implementation for User Story 2
 
-- [ ] T034 [US2] Implement `Core/Routing/RouteWaiter.cs` and waiting in `Core/Routing/RouteConnection.cs` and `Core/Workspaces/Workspace.cs`, with `GetReachableAddresses`; opening the port again only as in [data-model.md](data-model.md) section "State of a route connection" (depends on T024, T027)
-- [ ] T035 [US2] Let the router call, and call again after the times of [data-model.md](data-model.md) section "State of the router program", in `Core/Routing/RouterHost.cs`; `--call` in `Router/CommandLine.cs` (depends on T023, T030)
-- [ ] T036 [US2] Add "Wait for a router" to `App/Controls/RoutePanel.cs` and `App/Forms/ConnectionDialog.cs`, with the hint about the firewall, and connecting again through the dialog to `App/Forms/MainForm.cs` (depends on T028, T034)
+- [X] T034 [US2] Implement `Core/Routing/RouteWaiter.cs` and waiting in `Core/Routing/RouteConnection.cs` and `Core/Workspaces/Workspace.cs`, with `GetReachableAddresses`; opening the port again only as in [data-model.md](data-model.md) section "State of a route connection" (depends on T024, T027)
+- [X] T035 [US2] Let the router call, and call again after the times of [data-model.md](data-model.md) section "State of the router program", in `Core/Routing/RouterHost.cs`; `--call` in `Router/CommandLine.cs` (depends on T023, T030)
+- [X] T036 [US2] Add "Wait for a router" to `App/Controls/RoutePanel.cs` and `App/Forms/ConnectionDialog.cs`, with the hint about the firewall, and connecting again through the dialog to `App/Forms/MainForm.cs` (depends on T028, T034)
 
 **Checkpoint**: every test of story 1 passes in both directions.
 

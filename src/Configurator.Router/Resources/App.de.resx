@@ -33,10 +33,12 @@
   <data name="Usage" xml:space="preserve">
     <value>Verwendung:
   {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
   {0} --list
 
   --ports     die seriellen Anschlüsse, die das Hauptprogramm benutzen darf
   --listen    an diesem Netzwerkport auf das Hauptprogramm warten
+  --call      das Hauptprogramm unter dieser Adresse anrufen, bis es antwortet
   --key-file  die erste Zeile dieser Datei ist der Schlüssel; sonst wird einer für diesen Lauf erzeugt
   --list      die seriellen Anschlüsse dieses Computers anzeigen</value>
   </data>
@@ -90,5 +92,23 @@
   </data>
   <data name="Line_Released" xml:space="preserve">
     <value>{0} ist freigegeben</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>„{0}“ ist kein Name und keine Adresse, gegebenenfalls mit „:“ und einem Port von 1 bis 65535. Eine IPv6-Adresse steht in eckigen Klammern.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} und {1} schließen sich gegenseitig aus.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>{0} oder {1} ist nötig.</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>Das Hauptprogramm wird angerufen: {0}, Port {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>Das Hauptprogramm antwortet noch nicht. Es muss unter dieser Adresse und diesem Port auf einen Router warten. Der Router ruft weiter an.</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>Die Gegenseite ist kein Hauptprogramm, das auf einen Router wartet.</value>
   </data>
 </root>

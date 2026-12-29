@@ -33,10 +33,12 @@
   <data name="Usage" xml:space="preserve">
     <value>Usage:
   {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
   {0} --list
 
   --ports     the serial ports that the main program may use
   --listen    wait for the main program on this network port
+  --call      call the main program at this address, until it answers
   --key-file  the first line of this file is the key; without it a key is made for this run
   --list      show the serial ports of this computer</value>
   </data>
@@ -90,5 +92,23 @@
   </data>
   <data name="Line_Released" xml:space="preserve">
     <value>{0} is released</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>“{0}” is not a name or address, perhaps with “:” and a port from 1 to 65535. An IPv6 address stands in square brackets.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} and {1} exclude each other.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>Either {0} or {1} is needed.</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>Calling the main program at {0}, port {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>The main program does not answer yet. It has to wait for a router, at this address and port. The router goes on calling.</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>The other side is not a main program that waits for a router.</value>
   </data>
 </root>

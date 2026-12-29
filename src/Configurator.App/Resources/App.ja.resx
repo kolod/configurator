@@ -1043,4 +1043,28 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Button_HideKey" xml:space="preserve">
     <value>隠す</value>
   </data>
+  <data name="Route_Wait" xml:space="preserve">
+    <value>ルーターを待つ</value>
+  </data>
+  <data name="Button_Wait" xml:space="preserve">
+    <value>待つ</value>
+  </data>
+  <data name="Route_WaitFirst" xml:space="preserve">
+    <value>「{0}」でネットワークポート {1} を開くと、ルーターから呼び出せます。</value>
+  </data>
+  <data name="Route_Waiting" xml:space="preserve">
+    <value>ルーターを待っています。次のアドレスのいずれか、ポート {1} を呼び出してください: {0}</value>
+  </data>
+  <data name="Route_Firewall" xml:space="preserve">
+    <value>Windows ファイアウォールの確認が表示されたらアクセスを許可してください。管理者権限が必要な場合があります。許可できない場合は、このプログラムからルーターを呼び出してください。</value>
+  </data>
+  <data name="Route_Refused" xml:space="preserve">
+    <value>{0} からの呼び出しを拒否しました: {1}</value>
+  </data>
+  <data name="Route_NoNetwork" xml:space="preserve">
+    <value>このコンピューターにはネットワークのアドレスがありません。</value>
+  </data>
+  <data name="Route_IdentityCalled" xml:space="preserve">
+    <value>ルーター「{0}」、バージョン {1}（ルーター自身の情報）、{2} から呼び出し</value>
+  </data>
 </root>

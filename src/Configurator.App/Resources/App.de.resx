@@ -1043,4 +1043,28 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   <data name="Button_HideKey" xml:space="preserve">
     <value>Verbergen</value>
   </data>
+  <data name="Route_Wait" xml:space="preserve">
+    <value>Auf einen Router warten</value>
+  </data>
+  <data name="Button_Wait" xml:space="preserve">
+    <value>Warten</value>
+  </data>
+  <data name="Route_WaitFirst" xml:space="preserve">
+    <value>„{0}“ öffnet den Netzwerkport {1}. Dann kann ein Router anrufen.</value>
+  </data>
+  <data name="Route_Waiting" xml:space="preserve">
+    <value>Warten auf den Router. Er muss eine dieser Adressen anrufen, Port {1}: {0}</value>
+  </data>
+  <data name="Route_Firewall" xml:space="preserve">
+    <value>Wenn die Windows-Firewall fragt, erlauben Sie den Zugriff; dafür kann ein Administrator nötig sein. Sonst lassen Sie dieses Programm den Router anrufen.</value>
+  </data>
+  <data name="Route_Refused" xml:space="preserve">
+    <value>Ein Anrufer von {0} wurde abgewiesen: {1}</value>
+  </data>
+  <data name="Route_NoNetwork" xml:space="preserve">
+    <value>Dieser Computer hat keine Adresse in einem Netzwerk.</value>
+  </data>
+  <data name="Route_IdentityCalled" xml:space="preserve">
+    <value>Router „{0}“, Version {1}, nach eigener Angabe; Anruf von {2}</value>
+  </data>
 </root>

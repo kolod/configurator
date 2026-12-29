@@ -22,6 +22,7 @@ namespace Configurator.Router
 
         private const string Ports = "--ports";
         private const string Listen = "--listen";
+        private const string Call = "--call";
         private const string KeyFile = "--key-file";
         private const string List = "--list";
 
@@ -76,23 +77,26 @@ namespace Configurator.Router
             for (var i = 0; i < arguments.Length; i++)
             {
                 var name = arguments[i];
-                if (name != Ports && name != Listen && name != KeyFile && name != List)
+                if (name != Ports && name != Listen && name != Call && name != KeyFile && name != List)
                     return AppText.Format("Argument_Unknown", name);
                 if (values.ContainsKey(name))
                     return AppText.Format("Argument_Twice", name);
                 var value = name != List && i + 1 < arguments.Length && !arguments[i + 1].StartsWith("--", StringComparison.Ordinal) ? arguments[++i] : null;
-                if (string.IsNullOrWhiteSpace(value) && (name == Ports || name == KeyFile))
+                if (string.IsNullOrWhiteSpace(value) && (name == Ports || name == Call || name == KeyFile))
                     return AppText.Format("Argument_NoValue", name);
                 values.Add(name, value);
             }
 
             if (values.ContainsKey(List))
                 return values.Count > 1 ? AppText.Format("Argument_Alone", List) : null;
-            foreach (var name in new[] { Ports, Listen })
-                if (!values.ContainsKey(name))
-                    return AppText.Format("Argument_Missing", name);
+            if (!values.ContainsKey(Ports))
+                return AppText.Format("Argument_Missing", Ports);
+            if (values.ContainsKey(Listen) == values.ContainsKey(Call))
+                return AppText.Format(values.ContainsKey(Call) ? "Argument_Both" : "Argument_Way", Listen, Call);
             if (SplitPorts(values[Ports]).Count == 0)
                 return AppText.Format("Argument_NoValue", Ports);
+            if (values.TryGetValue(Call, out var address))
+                return TryReadAddress(address, out _, out _) ? null : AppText.Format("Argument_Host", address);
             return values[Listen] == null || TryGetNetworkPort(values[Listen], out _) ? null : AppText.Format("Argument_Port", values[Listen]);
         }
 
@@ -101,6 +105,31 @@ namespace Configurator.Router
 
         private static bool TryGetNetworkPort(string text, out int port) =>
             int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out port) && port >= 1 && port <= 65535;
+
+        /// <summary>A name or address, and perhaps a port after a colon; an IPv6 address with a port has to stand in brackets.</summary>
+        private static bool TryReadAddress(string text, out string host, out int port)
+        {
+            (host, port) = (text, Core.Routing.Route.DefaultPort);
+            var end = text.LastIndexOf(']');
+            var colon = text.IndexOf(':', end + 1);
+            // More than one colon without brackets is an IPv6 address.
+            if (colon >= 0 && (end >= 0 || colon == text.LastIndexOf(':')))
+            {
+                host = text.Substring(0, colon);
+                if (!TryGetNetworkPort(text.Substring(colon + 1), out port))
+                    return false;
+            }
+
+            if (end >= 0)
+            {
+                if (host[0] != '[' || host[host.Length - 1] != ']')
+                    return false;
+                host = host.Substring(1, host.Length - 2);
+                return host.IndexOf(':') >= 0 && Core.Routing.Route.IsHost(host);
+            }
+
+            return Core.Routing.Route.IsHost(host);
+        }
 
         private int ShowPorts()
         {
@@ -126,9 +155,20 @@ namespace Configurator.Router
             }
 
             settings.Ports = ports;
-            if (values[Listen] != null && TryGetNetworkPort(values[Listen], out var networkPort))
-                settings.NetworkPort = networkPort;
-            var waitsOn = settings.NetworkPort;
+            if (values.TryGetValue(Call, out var address))
+            {
+                TryReadAddress(address, out var host, out var port);
+                (settings.Direction, settings.Host, settings.NetworkPort) = (RouteDirection.Calls, host, port);
+            }
+            else if (values[Listen] != null && TryGetNetworkPort(values[Listen], out var port))
+            {
+                settings.NetworkPort = port;
+            }
+
+            // As the user knows it.
+            var idle = settings.Direction == RouteDirection.Calls
+                ? AppText.Format("State_Calling", settings.Host, settings.NetworkPort)
+                : AppText.Format("State_Waiting", settings.NetworkPort);
 
             var isNew = !values.TryGetValue(KeyFile, out var file);
             if (isNew)
@@ -147,10 +187,10 @@ namespace Configurator.Router
                     _output.WriteLine(AppText.Format("Key_New", settings.Key.Text));
                 _output.WriteLine(AppText.Get("End_Hint"));
                 _shown = host.Status;
-                host.Changed += (sender, e) => Show(host, waitsOn);
+                host.Changed += (sender, e) => Show(host, idle);
                 var failure = host.Start();
                 if (failure != null)
-                    return Fail(DeviceText.Get(failure, AppText.Language));
+                    return Fail(Describe(failure));
                 end.WaitOne();
                 host.Stop();
                 return Success;
@@ -179,7 +219,7 @@ namespace Configurator.Router
         }
 
         /// <summary>Writes what has changed since the last time.</summary>
-        private void Show(RouterHost host, int networkPort)
+        private void Show(RouterHost host, string idle)
         {
             lock (_lock)
             {
@@ -188,21 +228,21 @@ namespace Configurator.Router
                 _shown = status;
                 // First what ends, then what begins.
                 if (status.State == RouterState.Connected)
-                    ShowState(status, before, networkPort);
+                    ShowState(status, before, idle);
                 ShowLine(status, before);
                 if (status.State != RouterState.Connected)
-                    ShowState(status, before, networkPort);
+                    ShowState(status, before, idle);
                 if (status.State != RouterState.Stopped && status.Failure != null && status.Failure != before.Failure)
-                    Write(_error, DeviceText.Get(status.Failure, AppText.Language));
+                    Write(_error, status.State == RouterState.Calling ? DescribeCall(status.Failure) : Describe(status.Failure));
             }
         }
 
-        private void ShowState(RouterStatus status, RouterStatus before, int networkPort)
+        private void ShowState(RouterStatus status, RouterStatus before, string idle)
         {
             if (status.State == before.State && status.Address == before.Address)
                 return;
             Write(_output, status.State == RouterState.Connected ? AppText.Format("State_Connected", status.Address)
-                : status.State == RouterState.Waiting ? AppText.Format("State_Waiting", networkPort) : AppText.Get("State_Stopped"));
+                : status.State == RouterState.Stopped ? AppText.Get("State_Stopped") : idle);
         }
 
         private void ShowLine(RouterStatus status, RouterStatus before)
@@ -214,6 +254,12 @@ namespace Configurator.Router
             if (status.PortFailure != null && status.PortFailure != before.PortFailure)
                 Write(_error, status.FailedPort + ": " + DeviceText.Get(status.PortFailure, AppText.Language));
         }
+
+        private static string Describe(RouteFailure failure) => DeviceText.Get(failure, AppText.Language);
+
+        /// <summary>The common texts are written for the main program; at the router some would point to the wrong side.</summary>
+        private static string DescribeCall(RouteFailure failure) => failure.Kind == RouteFailureKind.NotReachable ? AppText.Get("Failure_NotReachable") :
+            failure.Kind == RouteFailureKind.NotARouter ? AppText.Get("Failure_NotTheProgram") : Describe(failure);
 
         private static void Write(TextWriter writer, string text) =>
             writer.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ", CultureInfo.InvariantCulture) + text);

@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Threading;
 using Configurator.Core.Communication;
 using Configurator.Core.Interfaces;
@@ -21,15 +24,16 @@ namespace Configurator.Core.Tests.Workspaces
 
         /// <param name="lines">Those of the router.</param>
         /// <param name="local">With the adapters of this computer.</param>
-        public RoutedWorkspace(SimulatedLines lines, SimulatedLines local)
+        public RoutedWorkspace(SimulatedLines lines, SimulatedLines local, RouteDirection direction = RouteDirection.Calls)
         {
-            _router = new TestRouter(lines);
+            _router = new TestRouter(lines, direction: direction);
             Workspace = new Workspace(new DeviceAccess
             {
                 OpenLine = local.OpenLine,
                 Clock = local.Clock,
                 GetAdapters = () => local.Adapters,
-                OpenRoute = (route, key, token) =>
+                GetReachableAddresses = () => new[] { "192.168.1.20", "10.8.0.3" },
+                OpenRoute = (route, key, onRefused, token) =>
                 {
                     lock (_calls)
                         _calls.Add(route);
@@ -39,7 +43,7 @@ namespace Configurator.Core.Tests.Workspaces
                         throw new RouteException(token.IsCancellationRequested ? RouteFailureKind.Cancelled : RouteFailureKind.NotReachable);
                     }
 
-                    return RouteConnection.Open(route, key, SystemClock.Instance, _router.Times, token);
+                    return RouteConnection.Open(route, key, SystemClock.Instance, _router.Times, token, onRefused, true);
                 }
             });
         }
@@ -62,9 +66,24 @@ namespace Configurator.Core.Tests.Workspaces
         }
 
         /// <summary>No main program is connected to the router.</summary>
-        public bool IsRouterFree => _router.Host.Status.State == RouterState.Waiting;
+        public bool IsRouterFree => _router.IsFree;
+
+        /// <summary>The network port of the main program is open.</summary>
+        public bool IsPortOpen => IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(l => l.Port == Route.Port);
 
         public void StopRouter() => _router.Host.Stop();
+        public void StartRouter() => _router.Host.Start();
+
+        /// <summary>Somebody who is no router calls the main program.</summary>
+        public void CallAsStranger()
+        {
+            using (var client = new TcpClient(AddressFamily.InterNetwork))
+            {
+                client.Connect(IPAddress.Loopback, Route.Port);
+                client.GetStream().Write(new byte[600], 0, 600);
+                client.GetStream().Read(new byte[100], 0, 100);
+            }
+        }
 
         public void Dispose()
         {

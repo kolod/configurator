@@ -13,6 +13,7 @@ using Configurator.Core.Communication;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Values;
+using Configurator.Core.Routing;
 using Configurator.Core.Workspaces;
 
 namespace Configurator.App.Forms
@@ -282,6 +283,10 @@ namespace Configurator.App.Forms
                 // Which ports a router has is known only after connecting to it.
                 if (request != null && request.Attempt.Adapter.Route == null && _workspace.GetAdapters().All(a => a.Port != request.Attempt.Adapter.Port))
                     request = null;
+                // A router that calls has to do it again; meanwhile the user sees the addresses and can stop.
+                ConnectionRequest lost = null;
+                if (request?.Attempt.Adapter.Route?.Direction == RouteDirection.Waits && _workspace.RouteState != RouteState.Open)
+                    (lost, request) = (request, null);
                 while (true)
                 {
                     if (request == null)
@@ -293,7 +298,8 @@ namespace Configurator.App.Forms
                             return;
                         }
 
-                        request = _dialogs.AskConnection(this, _workspace, proposal, ref entry);
+                        request = _dialogs.AskConnection(this, _workspace, proposal, ref entry, lost);
+                        lost = null;
                         if (request == null)
                             return;
                     }

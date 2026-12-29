@@ -14,6 +14,7 @@ using Configurator.Core.Archives;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Communication;
 using Configurator.Core.Resources;
+using Configurator.Core.Routing;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Workspaces;
@@ -36,6 +37,9 @@ namespace Configurator.App.Tests
             ["About"] = folder => new AboutDialog(),
             ["Connection"] = CreateConnection,
             ["Connection (router)"] = folder => CreateRouted(folder, false),
+            ["Connection (wait)"] = folder => CreateRouted(folder, false, RouteDirection.Waits),
+            ["Connection (waiting again)"] = CreateWaiting,
+            ["Connection (router has called)"] = folder => CreateRouted(folder, true, RouteDirection.Waits),
             ["Connection (router, connected)"] = folder => CreateRouted(folder, true),
             ["ChooseDescription"] = folder => new ChooseDescriptionDialog(new[] { OnlineFixtures.Describe(OnlineFixtures.DriveYaml), DescriptionCatalog.Read(folder) }, owner => null),
             ["DeviceFound"] = folder => new DeviceFoundDialog(DriveFixtures.Drive, OnlineTests.CompareWithOther()),
@@ -68,11 +72,11 @@ namespace Configurator.App.Tests
         }
 
         /// <summary>With a router that has a long name.</summary>
-        private static ConnectionDialog CreateRouted(string folder, bool isConnected)
+        private static ConnectionDialog CreateRouted(string folder, bool isConnected, RouteDirection direction = RouteDirection.Calls)
         {
             var lines = new SimulatedLines();
             lines.Add("COM12");
-            var routed = new RoutedWorkspace(lines, new SimulatedLines());
+            var routed = new RoutedWorkspace(lines, new SimulatedLines(), direction);
             var settings = OnlineFixtures.Remember(ProgramSettings.Load(Path.Combine(folder, "x.ini")));
             settings.Route = routed.Route;
             settings.Key = routed.Key;
@@ -89,6 +93,22 @@ namespace Configurator.App.Tests
             }
 
             var dialog = new ConnectionDialog(routed.Workspace, routed.Workspace.GetProposal(settings, OnlineFixtures.Describe(OnlineFixtures.DriveYaml)));
+            dialog.Disposed += (sender, e) => routed.Dispose();
+            return dialog;
+        }
+
+        /// <summary>After a loss: it waits as soon as it is shown.</summary>
+        private static ConnectionDialog CreateWaiting(string folder)
+        {
+            var lines = new SimulatedLines();
+            lines.Add("COM12");
+            var routed = new RoutedWorkspace(lines, new SimulatedLines(), RouteDirection.Waits);
+            routed.StopRouter();
+            var settings = OnlineFixtures.Remember(ProgramSettings.Load(Path.Combine(folder, "x.ini")));
+            settings.Key = routed.Key;
+            var description = OnlineFixtures.Describe(OnlineFixtures.DriveYaml);
+            var lost = OnlineFixtures.Direct(description, adapter: new AdapterInfo("COM12", null, null, null, "USB Serial Port", routed.Route));
+            var dialog = new ConnectionDialog(routed.Workspace, routed.Workspace.GetProposal(settings, description), null, lost);
             dialog.Disposed += (sender, e) => routed.Dispose();
             return dialog;
         }

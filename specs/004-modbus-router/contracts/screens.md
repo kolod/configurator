@@ -16,11 +16,11 @@ Above "Protocol" comes the list "Connection": "Direct", "Call a router or conver
 
 - The "Modbus settings" stand in pairs, speed beside frame and time beside repetitions, so that the dialog fits on small screens with large text.
 - "Port" is a list with 47502 and 502, in which a number can be entered.
-- When waiting, the address is replaced by the addresses under which this computer can be reached, and the button is called "Wait". Pressing it again, "Close" and Esc stop the waiting and release the network port at once.
+- When waiting, the address is replaced by the addresses under which this computer can be reached, and the button is called "Wait". Pressing it again, "Close" and Esc stop the waiting and release the network port at once. The status line names addresses (at most four; the field has all) and port, and says that the firewall of Windows may ask; after a refused caller its address and the reason instead of that.
 - Opening the dialog, choosing an entry and entering something open nothing.
 - Once connected, the button becomes "Disconnect"; "Port" under "Modbus settings" lists the lines of the router, and "Scan" and "Connect" work as before. Without a connection to the router "Scan" is disabled, with the reason in the status line.
 - The key can be shown by a button while it is entered. A mistake in it is told before connecting.
-- The line below names the router or converter with the words "according to its own statement"; without a statement "unknown converter" and its address.
+- The line below names the router or converter with the words "according to its own statement", and for one that has called its address; without a statement "unknown converter" and its address.
 - **Foreign converter**: a question first: not a router of this project, not protected, not encrypted, which functions are missing. "Cancel" is preselected. If a router was expected, the question has a warning of its own and says that somebody may pretend to be the router.
   Then speed, frame and port are disabled with the text "set in the converter", and the status line names the kind as soon as it is known. If no device answers in either form: a text that names the settings of the converter as the possible cause.
 - When waiting with a key entered, only a router is accepted. Others are refused without a question; the status line says "a caller that is not the router was refused" with its address. Below the empty key stands that it is left empty for a converter.

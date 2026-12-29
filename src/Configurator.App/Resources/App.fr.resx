@@ -1043,4 +1043,28 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Button_HideKey" xml:space="preserve">
     <value>Masquer</value>
   </data>
+  <data name="Route_Wait" xml:space="preserve">
+    <value>Attendre un routeur</value>
+  </data>
+  <data name="Button_Wait" xml:space="preserve">
+    <value>Attendre</value>
+  </data>
+  <data name="Route_WaitFirst" xml:space="preserve">
+    <value>« {0} » ouvre le port réseau {1}. Un routeur peut alors appeler.</value>
+  </data>
+  <data name="Route_Waiting" xml:space="preserve">
+    <value>En attente du routeur. Il doit appeler l’une de ces adresses, port {1} : {0}</value>
+  </data>
+  <data name="Route_Firewall" xml:space="preserve">
+    <value>Si le pare-feu Windows le demande, autorisez l’accès ; un administrateur peut être nécessaire. Sinon, faites appeler le routeur par ce programme.</value>
+  </data>
+  <data name="Route_Refused" xml:space="preserve">
+    <value>Un appelant de {0} a été refusé : {1}</value>
+  </data>
+  <data name="Route_NoNetwork" xml:space="preserve">
+    <value>Cet ordinateur n’a pas d’adresse dans un réseau.</value>
+  </data>
+  <data name="Route_IdentityCalled" xml:space="preserve">
+    <value>Routeur « {0} », version {1}, selon ses propres indications ; appel de {2}</value>
+  </data>
 </root>

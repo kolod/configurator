@@ -21,7 +21,10 @@ Signatures are indicative; names and responsibilities are binding. "Internal" me
 | `RouterLine : ILine` | a line of our router |
 | `ConverterLine : ILine` | a translating converter |
 | `NetworkChannel : IByteChannel` | a transparent converter as a serial port; `Configure` changes nothing |
-| `RouteWaiter` | the open network port; gives one connection after the other |
+| `RouteWaiter` | the open network port of either program; gives one caller after the other |
+| `RouteReceiver` | waiting in the main program: examines at most 4 callers at a time, tells who was refused, and closes the network port as soon as one has proved the key |
+| `RouteCaller` | the call of either program, to all addresses of a name within the time for connecting |
+| `ReachableAddresses` | the addresses of this computer; only looks, nothing is sent |
 
 ## Public, for the main program
 
@@ -30,6 +33,7 @@ Signatures are indicative; names and responsibilities are binding. "Internal" me
 | `Route`, `RouteKind`, `RouteIdentity`, `RouteFailure`, `RouterKey` | see [data-model.md](../data-model.md); `RouterKey.TryParse(text)`, `RouterKey.Create()`; `ToString()` of a key does not contain it |
 | `Workspace.OpenRoute(route, key)` → `RouteResult`; from converters on with `consent` | calls or waits, recognises, protects; outside the thread of the window; `Cancel()` ends it. `consent(identity, isRouterExpected)` is asked on the thread of the window before a converter is used; without consent the connection is closed, and waiting goes on. It is not asked while waiting with a key: a caller that is not a router is then refused |
 | `Workspace.Route`, `RouteIdentity`, `RouteState`, `RouteLoss` | the present connection, and why it ended; `Changed` tells about it |
+| `Workspace.RouteRefusal` | while waiting: address and reason of the last caller that was not let in; `Changed` tells about it |
 | `Workspace.FindKey(route)` | the key with which there was a connection since the program was started |
 | `Workspace.CloseRoute()` | releases line, connection and network port |
 | `Workspace.GetAdapters()` | with an open route its lines instead of the ports of this computer; for a converter one entry for each kind that is still possible |

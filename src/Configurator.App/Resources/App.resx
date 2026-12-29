@@ -1043,4 +1043,28 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Button_HideKey" xml:space="preserve">
     <value>Hide</value>
   </data>
+  <data name="Route_Wait" xml:space="preserve">
+    <value>Wait for a router</value>
+  </data>
+  <data name="Button_Wait" xml:space="preserve">
+    <value>Wait</value>
+  </data>
+  <data name="Route_WaitFirst" xml:space="preserve">
+    <value>“{0}” opens the network port {1}. Then a router can call.</value>
+  </data>
+  <data name="Route_Waiting" xml:space="preserve">
+    <value>Waiting for the router. It has to call one of these addresses, port {1}: {0}</value>
+  </data>
+  <data name="Route_Firewall" xml:space="preserve">
+    <value>If the Windows firewall asks, allow the access; an administrator may be needed for that. Otherwise let this program call the router.</value>
+  </data>
+  <data name="Route_Refused" xml:space="preserve">
+    <value>A caller from {0} was refused: {1}</value>
+  </data>
+  <data name="Route_NoNetwork" xml:space="preserve">
+    <value>This computer has no address in a network.</value>
+  </data>
+  <data name="Route_IdentityCalled" xml:space="preserve">
+    <value>Router “{0}”, version {1}, according to its own statement; called from {2}</value>
+  </data>
 </root>

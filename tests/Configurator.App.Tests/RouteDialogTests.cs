@@ -53,6 +53,12 @@ namespace Configurator.App.Tests
                 await test(routed);
         });
 
+        private void RunWaiting(Func<RoutedWorkspace, Task> test) => WindowThread.Run(async () =>
+        {
+            using (var routed = new RoutedWorkspace(_lines, _local, RouteDirection.Waits))
+                await test(routed);
+        });
+
         private static async Task Wait(Func<bool> condition)
         {
             for (var i = 0; i < 2000 && !condition(); i++)
@@ -62,8 +68,9 @@ namespace Configurator.App.Tests
 
         private static void Enter(ConnectionDialog dialog, RoutedWorkspace routed)
         {
-            dialog.Route.Mode.SelectedIndex = 1;
-            dialog.Route.HostField.Text = routed.Route.Host;
+            dialog.Route.Mode.SelectedIndex = routed.Route.Direction == RouteDirection.Waits ? 2 : 1;
+            if (routed.Route.Direction == RouteDirection.Calls)
+                dialog.Route.HostField.Text = routed.Route.Host;
             dialog.Route.PortField.Text = routed.Route.Port.ToString();
             dialog.Route.KeyField.Text = routed.Key.Text;
         }
@@ -90,7 +97,7 @@ namespace Configurator.App.Tests
         {
             using (var dialog = Create(routed))
             {
-                Assert.Equal(new[] { "Direct", "Call a router" }, dialog.Route.Mode.Items.Cast<string>());
+                Assert.Equal(new[] { "Direct", "Call a router", "Wait for a router" }, dialog.Route.Mode.Items.Cast<string>());
                 Assert.Equal(0, dialog.Route.Mode.SelectedIndex);
                 Assert.False(dialog.Route.HostField.Visible || dialog.Route.KeyField.Visible || dialog.Route.OpenButton.Visible || dialog.Route.KeepField.Visible);
                 Assert.Equal(new[] { "Any", "COM1" }, dialog.Port.Items.Cast<string>());
@@ -253,14 +260,7 @@ namespace Configurator.App.Tests
                 Assert.False(dialog.Route.HostField.Enabled || dialog.Scan.Enabled);
                 Assert.Null(dialog.AcceptButton);
                 await Wait(() => routed.Calls.Count == 1);
-                if (way == "button")
-                    dialog.Route.OpenButton.PerformClick();
-                else if (way == "escape")
-                    typeof(ConnectionDialog).GetMethod("ProcessDialogKey", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(dialog, new object[] { Keys.Escape });
-                else if (way == "close")
-                    dialog.Close.PerformClick();
-                else
-                    ((Form)dialog).Close();
+                GiveUp(dialog, way);
                 await Wait(() => routed.Workspace.Operation == WorkspaceOperation.None);
                 Assert.Equal(RouteState.Closed, routed.Workspace.RouteState);
                 if (way == "close" || way == "window")
@@ -339,6 +339,178 @@ namespace Configurator.App.Tests
                 AppText.SetLanguage("ja");
                 Assert.Equal((1, port.ToString()), (dialog.Route.Mode.SelectedIndex, dialog.Route.PortField.Text));
                 AppText.SetLanguage("en");
+            }
+        });
+
+        /// <summary>FR-003: the addresses are shown, and the network port is opened only by the button.</summary>
+        [WindowFact]
+        public void ChoosingToWaitOpensNothing() => RunWaiting(async routed =>
+        {
+            routed.StopRouter();
+            using (var dialog = Create(routed))
+            {
+                dialog.Route.Mode.SelectedIndex = 2;
+                Assert.True(dialog.Route.AddressesField.Visible && dialog.Route.PortField.Visible && dialog.Route.KeyField.Visible);
+                Assert.False(dialog.Route.HostField.Visible);
+                Assert.Equal(("192.168.1.20, 10.8.0.3", true), (dialog.Route.AddressesField.Text, dialog.Route.AddressesField.ReadOnly));
+                Assert.Equal("Wait", dialog.Route.OpenButton.Text);
+                Assert.StartsWith("Enter the key", dialog.StatusText);
+                Assert.False(dialog.Route.OpenButton.Enabled || dialog.Scan.Enabled);
+
+                Enter(dialog, routed);
+                Assert.StartsWith("“Wait” opens the network port " + routed.Route.Port + ".", dialog.StatusText);
+                Assert.Contains("Windows firewall", dialog.StatusText);
+                Assert.True(dialog.Route.OpenButton.Enabled);
+                Assert.Equal(routed.Route, dialog.Entry.Route);
+                await Task.Delay(100);
+                Assert.Empty(routed.Calls);
+                Assert.False(routed.IsPortOpen);
+
+                dialog.Route.Mode.SelectedIndex = 1;
+                Assert.True(dialog.Route.HostField.Visible);
+                Assert.False(dialog.Route.AddressesField.Visible);
+                Assert.Equal("Connect to the router", dialog.Route.OpenButton.Text);
+            }
+        });
+
+        [WindowFact]
+        public void WaitsSearchesAndChooses() => RunWaiting(async routed =>
+        {
+            routed.StopRouter();
+            using (var dialog = Create(routed))
+            {
+                Enter(dialog, routed);
+                dialog.Route.OpenButton.PerformClick();
+                await Wait(() => routed.IsPortOpen);
+                Assert.StartsWith("Waiting for the router. It has to call one of these addresses, port " + routed.Route.Port + ": 192.168.1.20, 10.8.0.3", dialog.StatusText);
+                Assert.Contains("Windows firewall", dialog.StatusText);
+                Assert.Equal("Cancel", dialog.Route.OpenButton.Text);
+                Assert.False(dialog.Scan.Enabled || dialog.Route.PortField.Enabled || dialog.Route.Mode.Enabled);
+
+                // Somebody else is refused without a question.
+                await Task.Run(routed.CallAsStranger);
+                await Wait(() => dialog.StatusText.Contains("A caller from 127.0.0.1 was refused: The other side is not a router of this program."));
+                Assert.Equal(RouteState.Opening, routed.Workspace.RouteState);
+
+                routed.StartRouter();
+                await Wait(() => routed.Workspace.RouteState == RouteState.Open);
+                Assert.False(routed.IsPortOpen);
+                Assert.Equal("Router “Hall 3”, version 1.0, according to its own statement; called from 127.0.0.1", dialog.Route.IdentityText);
+                await Scan(dialog);
+                Assert.Equal("Hall 3 / COM5 · 1", dialog.List.Items[0].Text);
+                dialog.List.Items[0].Selected = true;
+                dialog.Connect.PerformClick();
+                Assert.False(dialog.Visible);
+            }
+
+            Assert.Equal(RouteState.Open, routed.Workspace.RouteState);
+        });
+
+        [WindowTheory]
+        [InlineData("button")]
+        [InlineData("escape")]
+        [InlineData("close")]
+        [InlineData("window")]
+        public void WaitingCanBeStopped(string way) => RunWaiting(async routed =>
+        {
+            routed.StopRouter();
+            using (var dialog = Create(routed))
+            {
+                Enter(dialog, routed);
+                dialog.Route.OpenButton.PerformClick();
+                await Wait(() => routed.IsPortOpen);
+                GiveUp(dialog, way);
+                await Wait(() => routed.Workspace.Operation == WorkspaceOperation.None);
+                Assert.Equal(RouteState.Closed, routed.Workspace.RouteState);
+                Assert.False(routed.IsPortOpen);
+                if (way == "close" || way == "window")
+                    await Wait(() => !dialog.Visible);
+                else
+                    Assert.Equal((true, true, "Wait"), (dialog.Visible, dialog.Route.OpenButton.Enabled, dialog.Route.OpenButton.Text));
+            }
+        });
+
+        /// <summary>After a loss the dialog waits already, and goes on without the user as soon as the router has called.</summary>
+        [WindowFact]
+        public void ConnectingAgainWaitsForTheRouter() => RunWaiting(async routed =>
+        {
+            var settings = Settings;
+            var shown = 0;
+            var dialogs = new TestDialogs
+            {
+                OnChoose = entries => _description,
+                OnSearch = async dialog =>
+                {
+                    await Open(dialog, routed);
+                    await Scan(dialog);
+                    dialog.List.Items[0].Selected = true;
+                    dialog.Connect.PerformClick();
+                }
+            };
+            using (var form = AppFixtures.Place(new MainForm(settings, dialogs, null, routed.Workspace)))
+            {
+                form.Show();
+                await form.Connect();
+                Assert.Equal(ConnectionState.Online, routed.Workspace.Connection);
+                Assert.Equal((routed.Route, RouteDirection.Waits, null), (settings.Route, settings.Route.Direction, settings.Key));
+
+                routed.StopRouter();
+                await Wait(() => routed.Workspace.Connection == ConnectionState.Lost);
+                Assert.False(routed.IsPortOpen);
+                dialogs.OnSearch = async dialog =>
+                {
+                    shown++;
+                    await Wait(() => routed.IsPortOpen);
+                    Assert.StartsWith("Waiting for the router.", dialog.StatusText);
+                    Assert.Contains("192.168.1.20", dialog.StatusText);
+                    routed.StartRouter();
+                };
+                await form.Connect();
+                Assert.Equal((1, ConnectionState.Online), (shown, routed.Workspace.Connection));
+                Assert.Empty(dialogs.Messages);
+                Assert.Contains("Hall 3 / COM5", form.SourceText);
+
+                // It can be stopped, and then it is a dialog like at the first time.
+                routed.StopRouter();
+                await Wait(() => routed.Workspace.Connection == ConnectionState.Lost);
+                dialogs.OnSearch = async dialog =>
+                {
+                    await Wait(() => routed.IsPortOpen);
+                    dialog.Route.OpenButton.PerformClick();
+                    await Wait(() => !routed.IsPortOpen && dialog.Route.OpenButton.Enabled);
+                    Assert.True(dialog.Visible);
+                    routed.StartRouter();
+                    dialog.Route.OpenButton.PerformClick();
+                    await Wait(() => routed.Workspace.RouteState == RouteState.Open);
+                    await Task.Delay(100);
+                    Assert.True(dialog.Visible);
+                    Assert.Null(dialog.Request);
+                    dialog.Close.PerformClick();
+                };
+                await form.Connect();
+                Assert.Equal((ConnectionState.Lost, RouteState.Closed), (routed.Workspace.Connection, routed.Workspace.RouteState));
+            }
+
+            Assert.Empty(_local.Requests);
+        });
+
+        /// <summary>The device is lost, but not the router: nobody has to call again.</summary>
+        [WindowFact]
+        public void ALostDeviceNeedsNoNewCall() => RunWaiting(async routed =>
+        {
+            Assert.True((await routed.Workspace.OpenRoute(routed.Route, routed.Key)).Succeeded);
+            var dialogs = new TestDialogs { OnChoose = entries => _description };
+            Assert.True((await routed.Workspace.Connect(OnlineFixtures.Direct(_description, adapter: routed.Workspace.GetAdapters()[0]))).Succeeded);
+            using (var form = AppFixtures.Place(new MainForm(Settings, dialogs, null, routed.Workspace)))
+            {
+                form.Show();
+                _drive.IsAbsent = true;
+                routed.Workspace.SetVisible(routed.Workspace.Rows.Rows.Where(r => r.Key != null).Take(25));
+                await Wait(() => routed.Workspace.Connection == ConnectionState.Lost);
+                _drive.IsAbsent = false;
+                await form.Connect();
+                Assert.Equal(ConnectionState.Online, routed.Workspace.Connection);
+                Assert.Single(routed.Calls);
             }
         });
 
@@ -440,6 +612,18 @@ namespace Configurator.App.Tests
                 Assert.Equal(routed.Key.Text, routed.Workspace.GetProposal(settings, _description).Key.Text);
             }
         });
+
+        private static void GiveUp(ConnectionDialog dialog, string way)
+        {
+            if (way == "button")
+                dialog.Route.OpenButton.PerformClick();
+            else if (way == "escape")
+                typeof(ConnectionDialog).GetMethod("ProcessDialogKey", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(dialog, new object[] { Keys.Escape });
+            else if (way == "close")
+                dialog.Close.PerformClick();
+            else
+                ((Form)dialog).Close();
+        }
 
         private static string GetTexts(Control control) => control.Text + "\n" + string.Join("\n", control.Controls.Cast<Control>().Select(GetTexts));
     }

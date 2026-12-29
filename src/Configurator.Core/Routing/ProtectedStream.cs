@@ -49,8 +49,16 @@ namespace Configurator.Core.Routing
         /// <exception cref="RouteException">The caller is not a main program with the right key.</exception>
         public static ProtectedStream Accept(Stream stream, RouterCertificate certificate, ScramSecret secret, RouteTimes times) => Limit(stream, times, () =>
         {
-            while (!AnswerPlain(stream))
+            var isSupported = true;
+            try
             {
+                while (!AnswerPlain(stream, ref isSupported))
+                {
+                }
+            }
+            catch (IOException e) when (!isSupported)
+            {
+                throw new RouteException(RouteFailureKind.WrongVersion, e);
             }
 
             var protection = new SslStream(stream, false);
@@ -87,7 +95,7 @@ namespace Configurator.Core.Routing
         public void Dispose() => _stream.Dispose();
 
         /// <summary>Answers one message that is not protected; true when the protection has to begin.</summary>
-        private static bool AnswerPlain(Stream stream)
+        private static bool AnswerPlain(Stream stream, ref bool isSupported)
         {
             var request = ReadRequest(stream, RouterMessage.MaxPlain);
             if (request.IsRecognition)
@@ -102,7 +110,7 @@ namespace Configurator.Core.Routing
                 return false;
             }
 
-            var isSupported = request.ReadVersion() == RouterMessage.Version;
+            isSupported = request.ReadVersion() == RouterMessage.Version;
             Write(stream, request.AnswerBegin(isSupported));
             return isSupported;
         }

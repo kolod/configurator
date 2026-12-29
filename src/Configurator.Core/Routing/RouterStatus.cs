@@ -9,6 +9,9 @@ namespace Configurator.Core.Routing
 
         /// <summary>For a main program that calls.</summary>
         Waiting,
+
+        /// <summary>The main program, again and again until it answers.</summary>
+        Calling,
         Connected
     }
 
@@ -37,7 +40,7 @@ namespace Configurator.Core.Routing
         public long Answers { get; private set; }
         public long MissingAnswers { get; private set; }
 
-        /// <summary>Why the network port cannot be used, or the last main program was not let in; null if all is well.</summary>
+        /// <summary>Why the network port cannot be used, the last main program was not let in, or the last call had no success; null if all is well.</summary>
         public RouteFailure Failure { get; private set; }
 
         /// <summary>The serial port that failed last, until it works again; otherwise null.</summary>

@@ -22,8 +22,10 @@ namespace Configurator.Core.Workspaces
         public IClock Clock { get; set; } = SystemClock.Instance;
 
         /// <summary>The way to a router; throws a <see cref="RouteException"/>. The network always needs the real time.</summary>
-        public Func<Route, RouterKey, CancellationToken, RouteConnection> OpenRoute { get; set; } =
-            (route, key, token) => RouteConnection.Open(route, key, SystemClock.Instance, RouteTimes.Default, token);
+        public Func<Route, RouterKey, Action<RouteRefusal>, CancellationToken, RouteConnection> OpenRoute { get; set; } =
+            (route, key, onRefused, token) => RouteConnection.Open(route, key, SystemClock.Instance, RouteTimes.Default, token, onRefused);
+
+        public Func<IReadOnlyList<string>> GetReachableAddresses { get; set; } = ReachableAddresses.Get;
 
         /// <summary>False when a test calls <see cref="DeviceWorker.RunNext"/> itself.</summary>
         public bool HasThread { get; set; } = true;
@@ -283,7 +285,7 @@ namespace Configurator.Core.Workspaces
         {
             try
             {
-                var opened = _access.OpenRoute(route, key, _cancellation.Token);
+                var opened = _access.OpenRoute(route, key, refusal => Post(() => _events.OnRouteRefused(refusal)), _cancellation.Token);
                 _route = opened;
                 Post(() => _events.OnRouteOpened(opened), opened.Dispose);
                 return null;
@@ -407,6 +409,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>The other answer to <see cref="DeviceWorker.OpenRoute"/>.</summary>
         void OnRouteNotOpened(RouteFailure failure);
+
+        /// <summary>While waiting for a router: somebody else has called.</summary>
+        void OnRouteRefused(RouteRefusal refusal);
 
         /// <summary>During a search, for each device.</summary>
         void OnFound(FoundDevice device);

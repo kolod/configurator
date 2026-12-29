@@ -63,14 +63,16 @@ namespace Configurator.Core.Tests.Routing
         private static string Describe(ValueVersion version) => string.Join("\n", version.Values.Select(v => v.Key + "=" + v.Value).OrderBy(t => t, StringComparer.Ordinal)
             .Concat(version.Unread.Select(u => u.Key + ":" + u.Value).OrderBy(t => t, StringComparer.Ordinal)));
 
-        [Fact]
-        public void GivesTheSameAsADirectConnection()
+        [Theory]
+        [InlineData(RouteDirection.Calls)]
+        [InlineData(RouteDirection.Waits)]
+        public void GivesTheSameAsADirectConnection(RouteDirection direction)
         {
             var direct = ChangeFixtures.CreateLockable();
             var expected = Work(direct, direct.OpenLine, direct.Clock, DriveFixtures.Adapter);
 
             var device = ChangeFixtures.CreateLockable();
-            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock))
+            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock, direction: direction))
             using (var main = router.Connect())
             {
                 var actual = Work(device, main.OpenLine, new SkippingClock(), main.Adapters[0]);
@@ -85,13 +87,15 @@ namespace Configurator.Core.Tests.Routing
         }
 
         /// <summary>Repetitions, noise, wrong checksums and late answers are the same as well.</summary>
-        [Fact]
-        public void ADisturbedLineGivesTheSameToo()
+        [Theory]
+        [InlineData(RouteDirection.Calls)]
+        [InlineData(RouteDirection.Waits)]
+        public void ADisturbedLineGivesTheSameToo(RouteDirection direction)
         {
             var direct = Create();
             var expected = Work(direct, direct.OpenLine, direct.Clock, DriveFixtures.Adapter);
             var device = Create();
-            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock))
+            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock, direction: direction))
             using (var main = router.Connect())
             {
                 var actual = Work(device, main.OpenLine, new SkippingClock(), main.Adapters[0]);
@@ -110,15 +114,17 @@ namespace Configurator.Core.Tests.Routing
         }
 
         /// <summary>Acceptance scenario 1: several lines, speeds and addresses.</summary>
-        [Fact]
-        public void FindsTheSameDevices()
+        [Theory]
+        [InlineData(RouteDirection.Calls)]
+        [InlineData(RouteDirection.Waits)]
+        public void FindsTheSameDevices(RouteDirection direction)
         {
             var direct = CreateLines();
             var expected = Search(direct, direct.OpenLine, direct.Clock, direct.Adapters);
             Assert.Equal(3, expected.Split('\n').Length);
 
             var lines = CreateLines();
-            using (var router = new TestRouter(lines))
+            using (var router = new TestRouter(lines, direction: direction))
             using (var main = router.Connect())
                 Assert.Equal(expected, Search(lines, main.OpenLine, new SkippingClock(), main.Adapters));
             Assert.Equal(direct.Requests.Select(r => r + " " + BitConverter.ToString(r.Request.Frame)), lines.Requests.Select(r => r + " " + BitConverter.ToString(r.Request.Frame)));
@@ -148,8 +154,10 @@ namespace Configurator.Core.Tests.Routing
         }
 
         /// <summary>SC-003: the time for the network is not time in which the device has to answer.</summary>
-        [Fact]
-        public void ASlowNetworkDoesNotMakeADeviceSilent()
+        [Theory]
+        [InlineData(RouteDirection.Calls)]
+        [InlineData(RouteDirection.Waits)]
+        public void ASlowNetworkDoesNotMakeADeviceSilent(RouteDirection direction)
         {
             // The device needs almost all of its time for an answer, and the network more than all of it.
             var device = ChangeFixtures.CreateLockable();
@@ -157,26 +165,30 @@ namespace Configurator.Core.Tests.Routing
             var times = TestRouter.CreateTimes();
             // The simulated network takes one message after the other.
             times.Alive = RouteTimes.Default.Alive;
-            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock, times))
-            using (var network = new SimulatedNetwork(router.Host.Port) { Delay = TimeSpan.FromMilliseconds(300) })
-            using (var main = router.Connect(network.Port))
-            using (var session = Open(main.OpenLine, new SkippingClock(), main.Adapters[0]))
+            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock, times, direction: direction, hasNetwork: true))
             {
-                var plan = ChangeFixtures.Plan(session, ("F1.01", 3), ("F1.02", 4));
-                var report = ChangeFixtures.Execute(plan, new Decisions { Passwords = new[] { RawValue.FromInteger(ChangeFixtures.Password) } });
-                Assert.Equal(ChangeEnd.Finished, report.End);
-                Assert.All(report.Results, r => Assert.Equal(WriteState.Written, r.State));
-                Assert.Equal(device.Requests.Count, router.Host.Status.Answers);
-                Assert.Equal(device.Writes.Count(), device.Writes.Select(w => w.Register).Distinct().Count());
+                router.Network.Delay = TimeSpan.FromMilliseconds(300);
+                using (var main = router.Connect())
+                using (var session = Open(main.OpenLine, new SkippingClock(), main.Adapters[0]))
+                {
+                    var plan = ChangeFixtures.Plan(session, ("F1.01", 3), ("F1.02", 4));
+                    var report = ChangeFixtures.Execute(plan, new Decisions { Passwords = new[] { RawValue.FromInteger(ChangeFixtures.Password) } });
+                    Assert.Equal(ChangeEnd.Finished, report.End);
+                    Assert.All(report.Results, r => Assert.Equal(WriteState.Written, r.State));
+                    Assert.Equal(device.Requests.Count, router.Host.Status.Answers);
+                    Assert.Equal(device.Writes.Count(), device.Writes.Select(w => w.Register).Distinct().Count());
+                }
             }
         }
 
         /// <summary>Acceptance scenario 4: three things that must not be mixed up.</summary>
-        [Fact]
-        public void ASilentDeviceIsNotALostConnection()
+        [Theory]
+        [InlineData(RouteDirection.Calls)]
+        [InlineData(RouteDirection.Waits)]
+        public void ASilentDeviceIsNotALostConnection(RouteDirection direction)
         {
             var device = ChangeFixtures.CreateLockable();
-            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock))
+            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock, direction: direction))
             using (var main = router.Connect())
             {
                 device.IsAbsent = true;
@@ -204,12 +216,14 @@ namespace Configurator.Core.Tests.Routing
         }
 
         /// <summary>FR-013 and FR-012: an answer that comes late to a repeated request is not taken for another one.</summary>
-        [Fact]
-        public void LateAnswersAreNotMixedUp()
+        [Theory]
+        [InlineData(RouteDirection.Calls)]
+        [InlineData(RouteDirection.Waits)]
+        public void LateAnswersAreNotMixedUp(RouteDirection direction)
         {
             var device = ChangeFixtures.CreateLockable();
             device.GetFault = (number, request) => number % 5 == 0 ? new Fault { DelayMs = 900 } : null;
-            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock))
+            using (var router = new TestRouter(device.OpenLine, new[] { DriveFixtures.Adapter }, device.Clock, direction: direction))
             using (var main = router.Connect())
             using (var session = Open(main.OpenLine, new SkippingClock(), main.Adapters[0]))
                 Assert.All(ChangeFixtures.Backup(session).Values, v => Assert.Equal(DriveFixtures.Expected(device, DriveFixtures.Drive.Find(v.Key)), v.Value));

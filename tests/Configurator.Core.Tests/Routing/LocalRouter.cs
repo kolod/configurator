@@ -30,7 +30,8 @@ namespace Configurator.Core.Tests.Routing
         public RouterHost Create(RouterSettings settings)
         {
             Settings = settings;
-            var local = new RouterSettings { Ports = settings.Ports, NetworkPort = RealPort, Key = settings.Key, Name = settings.Name, Version = settings.Version };
+            var local = new RouterSettings { Ports = settings.Ports, NetworkPort = RealPort, Key = settings.Key, Name = settings.Name, Version = settings.Version,
+                Direction = settings.Direction, Host = settings.Host == null ? null : "127.0.0.1" };
             return _host = new RouterHost(local, new RouterAccess
             {
                 OpenLine = _lines.OpenLine, GetAdapters = () => _lines.Adapters, Clock = _lines.Clock, Times = _times, IsLocal = true
@@ -41,7 +42,10 @@ namespace Configurator.Core.Tests.Routing
         /// <returns>What the router tells about itself.</returns>
         public RouteIdentity Connect(RouterKey key)
         {
-            _main = RouteConnection.Open(new Route(RouteDirection.Calls, "127.0.0.1", _host.Port, RouteKind.Router), key, SystemClock.Instance, _times, CancellationToken.None);
+            var route = Settings.Direction == RouteDirection.Calls
+                ? new Route(RouteDirection.Waits, null, RealPort, RouteKind.Router)
+                : new Route(RouteDirection.Calls, "127.0.0.1", _host.Port, RouteKind.Router);
+            _main = RouteConnection.Open(route, key, SystemClock.Instance, _times, CancellationToken.None, null, true);
             return _main.Identity;
         }
 

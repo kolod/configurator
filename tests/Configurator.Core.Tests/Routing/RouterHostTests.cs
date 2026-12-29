@@ -352,6 +352,55 @@ namespace Configurator.Core.Tests.Routing
             }
         }
 
+        /// <summary>The answer to an earlier request may still come, and the router waits for it before it sends; that must not count as too late.</summary>
+        [Fact]
+        public void AfterAMissingAnswerARequestIsValidForLonger()
+        {
+            var line = new RecordingLine();
+            using (var router = new TestRouter((adapter, settings) => line, _lines.Adapters, _lines.Clock))
+            using (var main = router.Connect())
+            {
+                var remote = main.OpenLine(main.Adapters[0], Settings);
+                foreach (var answer in new[] { BusyLine.Answer, new byte[0], BusyLine.Answer, BusyLine.Answer })
+                {
+                    line.Received = answer;
+                    remote.Exchange(TestRouter.Read(), CancellationToken.None);
+                }
+
+                // Opened again, the line begins anew.
+                remote.Configure(Settings);
+                remote.Exchange(TestRouter.Read(), CancellationToken.None);
+                var expected = TestRouter.Read().Timeout.TotalSeconds * SerialLine.MinDrainFactor;
+                var more = line.ValidUntil.Select(v => (v - line.ValidUntil[0]).TotalSeconds).ToList();
+                // The clock of the main program goes on meanwhile.
+                Assert.Equal(5, more.Count);
+                Assert.InRange(more[1], 0, expected / 2);
+                Assert.InRange(more[2], expected, expected * 1.5);
+                Assert.InRange(more[3], expected, expected * 1.5);
+                Assert.InRange(more[4], 0, expected / 2);
+            }
+        }
+
+        private sealed class RecordingLine : ILine
+        {
+            public byte[] Received { get; set; } = BusyLine.Answer;
+            public List<TimeSpan> ValidUntil { get; } = new List<TimeSpan>();
+
+            public LineResult Exchange(Configurator.Core.Communication.LineRequest request, CancellationToken token)
+            {
+                ValidUntil.Add(request.ValidUntil.Value);
+                return new LineResult(LineStatus.Done, Received, TimeSpan.Zero, TimeSpan.Zero);
+            }
+
+            public void Configure(ModbusRtuConnection settings)
+            {
+            }
+
+            public void Dispose()
+            {
+            }
+        }
+
         [Fact]
         public void ASilentMainProgramIsLost()
         {

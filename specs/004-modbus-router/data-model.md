@@ -9,12 +9,12 @@ Types of features 001 to 003 are used unchanged unless a contract of this featur
 | Route | direction (`Calls`, `Waits`), host, network port, kind, name | how a line is reached; none for a direct connection. Host: name or address without port, at most 255 characters; empty for `Waits`. Port 1–65535. Compared by value without the name |
 | RouteKind | `Router`, `Translating`, `Transparent`, `Unknown` | `Unknown` only until a device has answered; it never belongs to a session and is never saved |
 | RouterKey | 95 random bits | text form and check character: R-2. Its text appears only in the entry field, the settings of the router and the output of the command line that made it |
-| RouteIdentity | kind, name, manufacturer, model, version, greeting | what the other side tells; each part may be missing. Control characters are replaced; at most 100 characters each; marked as told by the other side |
+| RouteIdentity | kind, name, manufacturer, model, version, greeting, address | address: of a caller, seen by this program; null if it was called. The rest is what the other side tells; each part may be missing. Control characters are replaced; at most 100 characters each; marked as told by the other side |
 | RouteConnection | route, identity, state, lines, failure | one at a time in a workspace |
 | RemoteLine | number, port name, adapter name, serial, vid, pid | shown and used like `AdapterInfo`; `AdapterInfo.Route` tells where it is, null for this computer |
 | LineRequest | frame, echo mode, time for the answer, pause, usual length of the answer, valid until | frame: 4 to 256 bytes with a right checksum, address 1–247 |
 | LineResult | status, late bytes, received bytes, port failure | see below |
-| RouterSettings | ports, direction, host, network port, key, name, language, window | `ConfiguratorRouter.ini`; every field optional; an unusable value counts as missing |
+| RouterSettings | ports, direction, host, network port, key, name, language, window | direction seen from the router: `Waits` (default) or `Calls` with a host. `ConfiguratorRouter.ini`; every field optional; an unusable value counts as missing |
 | RouterStatus | state, address of the main program, open line with speed and frame, numbers of requests, answers and missing answers, failure | what window and command line show; never contents (FR-025) |
 
 ## Route in a version (`connection.route`)

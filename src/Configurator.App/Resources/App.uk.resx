@@ -1043,4 +1043,28 @@
   <data name="Button_HideKey" xml:space="preserve">
     <value>Сховати</value>
   </data>
+  <data name="Route_Wait" xml:space="preserve">
+    <value>Чекати на роутер</value>
+  </data>
+  <data name="Button_Wait" xml:space="preserve">
+    <value>Чекати</value>
+  </data>
+  <data name="Route_WaitFirst" xml:space="preserve">
+    <value>«{0}» відкриває мережевий порт {1}. Тоді роутер зможе викликати.</value>
+  </data>
+  <data name="Route_Waiting" xml:space="preserve">
+    <value>Очікування роутера. Він має викликати одну з цих адрес, порт {1}: {0}</value>
+  </data>
+  <data name="Route_Firewall" xml:space="preserve">
+    <value>Якщо брандмауер Windows запитає, дозвольте доступ; для цього може знадобитися адміністратор. Інакше нехай ця програма викликає роутер.</value>
+  </data>
+  <data name="Route_Refused" xml:space="preserve">
+    <value>Відмовлено тому, хто викликав з {0}: {1}</value>
+  </data>
+  <data name="Route_NoNetwork" xml:space="preserve">
+    <value>Цей комп’ютер не має адреси в мережі.</value>
+  </data>
+  <data name="Route_IdentityCalled" xml:space="preserve">
+    <value>Роутер «{0}», версія {1}, за його власними даними; викликав з {2}</value>
+  </data>
 </root>

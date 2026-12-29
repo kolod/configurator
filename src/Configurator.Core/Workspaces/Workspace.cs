@@ -299,6 +299,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>Why the connection to the router ended, or null.</summary>
         public PortFailure RouteLoss { get; private set; }
 
+        /// <summary>While waiting for a router: who called last and was not let in, or null.</summary>
+        public RouteRefusal RouteRefusal { get; private set; }
+
         /// <summary>The settings of the connected device, also after a loss; null while offline.</summary>
         public ConnectionAttempt Attempt => _session?.Attempt;
 
@@ -485,11 +488,16 @@ namespace Configurator.Core.Workspaces
         /// </summary>
         public IReadOnlyList<AdapterInfo> GetAdapters() => Volatile.Read(ref _route)?.Adapters ?? _access.GetAdapters();
 
+        /// <summary>
+        /// The addresses under which a router can call this computer, the most likely one first. Can be called from any thread.
+        /// </summary>
+        public IReadOnlyList<string> GetReachableAddresses() => _access.GetReachableAddresses();
+
         /// <summary>The key with which there was a connection since the program was started, or null.</summary>
         public RouterKey FindKey(Route route) => route != null && _keys.TryGetValue(route, out var key) ? key : null;
 
         /// <summary>
-        /// Connects to a router. A connection to another one ends before. Nothing is sent to a device. <see cref="Cancel"/> ends it.
+        /// Connects to a router, or waits until one calls. A connection to another one ends before. Nothing is sent to a device. <see cref="Cancel"/> ends it.
         /// </summary>
         /// <param name="key">Null if none was entered.</param>
         public Task<RouteResult> OpenRoute(Route route, RouterKey key)
@@ -524,7 +532,7 @@ namespace Configurator.Core.Workspaces
         {
             _route?.Dispose();
             Volatile.Write(ref _route, null);
-            (Route, RouteState, RouteLoss) = (null, RouteState.Closed, null);
+            (Route, RouteState, RouteLoss, RouteRefusal) = (null, RouteState.Closed, null, null);
         }
 
         /// <summary>
@@ -1289,7 +1297,7 @@ namespace Configurator.Core.Workspaces
                 }
 
                 Volatile.Write(ref _owner._route, route);
-                (_owner.Route, _owner.RouteState) = (route.Route, RouteState.Open);
+                (_owner.Route, _owner.RouteState, _owner.RouteRefusal) = (route.Route, RouteState.Open, null);
                 _owner._keys[route.Route] = _owner._key;
                 _owner.FollowRoute(route);
                 var task = _owner.EndOpeningRoute();
@@ -1305,6 +1313,14 @@ namespace Configurator.Core.Workspaces
                 var task = _owner.EndOpeningRoute();
                 _owner.OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
                 task.SetResult(new RouteResult(failure));
+            }
+
+            public void OnRouteRefused(RouteRefusal refusal)
+            {
+                if (_owner.RouteState != RouteState.Opening)
+                    return;
+                _owner.RouteRefusal = refusal;
+                _owner.OnChanged(WorkspaceChange.State);
             }
 
             public void OnConnected(DeviceSession session, ConnectResult result)

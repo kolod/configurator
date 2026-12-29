@@ -2,7 +2,7 @@ using System;
 
 namespace Configurator.Core.Routing
 {
-    /// <summary>Who makes the network connection, seen from the main program.</summary>
+    /// <summary>Who makes the network connection, seen from the program that has the <see cref="Route"/> or the settings.</summary>
     public enum RouteDirection { Calls, Waits }
 
     /// <summary>What is at the other end of the network connection.</summary>

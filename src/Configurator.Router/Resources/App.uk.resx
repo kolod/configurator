@@ -33,10 +33,12 @@
   <data name="Usage" xml:space="preserve">
     <value>Використання:
   {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE]
   {0} --list
 
   --ports     послідовні порти, якими може користуватися основна програма
   --listen    чекати основну програму на цьому мережевому порту
+  --call      викликати основну програму за цією адресою, доки вона не відповість
   --key-file  ключ – перший рядок цього файлу; без нього ключ створюється на цей запуск
   --list      показати послідовні порти цього комп’ютера</value>
   </data>
@@ -90,5 +92,23 @@
   </data>
   <data name="Line_Released" xml:space="preserve">
     <value>{0} звільнено</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>«{0}» – не назва чи адреса, за потреби з «:» і портом від 1 до 65535. Адресу IPv6 пишуть у квадратних дужках.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} і {1} не можна вказувати разом.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>Потрібно вказати {0} або {1}.</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>Виклик основної програми: {0}, порт {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>Основна програма ще не відповідає. Вона має чекати на роутер за цією адресою і портом. Роутер викликатиме далі.</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>Інша сторона – не основна програма, що чекає на роутер.</value>
   </data>
 </root>
