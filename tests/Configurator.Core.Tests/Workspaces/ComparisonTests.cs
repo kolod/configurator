@@ -166,5 +166,53 @@ namespace Configurator.Core.Tests.Workspaces
                 return WorkspaceFixtures.Version(values: values, unread: unread.ToArray());
             }
         }
+
+        /// <summary>The background, with one value and with two, in both modes.</summary>
+        [Theory]
+        [InlineData("1", "1", false)]
+        [InlineData("1", "2", true)]
+        [InlineData(null, "1", true)]
+        [InlineData("1", "reason", false)]
+        [InlineData("1", "not read yet", false)]
+        [InlineData(null, "not read yet", false)]
+        [InlineData("reason", "1", false)]
+        public void ADifferentRowIsEmphasised(string file, string device, bool expected)
+        {
+            var row = new RowTree(WorkspaceFixtures.Panel).Rows.Single(r => r.ToString() == "B4");
+            var value = new RowValues(WorkspaceFixtures.Panel) { Source = Device(device), FileSource = Version(file) }.Get(row);
+            Assert.Equal((expected, expected, RowResult.None), (value.IsDifferent, value.FileValue != null, value.Result));
+            Assert.Null(value.Second);
+            if (expected)
+                Assert.Equal(file ?? "", value.FileValue.Text);
+            foreach (var mode in Modes)
+            {
+                value = new RowValues(WorkspaceFixtures.Panel) { Source = Version(file), SecondSource = Device(device), Mode = mode }.Get(row);
+                Assert.Equal((expected, true), (value.IsDifferent, value.FileValue == null));
+            }
+
+            Assert.False(new RowValues(WorkspaceFixtures.Panel) { Source = Device(device) }.Get(row).IsDifferent);
+        }
+
+        [Fact]
+        public void DiagnosticAndSecretRowsThatDiffer()
+        {
+            var tree = new RowTree(WorkspaceFixtures.Panel);
+            var file = new VersionSource(WorkspaceFixtures.Version());
+            var device = new VersionSource(WorkspaceFixtures.Version(values: WorkspaceFixtures.PanelValues(
+                ("IO", WorkspaceFixtures.Number(9)), ("T", RawValue.FromFloat(3)), ("CODE", WorkspaceFixtures.Number(1)))));
+            Assert.Equal("CODE", Different(new RowValues(WorkspaceFixtures.Panel) { Source = device, FileSource = file }));
+            Assert.Equal("CODE", Different(new RowValues(WorkspaceFixtures.Panel) { Source = file, SecondSource = device }));
+            Assert.Equal("CODE IO T", Different(new RowValues(WorkspaceFixtures.Panel) { Source = file, SecondSource = device, Mode = ComparisonMode.Everything }));
+            // One value follows the settings in any case.
+            Assert.Equal("CODE", Different(new RowValues(WorkspaceFixtures.Panel) { Source = device, FileSource = file, Mode = ComparisonMode.Everything }));
+
+            string Different(RowValues values)
+            {
+                var found = tree.Rows.Where(r => values.Get(r).IsDifferent).ToList();
+                Assert.All(found, r => Assert.DoesNotContain(WorkspaceFixtures.SecretValue.ToString(), values.Get(r).FileValue?.Text ?? ""));
+                Assert.All(found.Where(r => values.Get(r).FileValue != null), r => Assert.Equal(RowValues.Mask, values.Get(r).FileValue.Text));
+                return string.Join(" ", found.OrderBy(r => r.ToString()));
+            }
+        }
     }
 }

@@ -17,6 +17,17 @@ namespace Configurator.Core.Workspaces
         Unknown
     }
 
+    /// <summary>Whether the parameter of a row can be written; see "Emphases of a row" in data-model.md.</summary>
+    public enum RowAccess
+    {
+        /// <summary>Also for everything that is no parameter of the description.</summary>
+        Usual,
+        ReadOnly,
+
+        /// <summary>Writing has a condition, whether it is fulfilled or not.</summary>
+        Restricted
+    }
+
     /// <summary>One line of the table. The object stays the same while the description does.</summary>
     public sealed class Row
     {
@@ -42,6 +53,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>Null for everything without a value.</summary>
         public ItemKey Key { get; }
+
+        public RowAccess Access => Item == null ? RowAccess.Usual : Item.Access == Descriptions.Access.Read ? RowAccess.ReadOnly :
+            Item.WriteIf != null ? RowAccess.Restricted : RowAccess.Usual;
 
         public bool HasChildren => Children.Count > 0;
         public bool IsOpen { get; internal set; }

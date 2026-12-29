@@ -141,6 +141,15 @@
   <data name="Mark_ReadOnly" xml:space="preserve">
     <value>Read-only.</value>
   </data>
+  <data name="Mark_Restricted" xml:space="preserve">
+    <value>Writing is restricted by a condition.</value>
+  </data>
+  <data name="Mark_NotDefault" xml:space="preserve">
+    <value>Not the default value.</value>
+  </data>
+  <data name="Mark_DiffersFromFile" xml:space="preserve">
+    <value>Differs from the file. Value in the file: {0}</value>
+  </data>
   <data name="ItemFlags_Communication" xml:space="preserve">
     <value>Belongs to the communication settings.</value>
   </data>

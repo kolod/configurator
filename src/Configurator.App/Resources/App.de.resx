@@ -141,6 +141,15 @@
   <data name="Mark_ReadOnly" xml:space="preserve">
     <value>Schreibgeschützt.</value>
   </data>
+  <data name="Mark_Restricted" xml:space="preserve">
+    <value>Das Schreiben ist durch eine Bedingung eingeschränkt.</value>
+  </data>
+  <data name="Mark_NotDefault" xml:space="preserve">
+    <value>Nicht der Standardwert.</value>
+  </data>
+  <data name="Mark_DiffersFromFile" xml:space="preserve">
+    <value>Weicht von der Datei ab. Wert in der Datei: {0}</value>
+  </data>
   <data name="ItemFlags_Communication" xml:space="preserve">
     <value>Gehört zu den Kommunikationseinstellungen.</value>
   </data>

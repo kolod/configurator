@@ -65,6 +65,10 @@ namespace Configurator.App.Controls
                 lines.Add(AppText.Get(value.State));
             if (value.Reason != null)
                 lines.Add(value.Reason);
+            if (value.IsNotDefault)
+                lines.Add(AppText.Get("Mark_NotDefault"));
+            if (value.FileValue != null)
+                lines.Add(AppText.Format("Mark_DiffersFromFile", (GetValue(row, value.FileValue) + " " + value.FileValue.Unit).Trim()));
             if (row.Kind == RowKind.Unknown && row.Key != null)
                 lines.Add(AppText.Get("Row_UnknownItem"));
             if (row.IsHidden)
@@ -103,6 +107,8 @@ namespace Configurator.App.Controls
                 lines.Add(AppText.Get("Mark_Dangerous"));
             if (row.Item != null && value.Marks.HasFlag(RowMarks.ReadOnly))
                 lines.Add(AppText.Get("Mark_ReadOnly"));
+            if (row.Access == RowAccess.Restricted)
+                lines.Add(AppText.Get("Mark_Restricted"));
             if (row.Item?.IsDiagnostic == true)
                 lines.Add(AppText.Get("Mark_Diagnostic"));
             foreach (var flag in new[] { ItemFlags.Communication, ItemFlags.DeviceSpecific })

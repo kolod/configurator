@@ -141,6 +141,15 @@
   <data name="Mark_ReadOnly" xml:space="preserve">
     <value>Лише для читання.</value>
   </data>
+  <data name="Mark_Restricted" xml:space="preserve">
+    <value>Запис обмежено умовою.</value>
+  </data>
+  <data name="Mark_NotDefault" xml:space="preserve">
+    <value>Не типове значення.</value>
+  </data>
+  <data name="Mark_DiffersFromFile" xml:space="preserve">
+    <value>Відрізняється від файлу. Значення у файлі: {0}</value>
+  </data>
   <data name="ItemFlags_Communication" xml:space="preserve">
     <value>Належить до налаштувань зв’язку.</value>
   </data>

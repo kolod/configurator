@@ -1056,6 +1056,7 @@ namespace Configurator.Core.Workspaces
             if (Rows == null)
                 return;
             Values.Mode = ComparisonMode;
+            Values.FileSource = Display == WorkspaceDisplay.Values && _online != null ? _edits : null;
             if (Display == WorkspaceDisplay.Comparison)
             {
                 Values.Source = CreateSource(FirstSource);

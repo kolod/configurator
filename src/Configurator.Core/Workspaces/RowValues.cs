@@ -82,6 +82,15 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>What became of the last single change in the device, or null.</summary>
         public string Outcome { get; }
+
+        /// <summary>The device value is another one than that of the default value; false if this cannot or must not be told (FR-009c).</summary>
+        public bool IsNotDefault { get; internal set; }
+
+        /// <summary>The two values differ, or the only one differs from <see cref="FileValue"/> (FR-009b).</summary>
+        public bool IsDifferent { get; internal set; }
+
+        /// <summary>The value of the file, if only that of the device is shown and both differ; otherwise null.</summary>
+        public RowValue FileValue { get; internal set; }
     }
 
     public enum DetailKind
@@ -142,6 +151,9 @@ namespace Configurator.Core.Workspaces
         /// <summary>Shown beside the first one and compared with it; null for one column of values.</summary>
         public IRowSource SecondSource { get; set; }
 
+        /// <summary>The file that belongs to the device whose values are shown alone, or null.</summary>
+        public IRowSource FileSource { get; set; }
+
         /// <summary>What is compared with <see cref="SecondSource"/>.</summary>
         public ComparisonMode Mode { get; set; }
 
@@ -154,10 +166,25 @@ namespace Configurator.Core.Workspaces
         public RowValue Get(Row row)
         {
             var first = Get(row, Source);
-            return SecondSource == null || row.Key == null
-                ? first
-                : new RowValue(first.State, first.Text, first.Marks, first.Unit, first.Reason, Get(row, SecondSource),
-                    Compare(row), first.Outcome);
+            if (row.Key == null)
+                return first;
+            if (SecondSource != null)
+            {
+                var result = Compare(row);
+                return new RowValue(first.State, first.Text, first.Marks, first.Unit, first.Reason, Get(row, SecondSource), result, first.Outcome)
+                {
+                    IsNotDefault = first.IsNotDefault,
+                    IsDifferent = Comparison.IsDifference(result)
+                };
+            }
+
+            if (Source != null && FileSource != null && Comparison.IsDifference(Comparison.Compare(row.Key, row.Item, FileSource, Source, ComparisonMode.Settings)))
+            {
+                first.IsDifferent = true;
+                first.FileValue = Get(row, FileSource);
+            }
+
+            return first;
         }
 
         /// <summary>One value for a list or a report, with its unit; empty without a value.</summary>
@@ -205,6 +232,23 @@ namespace Configurator.Core.Workspaces
         }
 
         private RowValue Get(Row row, IRowSource source)
+        {
+            var value = GetWithMarks(row, source);
+            value.IsNotDefault = IsNotDefault(row, source);
+            return value;
+        }
+
+        private bool IsNotDefault(Row row, IRowSource source)
+        {
+            // Of a secret value not even this may be told.
+            if (source == null || row.Item?.Representation.Default == null || row.Item.IsDiagnostic || IsSecret(row.Item) || source.IsWaiting(row.Key))
+                return false;
+            var raw = source.Find(row.Key);
+            var usual = raw == null ? null : _converter.FindDefault(row.Item, source);
+            return usual != null && !usual.Equals(raw);
+        }
+
+        private RowValue GetWithMarks(Row row, IRowSource source)
         {
             if (row.Key == null)
                 return new RowValue(RowState.NoValue);

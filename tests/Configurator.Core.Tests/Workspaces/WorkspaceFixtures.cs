@@ -8,6 +8,7 @@ using Configurator.Core.Descriptions;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Descriptions;
 using Configurator.Core.Values;
+using Configurator.Core.Workspaces;
 using Xunit;
 
 namespace Configurator.Core.Tests.Workspaces
@@ -95,6 +96,10 @@ parameters:
                 unread.Concat(unread.Any(u => u.Key == "RST") ? new (string, UnreadReason)[0] : new[] { ("RST", UnreadReason.WriteOnly) })
                     .ToDictionary(u => ArchiveFixtures.Key(u.Item1), u => u.Item2),
                 comment, null, new DeviceIdentity("Panel 5", "1.02", "A-17"));
+
+        /// <summary>What an editor starts with, for tests of the table alone.</summary>
+        public static EntryOffer CreateOffer(string text, params (string Text, RawValue Value)[] choices) =>
+            new EntryOffer(text, false, choices.Select(c => new EntryChoice(c.Text, c.Value)).ToList(), -1, true);
 
         /// <summary>
         /// Three versions: read from the device; incomplete with unread and unknown items; edited by hand, without

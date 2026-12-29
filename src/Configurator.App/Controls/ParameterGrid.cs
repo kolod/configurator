@@ -26,6 +26,14 @@ namespace Configurator.App.Controls
         /// <summary>The value of the second source: the last column, but shown behind the first value.</summary>
         internal const int SecondColumn = 5;
 
+        private RowColors _colors = RowColors.Get();
+
+        /// <summary>For values that are not the default ones.</summary>
+        private Font _bold;
+
+        /// <summary>The one that <see cref="_bold"/> was made of.</summary>
+        private Font _usual;
+
         private string _firstHeader;
         private string _secondHeader;
         private int _reportedTop = -1;
@@ -79,6 +87,9 @@ namespace Configurator.App.Controls
             Columns[SecondColumn].Visible = false;
             Columns[SecondColumn].DisplayIndex = ValueColumn + 1;
         }
+
+        /// <summary>Asked before each drawing, which every change of the theme brings.</summary>
+        internal Func<RowColors> GetColors { get; set; } = RowColors.Get;
 
         /// <summary>Another row is chosen, or the chosen one may show something else.</summary>
         public event EventHandler CurrentTreeRowChanged;
@@ -358,6 +369,40 @@ namespace Configurator.App.Controls
             e.Value = row == null ? "" : GetText(row, e.ColumnIndex);
         }
 
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            _colors = GetColors();
+            base.OnPaint(e);
+        }
+
+        /// <summary>The emphases of the row, for drawing and for the editor (FR-009a).</summary>
+        protected override void OnCellFormatting(DataGridViewCellFormattingEventArgs e)
+        {
+            var row = GetRow(e.RowIndex);
+            // While the rows are taken away the grid still asks for the last one.
+            if (row != null && _values != null)
+            {
+                var value = _values.Get(row);
+                var shown = e.ColumnIndex == ValueColumn ? value : e.ColumnIndex == SecondColumn ? value.Second : null;
+                var style = e.CellStyle;
+                style.BackColor = _colors.GetBackground(value.IsDifferent);
+                style.ForeColor = e.ColumnIndex <= 1 ? _colors.GetText(row.Access) : _colors.GetText(shown?.IsNotDefault == true);
+                style.SelectionBackColor = _colors.GetChosenBackground(value.IsDifferent);
+                style.SelectionForeColor = _colors.ChosenText;
+                if (shown?.IsNotDefault == true)
+                    style.Font = GetBold(style.Font);
+            }
+
+            base.OnCellFormatting(e);
+        }
+
+        private Font GetBold(Font font)
+        {
+            if (_usual != font)
+                (_usual, _bold) = (font, new Font(font, FontStyle.Bold));
+            return _bold;
+        }
+
         protected override void OnCellToolTipTextNeeded(DataGridViewCellToolTipTextNeededEventArgs e)
         {
             var row = GetRow(e.RowIndex);
@@ -401,7 +446,7 @@ namespace Configurator.App.Controls
             var left = TreeCell.GetTextLeft(row, Font, e.RowBounds.Height);
             var bounds = new Rectangle(e.RowBounds.Left + left - HorizontalScrollingOffset, e.RowBounds.Top, GetNameWidth(row) - left, e.RowBounds.Height);
             TextRenderer.DrawText(e.Graphics, RowText.GetName(row), Font, bounds,
-                e.State.HasFlag(DataGridViewElementStates.Selected) ? DefaultCellStyle.SelectionForeColor : DefaultCellStyle.ForeColor,
+                e.State.HasFlag(DataGridViewElementStates.Selected) ? _colors.ChosenText : _colors.Text,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 
@@ -415,6 +460,8 @@ namespace Configurator.App.Controls
             if (disposing && _tree != null)
                 _tree.Changed -= OnTreeChanged;
             base.Dispose(disposing);
+            if (disposing)
+                _bold?.Dispose();
         }
 
         private string GetText(Row row, int column)

@@ -141,6 +141,15 @@
   <data name="Mark_ReadOnly" xml:space="preserve">
     <value>読み取り専用です。</value>
   </data>
+  <data name="Mark_Restricted" xml:space="preserve">
+    <value>書き込みは条件により制限されています。</value>
+  </data>
+  <data name="Mark_NotDefault" xml:space="preserve">
+    <value>初期値ではありません。</value>
+  </data>
+  <data name="Mark_DiffersFromFile" xml:space="preserve">
+    <value>ファイルと異なります。ファイルの値: {0}</value>
+  </data>
   <data name="ItemFlags_Communication" xml:space="preserve">
     <value>通信設定の一部です。</value>
   </data>

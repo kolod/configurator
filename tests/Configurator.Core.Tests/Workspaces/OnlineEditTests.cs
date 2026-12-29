@@ -454,5 +454,101 @@ namespace Configurator.Core.Tests.Workspaces
             await AssertRefused<ArgumentException>(() => workspace.Execute(ChangeFixtures.Confirm(plan)));
             Assert.Empty(_device.Writes);
         }
+
+        /// <summary>The three rows that are shown, with a sign for each one that differs, and the value of the file.</summary>
+        private static string Differences(Workspace workspace) => string.Join(" ", new[] { "F1.01", "F1.02", "U0.01" }.Select(n => (n, ValueOf(workspace, n)))
+            .Where(v => v.Item2.IsDifferent).Select(v => v.n + "=" + v.Item2.FileValue?.Text));
+
+        [Fact]
+        public async Task WhatDiffersFromTheFileIsEmphasisedWithoutFurtherRequests()
+        {
+            var workspace = await Start();
+            Assert.Equal("", Differences(workspace));
+            foreach (var key in new[] { "F1.01", "U0.01" })
+                DriveFixtures.Set(_device, key, 11);
+            workspace.SetVisible(FindAll(workspace, "F1.01", "F1.02", "U0.01"));
+            Assert.Equal("", Differences(workspace)); // still waiting
+            Run(workspace);
+            var file = workspace.Version.Find(ArchiveFixtures.Key("F1.01")).ToString();
+            Assert.Equal("F1.01=" + file, Differences(workspace));
+            // Nothing is counted, because only the visible rows are read.
+            Assert.Equal((0, 0), (workspace.Rows.Differences, workspace.Rows.NotComparable));
+            var requests = _device.Requests.Select(r => (r.Register, r.Value)).ToList();
+            Assert.NotEmpty(requests);
+
+            // Without a file the same requests, and nothing to compare with.
+            var without = Create(_device);
+            await Disconnect(workspace);
+            Assert.False(ValueOf(workspace, "F1.01").IsDifferent);
+            await Connect(without, Direct(Describe(DriveYaml)));
+            _device.Requests.Clear();
+            without.SetVisible(FindAll(without, "F1.01", "F1.02", "U0.01"));
+            Run(without);
+            Assert.Equal("", Differences(without));
+            Assert.Equal(requests, _device.Requests.Select(r => (r.Register, r.Value)));
+            await Disconnect(without);
+        }
+
+        [Fact]
+        public async Task TheDifferenceFollowsTheDisplayAndTheDevice()
+        {
+            var workspace = await Start();
+            var file = workspace.Version.Find(ArchiveFixtures.Key("F1.01")).ToString();
+            foreach (var key in new[] { "F1.01", "U0.01" })
+                DriveFixtures.Set(_device, key, 11);
+            workspace.SetVisible(FindAll(workspace, "F1.01", "F1.02", "U0.01"));
+            Run(workspace);
+
+            workspace.Show(WorkspaceDisplay.FileAndDevice);
+            Assert.Equal("F1.01=", Differences(workspace));
+            var offer = workspace.GetComparisonOffer();
+            workspace.Compare(offer.First, offer.Second);
+            Assert.Equal("F1.01=", Differences(workspace));
+            workspace.SetComparisonMode(ComparisonMode.Everything);
+            Assert.Equal("F1.01= U0.01=", Differences(workspace));
+            workspace.Show(WorkspaceDisplay.Values);
+            Assert.Equal("F1.01=" + file, Differences(workspace));
+
+            workspace.ReadAgain();
+            Assert.Equal("", Differences(workspace));
+            Run(workspace);
+            Assert.Equal("F1.01=" + file, Differences(workspace));
+
+            // The old value stays emphasised after a loss, but not while it is read again.
+            workspace.CheckAdapter(new AdapterInfo[0]);
+            Run(workspace);
+            Assert.Equal((ConnectionState.Lost, RowState.Old), (workspace.Connection, ValueOf(workspace, "F1.01").State));
+            Assert.Equal("F1.01=" + file, Differences(workspace));
+            var connecting = workspace.Connect(workspace.LostRequest);
+            workspace.Worker.RunNext();
+            await connecting;
+            Assert.Equal((RowState.Waiting, ""), (ValueOf(workspace, "F1.01").State, Differences(workspace)));
+            Run(workspace);
+            Assert.Equal("F1.01=" + file, Differences(workspace));
+
+            await Change(workspace, "F1.02", "12");
+            Run(workspace);
+            Assert.StartsWith("F1.01=" + file + " F1.02=", Differences(workspace));
+            await Change(workspace, "F1.01", file);
+            Run(workspace);
+            Assert.StartsWith("F1.02=", Differences(workspace));
+        }
+
+        [Fact]
+        public async Task ChangesOfTheFileThatAreNotSavedCount()
+        {
+            WriteDriveFile(ArchivePath, _device);
+            var workspace = Create(_device);
+            Assert.True((await workspace.Open(ArchivePath)).Succeeded);
+            Assert.True(workspace.SetValue(Find(workspace, "F1.01"), "7").IsAccepted);
+            Assert.False(ValueOf(workspace, "F1.01").IsDifferent);
+            await Connect(workspace, Direct(workspace.GetProposal(null).Description));
+            workspace.SetVisible(FindAll(workspace, "F1.01", "F1.02", "U0.01"));
+            Run(workspace);
+            Assert.Equal("F1.01=7", Differences(workspace));
+            Assert.Equal(RowMarks.Edited, ValueOf(workspace, "F1.01").FileValue.Marks);
+            workspace.UndoAll();
+            Assert.Equal("", Differences(workspace));
+        }
     }
 }

@@ -43,6 +43,27 @@ namespace Configurator.Core.Values
         internal RawValue FindRaw(Item item, decimal number, IValueLookup values) =>
             item.Representation.Options != null ? null : ResolveLine(item, new ReferencedValues(this, values), out _, out _)?.Find(number);
 
+        /// <summary>
+        /// The device value of the default value, by the scale of the same values; null if there is none, or if it cannot be
+        /// told exactly (research R-23).
+        /// </summary>
+        internal RawValue FindDefault(Item item, IValueLookup values)
+        {
+            var r = item.Representation;
+            var constant = r.Default?.Constant;
+            if (constant == null)
+                return r.Default?.Special;
+            if (r.Type == DataType.Text)
+                return RawValue.FromText(constant.Text);
+            if (r.Type == DataType.Bool)
+                return constant.Boolean != null ? RawValue.FromBoolean(constant.Boolean.Value) :
+                    constant.Number != null ? RawValue.FromBoolean(constant.Number != 0) : null;
+            if (constant.Number == null)
+                return null;
+            // The description was refused if the number of an option is not a whole one.
+            return r.Options != null ? RawValue.FromInteger((long)constant.Number) : FindRaw(item, constant.Number.Value, values);
+        }
+
         /// <summary>For checking many values: a refused one comes without its neighbours.</summary>
         internal InputResult ToRawWithoutNeighbours(Item item, decimal number, IValueLookup values) =>
             ToRaw(item, number, new ReferencedValues(this, values), false);
