@@ -55,10 +55,9 @@ The value as the device holds it, after byte and word order and before scaling.
 For `modbus-tcp`: `interface`, `type`, `host`, `port`, `unitId`. `serial` is `null` when the adapter has none.
 
 **Selection**: an adapter matches when `serial`, `vid` and `pid` are all present and equal. Exactly one
-match is tried first with the saved settings. No match, several matches or no serial number: full search
-by the description. Letter case is ignored. A saved network connection is tried first without this check. The
-interface is found by `interface` and `type`; if the description lacks it, only the search is used. With
-`identification: none` only the saved connection is offered. The search goes through the interfaces in file
-order and the present adapters; the network has one attempt, for which the user enters the host.
-`lastPort` is only a hint shown to the user. After connecting, the device identity is
+match is recognised, and the search begins on it. Letter case is ignored. No match, several matches or no
+serial number: the saved settings are still tried on every port, on `lastPort` first. The
+interface is found by `interface` and `type`; if the description lacks it, the saved settings are not used.
+The user chooses the interface and may give the port, speed, frame and address; then only this value is
+tried. The program does not connect over a network yet. After connecting, the device identity is
 compared with `device` and with the description (`match`, firmware range); a difference is reported.

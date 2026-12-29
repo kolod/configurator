@@ -51,7 +51,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `RowValues.Format(item, raw, values)` | one value with its unit for lists and reports; a secret value only masked |
 | `RowValues.Get(row)`, `GetDetails(row)` | text, state, marks, second value and result for display; description, limits, default, options and raw value of the chosen row. A secret value leaves it only masked |
 | `new ValueInput(description).Parse(item, text, values)` | number with a comma or a point, name or number of an option, special name in any language, or text → `InputResult`; never rounded |
-| `DeviceWorker` | internal, used only by `Workspace`: one for each connection, with a thread of its own from connecting to the end |
+| `DeviceWorker` | internal, used only by `Workspace`: one for each connection and each search, with a thread of its own from connecting to the end |
 | `DeviceWorker.SetNeeded(items)` | a further list of rows to read |
 | `DeviceWorker.ReadAll`, `PlanChange`, `PlanRestore`, `Execute(confirmation, archive)`, `Cancel` | operations; progress and result come back on the thread of the window |
 | `DeviceWorker.RunNext()` | internal: one step, for the thread and the tests |

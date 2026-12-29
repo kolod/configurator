@@ -48,7 +48,7 @@ Leading bytes that cannot begin an answer are skipped, because switching the lin
 
 | | Read | Write |
 |---|------|-------|
-| NoAnswer, InvalidAnswer | repeated, default 2 times; not during the search | never |
+| NoAnswer, InvalidAnswer | repeated, default 2 times; during the search only with the saved and the factory settings and for the identity | never |
 | Refused | no | no |
 | PortError | no | no |
 

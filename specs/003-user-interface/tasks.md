@@ -272,11 +272,11 @@ values
 
 ## Phase 12: Polish of the second part
 
-- [ ] T081 [P] Change the documents of features 001 and 002 as listed in "Consequences for Features 001 and 002" of [plan.md](plan.md), and update `README.md` and `devices/README.md` where they describe the search or `identification`
-- [ ] T082 [P] Compare [contracts/screens.md](contracts/screens.md) and [contracts/workspace-api.md](contracts/workspace-api.md) with the program, and check commands and keys in `AppTests/CommandTests.cs`
-- [ ] T083 Break the rules of FR-014 to FR-015c in a temporary copy of `Core/` and `App/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
-- [ ] T084 Review the search with Principle I (only reads, right device, model still confirmed) and add the result to `specs/003-user-interface/checklists/safety.md`
-- [ ] T085 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status` and the embedded files show nothing private (depends on T080 to T084)
+- [X] T081 [P] Change the documents of features 001 and 002 as listed in "Consequences for Features 001 and 002" of [plan.md](plan.md), and update `README.md` and `devices/README.md` where they describe the search or `identification`
+- [X] T082 [P] Compare [contracts/screens.md](contracts/screens.md) and [contracts/workspace-api.md](contracts/workspace-api.md) with the program, and check commands and keys in `AppTests/CommandTests.cs`
+- [X] T083 Break the rules of FR-014 to FR-015c in a temporary copy of `Core/` and `App/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
+- [X] T084 Review the search with Principle I (only reads, right device, model still confirmed) and add the result to `specs/003-user-interface/checklists/safety.md`
+- [X] T085 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status` and the embedded files show nothing private (depends on T080 to T084)
 
 ---
 

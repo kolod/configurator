@@ -37,8 +37,7 @@ dotnet test tests/Configurator.Core.Tests -c Release -- RunConfiguration.TargetP
 dotnet test tests/Configurator.App.Tests -c Release -- RunConfiguration.TargetPlatform=x86
 ```
 
-Last run: 2026-12-28 on Windows 11, all scenarios as expected with both, except the three about the search: they belong to the
-second part of the plan, which is not implemented yet.
+Last run: 2026-12-29 on Windows 11, all scenarios as expected with both.
 
 ## By hand, before the first release
 
@@ -55,4 +54,8 @@ To be done on Windows 7 SP1, 8.1, 10 and 11 (SC-011); steps 3 to 9 on at least o
 8. Connect again after a restart of the program: "Scan" finds the device at once and marks it as that of the previous session.
 9. Unplug the cable while rows are read and, separately, while a version is loaded from the device.
 
-Record the results here and in the release notes. **Not done yet.**
+Record the results here and in the release notes. **Not complete yet.** Done so far, by the user:
+
+- 2026-12-29, Windows 7 SP1, one real frequency converter: found and connected (step 3), all parameters read into a new file (step 4), and
+  after disconnecting connected again from the list. An error in the last step was found and corrected; repeated without errors.
+  The time and the comparison with the display were not recorded, and nothing was written into the device.

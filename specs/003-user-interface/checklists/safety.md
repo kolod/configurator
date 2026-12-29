@@ -41,6 +41,25 @@ write, what the user sees before, and what happens at the end.
 - [x] **Nothing is forgotten.** What was changed singly in the device and not loaded is named before disconnecting, closing, opening
   another file, and after a loss.
 
+## The search (FR-014 to FR-015c)
+
+Reviewed on 2026-12-29 by Claude (AI) together with the implementation: `SearchPlan`, `DeviceFinder`, `SearchRequest`, the search in
+`Workspace` and `DeviceWorker`, and `ConnectionDialog`. 38 violations of the rules, each noticed by a test.
+
+- [x] **Only reads.** `DeviceFinder` uses nothing but the reading method of the master, function 03. The simulated lines count writes; there
+  are none in any test of the search.
+- [x] **Nothing without the user.** Opening the dialog sends nothing. The search starts with "Scan", can be stopped after every request, and
+  the dialog does not close before the port is free.
+- [x] **Only harmless items.** One item is read at each attempt: the `probe`, or one of the rules, or the first readable parameter that is not
+  secret. Repetitions are limited to the saved and factory settings and to the identity.
+- [x] **The right device.** The program never chooses a device. Port and address stand below each picture, model and serial number below
+  the list. A device that is not identified or of another type is marked by a group, a picture and a text; the first sign stays in
+  the main window while it is connected.
+- [x] **The mark is no permission.** "Previous session" only helps to find a device. Before a write the library compares the identity again:
+  a mismatch blocks, and an unknown model has to be confirmed (`ARestoreStillNeedsTheConfirmationOfTheModel`).
+- [x] **The mark is careful.** Without serial numbers the model and all settings must be equal. If the device was replaced by another one of
+  the same model and address without a serial number, the program cannot notice it; the confirmation before a write names port and address.
+
 ## Gaps found by breaking the rules
 
 All three were gaps in the tests, not in the program. Tests were added or corrected.
@@ -56,5 +75,7 @@ All three were gaps in the tests, not in the program. Tests were added or correc
 - **Descriptions**: a missing mark or a wrong limit in a description is as dangerous as before. The status line and the choice of a
   description show "not verified".
 - **Confirming without reading**: the dialogs show everything, but no program can make sure that it is read.
-- **Hardware**: nothing was tried with a real adapter or device. The checks "By hand" in the [quickstart](../quickstart.md) are due before
-  a release (T066).
+- **Reading during a search**: other devices on the line receive the requests too, also at speeds that are not theirs. The dialog says so
+  before the search. If reading a parameter has an effect in some device, only the author of the description can know, and names a harmless `probe`.
+- **Hardware**: searching and reading were tried once with a real converter on Windows 7; writing never. The checks "By hand" in the
+  [quickstart](../quickstart.md) are due before a release (T066).

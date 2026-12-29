@@ -98,7 +98,8 @@ end:           last attempt (Finished) | stopped (Cancelled) | no port usable (N
 
 - Allowed when connecting is allowed; an operation like the others. The state of the connection stays Offline or Lost, and the
   values shown do not change.
-- A device found stays in the list after every end. Another search or another description empties it.
+- A device found stays in the list after every end. Another search or another description empties it. Whenever the dialog
+  begins, the list is adapted to the description of that moment, which may have been read again, and to the previous session.
 - A port that fails is left out and named with its reason; the devices already found on it stay.
 - A device that is NotIdentified keeps this sign in the main window while it is connected.
 - The kinds and the rule for Previous are in [research.md](research.md) R-18 and R-19.
@@ -154,6 +155,7 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 | FR-006, FR-038, FR-039 | every way of leaving a state with unsaved or online changes asks |
 | FR-021 | other file while online: same bytes, other revision, other device |
 | FR-015a | order of attempts as a list; every device of a line with several is found; what is given is the only value tried; stopping after each attempt keeps the devices |
+| FR-014 | in `Configurator.App.Tests`: "Connect" only with a chosen device; given values; the port is free before the dialog closes |
 | FR-015b | no request before "Scan"; same model at another address, other serial number, unreadable identity: no mark |
 | FR-015c | description without identification: only the chosen item is read; never a secret one; a write still needs the confirmation of the model |
 | FR-016, FR-017 | order of requests of the simulated device after scrolling |
@@ -165,3 +167,6 @@ Offline ──connect──> Connecting ──ok──> Online ──disconnect�
 Confirmed on 2026-12-28, before FR-015a to FR-015c were added, by breaking the rules in a temporary copy: 55 violations, at least one for each requirement of the table; each of
 them makes a test fail. Some rules of the window (questions before leaving, decisions in the dialogs, disabled commands) are tested in
 `Configurator.App.Tests`.
+
+Confirmed in the same way on 2026-12-29 for FR-014 and FR-015a to FR-015c: 38 violations, 25 in the library and 13 in the window; each of
+them makes a test fail, and the unchanged copy passes.

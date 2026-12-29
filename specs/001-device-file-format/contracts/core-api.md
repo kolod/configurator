@@ -19,11 +19,11 @@ responsibilities are binding.
 | `ParameterArchive.ReplaceLast(expected, version, includeSecrets = false)` | the same, but deletes the last version in the same save; refused (`SaveFailure.LastVersionChanged`) if the last version in the file is no longer the expected one. Only after a confirmation by the user |
 | `ParameterArchive.Path`, `.Description`, `.Versions`, `.DescriptionBytes` | file, description, versions in order of their numbers, and a copy of the description as stored |
 | `VersionComparer.Compare(description, first, second)` | differences in display order, items unknown to the description last |
-| `ConnectionPlanner.GetCandidates(description, connection, adapters)` | ordered attempts: quick connection, then the search |
+| `ConnectionPlanner.FindSaved(description, saved, adapters)` | the saved connection on its adapter, if this is recognised without doubt; otherwise null |
 | `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |
 | `IdentityComparer.GetIdentity(description, values)` | model, firmware and serial number to save in a version |
 | `ProblemText.Get(problem, language)` | localized message |
-| `IInterfaceType` | name, address family, reading of settings and addresses, address step, search attempts |
+| `IInterfaceType` | name, address family, reading of settings and addresses, address step |
 
 Communication with devices (sessions, reading, search, changes and restore) is described in the
 [library surface for devices](../../002-modbus-rtu/contracts/device-api.md), and the state of an open file and a connection in

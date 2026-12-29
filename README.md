@@ -17,7 +17,7 @@ A portable Windows program for setting, backing up and restoring the parameters 
 The program
 
 - opens archives: parameters as a tree with a table, all versions, search, six languages;
-- connects to a device over Modbus RTU, finds it if its settings are unknown, and reads the rows that are visible, also
+- connects to a device over Modbus RTU, lists the devices that it finds if their settings are unknown, and reads the rows that are visible, also
   side by side with the file;
 - loads all parameters from the device into a new version, instead of the last one, or into a new file;
 - loads a version into the device: it shows what would be written, saves the present values as a further version, writes
@@ -31,9 +31,9 @@ not written.
 
 ### Not checked yet
 
-- **The communication was tried only with a simulated device**, never with a real adapter or a real device. Do not use the
-  program on equipment whose wrong settings could do harm.
-- Windows 7 SP1, 8.1 and 10; only Windows 11 was used.
+- **Writing was tried only with a simulated device.** Searching, connecting, reading and saving were tried once with a real
+  frequency converter. Do not use the program on equipment whose wrong settings could do harm.
+- Windows 8.1 and 10. On Windows 7 SP1 only the reading just mentioned was tried; everything else was done on Windows 11.
 - The German, French, Spanish and Japanese texts were not reviewed by native speakers.
 - The writing of parameters was not reviewed by an independent person; see the
   [safety review](specs/003-user-interface/checklists/safety.md).
@@ -49,7 +49,8 @@ What is due before a first release is listed in the [quickstart](specs/003-user-
 2. Start it, or give it a file: `Configurator.exe backup.dpar`. A file can also be dropped on the window.
 3. To connect, press F9. With an open file its description is used. Otherwise the program asks for one, because it contains
    no descriptions of devices yet: put a [description](#describe-a-device) into the folder `devices` next to the program,
-   or choose its file.
+   or choose its file. "Scan" then looks for devices of this description. It only reads, but other devices on the same line
+   receive its requests too. Choose a device in the list and press "Connect".
 4. "Load from device" (Ctrl+D) makes a backup, "Load into device" (Ctrl+U) restores the chosen version. Before anything is
    written, the program shows the device, every change, and what is left out with the reason:
 

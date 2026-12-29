@@ -81,9 +81,9 @@ Language: menu View, each language by its own name; applied at once.
 │ │  [▣♥]                           │ ┌ Modbus settings ─────────┐ │
 │ │ COM5 · 3                        │ │ Port     [Any          ▾]│ │
 │ │ Not identified ──────────────── │ │ Speed    [Any          ▾]│ │
-│ │  [▣?]     [▣?]                  │ │ Frame    [Any          ▾]│ │
+│ │  [▣?]     [▣?]                  │ │ Format   [Any          ▾]│ │
 │ │ COM5 · 7  COM5 · 9              │ │ Address  [Any          ▾]│ │
-│ └─────────────────────────────────┘ │ Timeout  [500] ms        │ │
+│ └─────────────────────────────────┘ │ Answer in  [500] ms      │ │
 │ model, serial number, speed, frame; │ Repetitions [2]          │ │
 │ warning of the chosen device        └──────────────────────────┘ │
 │ COM5, 38400 8N1, address 12 – at most 18 min left   [▓▓▓░░░░░░]  │
@@ -106,8 +106,9 @@ Language: menu View, each language by its own name; applied at once.
 - Enter means "Connect" if a device is chosen, otherwise "Scan". Esc stops a running search, and otherwise closes.
 - The list of ports follows adapters that are plugged in and out; a port that disappears becomes "Any" only when no search is
   running.
-- After a failed connection the dialog comes again with the same list and settings. After a lost one "Connect" uses the former
-  device without the dialog, as before.
+- After a failed connection the dialog comes again with the same list and settings. The list is also there when the dialog is
+  opened later for the same description, with the groups for the previous session of that moment. After a lost connection
+  "Connect" uses the former device without the dialog, as before.
 - In the main window the source line shows "not identified" while such a device is connected.
 
 ## Entering a value
