@@ -24,7 +24,7 @@ namespace Configurator.Core.Tests.Workspaces
         public static Workspace Create(SimulatedDevice device, bool hasThread = false, Func<IReadOnlyList<AdapterInfo>> adapters = null) =>
             new Workspace(new DeviceAccess
             {
-                OpenPort = device.Open,
+                OpenLine = device.OpenLine,
                 Clock = device.Clock,
                 GetAdapters = adapters ?? (() => new[] { DriveFixtures.Adapter }),
                 HasThread = hasThread
@@ -34,7 +34,7 @@ namespace Configurator.Core.Tests.Workspaces
         public static Workspace Create(SimulatedLines lines, bool hasThread = false, Func<IReadOnlyList<AdapterInfo>> adapters = null) =>
             new Workspace(new DeviceAccess
             {
-                OpenPort = lines.Open,
+                OpenLine = lines.OpenLine,
                 Clock = lines.Clock,
                 GetAdapters = adapters ?? (() => lines.Adapters),
                 HasThread = hasThread

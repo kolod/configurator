@@ -8,6 +8,7 @@ using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Problems;
 using Configurator.Core.Resources;
+using Configurator.Core.Routing;
 using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
 
@@ -24,7 +25,8 @@ namespace Configurator.Core.Communication
         {
             typeof(ExchangeKind), typeof(PortFailureKind), typeof(ReadEnd), typeof(ExclusionReason), typeof(BlockReason),
             typeof(Decision), typeof(WriteState), typeof(ChangeEnd), typeof(Reconnection), typeof(ValueReason),
-            typeof(StepsState), typeof(SaveFailure), typeof(SearchEnd), typeof(UnreadReason)
+            typeof(StepsState), typeof(SaveFailure), typeof(SearchEnd), typeof(UnreadReason),
+            typeof(RouteFailureKind)
         };
 
         internal static string KeyOf(Enum code) => code.GetType().Name + "_" + code;
@@ -33,6 +35,9 @@ namespace Configurator.Core.Communication
         public static string Get(Enum code, string language) => Format(language, KeyOf(code), "?");
 
         public static string Get(PortFailure failure, string language) => Format(language, KeyOf(failure.Kind), failure.SystemCode);
+
+        /// <summary>Why a connection to a router or converter was not made.</summary>
+        public static string Get(RouteFailure failure, string language) => Format(language, KeyOf(failure.Kind), failure.SystemCode);
 
         /// <param name="definition">The interface that was used; it can explain the code of a refusal.</param>
         public static string Get(ExchangeResult result, InterfaceDefinition definition, string language)

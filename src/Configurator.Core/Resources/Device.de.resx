@@ -42,6 +42,12 @@
   <data name="PortFailureKind_Removed" xml:space="preserve">
     <value>Der Adapter wurde während der Kommunikation entfernt.</value>
   </data>
+  <data name="PortFailureKind_ConnectionLost" xml:space="preserve">
+    <value>Die Netzwerkverbindung zum Router oder Konverter ist abgebrochen.</value>
+  </data>
+  <data name="PortFailureKind_RouterStopped" xml:space="preserve">
+    <value>Der Router wurde angehalten.</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>Der Anschluss meldet den Fehler {0}.</value>
   </data>
@@ -320,5 +326,38 @@
   </data>
   <data name="Code" xml:space="preserve">
     <value>Code {0}</value>
+  </data>
+  <data name="RouteFailureKind_NotReachable" xml:space="preserve">
+    <value>Unter dieser Adresse und diesem Port antwortet nichts. Prüfen Sie, ob der Router gestartet ist und beide Computer im selben Netzwerk sind.</value>
+  </data>
+  <data name="RouteFailureKind_NameUnknown" xml:space="preserve">
+    <value>Im Netzwerk gibt es keinen Computer mit diesem Namen. Versuchen Sie es mit seiner Adresse.</value>
+  </data>
+  <data name="RouteFailureKind_PortInUse" xml:space="preserve">
+    <value>Der Netzwerkport wird von einem anderen Programm verwendet. Wählen Sie auf beiden Seiten einen anderen.</value>
+  </data>
+  <data name="RouteFailureKind_NotAllowed" xml:space="preserve">
+    <value>Windows erlaubt die Verwendung dieses Netzwerkports nicht. Wählen Sie einen anderen, oder lassen Sie die andere Seite warten.</value>
+  </data>
+  <data name="RouteFailureKind_WrongKey" xml:space="preserve">
+    <value>Die Schlüssel des Programms und des Routers sind verschieden.</value>
+  </data>
+  <data name="RouteFailureKind_InUse" xml:space="preserve">
+    <value>Der Router wird von einem anderen Programm verwendet.</value>
+  </data>
+  <data name="RouteFailureKind_WrongVersion" xml:space="preserve">
+    <value>Die Versionen des Programms und des Routers passen nicht zusammen. Verwenden Sie auf beiden Seiten dieselbe Version.</value>
+  </data>
+  <data name="RouteFailureKind_NotARouter" xml:space="preserve">
+    <value>Die andere Seite ist kein Router dieses Programms.</value>
+  </data>
+  <data name="RouteFailureKind_NoAnswer" xml:space="preserve">
+    <value>Die andere Seite hat nicht rechtzeitig geantwortet.</value>
+  </data>
+  <data name="RouteFailureKind_Cancelled" xml:space="preserve">
+    <value>Das Verbinden wurde abgebrochen.</value>
+  </data>
+  <data name="RouteFailureKind_Other" xml:space="preserve">
+    <value>Das Netzwerk meldet den Fehler {0}.</value>
   </data>
 </root>

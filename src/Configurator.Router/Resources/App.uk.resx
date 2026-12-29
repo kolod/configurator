@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Ретранслятор Configurator</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Копіювати</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Буфер обміну зайнятий іншою програмою. Спробуйте ще раз.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Неочікувана помилка</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Сталася неочікувана помилка. Якщо програма ще відкрита, можна продовжувати роботу. Скопіюйте цей текст і надішліть його автору.</value>
+  </data>
+</root>

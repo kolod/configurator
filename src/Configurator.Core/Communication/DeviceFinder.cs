@@ -23,16 +23,16 @@ namespace Configurator.Core.Communication
         /// <param name="progress">Told before each attempt.</param>
         public static SearchResult Find(SearchRequest request, Action<FoundDevice> found, IProgress<OperationProgress> progress = null,
             CancellationToken token = default(CancellationToken)) =>
-            Find(request, found, progress, token, Win32SerialPort.Open, SystemClock.Instance);
+            Find(request, found, progress, token, SerialLine.Open, SystemClock.Instance);
 
         internal static SearchResult Find(SearchRequest request, Action<FoundDevice> found, IProgress<OperationProgress> progress,
-            CancellationToken token, Func<string, ModbusRtuConnection, IByteChannel> openPort, IClock clock)
+            CancellationToken token, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock)
         {
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
             if (found == null)
                 throw new ArgumentNullException(nameof(found));
-            using (var search = new Search(request, openPort, clock, token))
+            using (var search = new Search(request, openLine, clock, token))
                 return search.Run(found, progress);
         }
 
@@ -65,7 +65,7 @@ namespace Configurator.Core.Communication
             private readonly SearchRequest _request;
             private readonly DeviceDescription _description;
             private readonly SessionOptions _once;
-            private readonly Func<string, ModbusRtuConnection, IByteChannel> _openPort;
+            private readonly Func<AdapterInfo, ModbusRtuConnection, ILine> _openLine;
             private readonly IClock _clock;
             private readonly CancellationToken _token;
             private readonly FrameRecord _frames = new FrameRecord();
@@ -73,16 +73,16 @@ namespace Configurator.Core.Communication
             private readonly SearchPlan _plan;
             private readonly Item _probe;
 
-            private IByteChannel _channel;
+            private ILine _line;
             private string _port;
             private ModbusRtuConnection _settings;
 
-            public Search(SearchRequest request, Func<string, ModbusRtuConnection, IByteChannel> openPort, IClock clock, CancellationToken token)
+            public Search(SearchRequest request, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock, CancellationToken token)
             {
                 _request = request;
                 _description = request.Description.Description;
                 _once = new SessionOptions(request.Options.TimeoutMs, 0);
-                _openPort = openPort;
+                _openLine = openLine;
                 _clock = clock;
                 _token = token;
                 _probe = FindProbe(_description, request.Interface);
@@ -112,7 +112,7 @@ namespace Configurator.Core.Communication
                         continue;
 
                     _plan.Answer(attempt);
-                    var opened = DeviceSession.Identify(_description, attempt, _request.Options, _token, _channel, _clock, _frames);
+                    var opened = DeviceSession.Identify(_description, attempt, _request.Options, _token, _line, _clock, _frames);
                     if (opened.Failure?.Kind == ExchangeKind.Cancelled)
                         return Finish(SearchEnd.Cancelled);
                     if (opened.Failure?.Kind == ExchangeKind.PortError)
@@ -156,12 +156,12 @@ namespace Configurator.Core.Communication
                 var settings = (ModbusRtuConnection)attempt.Settings;
                 try
                 {
-                    if (_channel != null && _port != attempt.Adapter.Port)
+                    if (_line != null && _port != attempt.Adapter.Port)
                         Close();
-                    if (_channel == null)
-                        _channel = _openPort(attempt.Adapter.Port, settings);
+                    if (_line == null)
+                        _line = _openLine(attempt.Adapter, settings);
                     else if (settings.BaudRate != _settings.BaudRate || !settings.Frame.Equals(_settings.Frame))
-                        _channel.Configure(settings);
+                        _line.Configure(settings);
                     _port = attempt.Adapter.Port;
                     _settings = settings;
                     return true;
@@ -185,7 +185,7 @@ namespace Configurator.Core.Communication
 
             private ExchangeResult Ask(ConnectionAttempt attempt)
             {
-                var master = new ModbusMaster(_channel, _clock, _frames, (ModbusRtuConnection)attempt.Settings,
+                var master = new ModbusMaster(_line, _clock, _frames, (ModbusRtuConnection)attempt.Settings,
                     (ModbusRtuSettings)attempt.Interface.Settings, _plan.IsFirst ? _request.Options : _once);
                 return master.Read(((ModbusAddress)_probe.GetAddress(attempt.Interface)).Register,
                     RegisterCodec.CountRegisters(_probe.Representation), false, _token);
@@ -206,8 +206,8 @@ namespace Configurator.Core.Communication
 
             private void Close()
             {
-                _channel?.Dispose();
-                _channel = null;
+                _line?.Dispose();
+                _line = null;
             }
         }
     }

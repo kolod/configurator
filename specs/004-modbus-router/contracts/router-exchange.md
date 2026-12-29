@@ -17,7 +17,7 @@ The *main program* sends requests and the *router* answers, whoever opened the n
 | 1 | function; in a refusal with bit `80` set |
 | rest | data |
 
-The third field is 2 to 254 before the protection and at most 1,194 afterwards. Anything else ends the connection. Requests other than "alive" and "withdraw" are sent one at a time.
+The third field is 2 to 254 before the protection and at most 1,200 afterwards. Anything else ends the connection. Requests other than "alive" and "withdraw" are sent one at a time.
 
 ## Before the protection
 
@@ -41,7 +41,7 @@ Function 101 (`65`) carries the texts of SCRAM-SHA-256-PLUS as in RFC 5802, 2 by
 | client-final-message | `00` and server-final-message, or `01` wrong key |
 
 - Channel binding `tls-server-end-point`: the SHA-256 hash of the certificate of the router. Header `p=tls-server-end-point,,`.
-- User name `configurator`. Password: the 20 characters of the key in capital letters without hyphens. At least 4,096 iterations; the main program refuses fewer, and more than 100,000.
+- User name `configurator`. Password: the 20 characters of the key in capital letters without hyphens (its form: research R-2). At least 4,096 iterations; the main program refuses fewer, and more than 100,000.
 - The main program checks the signature of the router before it sends anything else.
 - The answer to a wrong key comes after 1 s, and the connection ends.
 - If another main program is connected, the router refuses the first function after the authentication with code `02`.
@@ -67,12 +67,12 @@ Every answer, also a refusal, begins with the clock of the router: milliseconds,
 ### Passing on
 
 1. If the clock is past "valid until", or the request was withdrawn: do not send it.
-2. If the last request on this line had no complete answer, wait until the line has been quiet for the time of an answer; what arrives is "late". Not needed if the same bytes with function 03 are sent again. Check step 1 again afterwards.
-3. Wait until 3.5 characters (1.75 ms above 19200 bit/s), and at least "pause", have passed since the last byte. Send the frame exactly as it is, **once**.
+2. If an earlier request to the same address had no complete answer, wait until the line has been quiet for the time of an answer; what arrives is "late". Not needed if the same bytes with function 03 are sent again.
+3. Wait until 3.5 characters (1.75 ms above 19200 bit/s), and at least "pause", have passed since the last byte, and, if the last request was for another address, since this one came. Check step 1 again right before sending. Send the frame exactly as it is, **once**.
 4. Collect bytes until the answer is complete or the time is over. The time counts from the moment when the request has left the line. An answer that began in time gets the additional time that its usual length needs.
 5. Answer with everything received, at most 1,024 bytes, and the newest late bytes, at most 160.
 
-"Complete" means: the bytes contain, at any position, the address of the request with (a) its function plus `80` and 3 more bytes, (b) its function, a count and as many bytes, for functions 01 to 04, or (c) function 05, 06, 15 or 16 and 6 more bytes, each time with a right checksum. With echo `02` (the adapter repeats what is sent) or `00` (not known)
+"Complete" means: the bytes contain, at any position, the address of the request with (a) its function plus `80` and 3 more bytes, (b) its function, a count and as many bytes, for functions 01 to 04, where the whole answer has the usual length if one is given, or (c) function 05, 06, 15 or 16 and 6 more bytes, each time with a right checksum. With echo `02` (the adapter repeats what is sent) or `00` (not known)
 the bytes of the request itself are left out first; with `00` and nothing but these bytes, wait on. `01` means that there is no echo. A router that does not want to examine the content may simply wait until the time is over; it is then slow, but right.
 
 The router refuses (`03`) a frame that is shorter than 4 or longer than 256 bytes, has a wrong checksum, or an address other than 1 to 247. It never sends a frame of its own and never repeats one.

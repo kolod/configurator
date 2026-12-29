@@ -42,6 +42,12 @@
   <data name="PortFailureKind_Removed" xml:space="preserve">
     <value>Адаптер від’єднано під час обміну.</value>
   </data>
+  <data name="PortFailureKind_ConnectionLost" xml:space="preserve">
+    <value>Мережеве з’єднання з роутером або перетворювачем втрачено.</value>
+  </data>
+  <data name="PortFailureKind_RouterStopped" xml:space="preserve">
+    <value>Роутер зупинено.</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>Порт повідомляє про помилку {0}.</value>
   </data>
@@ -320,5 +326,38 @@
   </data>
   <data name="Code" xml:space="preserve">
     <value>код {0}</value>
+  </data>
+  <data name="RouteFailureKind_NotReachable" xml:space="preserve">
+    <value>За цією адресою і портом ніхто не відповідає. Перевірте, чи запущено роутер і чи обидва комп’ютери в одній мережі.</value>
+  </data>
+  <data name="RouteFailureKind_NameUnknown" xml:space="preserve">
+    <value>У мережі немає комп’ютера з такою назвою. Спробуйте його адресу.</value>
+  </data>
+  <data name="RouteFailureKind_PortInUse" xml:space="preserve">
+    <value>Мережевий порт зайнятий іншою програмою. Виберіть інший з обох боків.</value>
+  </data>
+  <data name="RouteFailureKind_NotAllowed" xml:space="preserve">
+    <value>Windows не дозволяє використовувати цей мережевий порт. Виберіть інший або нехай чекає інша сторона.</value>
+  </data>
+  <data name="RouteFailureKind_WrongKey" xml:space="preserve">
+    <value>Ключі програми й роутера різні.</value>
+  </data>
+  <data name="RouteFailureKind_InUse" xml:space="preserve">
+    <value>Роутером користується інша програма.</value>
+  </data>
+  <data name="RouteFailureKind_WrongVersion" xml:space="preserve">
+    <value>Версії програми й роутера несумісні. Використовуйте однакову версію з обох боків.</value>
+  </data>
+  <data name="RouteFailureKind_NotARouter" xml:space="preserve">
+    <value>Інша сторона – не роутер цієї програми.</value>
+  </data>
+  <data name="RouteFailureKind_NoAnswer" xml:space="preserve">
+    <value>Інша сторона вчасно не відповіла.</value>
+  </data>
+  <data name="RouteFailureKind_Cancelled" xml:space="preserve">
+    <value>Підключення скасовано.</value>
+  </data>
+  <data name="RouteFailureKind_Other" xml:space="preserve">
+    <value>Мережа повідомляє про помилку {0}.</value>
   </data>
 </root>

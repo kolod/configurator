@@ -73,10 +73,10 @@ namespace Configurator.Core.Communication
         /// <exception cref="ArgumentException">The attempt is not one for a Modbus RTU interface of the description.</exception>
         public static OpenResult Open(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
             CancellationToken token) =>
-            Open(description, attempt, options, token, Win32SerialPort.Open, SystemClock.Instance);
+            Open(description, attempt, options, token, SerialLine.Open, SystemClock.Instance);
 
         internal static OpenResult Open(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
-            CancellationToken token, Func<string, ModbusRtuConnection, IByteChannel> openPort, IClock clock)
+            CancellationToken token, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock)
         {
             if (description == null)
                 throw new ArgumentNullException(nameof(description));
@@ -89,10 +89,10 @@ namespace Configurator.Core.Communication
             var frames = new FrameRecord();
             if (token.IsCancellationRequested)
                 return new OpenResult(null, ExchangeResult.Cancelled, frames);
-            IByteChannel channel;
+            ILine line;
             try
             {
-                channel = openPort(attempt.Adapter.Port, connection);
+                line = openLine(attempt.Adapter, connection);
             }
             catch (PortException e)
             {
@@ -102,25 +102,25 @@ namespace Configurator.Core.Communication
             var isOpen = false;
             try
             {
-                var result = Identify(description, attempt, options, token, channel, clock, frames);
+                var result = Identify(description, attempt, options, token, line, clock, frames);
                 isOpen = result.Session != null;
                 return result;
             }
             finally
             {
                 if (!isOpen)
-                    channel.Dispose();
+                    line.Dispose();
             }
         }
 
         /// <summary>
-        /// Asks a device who it is, on an open port. The port still belongs to the caller; only disposing the session
+        /// Asks a device who it is, on an open line. The line still belongs to the caller; only disposing the session
         /// closes it too.
         /// </summary>
         internal static OpenResult Identify(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
-            CancellationToken token, IByteChannel channel, IClock clock, FrameRecord frames)
+            CancellationToken token, ILine line, IClock clock, FrameRecord frames)
         {
-            var master = new ModbusMaster(channel, clock, frames, (ModbusRtuConnection)attempt.Settings,
+            var master = new ModbusMaster(line, clock, frames, (ModbusRtuConnection)attempt.Settings,
                 (ModbusRtuSettings)attempt.Interface.Settings, options ?? SessionOptions.Default);
             var session = new DeviceSession(description, attempt, master, frames, clock);
             var reading = session.StartReading(token);

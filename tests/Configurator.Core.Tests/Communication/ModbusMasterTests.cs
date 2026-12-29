@@ -28,7 +28,7 @@ namespace Configurator.Core.Tests.Communication
             var text = DescriptionFixtures.DeviceText("relay.yaml").Replace("type: modbus-rtu",
                 $"type: modbus-rtu\n    pauseMs: {pauseMs}\n    timeoutMs: 500" + (errorRegister == null ? "" : $"\n    errorAnswer: {{ register: {errorRegister} }}"));
             var settings = (ModbusRtuSettings)DescriptionFixtures.ReadText(text).Value.Interfaces[0].Settings;
-            return new ModbusMaster(_device.Open("COM1", _device.Connection), _device.Clock, _frames, _device.Connection, settings,
+            return new ModbusMaster(new SerialLine(_device.Open("COM1", _device.Connection), _device.Clock, _device.Connection), _device.Clock, _frames, _device.Connection, settings,
                 new SessionOptions(null, repetitions));
         }
 

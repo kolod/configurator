@@ -10,6 +10,12 @@ namespace Configurator.Core.Communication.Ports
         /// <summary>Windows also reports this for most ports that another program has open.</summary>
         AccessDenied,
         Removed,
+
+        /// <summary>The network connection to the router or converter has ended, or it did not tell the result in time.</summary>
+        ConnectionLost,
+
+        /// <summary>The router told that it was being stopped.</summary>
+        RouterStopped,
         Other
     }
 

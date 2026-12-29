@@ -28,6 +28,10 @@ the constitution); certificates that the user has to carry over (cannot be read 
 **Decision**: 20 characters in five groups of four, `XXXX-XXXX-XXXX-XXXX-XXXX`, digits and capital letters without I, L, O and U. 19 characters are random, the last one is a check
 character. Letter case, spaces and hyphens are ignored; I and L are read as 1, O as 0. No other keys are accepted.
 
+The characters stand for the numbers 0 to 31 in the order `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. Reckoning in GF(32) with x^5 + x^2 + 1: beginning with 0, for each of the 20 characters the sum is
+doubled and the number of the character is added (exclusive or). At the end it has to be 0. Every single wrong character and every exchange of two different characters is noticed.
+Example: `0123-4567-89AB-CDEF-GHJT`.
+
 **Rationale**: it can be read out by phone, a typing mistake is noticed before connecting, and a weak key cannot be chosen (FR-017a).
 
 **Alternatives considered**: words chosen by the user (can be guessed from a recorded proof, and would need a judgement of their strength).
@@ -64,7 +68,7 @@ the description, and every change would need two new programs).
 ## R-5 The exchange between main program and router
 
 **Decision**: messages framed as in Modbus TCP, unit identifier 0xFF, function 43/14 for recognition, and function codes 100 to 108 for the rest; see
-[contracts/router-exchange.md](contracts/router-exchange.md). After the protection has begun a message may be longer than the 260 bytes of Modbus TCP, up to 1,200 bytes.
+[contracts/router-exchange.md](contracts/router-exchange.md). After the protection has begun a message may be longer than the 260 bytes of Modbus TCP, up to 1,206 bytes.
 
 **Rationale**: Modbus leaves these codes free for own use. The limit of 260 bytes comes from the serial line; here a whole serial answer of 255 bytes, perhaps with an echo, has to fit. No other program ever
 sees these messages, because they are encrypted.

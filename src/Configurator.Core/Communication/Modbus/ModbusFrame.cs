@@ -63,6 +63,40 @@ namespace Configurator.Core.Communication.Modbus
             return null;
         }
 
+        /// <summary>The position after the request that the adapter has returned, or -1.</summary>
+        public static int FindEcho(byte[] request, byte[] received, int count)
+        {
+            for (var start = 0; start + request.Length <= count; start++)
+            {
+                var length = 0;
+                while (length < request.Length && received[start + length] == request[length])
+                    length++;
+                if (length == request.Length)
+                    return start + length;
+            }
+
+            return -1;
+        }
+
+        /// <summary>
+        /// Whether a complete answer of the asked device begins here. For the line, which does not know what a request
+        /// is about: other functions than those of this program, and answers that <see cref="FindAnswer"/> does not accept, count too.
+        /// </summary>
+        /// <param name="usualLength">The length of the correct answer, or 0 if it is not known.</param>
+        public static bool IsAnswer(byte[] request, byte[] data, int start, int count, int usualLength)
+        {
+            if (count < ExceptionLength || data[start] != request[0])
+                return false;
+            var function = data[start + 1];
+            if (function == (request[1] | 0x80))
+                return IsIntact(data, start, count, ExceptionLength);
+            // Reads of coils, inputs and registers: a count and as many bytes.
+            if (function >= 1 && function <= 4 && function == request[1])
+                return (usualLength == 0 || usualLength == 5 + data[start + 2]) && IsIntact(data, start, count, 5 + data[start + 2]);
+            // Writes; some devices refuse other requests with function 06.
+            return (function == 5 || function == 6 || function == 15 || function == 16) && IsIntact(data, start, count, RequestLength);
+        }
+
         private static ExchangeResult ReadAnswer(byte[] request, byte[] data, int start, int count, int? errorRegister)
         {
             if (count < ExceptionLength || data[start] != request[0])
@@ -90,7 +124,7 @@ namespace Configurator.Core.Communication.Modbus
             return register == errorRegister ? ExchangeResult.Refused(GetWord(data, start + 4), true) : null;
         }
 
-        private static bool IsIntact(byte[] data, int start, int count, int length) =>
+        internal static bool IsIntact(byte[] data, int start, int count, int length) =>
             count >= length && GetCrc(data, start, length - 2) == (data[start + length - 2] | (data[start + length - 1] << 8));
 
         private static ushort GetWord(byte[] data, int offset) => (ushort)((data[offset] << 8) | data[offset + 1]);

@@ -20,7 +20,7 @@ namespace Configurator.App.Tests
         private static readonly Assembly Library = typeof(Workspace).Assembly;
         private static readonly Assembly Parser = typeof(YamlDotNet.Core.Parser).Assembly;
 
-        /// <summary>Network, services, other programs and code made at run time.</summary>
+        /// <summary>Services, other programs, code made at run time, and the network except for <see cref="RouteTypes"/>.</summary>
         private static readonly string[] ForbiddenNamespaces =
         {
             "System.Net", "System.Web", "System.ServiceModel", "System.ServiceProcess", "System.Configuration.Install", "System.Deployment",
@@ -30,6 +30,16 @@ namespace Configurator.App.Tests
         private static readonly Type[] ForbiddenTypes =
         {
             typeof(Registry), typeof(System.Diagnostics.Process), typeof(System.Diagnostics.EventLog), typeof(System.IO.IsolatedStorage.IsolatedStorageFile)
+        };
+
+        /// <summary>
+        /// What the library needs for a protected connection to a router whose address the user gave (constitution 1.1.0, Principle IV).
+        /// No clients for the web or for mail; the window has nothing of the network.
+        /// </summary>
+        private static readonly string[] RouteTypes =
+        {
+            "System.Net.Security.RemoteCertificateValidationCallback", "System.Net.Security.SslPolicyErrors", "System.Net.Security.SslStream",
+            "System.Net.Security.AuthenticatedStream", "System.Net.Sockets.SocketError", "System.Net.Sockets.SocketException"
         };
 
         /// <summary>All types of other assemblies, and all members of them, that the code of an assembly uses.</summary>
@@ -116,11 +126,17 @@ namespace Configurator.App.Tests
             foreach (var assembly in new[] { Program, Library, Parser })
             {
                 var references = GetReferences(assembly);
-                Assert.All(references.Select(GetType).Where(t => t != null), t =>
+                var isLibrary = assembly == Library;
+                Assert.All(references.Select(GetType).Where(t => t != null && !(isLibrary && RouteTypes.Contains(t.FullName))), t =>
                 {
+                    // Only to see whether another router still runs; see below.
+                    if (isLibrary && t == typeof(System.Diagnostics.Process))
+                        return;
                     Assert.DoesNotContain(ForbiddenNamespaces, n => t.Namespace == n || t.Namespace?.StartsWith(n + ".", StringComparison.Ordinal) == true);
                     Assert.DoesNotContain(t, ForbiddenTypes);
                 });
+                var process = references.Where(m => m is MethodBase && m.DeclaringType == typeof(System.Diagnostics.Process)).Select(m => m.Name).OrderBy(n => n);
+                Assert.Equal(isLibrary ? new[] { "get_Id", "GetCurrentProcess", "GetProcessById" } : new string[0], process);
                 // The name of a port is only read, in the key that Windows gives for the adapter.
                 if (assembly == Parser)
                 {
@@ -133,14 +149,16 @@ namespace Configurator.App.Tests
             }
         }
 
-        /// <summary>Functions of Windows: files, serial ports and the list of adapters.</summary>
+        /// <summary>Functions of Windows: files, serial ports, the list of adapters, and the names of the keys of routers.</summary>
         [Fact]
         public void OnlyKnownLibrariesOfWindowsAreUsed()
         {
             var imports = new[] { Program, Library, Parser }.SelectMany(a => a.GetTypes())
                 .SelectMany(t => t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
-                .Select(m => m.GetCustomAttribute<DllImportAttribute>()?.Value.ToLowerInvariant()).Where(n => n != null).Distinct().OrderBy(n => n);
-            Assert.Equal(new[] { "cfgmgr32.dll", "kernel32.dll", "setupapi.dll" }, imports);
+                .Select(m => new { m.Name, Library = m.GetCustomAttribute<DllImportAttribute>()?.Value.ToLowerInvariant() }).Where(i => i.Library != null).ToList();
+            Assert.Equal(new[] { "advapi32.dll", "cfgmgr32.dll", "kernel32.dll", "setupapi.dll" }, imports.Select(i => i.Library).Distinct().OrderBy(n => n));
+            // This one also has the registry, services and accounts.
+            Assert.Equal(new[] { "CryptAcquireContext", "CryptGetProvParam", "CryptReleaseContext" }, imports.Where(i => i.Library == "advapi32.dll").Select(i => i.Name).OrderBy(n => n));
         }
 
         /// <summary>One small file for 32 and 64 bits, whose other parts are all in .NET Framework 4.8.</summary>

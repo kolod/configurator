@@ -16,7 +16,7 @@ namespace Configurator.Core.Workspaces
     {
         public static readonly DeviceAccess Default = new DeviceAccess();
 
-        public Func<string, ModbusRtuConnection, IByteChannel> OpenPort { get; set; } = Win32SerialPort.Open;
+        public Func<AdapterInfo, ModbusRtuConnection, ILine> OpenLine { get; set; } = SerialLine.Open;
         public Func<IReadOnlyList<AdapterInfo>> GetAdapters { get; set; } = SerialAdapters.GetPresent;
         public IClock Clock { get; set; } = SystemClock.Instance;
 
@@ -73,7 +73,7 @@ namespace Configurator.Core.Workspaces
         public void Search(SearchRequest request) => Enqueue(() =>
         {
             var result = DeviceFinder.Find(request, device => Post(() => _events.OnFound(device)), new Progress(this), _cancellation.Token,
-                _access.OpenPort, _access.Clock);
+                _access.OpenLine, _access.Clock);
             Finish();
             Post(() => _events.OnSearched(result));
         });
@@ -259,7 +259,7 @@ namespace Configurator.Core.Workspaces
 
         private void Open(ConnectionRequest request)
         {
-            var opened = DeviceSession.Open(request.Description.Description, request.Attempt, request.Options, _cancellation.Token, _access.OpenPort, _access.Clock);
+            var opened = DeviceSession.Open(request.Description.Description, request.Attempt, request.Options, _cancellation.Token, _access.OpenLine, _access.Clock);
             _session = opened.Session;
             var result = new ConnectResult(opened);
             if (_session == null)

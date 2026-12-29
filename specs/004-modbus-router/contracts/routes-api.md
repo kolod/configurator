@@ -6,7 +6,7 @@ Signatures are indicative; names and responsibilities are binding. "Internal" me
 
 | Member | Responsibility |
 |--------|----------------|
-| `ILine.Exchange(LineRequest, token)` → `LineResult`; `Configure(settings)`; `Dispose()` | sends a frame at most once and gives what was received; a failure is a `PortException` |
+| `ILine.Exchange(LineRequest, token)` → `LineResult`; `Configure(settings)`; `Dispose()` | sends a frame at most once and gives what was received; a failure of the port is a result too, so that late bytes are not lost. Only `Configure` throws a `PortException` |
 | `SerialLine(IByteChannel, IClock, settings)` | pauses, late answers, sending and collecting; the only place with the times of a line |
 | `ModbusMaster(ILine, …)` | repetitions, judging, echo, record of frames, never repeats a write. Its results for a direct connection stay exactly as they were |
 | `DeviceFinder`, `DeviceSession`, `DeviceAccess` | open a line by `AdapterInfo` instead of by the name of a port |

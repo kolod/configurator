@@ -103,6 +103,9 @@ namespace Configurator.Core.Tests.Communication
         public int OpenPorts { get; private set; }
         public int OpenedPorts { get; private set; }
 
+        /// <summary>For the parts that open a line by its adapter.</summary>
+        public ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings) => new SerialLine(Open(adapter.Port, settings), Clock, settings);
+
         public IByteChannel Open(string port, ModbusRtuConnection settings)
         {
             if (OpenFailure != null)
