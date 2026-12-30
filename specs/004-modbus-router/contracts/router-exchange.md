@@ -26,7 +26,7 @@ The third field is 2 to 254 before the protection and at most 1,200 afterwards. 
 | 43 (`2B`) | `0E 01 00`; transaction number `FE01` | as in the Modbus specification: `0E 01 01 00 00 03`, then object 0 `configurator`, object 1 `router`, object 2 the version of the exchange, `1` |
 | 100 (`64`) | version that is wanted (1 byte) | `00` begin, or `01` version not supported, then the highest supported one (1 byte) |
 
-Any other message: exception 1, and nothing else happens. After the answer `00` the TLS handshake follows on the same connection: TLS 1.2 or newer, the router is the server, its certificate is made by itself, no certificate of the main program.
+Any other message: exception 1, and nothing else happens. After `01` the main program may ask again for another version. After the answer `00` the TLS handshake follows on the same connection: TLS 1.2, no other version, with a cipher of at least 128 bits; the router is the server, its certificate is made by itself, no certificate of the main program.
 Without a finished authentication the router ends the connection after 10 s; it allows at most four such connections at a time.
 
 Recognition as it goes over the network: `FE 01 00 00 00 05 FF 2B 0E 01 00`.
@@ -42,6 +42,7 @@ Function 101 (`65`) carries the texts of SCRAM-SHA-256-PLUS as in RFC 5802, 2 by
 
 - Channel binding `tls-server-end-point`: the SHA-256 hash of the certificate of the router. Header `p=tls-server-end-point,,`.
 - User name `configurator`. Password: the 20 characters of the key in capital letters without hyphens (its form: research R-2). At least 4,096 iterations; the main program refuses fewer, and more than 100,000.
+- The nonce of the main program has at least 18 characters, otherwise the router refuses it. That of the router begins with it and is longer, and the salt has at least 8 bytes, otherwise the main program refuses them.
 - The main program checks the signature of the router before it sends anything else.
 - The answer to a wrong key comes after 1 s, and the connection ends.
 - If another main program is connected, the router refuses the first function after the authentication with code `02`.
@@ -62,12 +63,15 @@ Every answer, also a refusal, begins with the clock of the router: milliseconds,
 - **Status**: `00` done, `01` too late, not sent; `02` withdrawn, not sent; `03` port failed. **Port failure**: kind (1) and code of the operating system (4), only with status `03`. Kinds: `01` not found, `02` in use, `03` access denied, `04` removed, `05` other.
 - **Refusal codes** after the clock: `01` unknown function, `02` in use by another main program, `03` wrong data.
 - **Notice** 108 (`6C`) from the router with transaction number `0000`: reason (1): `01` the router is being stopped. It comes after the answer to the present request; then the connection ends.
+- If the main program does not end the connection after the notice, the router does so after 500 ms.
+- The main program waits up to 10 s for the information and up to 30 s for the answer to opening or releasing a line; then it ends the connection.
+- Texts of the router have at most 100 bytes. Lines that do not fit into one message are left out. The main program ignores a line whose port name contains control characters or came before.
 - Only one line is open at a time. A new connection begins without an open line; the end of a connection releases it.
 
 ### Passing on
 
 1. If the clock is past "valid until", or the request was withdrawn: do not send it.
-2. If an earlier request to the same address had no complete answer, wait until the line has been quiet for the time of an answer; what arrives is "late". Not needed if the same bytes with function 03 are sent again.
+2. If an earlier request to the same address had no complete answer, wait until the line has been quiet for the time of an answer, or twice that time if a late answer has come before; what arrives is "late". After about 8 times that time, or more after several unanswered requests, go on nevertheless. Not needed if the same bytes with function 03 are sent again.
 3. Wait until 3.5 characters (1.75 ms above 19200 bit/s), and at least "pause", have passed since the last byte, and, if the last request was for another address, since this one came. Check step 1 again right before sending. Send the frame exactly as it is, **once**.
 4. Collect bytes until the answer is complete or the time is over. The time counts from the moment when the request has left the line. An answer that began in time gets the additional time that its usual length needs.
 5. Answer with everything received, at most 1,024 bytes, and the newest late bytes, at most 160.

@@ -75,3 +75,39 @@ New kinds of `PortFailureKind`, for an open connection: `ConnectionLost`, `Route
 `RouteFailureKind`, while connecting: `NotReachable`, `NameUnknown`, `PortInUse`, `NotAllowed` (firewall or rights), `WrongKey`, `InUse`, `WrongVersion`, `NotARouter` (no router where one is needed, or it breaks the exchange), `OtherCaller` (somebody else than the converter that has to call again), `NoAnswer`, `Cancelled`, `Other`.
 
 "Device does not answer" stays `NoAnswer` and is used only when the router reports silence or a converter does not pass on an answer.
+
+## Where the rules are tested
+
+Without another name the tests are in `Configurator.Core.Tests/Routing`. "Window" is `Configurator.App.Tests`, "router" is `Configurator.Router.Tests`.
+
+| Requirement | Test |
+|-------------|------|
+| FR-003 | network port open only while waiting; addresses shown and waiting stopped in the window; a call again only from the same converter |
+| FR-006 | window: router, line and address of the device in every place that names the device |
+| FR-007 | `Archives`: every kind and direction returns unchanged; damaged routes; no key in a file. `Workspaces`: the route of the previous session is proposed |
+| FR-008 | each reason told apart, from the connection to the text in the window |
+| FR-009 | the line gets the frame and its times unchanged; `Communication`: silent interval and pause on a simulated line |
+| FR-010 | requests counted at the line: each once, none of the router's own |
+| FR-011, FR-012 | restore with the connection cut before and after every message; request held up, given up, too late |
+| FR-013 | delay of 300 ms; router that does not tell the result; request that reached the router too late |
+| FR-014 | silence of the network at rest and during a request, at both sides; calling again |
+| FR-015 | second main program, second router |
+| FR-016 | serial port open only while it is used; router: nothing open after the start |
+| FR-017 to FR-017b | wrong key, no key, somebody in between, another version; example of the standard; keys with mistakes; delay and number of callers; what is told before the proof |
+| FR-018 | random, damaged, endless and slow data at both network ports |
+| FR-019 | the address that is called |
+| FR-020, FR-020a | messages byte by byte; the question is no valid frame; names compared |
+| FR-020b to FR-021f | converters of both kinds and directions: names, kind, consent, memory, late and missing answers; window: questions, warnings and disabled settings |
+| FR-025 | members of the state of the router; router: nothing of a request in the window |
+| FR-026 | present request finished, ports free, main program told; router: question in the window, end by the keyboard |
+
+Confirmed on 2026-12-30 by breaking the rules in a temporary copy: 216 violations, those of the single phases once more and new ones, at least one for
+each requirement of the table. Three were not noticed at first, all because of gaps in the tests:
+
+- a main program that takes a request that came too late for the router for a silent device (FR-013);
+- a router that ignores the pause of the request (FR-009);
+- a main program that does not notice the silence of the network by itself: the test gave both sides the same time, so the router told it (FR-014).
+
+Tests were added; now a test fails for each violation. For seven of them the test does not come to an end instead of failing, and the time limit of
+the run tells it. Two further violations change nothing that a test could see: without a key a router is refused in any case, because no other
+key can be right; and Windows never agrees on a connection as weak as the last check of the protection refuses.

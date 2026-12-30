@@ -3,6 +3,9 @@
 Signatures are indicative; names and responsibilities are binding. The executable uses only public members. It is **not** named in
 `InternalsVisibleTo`, so that the writing methods stay out of its reach.
 
+`OpenRoute`, `CloseRoute`, the state of a route and the questions about converters are in the
+[surface for routes](../../004-modbus-router/contracts/routes-api.md) of feature 004.
+
 ## New: `Configurator.Core.Workspaces`
 
 | Member | Responsibility |
@@ -36,7 +39,7 @@ Signatures are indicative; names and responsibilities are binding. The executabl
 | `Workspace.LostRequest` | the request to connect again after a loss; null when new communication settings were written, because the former ones are useless then |
 | `Workspace.SetVisible(rows)`, `ReadAgain()` | replaces the list of rows to read; reads the visible ones once more |
 | `Workspace.CompareDevice()` | the device compared with the description and the chosen version |
-| `Workspace.GetAdapters()`, `CheckAdapter(adapters)` | ports of the computer; notices without a request that the adapter in use is gone |
+| `Workspace.GetAdapters()`, `CheckAdapter(adapters)` | ports of this computer or, while a route is open, those of the router; `AdapterInfo.Route` tells the difference. Notices without a request that the adapter in use is gone; for a route its connection tells that |
 | `Workspace.FindObstacle(row)` → `EditObstacle` | why no value can be entered in the row now; the only place with these rules |
 | `Workspace.GetEntryOffer(row)` → `EntryOffer` | what the editor starts with: present value, options and special values, whether a text is possible, whether the entry is masked |
 | `Workspace.CheckValue(row, text or value)` → `EntryResult` | accepted, or the reason with the nearest valid values; changes nothing. The value of the version can always be entered again. Online a limit that another parameter holds is decided by `PlanChange`, which reads it again |

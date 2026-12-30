@@ -13,6 +13,8 @@ using Xunit;
 
 namespace Configurator.Router.Tests
 {
+    // Not beside tests with network ports: a process started here inherits them and keeps them open.
+    [Collection(nameof(AppText))]
     public class SingleFileTests : TemporaryFolder
     {
         private static readonly string BuiltProgram = new Uri(typeof(Program).Assembly.CodeBase).LocalPath;
@@ -99,6 +101,12 @@ namespace Configurator.Router.Tests
             Assert.Contains(">true</dpiAware>", content);
             Assert.Contains(">detached</consoleAllocationPolicy>", content);
         }
+
+#if !DEBUG
+        /// <summary>Its folder often has the name of the user.</summary>
+        [Fact]
+        public void DoesNotTellWhereItWasBuilt() => Assert.DoesNotMatch(@"[A-Za-z]:\\[^\0]*\.pdb", Encoding.ASCII.GetString(File.ReadAllBytes(BuiltProgram)));
+#endif
 
         /// <summary>The router knows nothing about devices (FR-005).</summary>
         [Fact]

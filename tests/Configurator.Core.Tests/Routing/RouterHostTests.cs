@@ -376,6 +376,22 @@ namespace Configurator.Core.Tests.Routing
             }
         }
 
+        /// <summary>FR-009: only the main program knows the device, for example what pause it needs.</summary>
+        [Fact]
+        public void TheLineGetsTheRequestWithItsTimes()
+        {
+            var line = new RecordingLine();
+            using (var router = new TestRouter((adapter, settings) => line, _lines.Adapters, _lines.Clock))
+            using (var main = router.Connect())
+            {
+                var frame = TestRouter.Read().Frame;
+                main.OpenLine(main.Adapters[0], Settings).Exchange(new Configurator.Core.Communication.LineRequest(frame, EchoMode.Echo, TimeSpan.FromMilliseconds(700),
+                    TimeSpan.FromMilliseconds(50), 7), CancellationToken.None);
+                Assert.Equal(frame, line.Last.Frame);
+                Assert.Equal((EchoMode.Echo, 700, 50, 7), (line.Last.Echo, line.Last.Timeout.TotalMilliseconds, line.Last.Pause.TotalMilliseconds, line.Last.AnswerLength));
+            }
+        }
+
         /// <summary>The answer to an earlier request may still come, and the router waits for it before it sends; that must not count as too late.</summary>
         [Fact]
         public void AfterAMissingAnswerARequestIsValidForLonger()
@@ -409,10 +425,12 @@ namespace Configurator.Core.Tests.Routing
         {
             public byte[] Received { get; set; } = BusyLine.Answer;
             public List<TimeSpan> ValidUntil { get; } = new List<TimeSpan>();
+            public Configurator.Core.Communication.LineRequest Last { get; private set; }
 
             public LineResult Exchange(Configurator.Core.Communication.LineRequest request, CancellationToken token)
             {
                 ValidUntil.Add(request.ValidUntil.Value);
+                Last = request;
                 return new LineResult(LineStatus.Done, Received, TimeSpan.Zero, TimeSpan.Zero);
             }
 

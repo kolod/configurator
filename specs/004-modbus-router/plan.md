@@ -38,7 +38,7 @@ whose kind follows from the answers.
 | II. Faithful, Versioned Archives | Pass: one optional field; earlier files stay valid, earlier builds open new files with a warning; the key is never saved in an archive |
 | III. Universal by Description | Pass: descriptions do not change; the way to the line is a transport and unknown to protocol and description |
 | IV. Portable & Compact | Pass with one deviation, see Complexity Tracking. Two single files; network ports only by a command; protection cannot be switched off; established methods only (R-1) |
-| V. Windows 7 – 11 | Pass: TLS 1.2 is asked for explicitly. The console entry of the manifest works only from Windows 11 24H2; before that a console window appears for a moment (R-13). **Windows 7 not tried yet**: it belongs to the first check by hand |
+| V. Windows 7 – 11 | Pass: TLS 1.2 is asked for explicitly. The console entry of the manifest works only from Windows 11 24H2; before that a console window appears for a moment (R-13). On Windows 7 SP1 the protected connection was tried within one computer, see [quickstart.md](quickstart.md); both programs still have to be |
 | VI. English-First, Localized UI | Pass: own text tables of the router in six languages; arguments and exit codes independent of the language |
 | VII. Test-Verified | Pass: every case named by the principle has a scenario in [quickstart.md](quickstart.md) |
 | VIII. Simplicity | Pass: one line at a time, no service, no search in the network, no server in the middle, no settings of converters; an existing class is divided instead of written twice |

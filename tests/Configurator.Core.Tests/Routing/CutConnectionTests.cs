@@ -175,11 +175,30 @@ namespace Configurator.Core.Tests.Routing
             }
         }
 
+        /// <summary>FR-014: one side does not depend on the other one, whose end of the connection may never arrive.</summary>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void EachSideNoticesTheSilenceByItself(bool isMain)
+        {
+            var (quick, slow) = (CreateTimes(), CreateTimes());
+            (quick.Loss, slow.Loss) = (TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(5));
+            using (var router = new TestRouter((a, s) => new BusyLine(), new[] { DriveFixtures.Adapter }, SystemClock.Instance, isMain ? slow : quick, hasNetwork: true))
+            using (var main = router.Connect(times: isMain ? quick : slow))
+            {
+                router.Network.Hold();
+                if (isMain)
+                    Wait(() => main.Failure?.Kind == PortFailureKind.ConnectionLost, TimeSpan.FromSeconds(5));
+                else
+                    router.WaitForEnd(TimeSpan.FromSeconds(5));
+            }
+        }
+
         /// <summary>FR-013: the router works, but does not tell what became of a request.</summary>
         [Theory]
         [InlineData(RouteDirection.Calls)]
         [InlineData(RouteDirection.Waits)]
-        public void ARouterThatNeverTellsTheResultIsALostConnection(RouteDirection direction)
+        public async Task ARouterThatNeverTellsTheResultIsALostConnection(RouteDirection direction)
         {
             var times = CreateTimes();
             times.Validity = TimeSpan.FromMilliseconds(500);
@@ -187,14 +206,23 @@ namespace Configurator.Core.Tests.Routing
             using (var router = new TestRouter((a, s) => busy, new[] { DriveFixtures.Adapter }, SystemClock.Instance, times, direction: direction, hasNetwork: true))
             using (var main = router.Connect())
             {
-                var line = main.OpenLine(main.Adapters[0], DriveFixtures.Settings);
-                var watch = System.Diagnostics.Stopwatch.StartNew();
-                var result = line.Exchange(TestRouter.Read(), CancellationToken.None);
-                Assert.Equal((LineStatus.PortFailed, PortFailureKind.ConnectionLost), (result.Status, result.Failure.Kind));
-                // Validity, the time of the device and of the network: not earlier, because the answer could still come.
-                Assert.InRange(watch.Elapsed.TotalSeconds, 1.8, 6);
-                Assert.Equal(PortFailureKind.ConnectionLost, main.Failure.Kind);
-                busy.CanAnswer.Set();
+                try
+                {
+                    var line = main.OpenLine(main.Adapters[0], DriveFixtures.Settings);
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    var exchange = Run(() => line.Exchange(TestRouter.Read(), CancellationToken.None));
+                    Assert.Same(exchange, await Task.WhenAny(exchange, Task.Delay(TimeSpan.FromSeconds(20))));
+                    var result = await exchange;
+                    Assert.Equal((LineStatus.PortFailed, PortFailureKind.ConnectionLost), (result.Status, result.Failure.Kind));
+                    // Validity, the time of the device and of the network: not earlier, because the answer could still come.
+                    Assert.InRange(watch.Elapsed.TotalSeconds, 1.8, 6);
+                    Assert.Equal(PortFailureKind.ConnectionLost, main.Failure.Kind);
+                }
+                finally
+                {
+                    // The router waits for its line at the end, also after a failure.
+                    busy.CanAnswer.Set();
+                }
             }
         }
 

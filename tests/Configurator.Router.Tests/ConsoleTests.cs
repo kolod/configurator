@@ -14,6 +14,8 @@ using Xunit;
 namespace Configurator.Router.Tests
 {
     /// <summary>The command line in processes with consoles of their own (acceptance scenarios 1, 3 and 4 of user story 4).</summary>
+    // Not beside tests with network ports: a process started here inherits them and keeps them open.
+    [Collection(nameof(AppText))]
     public class ConsoleTests : TemporaryFolder
     {
         private const int Limit = 30000;

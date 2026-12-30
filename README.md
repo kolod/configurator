@@ -19,6 +19,8 @@ The program
 - opens archives: parameters as a tree with a table, all versions, search, six languages;
 - connects to a device over Modbus RTU, lists the devices that it finds if their settings are unknown, and reads the rows that are visible, also
   side by side with the file;
+- reaches a device also over the network, through a [router](#devices-at-another-computer): a second program at the computer with the
+  serial port, or a converter of another manufacturer with limited functions;
 - loads all parameters from the device into a new version, instead of the last one, or into a new file; measured values such as
   the record of faults are saved too, for diagnosis, but never written into a device;
 - loads a version into the device: it shows what would be written, saves the present values as a further version, writes
@@ -36,12 +38,16 @@ not written.
 
 - **Writing was tried only with a simulated device.** Searching, connecting, reading and saving were tried once with a real
   frequency converter. Do not use the program on equipment whose wrong settings could do harm.
-- Windows 8.1 and 10. On Windows 7 SP1 only the reading just mentioned was tried; everything else was done on Windows 11.
+- **The router was tried only within one computer and with simulated lines**, the converters of other manufacturers only with simulated
+  ones. A real network, a firewall and real converters are still to be tried.
+- Windows 8.1 and 10. On Windows 7 SP1 only the reading just mentioned and the protected connection of the router were tried; everything
+  else was done on Windows 11.
 - The German, French, Spanish and Japanese texts were not reviewed by native speakers.
-- The writing of parameters was not reviewed by an independent person; see the
-  [safety review](specs/003-user-interface/checklists/safety.md).
+- The writing of parameters and the protection of the network connection were not reviewed by an independent person; see the safety
+  reviews of the [program](specs/003-user-interface/checklists/safety.md) and of the [router](specs/004-modbus-router/checklists/safety.md).
 
-What is due before a first release is listed in the [quickstart](specs/003-user-interface/quickstart.md#by-hand-before-the-first-release).
+What is due before a first release is listed in the [quickstart](specs/003-user-interface/quickstart.md#by-hand-before-the-first-release) and in that of the
+[router](specs/004-modbus-router/quickstart.md#by-hand-before-a-release).
 
 ## Start the program
 
@@ -61,6 +67,37 @@ What is due before a first release is listed in the [quickstart](specs/003-user-
 
 Every command is in the menu with its key; the tooltip of a disabled one says what is missing.
 
+## Devices at another computer
+
+The list "Connection" in the dialog for connecting offers these ways to a device with Modbus RTU:
+
+| Way | Needed at the device | Protection | Functions |
+|-----|----------------------|------------|-----------|
+| Direct | nothing, the serial port is at this computer | – | all |
+| Call a router | `ConfiguratorRouter.exe`, which waits | key, encrypted | all |
+| Wait for a router | `ConfiguratorRouter.exe`, which calls this computer | key, encrypted | all |
+| Call or wait for a converter of another manufacturer | a converter between Modbus TCP and RTU, or a transparent one | **none** | no choice or search of speed and frame, no list of lines, no exact cause of a missing answer |
+
+Waiting is for the side that can be reached; if a firewall or a mobile network prevents that, let the other side wait.
+
+1. Copy `src/Configurator.Router/bin/Release/net48/ConfiguratorRouter.exe` to the computer with the serial port. Like the main program it is
+   a single file without installation; its settings are in `ConfiguratorRouter.ini` next to it.
+2. Start it, tick the serial port and press "Start". Or without a window:
+
+   ```powershell
+   ConfiguratorRouter --list
+   ConfiguratorRouter --ports COM5 --listen
+   ConfiguratorRouter --ports COM5 --call 192.168.1.35
+   ```
+
+   `--help` shows [all arguments](specs/004-modbus-router/contracts/router-program.md#command-line).
+3. In the main program press F9, choose "Call a router or converter" or "Wait for a router or converter", and enter the key that the router
+   shows. It can be read out by phone. Then "Scan" and "Connect" work as with a port of this computer.
+
+The proposed network port is 47502. Whoever has the key can change the parameters of the equipment, so give it only to the person who
+needs it. A converter of another manufacturer has no protection at all: the program asks before it uses one. Use it only in a
+network that you trust.
+
 ## Build and test
 
 Needs Windows and the .NET SDK named in [global.json](global.json). The first build downloads packages.
@@ -69,9 +106,10 @@ Needs Windows and the .NET SDK named in [global.json](global.json). The first bu
 dotnet build Configurator.slnx -c Release
 dotnet test tests/Configurator.Core.Tests -c Release --no-build
 dotnet test tests/Configurator.App.Tests -c Release --no-build
+dotnet test tests/Configurator.Router.Tests -c Release --no-build
 ```
 
-The program targets .NET Framework 4.8 and is meant for Windows 7 SP1 to Windows 11.
+The programs target .NET Framework 4.8 and are meant for Windows 7 SP1 to Windows 11.
 
 ## Describe a device
 
@@ -101,6 +139,9 @@ also [devices/README.md](devices/README.md).
 | [Communication](specs/002-modbus-rtu/contracts/device-api.md) | reading, search, changes and restore |
 | [Workspace](specs/003-user-interface/contracts/workspace-api.md) | what the window uses |
 | [Screens](specs/003-user-interface/contracts/screens.md) | commands, keys and dialogs |
+| [Routes](specs/004-modbus-router/contracts/routes-api.md), [their screens](specs/004-modbus-router/contracts/screens.md) | what the main program uses and shows for routers and converters |
+| [Router program](specs/004-modbus-router/contracts/router-program.md) | window, arguments and exit codes |
+| [Exchange with the router](specs/004-modbus-router/contracts/router-exchange.md) | the protocol, for building another router |
 | [Constitution](.specify/memory/constitution.md) | rules of the project; safety of the equipment comes first |
 
 ## License

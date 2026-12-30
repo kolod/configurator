@@ -56,7 +56,7 @@ code of their phase and must fail first.
 - [X] T012 [P] Implement `Core/Routing/RouterKey.cs` per [data-model.md](data-model.md) `RouterKey`, and `Core/Routing/Scram.cs` (depends on T008)
 - [X] T013 Implement `Core/Routing/RouterCertificate.cs` with the removal of leftovers, and `Core/Routing/ProtectedStream.cs`: TLS 1.2 with a new server name for each connection, then the proof (research R-1, R-3) (depends on T009, T011, T012)
 - [X] T014 [P] Create the simulated network `Tests/Routing/SimulatedNetwork.cs` between two real local connections: delays, splits, holds back, cuts before or after any message, damages, records; clocks and short times as in research R-18 (FR-028)
-- [ ] T015 Check TLS on Windows 7 SP1 by hand **with the user**, by a small trial program outside the repository that uses the code of T013; record the result in [quickstart.md](quickstart.md). It blocks nothing, but a failure changes research R-1 before more is built on it (depends on T013)
+- [X] T015 Check TLS on Windows 7 SP1 by hand **with the user**, by a small trial program outside the repository that uses the code of T013; record the result in [quickstart.md](quickstart.md). It blocks nothing, but a failure changes research R-1 before more is built on it (depends on T013)
 
 **Checkpoint**: a direct connection works exactly as before; two ends can make a protected connection.
 
@@ -182,11 +182,11 @@ code of their phase and must fail first.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T054 [P] Change the documents of features 001 to 003 as listed under "Consequences" in [plan.md](plan.md), except `values-json.md`, which T025 has changed, and describe the second program and the ways to connect in `README.md`
-- [ ] T055 [P] Compare the four files of [contracts/](contracts/) with the programs, `router-exchange.md` byte by byte
-- [ ] T056 Break the rules of FR-003, FR-006 to FR-021f, FR-025 and FR-026 in a temporary copy of `Core/`, `App/` and `Router/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
-- [ ] T057 Review the feature with Principle I and with the protection of Principle IV and write the result to `specs/004-modbus-router/checklists/safety.md`
-- [ ] T058 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status`, the embedded files and both programs contain nothing private (depends on T054 to T057)
+- [X] T054 [P] Change the documents of features 001 to 003 as listed under "Consequences" in [plan.md](plan.md), except `values-json.md`, which T025 has changed, and describe the second program and the ways to connect in `README.md`
+- [X] T055 [P] Compare the four files of [contracts/](contracts/) with the programs, `router-exchange.md` byte by byte
+- [X] T056 Break the rules of FR-003, FR-006 to FR-021f, FR-025 and FR-026 in a temporary copy of `Core/`, `App/` and `Router/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md)
+- [X] T057 Review the feature with Principle I and with the protection of Principle IV and write the result to `specs/004-modbus-router/checklists/safety.md`
+- [X] T058 Run the automatic scenarios of [quickstart.md](quickstart.md) as 32-bit and 64-bit processes, record the result there, and confirm that `git status`, the embedded files and both programs contain nothing private (depends on T054 to T057)
 - [ ] T059 Carry out "By hand, before a release" of [quickstart.md](quickstart.md) **with the user**, including the connection by a person who has not seen the router (SC-005), and record the results there
 
 ---

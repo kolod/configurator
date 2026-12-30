@@ -21,6 +21,7 @@ responsibilities are binding.
 | `VersionComparer.Compare(description, first, second, mode)` | differences in display order, items unknown to the description last; `mode` is `Settings`, without diagnostic items, or `Everything` |
 | `Item.IsDiagnostic` | can only be read, or is volatile: saved, but never written |
 | `ConnectionPlanner.FindSaved(description, saved, adapters)` | the saved connection on its adapter, if this is recognised without doubt; otherwise null |
+| `ConnectionData.Route` | the way to a router or converter (`connection.route` in the [values](values-json.md)), or null for a direct connection; `AdapterInfo.Route` tells the same of a port. See the [surface for routes](../../004-modbus-router/contracts/routes-api.md) |
 | `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |
 | `IdentityComparer.GetIdentity(description, values)` | model, firmware and serial number to save in a version |
 | `ProblemText.Get(problem, language)` | localized message |
@@ -28,7 +29,8 @@ responsibilities are binding.
 
 Communication with devices (sessions, reading, search, changes and restore) is described in the
 [library surface for devices](../../002-modbus-rtu/contracts/device-api.md), and the state of an open file and a connection in
-the [library surface for the window](../../003-user-interface/contracts/workspace-api.md).
+the [library surface for the window](../../003-user-interface/contracts/workspace-api.md). The network is used only on the way to a serial
+line, through a router or converter; devices with `modbus-tcp` can be described, but not connected yet.
 
 - `values` is a read-only lookup from item to raw value; a missing item is unknown.
 - Classes that only carry data, such as `Item` or `ValueVersion`, and enumerations are not listed.

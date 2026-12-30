@@ -48,10 +48,39 @@ Do not write to a device that drives anything.
 
 ## By hand, before a release
 
-- Two computers and a real network, one with Windows 7 SP1, in both directions and both roles: this is the first check of TLS 1.2 on Windows 7.
+- Two computers and a real network, one with Windows 7 SP1, in both directions and both roles. Only the connection itself was tried on Windows 7, within one computer (see below).
 - Firewall of Windows with and without administrator rights; network cable pulled during reading.
 - At least one real converter of each kind; note product, firmware and whether it answers the recognition. Its behaviour with refused writes that some devices answer in an unusual way.
 - Reading a key by phone, SC-005.
 - The hardware checklist of feature 003 through a router, with the **motor disconnected**.
 
 Record the results here. **Nothing of it is done yet.**
+
+## Results
+
+### Automatic scenarios (T058)
+
+2026-12-30, Windows 11, in a fresh clone with the changes of the last phase, each as a 64-bit and as a 32-bit process:
+
+- 2,407 tests pass, one is skipped, because its recorded frames are not in the repository. No warnings. The programs have 1.26 MB and 0.95 MB.
+- One test of the command line failed once in the 64-bit run ("network port in use"). The cause was in the tests: a process that one test
+  started inherited the network port of another one and kept it open. These tests do not run beside each other any more; afterwards all
+  78 tests of the router program passed again on both platforms. Neither program starts other processes.
+- `git status`, the embedded files and both programs contain nothing private. Found and corrected: the programs contained the path of the
+  folder in which they were built, and with it the name of the user.
+- A main program written in another language, only from [router-exchange.md](contracts/router-exchange.md), worked with the real
+  `ConfiguratorRouter.exe`: 38 checks, no serial port was opened.
+
+### Protected connection on Windows 7 (T015)
+
+2026-12-30, by the user, with a small trial program that uses the code of the library: Windows 7 SP1, 64 bit, .NET Framework 4.8 (release
+528049), both ends in one computer.
+
+| Check | Result |
+|-------|--------|
+| Temporary certificate | made in 544 ms, its key container removed at the end |
+| Router waits | TLS 1.2, AES-256, ECDHE, SHA-384; connected in 248 ms; a message there and back in 0.14 ms |
+| Router calls | the same; connected in 40 ms; 0.11 ms |
+| Wrong key | refused at both sides as wrong key |
+
+Research R-1 and R-3 hold. Two computers, one with Windows 7 and one with Windows 11, are still to be tried.

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text;
 using Configurator.App.Forms;
 using Configurator.Core.Communication;
 using Configurator.Core.Workspaces;
@@ -175,6 +176,13 @@ namespace Configurator.App.Tests
             // This one also has the registry, services and accounts.
             Assert.Equal(new[] { "CryptAcquireContext", "CryptGetProvParam", "CryptReleaseContext" }, imports.Where(i => i.Library == "advapi32.dll").Select(i => i.Name).OrderBy(n => n));
         }
+
+#if !DEBUG
+        /// <summary>Its folder often has the name of the user.</summary>
+        [Fact]
+        public void TheProgramDoesNotTellWhereItWasBuilt() =>
+            Assert.DoesNotMatch(@"[A-Za-z]:\\[^\0]*\.pdb", Encoding.ASCII.GetString(File.ReadAllBytes(new Uri(Program.CodeBase).LocalPath)));
+#endif
 
         /// <summary>One small file for 32 and 64 bits, whose other parts are all in .NET Framework 4.8.</summary>
         [Fact]

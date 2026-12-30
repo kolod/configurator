@@ -1,7 +1,7 @@
 # Research: Modbus RTU through a Router
 
 What common converters do is in [converters.md](converters.md). "Trial" means a small program for .NET Framework 4.8 that was run on
-Windows 11 (build 26300) on 2026-12-29; it is not part of the repository. Nothing was tried on Windows 7 yet (see [quickstart.md](quickstart.md)).
+Windows 11 (build 26300) on 2026-12-29; it is not part of the repository. The protected connection was tried on Windows 7 SP1 on 2026-12-30 (see [quickstart.md](quickstart.md)).
 
 ## R-1 A common key together with TLS
 

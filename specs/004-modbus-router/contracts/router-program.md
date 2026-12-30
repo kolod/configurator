@@ -27,7 +27,7 @@
 - At the first start a key is made and shown. It can be replaced by one that was agreed on before. "New key" asks first.
 - If nothing is chosen yet and only one serial port is present, it is ticked. The list follows adapters that are plugged in and out; a ticked one that comes back under another name is recognised by its serial number, if it has one of its own. While the router runs, the main program keeps the former name, and the list shows both; a missing port stays in the list.
 - A failure is shown below "State" and "Line" with what to do; for waiting also that the firewall of Windows may ask, needs an administrator for that, and that calling is the other way.
-- "Stop" and closing ask first while a main program is connected; "Cancel" is preselected. The present request is finished.
+- "Stop" and closing ask first while a main program is connected; "Cancel" is preselected. The present request is finished. When Windows is shut down, the router stops without a question.
 - Settings are kept when "Start" is pressed and at the end.
 
 ## Command line
