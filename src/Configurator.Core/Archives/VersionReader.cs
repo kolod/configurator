@@ -248,6 +248,8 @@ namespace Configurator.Core.Archives
             var bytes = ReadHex(node);
             if (r.Type == DataType.Text)
                 return bytes != null ? RawValue.FromBytes(bytes) : null;
+            if (r.Type == DataType.Decimal)
+                return NodeFields.TryNumber(node) is decimal number ? RawValue.FromDecimal(number) : null;
             if (r.Type != DataType.Float32)
                 return null;
             if (bytes?.Length == 4)

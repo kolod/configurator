@@ -78,8 +78,8 @@ namespace Configurator.Core.Workspaces
         internal ConnectionProposal(DescriptionEntry description, IEnumerable<PreviousSession> previous, SessionOptions options, Func<Route, RouterKey> findKey = null, bool keepsKey = false)
         {
             Description = description;
-            Interfaces = description.Description.Interfaces.Where(i => i.Settings is ModbusRtuSettings).ToList();
-            var session = previous.FirstOrDefault(p => p?.Connection?.Settings is ModbusRtuConnection && FindInterface(p) != null);
+            Interfaces = description.Description.Interfaces.Where(ProtocolDrivers.Supports).ToList();
+            var session = previous.FirstOrDefault(p => p?.Connection?.Settings is SerialConnection && FindInterface(p) != null);
             Saved = session?.Connection;
             SavedDevice = session?.Device;
             Interface = session == null ? Interfaces.FirstOrDefault() : FindInterface(session);
@@ -87,12 +87,12 @@ namespace Configurator.Core.Workspaces
             Key = findKey?.Invoke(Route);
             KeepsKey = keepsKey;
 
-            InterfaceDefinition FindInterface(PreviousSession p) => Interfaces.FirstOrDefault(i => i.Id == p.Connection.InterfaceId);
+            InterfaceDefinition FindInterface(PreviousSession p) => Interfaces.FirstOrDefault(i => i.Id == p.Connection.InterfaceId && i.Accepts(p.Connection.Settings));
         }
 
         public DescriptionEntry Description { get; }
 
-        /// <summary>Those that the program can use; only Modbus RTU so far.</summary>
+        /// <summary>Those that the program can use: the serial ones.</summary>
         public IReadOnlyList<InterfaceDefinition> Interfaces { get; }
 
         /// <summary>That of the previous session, otherwise the first one; null if there is none.</summary>

@@ -21,11 +21,11 @@ namespace Configurator.Core.Interfaces
             var definition = saved?.Settings == null
                 ? null
                 : description.Interfaces.FirstOrDefault(i => i.IsSupported && i.Id == saved.InterfaceId && i.TypeName == saved.TypeName);
-            if (definition == null)
+            if (definition == null || !definition.Accepts(saved.Settings))
                 return null;
             if (!definition.Type.UsesAdapter)
                 return new ConnectionAttempt(definition, saved.Settings, null, true);
-            var matches = adapters.Where(a => a.IsConverter ? a.Route.Equals(saved.Route) : a.IsSameAs(saved.Adapter)).Take(2).ToList();
+            var matches = adapters.Where(a => definition.Accepts(a) && (a.IsConverter ? a.Route.Equals(saved.Route) : a.IsSameAs(saved.Adapter))).Take(2).ToList();
             return matches.Count == 1 ? new ConnectionAttempt(definition, saved.Settings, matches[0], true) : null;
         }
     }

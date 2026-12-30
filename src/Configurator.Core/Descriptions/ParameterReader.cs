@@ -107,6 +107,7 @@ namespace Configurator.Core.Descriptions
             var errorsBefore = fields.Problems.ErrorCount;
             p.Type = fields.Choice("type", DataTypes.Names);
             p.Length = fields.Integer("length", 1, 250);
+            p.Digits = fields.Integer("digits", 1, DecimalLine.MaxDigits);
             p.IsRepresentationBroken = fields.Problems.ErrorCount > errorsBefore;
             DescriptionReader.ReadEncoding(fields, out var byteOrder, out var wordOrder);
             p.ByteOrder = byteOrder;
@@ -285,22 +286,33 @@ namespace Configurator.Core.Descriptions
                 fields.Report(ProblemCode.MissingField, fields.Node, "length");
             if (type != DataType.Text && p.Has("length"))
                 Conflict("length", typeText);
+            if (type != DataType.Decimal && p.Has("digits"))
+                Conflict("digits", typeText);
             if (type.IsBits() && !p.Has("bits"))
                 fields.Report(ProblemCode.MissingField, fields.Node, "bits");
             if (!type.IsBits() && p.Has("bits"))
                 Conflict("bits", typeText);
             if (p.Has("options") && !type.IsInteger() && type != DataType.Bool)
                 Conflict("options", typeText);
-            if (p.Has("special") && !type.IsNumeric())
+            if (p.Has("special") && (!type.IsNumeric() || type == DataType.Decimal))
                 Conflict("special", typeText);
 
             var notNumeric = p.Has("options") ? "options" : type.IsNumeric() ? null : typeText;
             foreach (var name in NumericFields.Where(n => notNumeric != null && p.Has(n)))
                 Conflict(name, notNumeric);
-            if (type == DataType.Float32)
+            if (type == DataType.Float32 || type == DataType.Decimal)
             {
                 foreach (var name in p.DisplayNames.Where(n => n.Key != "decimals"))
                     fields.Report(ProblemCode.FieldConflict, name.Value, name.Key, typeText);
+            }
+
+            if (type == DataType.Decimal && p.Display != null && p.DisplayNames.TryGetValue("decimals", out var decimals))
+            {
+                var most = Math.Min(RawValue.MaxDecimalPlaces, (p.Digits ?? DecimalLine.MaxDigits) - 1);
+                if (p.Display.Decimals.Reference != null)
+                    fields.Report(ProblemCode.FieldConflict, decimals, "decimals: { parameter }", typeText);
+                else if (p.Display.Decimals.Constant > most)
+                    fields.Report(ProblemCode.OutOfRange, decimals, "decimals", p.Display.Decimals, "0 … " + most);
             }
 
             CheckRawValues(p, type, context, fields.Subject);

@@ -14,7 +14,7 @@ namespace Configurator.Core.Routing
     internal sealed class RouterAccess
     {
         /// <summary>Throws a <see cref="PortException"/> if the port cannot be used.</summary>
-        public Func<AdapterInfo, ModbusRtuConnection, ILine> OpenLine { get; set; } = SerialLine.Open;
+        public Func<AdapterInfo, SerialConnection, ILine> OpenLine { get; set; } = SerialLine.Open;
 
         public Func<IReadOnlyList<AdapterInfo>> GetAdapters { get; set; } = SerialAdapters.GetPresent;
 

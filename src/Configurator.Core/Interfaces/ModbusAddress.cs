@@ -77,6 +77,12 @@ namespace Configurator.Core.Interfaces
 
             var areaText = "area: " + Area.ToString().ToLowerInvariant();
             var typeText = "type: " + type.ToString().ToLowerInvariant();
+            if (type == DataType.Decimal)
+            {
+                Conflict(Family, typeText);
+                return;
+            }
+
             var isBitArea = Area == ModbusArea.Coil || Area == ModbusArea.Discrete;
             if (isBitArea && type != DataType.Bool)
                 Conflict(areaText, typeText);

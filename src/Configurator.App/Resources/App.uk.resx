@@ -331,7 +331,7 @@
     <value>Спочатку роз’єднайтеся з пристроєм.</value>
   </data>
   <data name="Connect_NoInterface" xml:space="preserve">
-    <value>В описі цього пристрою немає інтерфейсу Modbus RTU, тому програма не може з ним з’єднатися.</value>
+    <value>В описі цього пристрою немає інтерфейсу, який підтримує програма, тому вона не може з ним з’єднатися.</value>
   </data>
   <data name="RowResult_Equal" xml:space="preserve">
     <value>Значення однакові.</value>
@@ -443,14 +443,23 @@
   <data name="Connection_ModbusRtu" xml:space="preserve">
     <value>Modbus RTU</value>
   </data>
-  <data name="Connection_ModbusSettings" xml:space="preserve">
-    <value>Налаштування Modbus</value>
+  <data name="Connection_Oven" xml:space="preserve">
+    <value>ОВЕН (АКУТЕК)</value>
+  </data>
+  <data name="Connection_Parameters" xml:space="preserve">
+    <value>Налаштування з’єднання</value>
   </data>
   <data name="Connection_Any" xml:space="preserve">
     <value>Будь-який</value>
   </data>
   <data name="Connection_WrongAddress" xml:space="preserve">
     <value>Адреса має бути цілим числом від {0} до {1}.</value>
+  </data>
+  <data name="Connection_WrongBaseAddress" xml:space="preserve">
+    <value>Прилад займає {0} адрес, тому його адресою може бути лише {1}, {2} … {3}.</value>
+  </data>
+  <data name="Connection_OnlyDirect" xml:space="preserve">
+    <value>Цей протокол працює лише через послідовний порт цього комп’ютера, а не через роутер чи перетворювач. Виберіть пряме з’єднання або інший протокол.</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>Спершу на кожному порту перевіряються налаштування попереднього сеансу ({0}) і заводські.</value>

@@ -171,6 +171,15 @@ namespace Configurator.Core.Descriptions
                 return number == null ? null : RawValue.FromFloat((float)number.Value);
             }
 
+            if (type == DataType.Decimal)
+            {
+                var number = fields.ReadNumber(node, name, -RawValue.MaxMantissa, RawValue.MaxMantissa);
+                var value = number == null ? null : RawValue.FromDecimal(number.Value);
+                if (number != null && value == null)
+                    fields.OutOfRange(node, name, node.Value, "≤ " + RawValue.MaxMantissa);
+                return value;
+            }
+
             var integer = fields.ReadInteger(node, name, type.MinValue(), type.MaxValue());
             return integer == null ? null : RawValue.FromInteger(integer.Value);
         }

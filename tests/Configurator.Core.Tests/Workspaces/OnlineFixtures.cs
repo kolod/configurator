@@ -52,7 +52,7 @@ namespace Configurator.Core.Tests.Workspaces
             DriveFixtures.Set(lines.AddDrive(line, At(247), "SN-0247"), "F0.00", 23);
             return lines;
 
-            ModbusRtuConnection At(int address) => new ModbusRtuConnection(DriveFixtures.Settings.BaudRate, DriveFixtures.Settings.Frame, address);
+            SerialConnection At(int address) => new ModbusRtuConnection(DriveFixtures.Settings.BaudRate, DriveFixtures.Settings.Frame, address);
         }
 
         /// <summary>What the program remembers of the first device of <see cref="CreateKinds"/>.</summary>
@@ -96,7 +96,7 @@ namespace Configurator.Core.Tests.Workspaces
         }
 
         /// <summary>A request with the settings of the simulated drive.</summary>
-        public static ConnectionRequest Direct(DescriptionEntry description, ModbusRtuConnection settings = null, SessionOptions options = null, AdapterInfo adapter = null) =>
+        public static ConnectionRequest Direct(DescriptionEntry description, SerialConnection settings = null, SessionOptions options = null, AdapterInfo adapter = null) =>
             ConnectionRequest.Direct(description, ConnectionAttempt.Manual(description.Description.Interfaces[0], settings ?? DriveFixtures.Settings, adapter ?? DriveFixtures.Adapter), options);
 
         /// <summary>Does all steps that there are to do.</summary>

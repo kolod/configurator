@@ -17,9 +17,9 @@ A portable Windows program for setting, backing up and restoring the parameters 
 The program
 
 - opens archives: parameters as a tree with a table, all versions, search, six languages;
-- connects to a device over Modbus RTU, lists the devices that it finds if their settings are unknown, and reads the rows that are visible, also
+- connects to a device over Modbus RTU or the protocol of OVEN (AQTECK), lists the devices that it finds if their settings are unknown, and reads the rows that are visible, also
   side by side with the file;
-- reaches a device also over the network, through a [router](#devices-at-another-computer): a second program at the computer with the
+- reaches a device with Modbus RTU also over the network, through a [router](#devices-at-another-computer): a second program at the computer with the
   serial port, or a converter of another manufacturer with limited functions;
 - loads all parameters from the device into a new version, instead of the last one, or into a new file; measured values such as
   the record of faults are saved too, for diagnosis, but never written into a device;
@@ -31,13 +31,16 @@ The program
 - changes single values: without a device they are kept until they are saved; with a device each one is written after its
   own confirmation.
 
-It uses the Modbus functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
-not written.
+With Modbus it uses the functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
+not written. The protocol of OVEN needs a serial port of this computer and addresses of 8 bits.
 
 ### Not checked yet
 
 - **Writing was tried only with a simulated device.** Searching, connecting, reading and saving were tried once with a real
   frequency converter. Do not use the program on equipment whose wrong settings could do harm.
+- **The protocol of OVEN was not tried with a real device.** It was derived from recordings of the manufacturer's program with a TPM138, with
+  which the simulated device agrees byte for byte; see the [review](specs/005-oven-protocol/checklists/safety.md) and the
+  [quickstart](specs/005-oven-protocol/quickstart.md).
 - **The router was tried only within one computer and with simulated lines**, the converters of other manufacturers only with simulated
   ones. A real network, a firewall and real converters are still to be tried.
 - Windows 8.1 and 10. On Windows 7 SP1 only the reading just mentioned and the protected connection of the router were tried; everything
@@ -56,9 +59,9 @@ What is due before a first release is listed in the [quickstart](specs/003-user-
    .NET Framework 4.8, which Windows 10 (1903) and 11 have, and no administrator rights. It writes only the files you save
    and its settings, `Configurator.ini` next to it.
 2. Start it, or give it a file: `Configurator.exe backup.dpar`. A file can also be dropped on the window.
-3. To connect, press F9. With an open file its description is used. Otherwise the program asks for one, because it contains
-   no descriptions of devices yet: put a [description](#describe-a-device) into the folder `devices` next to the program,
-   or choose its file. "Scan" then looks for devices of this description. It only reads, but other devices on the same line
+3. To connect, press F9. With an open file its description is used. Otherwise the program asks for one. It contains
+   the descriptions of the folder [devices](devices/); for another device put a [description](#describe-a-device) into the folder `devices`
+   next to the program, or choose its file. "Scan" then looks for devices of this description. It only reads, but other devices on the same line
    receive its requests too. Choose a device in the list and press "Connect".
 4. "Load from device" (Ctrl+D) makes a backup, "Load into device" (Ctrl+U) restores the chosen version. Before anything is
    written, the program shows the device, every change, and what is left out with the reason:
@@ -137,6 +140,7 @@ also [devices/README.md](devices/README.md).
 | [Problems](specs/001-device-file-format/contracts/problems.md) | codes of all messages |
 | [Core library](specs/001-device-file-format/contracts/core-api.md) | descriptions, values and archives |
 | [Communication](specs/002-modbus-rtu/contracts/device-api.md) | reading, search, changes and restore |
+| [Protocol of OVEN](specs/005-oven-protocol/contracts/oven-exchange.md) | frames, answers and values |
 | [Workspace](specs/003-user-interface/contracts/workspace-api.md) | what the window uses |
 | [Screens](specs/003-user-interface/contracts/screens.md) | commands, keys and dialogs |
 | [Routes](specs/004-modbus-router/contracts/routes-api.md), [their screens](specs/004-modbus-router/contracts/screens.md) | what the main program uses and shows for routers and converters |

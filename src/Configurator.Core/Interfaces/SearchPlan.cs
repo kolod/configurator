@@ -14,10 +14,10 @@ namespace Configurator.Core.Interfaces
     {
         private readonly InterfaceDefinition _definition;
         private readonly AdapterInfo _known;
-        private readonly ModbusRtuConnection _saved;
+        private readonly SerialConnection _saved;
 
         /// <summary>The saved and the factory settings, once on every port.</summary>
-        private readonly IReadOnlyList<ModbusRtuConnection> _first;
+        private readonly IReadOnlyList<SerialConnection> _first;
 
         private readonly IReadOnlyList<Port> _ports;
 
@@ -27,7 +27,7 @@ namespace Configurator.Core.Interfaces
         /// <summary>The converter calls, so that every change of the kind takes long.</summary>
         private readonly bool _isCalled;
 
-        /// <param name="definition">A Modbus RTU interface of the description.</param>
+        /// <param name="definition">A serial interface of the description.</param>
         /// <param name="saved">The previous session, or null; not used if it had another interface.</param>
         /// <param name="baudRate">Only this one, also instead of the saved one; null for those of the description.</param>
         public SearchPlan(DeviceDescription description, InterfaceDefinition definition, IReadOnlyList<AdapterInfo> adapters, ConnectionData saved,
@@ -36,7 +36,7 @@ namespace Configurator.Core.Interfaces
             _definition = definition;
             _isConverter = adapters.Any(a => a.IsConverter);
             _isCalled = _isConverter && adapters.Any(a => a.Route.Direction == RouteDirection.Waits);
-            var settings = (ModbusRtuSettings)definition.Settings;
+            var settings = (SerialSettings)definition.Settings;
             if (_isConverter)
             {
                 // Both are set in the converter. The lowest speed only tells how long an answer can take at most (research R-10 of feature 004).
@@ -44,7 +44,7 @@ namespace Configurator.Core.Interfaces
                 frame = settings.Factory.Frame;
             }
 
-            if (saved?.InterfaceId == definition.Id && saved.Settings is ModbusRtuConnection former)
+            if (saved?.InterfaceId == definition.Id && saved.Settings is SerialConnection former && definition.Accepts(former))
             {
                 _saved = Replace(former);
                 _known = ConnectionPlanner.FindSaved(description, saved, adapters)?.Adapter;
@@ -53,13 +53,12 @@ namespace Configurator.Core.Interfaces
             _first = new[] { _saved, Replace(settings.Factory) }.Where(s => s != null).Distinct().ToList();
             var lines = (from b in baudRate == null ? settings.BaudRates.OrderByDescending(b => b) : new[] { baudRate.Value }.AsEnumerable()
                          from f in frame == null ? settings.Frames : new[] { frame.Value }
-                         select new Line(b, f)).ToList();
+                         select new Line(settings.Factory.With(b, f))).ToList();
             var (min, max) = (address ?? settings.AddressMin, address ?? settings.AddressMax);
             var lastPort = _saved == null ? null : saved.Adapter?.LastPort;
-            _ports = adapters.OrderBy(a => a == _known ? 0 : a.Port == lastPort ? 1 : 2).Select(a => new Port(a, _first, lines, min, max)).ToList();
+            _ports = adapters.OrderBy(a => a == _known ? 0 : a.Port == lastPort ? 1 : 2).Select(a => new Port(a, _first, lines, min, max, settings.AddressStep)).ToList();
 
-            ModbusRtuConnection Replace(ModbusRtuConnection s) =>
-                new ModbusRtuConnection(baudRate ?? s.BaudRate, frame ?? s.Frame, address ?? s.Address);
+            SerialConnection Replace(SerialConnection s) => s.With(baudRate, frame, address);
         }
 
         /// <summary>The present attempt has the saved or the factory settings, so it is worth a repetition.</summary>
@@ -119,29 +118,26 @@ namespace Configurator.Core.Interfaces
         /// <summary>What all devices on one line have in common.</summary>
         private struct Line
         {
-            private readonly int _baudRate;
-            private readonly SerialFrame _frame;
+            private readonly SerialConnection _settings;
 
-            public Line(int baudRate, SerialFrame frame)
-            {
-                _baudRate = baudRate;
-                _frame = frame;
-            }
+            /// <summary>The address does not count.</summary>
+            public Line(SerialConnection settings) => _settings = settings.With(address: 0);
 
-            public Line(ConnectionAttempt attempt) : this(((ModbusRtuConnection)attempt.Settings).BaudRate, ((ModbusRtuConnection)attempt.Settings).Frame)
+            public Line(ConnectionAttempt attempt) : this((SerialConnection)attempt.Settings)
             {
             }
 
-            public bool Has(ModbusRtuConnection settings) => settings.BaudRate == _baudRate && settings.Frame.Equals(_frame);
-            public ModbusRtuConnection With(int address) => new ModbusRtuConnection(_baudRate, _frame, address);
+            public bool Has(SerialConnection settings) => _settings.Equals(settings.With(address: 0));
+            public SerialConnection With(int address) => _settings.With(address: address);
         }
 
         private sealed class Port
         {
             private readonly int _min;
             private readonly int _max;
-            private readonly HashSet<ModbusRtuConnection> _asked = new HashSet<ModbusRtuConnection>();
-            private readonly List<ModbusRtuConnection> _first;
+            private readonly int _step;
+            private readonly HashSet<SerialConnection> _asked = new HashSet<SerialConnection>();
+            private readonly List<SerialConnection> _first;
 
             /// <summary>The first one is the present one.</summary>
             private readonly List<Line> _lines;
@@ -149,37 +145,39 @@ namespace Configurator.Core.Interfaces
             /// <summary>The next address on the present line.</summary>
             private int _next;
 
-            public Port(AdapterInfo adapter, IEnumerable<ModbusRtuConnection> first, IEnumerable<Line> lines, int min, int max)
+            public Port(AdapterInfo adapter, IEnumerable<SerialConnection> first, IEnumerable<Line> lines, int min, int max, int step)
             {
                 Adapter = adapter;
                 _first = first.ToList();
                 _lines = lines.ToList();
                 _next = _min = min;
                 _max = max;
+                _step = step;
             }
 
             public AdapterInfo Adapter { get; }
             public bool IsAnswered { get; private set; }
             public int FirstLeft => _first.Count;
 
-            public int Left => _first.Count + _lines.Count * (_max - _min + 1) - (_next - _min) - _asked.Concat(_first).Count(WouldFollow);
+            public int Left => _first.Count + _lines.Count * ((_max - _min) / _step + 1) - (_next - _min) / _step - _asked.Concat(_first).Count(WouldFollow);
 
             /// <summary>The settings are among those that <see cref="TakeNext"/> goes through from now on.</summary>
-            private bool WouldFollow(ModbusRtuConnection settings)
+            private bool WouldFollow(SerialConnection settings)
             {
                 var index = _lines.FindIndex(l => l.Has(settings));
-                return index >= 0 && settings.Address >= (index == 0 ? _next : _min) && settings.Address <= _max;
+                return index >= 0 && settings.Address >= (index == 0 ? _next : _min) && settings.Address <= _max && (settings.Address - _min) % _step == 0;
             }
 
-            public bool TakeFirst(ModbusRtuConnection settings) => _first.Remove(settings) && _asked.Add(settings);
+            public bool TakeFirst(SerialConnection settings) => _first.Remove(settings) && _asked.Add(settings);
 
-            public ModbusRtuConnection TakeNext()
+            public SerialConnection TakeNext()
             {
                 while (_lines.Count > 0)
                 {
                     while (_next <= _max)
                     {
-                        var settings = _lines[0].With(_next++);
+                        var settings = _lines[0].With(_next);
+                        _next += _step;
                         if (!_asked.Contains(settings))
                             return settings;
                     }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using Configurator.Core.Communication;
 using Configurator.Core.Communication.Modbus;
+using Configurator.Core.Communication.Oven;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Tests.Archives;
@@ -120,14 +121,24 @@ namespace Configurator.Core.Tests.Communication
         public void NoOtherPublicWayToAWrite()
         {
             var types = typeof(DeviceSession).Assembly.GetTypes();
-            foreach (var type in new[] { typeof(ModbusMaster), typeof(ModbusFrame), typeof(IByteChannel), typeof(Win32SerialPort) })
+            foreach (var type in new[]
+                     {
+                         typeof(LineMaster), typeof(ModbusMaster), typeof(ModbusFrame), typeof(ModbusDriver), typeof(OvenMaster), typeof(OvenFrame), typeof(OvenDriver),
+                         typeof(IProtocolDriver), typeof(ProtocolDrivers), typeof(ILine), typeof(IByteChannel), typeof(Win32SerialPort)
+                     })
                 Assert.False(type.IsVisible, type.Name);
             foreach (var type in new[] { typeof(Confirmation), typeof(ChangePlan), typeof(PlannedWrite) })
                 Assert.Empty(type.GetConstructors());
 
             var write = typeof(DeviceSession).GetMethod("Write", All);
             Assert.False(write.IsPublic);
-            Assert.All(Callers(types, typeof(ModbusMaster).GetMethod("Write", All)), c => Assert.Equal(typeof(DeviceSession), c.DeclaringType));
+            // From the session every protocol has only its own driver and master on the way to the line.
+            AssertCallers(typeof(IProtocolDriver), typeof(DeviceSession));
+            AssertCallers(typeof(ModbusDriver));
+            AssertCallers(typeof(OvenDriver));
+            AssertCallers(typeof(ModbusMaster), typeof(ModbusDriver));
+            AssertCallers(typeof(OvenMaster), typeof(OvenDriver));
+            AssertCallers(typeof(LineMaster), typeof(ModbusMaster), typeof(OvenMaster));
             Assert.All(Callers(types, write), c => Assert.Equal(typeof(ChangeExecutor), c.DeclaringType.DeclaringType ?? c.DeclaringType));
             Assert.NotEmpty(Callers(types, write));
             var step = typeof(DeviceSession).GetMethod("WriteStep", All);
@@ -144,6 +155,9 @@ namespace Configurator.Core.Tests.Communication
             var makers = types.SelectMany(t => t.GetMethods(All).Cast<MethodBase>().Concat(t.GetConstructors(All)))
                 .Where(m => Calls(m, typeof(Confirmation).GetConstructors(All).Single()));
             Assert.Equal((typeof(ChangePlan), "Confirm"), (makers.Single().DeclaringType, makers.Single().Name));
+
+            void AssertCallers(Type type, params Type[] expected) => Assert.Equal(expected.Select(e => e.Name),
+                Callers(types, type.GetMethod("Write", All | BindingFlags.DeclaredOnly)).Select(c => c.DeclaringType.Name).Distinct().OrderBy(n => n));
         }
 
         private static IReadOnlyList<MethodBase> Callers(IEnumerable<Type> types, MethodBase called) =>

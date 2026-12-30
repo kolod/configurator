@@ -106,6 +106,8 @@ namespace Configurator.Core.Descriptions
             Bits = p.Bits;
             _special = p.Special ?? OptionList.Empty;
             Display = p.Display ?? DisplayFormat.Default;
+            FixedDecimals = type == DataType.Decimal && p.DisplayNames.ContainsKey("decimals") ? (int?)Display.Decimals.Constant : null;
+            Digits = p.Digits ?? DecimalLine.MaxDigits;
             Min = p.Min;
             Max = p.Max;
             Step = p.Step;
@@ -128,6 +130,13 @@ namespace Configurator.Core.Descriptions
         public IReadOnlyDictionary<int, LocalizedText> Bits { get; }
         public IReadOnlyList<NamedValue> Special => _special.Values;
         public DisplayFormat Display { get; }
+
+        /// <summary>How many decimal places every value of a number with its own decimal point has; null if each has its own.</summary>
+        internal int? FixedDecimals { get; }
+
+        /// <summary>How many digits such a number can have.</summary>
+        internal int Digits { get; }
+
         public NumberOrReference Min { get; }
         public NumberOrReference Max { get; }
         public decimal? Step { get; }

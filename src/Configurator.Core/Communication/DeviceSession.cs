@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Configurator.Core.Archives;
-using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
@@ -38,23 +37,22 @@ namespace Configurator.Core.Communication
     {
         private static readonly TimeSpan PauseSlice = Milliseconds.ToTime(100);
 
-        private readonly ModbusMaster _master;
+        private readonly IProtocolDriver _driver;
         private readonly IClock _clock;
 
         private IValueLookup _identification = ValueLookup.Empty;
-        private readonly ReadingMemory _memory;
+        private readonly ReadingMemory _memory = new ReadingMemory();
         private int _isBusy;
         private volatile bool _isDisposed;
 
-        private DeviceSession(DeviceDescription description, ConnectionAttempt attempt, ModbusMaster master, FrameRecord frames,
+        private DeviceSession(DeviceDescription description, ConnectionAttempt attempt, IProtocolDriver driver, FrameRecord frames,
             IClock clock)
         {
             Description = description;
             Attempt = attempt;
             Frames = frames;
-            _master = master;
+            _driver = driver;
             _clock = clock;
-            _memory = new ReadingMemory(ReadBlocks.FindSecret(description, attempt.Interface));
             Identity = IdentityComparer.GetIdentity(description, _identification);
             IsConverterAccepted = !attempt.Adapter.IsConverter;
         }
@@ -71,21 +69,21 @@ namespace Configurator.Core.Communication
         /// is cancelled, and when the device answers none of these requests.
         /// </summary>
         /// <param name="options">Null for the defaults.</param>
-        /// <exception cref="ArgumentException">The attempt is not one for a Modbus RTU interface of the description.</exception>
+        /// <exception cref="ArgumentException">The attempt is not one for a serial interface of the description, or its protocol cannot use the route.</exception>
         public static OpenResult Open(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
             CancellationToken token) =>
             Open(description, attempt, options, token, SerialLine.Open, SystemClock.Instance);
 
         internal static OpenResult Open(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
-            CancellationToken token, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock)
+            CancellationToken token, Func<AdapterInfo, SerialConnection, ILine> openLine, IClock clock)
         {
             if (description == null)
                 throw new ArgumentNullException(nameof(description));
             if (attempt == null)
                 throw new ArgumentNullException(nameof(attempt));
-            if (!(attempt.Settings is ModbusRtuConnection connection) || attempt.Adapter == null ||
-                !(attempt.Interface.Settings is ModbusRtuSettings) || !description.Interfaces.Contains(attempt.Interface))
-                throw new ArgumentException("Only Modbus RTU interfaces of the description are supported.", nameof(attempt));
+            if (!(attempt.Settings is SerialConnection connection) || attempt.Adapter == null ||
+                !ProtocolDrivers.Supports(attempt.Interface) || !attempt.Interface.Accepts(attempt.Adapter) || !description.Interfaces.Contains(attempt.Interface))
+                throw new ArgumentException("Only serial interfaces of the description are supported.", nameof(attempt));
 
             var frames = new FrameRecord();
             if (token.IsCancellationRequested)
@@ -125,9 +123,8 @@ namespace Configurator.Core.Communication
         internal static OpenResult Identify(DeviceDescription description, ConnectionAttempt attempt, SessionOptions options,
             CancellationToken token, ILine line, IClock clock, FrameRecord frames)
         {
-            var master = new ModbusMaster(line, clock, frames, (ModbusRtuConnection)attempt.Settings,
-                (ModbusRtuSettings)attempt.Interface.Settings, options ?? SessionOptions.Default);
-            var session = new DeviceSession(description, attempt, master, frames, clock);
+            var driver = ProtocolDrivers.Create(description, attempt, line, clock, frames, options ?? SessionOptions.Default);
+            var session = new DeviceSession(description, attempt, driver, frames, clock);
             var reading = session.StartReading(token);
             session.Identify(reading);
             var isFailed = reading.End == ReadEnd.PortError || reading.End == ReadEnd.Cancelled ||
@@ -156,7 +153,7 @@ namespace Configurator.Core.Communication
         }
 
         internal ItemReading StartReading(CancellationToken token, IProgress<OperationProgress> progress = null, int total = 0) =>
-            new ItemReading(_master, Attempt.Interface, _memory, token, progress, total);
+            new ItemReading(_driver, _memory, token, progress, total);
 
         /// <summary>The items named in "identification" and those that their scales need.</summary>
         internal IReadOnlyList<Item> GetIdentificationItems()
@@ -175,26 +172,28 @@ namespace Configurator.Core.Communication
         }
 
         /// <summary>Whether an echo of the adapter can be told from an accepted write (research R-4).</summary>
-        internal bool IsEchoKnown => _master.Echo != EchoMode.Unknown;
+        internal bool IsEchoKnown => _driver.Echo != EchoMode.Unknown;
 
-        /// <summary>The item may be written and is exactly one register that function 06 can change.</summary>
+        /// <summary>See <see cref="IProtocolDriver.IsProvedByReading"/>.</summary>
+        internal bool IsProvedByReading => _driver.IsProvedByReading;
+
+        /// <summary>The item may be written, and one request can do that.</summary>
         internal bool CanWrite(Item item) => item.Access != Access.Read &&
-            RegisterCodec.CanWrite(item.GetAddress(Attempt.Interface) as ModbusAddress, item.Representation.Type);
+            _driver.CanWrite(item.GetAddress(Attempt.Interface), item.Representation.Type);
 
         /// <summary>Sends one write. Only for <see cref="ChangeExecutor"/>, which has the confirmation of the user.</summary>
         internal ExchangeResult Write(Item item, RawValue value, CancellationToken token)
         {
             if (!CanWrite(item))
                 throw new InvalidOperationException("The item cannot be written.");
-            return _master.Write(((ModbusAddress)item.GetAddress(Attempt.Interface)).Register,
-                RegisterCodec.Encode(value, item.Representation.Type, item.Representation.ByteOrder),
+            return _driver.Write(item.GetAddress(Attempt.Interface), item.Representation.Type, item.Representation.ByteOrder, value,
                 item.Flags.HasFlag(ItemFlags.Secret), token);
         }
 
-        /// <summary>Function 06 can carry out the step on this interface.</summary>
+        /// <summary>One request can carry out the step on this interface.</summary>
         internal bool CanWrite(WriteStep step) => step.Item != null
             ? CanWrite(Description.Find(step.Item.Key))
-            : RegisterCodec.CanWrite(step.GetAddress(Attempt.Interface) as ModbusAddress, step.Type.GetValueOrDefault());
+            : _driver.CanWrite(step.GetAddress(Attempt.Interface), step.Type.GetValueOrDefault());
 
         /// <summary>The value can be sent as the value of the step.</summary>
         internal bool Fits(WriteStep step, RawValue value) => value != null &&
@@ -207,9 +206,8 @@ namespace Configurator.Core.Communication
             if (!CanWrite(step))
                 throw new InvalidOperationException("The step cannot be written.");
             var item = step.Item == null ? null : Description.Find(step.Item.Key);
-            var address = (ModbusAddress)(item == null ? step.GetAddress(Attempt.Interface) : item.GetAddress(Attempt.Interface));
-            return _master.Write(address.Register,
-                RegisterCodec.Encode(value, item?.Representation.Type ?? step.Type.GetValueOrDefault(), item?.Representation.ByteOrder ?? step.ByteOrder),
+            var address = item == null ? step.GetAddress(Attempt.Interface) : item.GetAddress(Attempt.Interface);
+            return _driver.Write(address, item?.Representation.Type ?? step.Type.GetValueOrDefault(), item?.Representation.ByteOrder ?? step.ByteOrder, value,
                 step.Ask != null || item?.Flags.HasFlag(ItemFlags.Secret) == true, token);
         }
 
@@ -225,7 +223,7 @@ namespace Configurator.Core.Communication
         public void Dispose()
         {
             _isDisposed = true;
-            _master.Dispose();
+            _driver.Dispose();
         }
 
         private sealed class Operation : IDisposable

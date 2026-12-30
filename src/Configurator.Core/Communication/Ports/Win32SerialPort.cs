@@ -24,7 +24,7 @@ namespace Configurator.Core.Communication.Ports
         private Win32SerialPort(SafeFileHandle port) => _port = port;
 
         /// <exception cref="PortException">The port cannot be opened or does not accept the settings.</exception>
-        public static IByteChannel Open(string name, ModbusRtuConnection settings)
+        public static IByteChannel Open(string name, SerialConnection settings)
         {
             // Only a plain device name: "\\.\" would open files and disks as well.
             if (string.IsNullOrEmpty(name) || !name.All(char.IsLetterOrDigit))
@@ -52,9 +52,9 @@ namespace Configurator.Core.Communication.Ports
             }
         }
 
-        public void Configure(ModbusRtuConnection settings) => Configure(_port, settings);
+        public void Configure(SerialConnection settings) => Configure(_port, settings);
 
-        private static void Configure(SafeFileHandle port, ModbusRtuConnection settings)
+        private static void Configure(SafeFileHandle port, SerialConnection settings)
         {
             var state = new NativeMethods.Dcb { Length = Marshal.SizeOf(typeof(NativeMethods.Dcb)) };
             CheckOpening(NativeMethods.GetCommState(port, ref state));

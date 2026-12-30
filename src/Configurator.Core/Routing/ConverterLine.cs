@@ -33,7 +33,7 @@ namespace Configurator.Core.Routing
 
         /// <param name="settings">For how long a long answer may take.</param>
         /// <param name="allowance">For the network and the converter, besides the time in which the device has to answer.</param>
-        public ConverterLine(ConverterConnection connection, IClock clock, ModbusRtuConnection settings, TimeSpan allowance)
+        public ConverterLine(ConverterConnection connection, IClock clock, SerialConnection settings, TimeSpan allowance)
         {
             _connection = connection;
             _clock = clock;
@@ -71,7 +71,7 @@ namespace Configurator.Core.Routing
         }
 
         /// <summary>Speed and frame are set in the converter.</summary>
-        public void Configure(ModbusRtuConnection settings)
+        public void Configure(SerialConnection settings)
         {
         }
 

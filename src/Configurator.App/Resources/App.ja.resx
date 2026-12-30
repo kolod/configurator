@@ -331,7 +331,7 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
     <value>先に機器を切断してください。</value>
   </data>
   <data name="Connect_NoInterface" xml:space="preserve">
-    <value>この機器の説明には Modbus RTU インターフェイスがないため、接続できません。</value>
+    <value>この機器の説明にはプログラムが対応するインターフェイスがないため、接続できません。</value>
   </data>
   <data name="RowResult_Equal" xml:space="preserve">
     <value>値は同じです。</value>
@@ -443,14 +443,23 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Connection_ModbusRtu" xml:space="preserve">
     <value>Modbus RTU</value>
   </data>
-  <data name="Connection_ModbusSettings" xml:space="preserve">
-    <value>Modbus 設定</value>
+  <data name="Connection_Oven" xml:space="preserve">
+    <value>OVEN (AQTECK)</value>
+  </data>
+  <data name="Connection_Parameters" xml:space="preserve">
+    <value>接続設定</value>
   </data>
   <data name="Connection_Any" xml:space="preserve">
     <value>すべて</value>
   </data>
   <data name="Connection_WrongAddress" xml:space="preserve">
     <value>アドレスは {0} から {1} までの整数にしてください。</value>
+  </data>
+  <data name="Connection_WrongBaseAddress" xml:space="preserve">
+    <value>この機器は {0} 個のアドレスを使うため、指定できるアドレスは {1}、{2} … {3} だけです。</value>
+  </data>
+  <data name="Connection_OnlyDirect" xml:space="preserve">
+    <value>このプロトコルは、このコンピューターのシリアルポートでのみ使えます。ルーターやコンバーター経由では使えません。直接接続または別のプロトコルを選んでください。</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>最初に各ポートで前回の接続設定 ({0}) と工場出荷時の設定を試します。</value>

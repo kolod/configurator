@@ -20,7 +20,7 @@ namespace Configurator.Core.Tests.Routing
     /// <summary>The rules of the router ("After the authentication" and "Passing on" in contracts/router-exchange.md).</summary>
     public class RouterHostTests
     {
-        private static readonly ModbusRtuConnection Settings = DriveFixtures.Settings;
+        private static readonly SerialConnection Settings = DriveFixtures.Settings;
         private readonly SimulatedLines _lines = new SimulatedLines();
         private readonly SimulatedDevice _device;
 
@@ -434,7 +434,7 @@ namespace Configurator.Core.Tests.Routing
                 return new LineResult(LineStatus.Done, Received, TimeSpan.Zero, TimeSpan.Zero);
             }
 
-            public void Configure(ModbusRtuConnection settings)
+            public void Configure(SerialConnection settings)
             {
             }
 
@@ -575,7 +575,7 @@ namespace Configurator.Core.Tests.Routing
 
             // It has nothing that could hold a frame or value (FR-025).
             Assert.All(typeof(RouterStatus).GetProperties().Concat(typeof(RouterHost).GetProperties()).Select(p => p.PropertyType),
-                t => Assert.Contains(t, new[] { typeof(RouterState), typeof(string), typeof(ModbusRtuConnection), typeof(long), typeof(RouteFailure), typeof(PortFailure), typeof(RouterStatus) }));
+                t => Assert.Contains(t, new[] { typeof(RouterState), typeof(string), typeof(SerialConnection), typeof(long), typeof(RouteFailure), typeof(PortFailure), typeof(RouterStatus) }));
         }
     }
 }

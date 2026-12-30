@@ -11,7 +11,7 @@ namespace Configurator.Core.Tests.Interfaces
     public class ConnectionPlannerTests
     {
         private static readonly DeviceDescription Converter = DescriptionFixtures.Device("converter.yaml");
-        private static readonly ModbusRtuConnection Settings = new ModbusRtuConnection(19200, new SerialFrame('E', 1), 3);
+        private static readonly SerialConnection Settings = new ModbusRtuConnection(19200, new SerialFrame('E', 1), 3);
         private static readonly AdapterIdentity Used = new AdapterIdentity("A10XYZ12", "0403", "6001", "COM7");
         private static readonly AdapterInfo Same = new AdapterInfo("COM12", "A10XYZ12", "0403", "6001");
         private static readonly AdapterInfo Other = new AdapterInfo("COM7", "B20", "0403", "6001");
@@ -95,7 +95,7 @@ namespace Configurator.Core.Tests.Interfaces
                 connection: new ConnectionData(Converter.Interfaces[0], Settings, Other.ToIdentity()));
             var read = ArchiveFixtures.Read(ArchiveFixtures.Write(version, Converter), Converter, out _).Connection;
             var found = Find(read, Same, new AdapterInfo("COM30", Other.Serial, Other.Vid, Other.Pid));
-            Assert.Equal(("COM30", Settings, true), (found.Adapter.Port, (ModbusRtuConnection)found.Settings, found.IsSaved));
+            Assert.Equal(("COM30", Settings, true), (found.Adapter.Port, (SerialConnection)found.Settings, found.IsSaved));
         }
     }
 }

@@ -18,7 +18,7 @@ namespace Configurator.Core.Workspaces
         /// <param name="frame">Null for all of the description.</param>
         /// <param name="address">Null for all of the description.</param>
         /// <param name="options">Null for the defaults.</param>
-        /// <exception cref="ArgumentException">The interface is another one, a value is not possible with Modbus, or speed or frame are given for a converter.</exception>
+        /// <exception cref="ArgumentException">The interface is another one, a value is not possible with its protocol, a route cannot be used, or speed or frame are given for a converter.</exception>
         public SearchRequest(ConnectionProposal proposal, InterfaceDefinition definition, IReadOnlyList<AdapterInfo> adapters,
             int? baudRate = null, SerialFrame? frame = null, int? address = null, SessionOptions options = null)
         {
@@ -29,8 +29,7 @@ namespace Configurator.Core.Workspaces
             // Both are set in a converter; the program can neither choose nor find them (FR-021b of feature 004).
             if ((baudRate != null || frame != null) && adapters?.Any(a => a.IsConverter) == true)
                 throw new ArgumentException("A converter has its own speed and frame.");
-            var factory = ((ModbusRtuSettings)definition.Settings).Factory;
-            if (!definition.Type.Accepts(new ModbusRtuConnection(baudRate ?? factory.BaudRate, frame ?? factory.Frame, address ?? factory.Address)))
+            if (!definition.Accepts(((SerialSettings)definition.Settings).Factory.With(baudRate, frame, address)) || adapters?.All(definition.Accepts) == false)
                 throw new ArgumentException("The settings do not suit the interface.");
             Description = proposal.Description;
             Saved = proposal.Saved;

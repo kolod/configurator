@@ -364,6 +364,8 @@ namespace Configurator.Core.Workspaces
             {
                 case RawValueKind.Boolean:
                     return raw.Boolean ? "1" : "0";
+                case RawValueKind.Decimal:
+                    return raw.Decimal.ToString(Culture);
                 case RawValueKind.Float:
                     return raw.Float.ToString("G9", Culture);
                 default:

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Interfaces;
 
@@ -43,7 +42,7 @@ namespace Configurator.Core.Communication
         /// <param name="channel">Open with these settings; belongs to the line from now on.</param>
         /// <param name="allowance">For the way to the line and back, in addition to the time in which the device has to answer.</param>
         /// <param name="renew">Lets nothing arrive any more that is still under way to the channel; null if it cannot.</param>
-        public SerialLine(IByteChannel channel, IClock clock, ModbusRtuConnection settings, TimeSpan allowance = default(TimeSpan), Action renew = null)
+        public SerialLine(IByteChannel channel, IClock clock, SerialConnection settings, TimeSpan allowance = default(TimeSpan), Action renew = null)
         {
             _allowance = allowance;
             _renew = renew;
@@ -54,10 +53,10 @@ namespace Configurator.Core.Communication
 
         /// <summary>A serial port of this computer.</summary>
         /// <exception cref="PortException">The port cannot be opened or does not accept the settings.</exception>
-        public static ILine Open(AdapterInfo adapter, ModbusRtuConnection settings) =>
+        public static ILine Open(AdapterInfo adapter, SerialConnection settings) =>
             new SerialLine(Win32SerialPort.Open(adapter.Port, settings), SystemClock.Instance, settings);
 
-        public void Configure(ModbusRtuConnection settings)
+        public void Configure(SerialConnection settings)
         {
             _channel.Configure(settings);
             Forget();
@@ -72,9 +71,9 @@ namespace Configurator.Core.Communication
             TimeSpan? lateAt = null;
             TimeSpan? sentAt = null;
             // The device that was asked before may only now begin to answer.
-            if (request.Frame[0] != _lastAddress && _lastUse < _clock.Elapsed)
+            if (request.Address != _lastAddress && _lastUse < _clock.Elapsed)
                 _lastUse = _clock.Elapsed;
-            _lastAddress = request.Frame[0];
+            _lastAddress = request.Address;
             try
             {
                 if (!Drain(request, late, ref lateAt, token) || !WaitForPause(request, token))
@@ -92,7 +91,7 @@ namespace Configurator.Core.Communication
             }
         }
 
-        private void SetTimes(ModbusRtuConnection settings)
+        private void SetTimes(SerialConnection settings)
         {
             _byteMs = GetByteMs(settings);
             _silence = Milliseconds.ToTime(settings.BaudRate > 19200 ? 1.75 : 3.5 * 11 * 1000 / settings.BaudRate);
@@ -100,7 +99,7 @@ namespace Configurator.Core.Communication
         }
 
         /// <summary>How long one byte takes on the line.</summary>
-        internal static double GetByteMs(ModbusRtuConnection settings) =>
+        internal static double GetByteMs(SerialConnection settings) =>
             (9 + (settings.Frame.Parity == 'N' ? 0 : 1) + settings.Frame.StopBits) * 1000.0 / settings.BaudRate;
 
         private void NoteAnswer(LineRequest request, bool isComplete)
@@ -108,11 +107,11 @@ namespace Configurator.Core.Communication
             if (isComplete)
             {
                 // Earlier answers may follow one timeout apart.
-                _isSlow |= _unanswered.ContainsKey(request.Frame[0]);
+                _isSlow |= _unanswered.ContainsKey(request.Address);
                 return;
             }
 
-            _unanswered[request.Frame[0]] = request.Frame;
+            _unanswered[request.Address] = request.Frame;
             _unansweredCount++;
         }
 
@@ -130,8 +129,8 @@ namespace Configurator.Core.Communication
         private bool Drain(LineRequest request, List<byte> late, ref TimeSpan? lateAt, CancellationToken token)
         {
             // A late answer to the same read is still right.
-            if (!_unanswered.TryGetValue(request.Frame[0], out var earlier) ||
-                request.Frame[1] == ModbusFrame.ReadFunction && request.Frame.SequenceEqual(earlier))
+            if (!_unanswered.TryGetValue(request.Address, out var earlier) ||
+                request.Protocol.IsRead(request.Frame) && request.Frame.SequenceEqual(earlier))
                 return CanSend(request, token);
             // Silence is needed nevertheless: some converters send an answer to every connection that they have at that moment.
             _renew?.Invoke();
@@ -213,14 +212,14 @@ namespace Configurator.Core.Communication
         /// <summary>Whether an answer has arrived; whether it is the right one is judged by the main program.</summary>
         internal static bool IsComplete(LineRequest request, byte[] received, int count)
         {
-            var echoEnd = request.Echo == EchoMode.None ? -1 : ModbusFrame.FindEcho(request.Frame, received, count);
+            var echoEnd = request.Echo == EchoMode.None ? -1 : LineProtocol.FindEcho(request.Frame, received, count);
             if (echoEnd < 0 && request.Echo == EchoMode.Echo)
                 return false;
             // The beginning of an echo must not be taken for something else.
             if (echoEnd < 0 && request.Echo == EchoMode.Unknown && count < request.Frame.Length && request.Frame.Take(count).SequenceEqual(received.Take(count)))
                 return false;
             for (var start = Math.Max(echoEnd, 0); start < count; start++)
-                if (ModbusFrame.IsAnswer(request.Frame, received, start, count - start, request.AnswerLength))
+                if (request.Protocol.IsAnswer(request.Frame, received, start, count - start, request.AnswerLength))
                     return true;
             return false;
         }

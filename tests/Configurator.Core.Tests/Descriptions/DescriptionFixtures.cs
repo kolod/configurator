@@ -17,6 +17,9 @@ namespace Configurator.Core.Tests.Descriptions
 
         public static string DeviceText(string name) => File.ReadAllText(PathOf("Devices", name));
 
+        /// <summary>The text of a description of the repository.</summary>
+        public static string FileText(string name) => File.ReadAllText(Path.Combine(OutputFolder, "devices", name));
+
         public static ReadResult<DeviceDescription> ReadText(string yaml) =>
             DescriptionReader.Read(new MemoryStream(Encoding.UTF8.GetBytes(yaml)), "device.yaml");
 

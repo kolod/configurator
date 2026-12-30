@@ -42,6 +42,7 @@ namespace Configurator.Core.Descriptions
             checker.CheckChains();
             checker.CheckSameAddresses();
             checker.CheckReservedAddresses();
+            checker.CheckAddressesInDevice();
         }
 
         private void CheckItem(Item item)
@@ -313,6 +314,22 @@ namespace Configurator.Core.Descriptions
                 var entry = pair.Value.Find(definition);
                 if (entry != null && definition.Type.IsReserved(definition.Settings, entry.Address))
                     _context.Report(ProblemCode.FieldConflict, entry.Position, pair.Key, entry.Address, definition.Id + ": errorAnswer");
+            }
+        }
+
+        /// <summary>An address of the neighbouring device must not be asked or written.</summary>
+        private void CheckAddressesInDevice()
+        {
+            var maps = _context.Items.Values.Select(i => new KeyValuePair<string, AddressMap>(i.Key.ToString(), i.Addresses))
+                .Concat(_context.Restore.Unlock.Concat(_context.Restore.Commit).Select(s => new KeyValuePair<string, AddressMap>("restore", s.Address)))
+                .Where(m => m.Value != null).ToList();
+            foreach (var definition in _context.Interfaces.Where(i => i.IsSupported))
+            foreach (var pair in maps)
+            {
+                var entry = pair.Value.Find(definition);
+                if (entry != null)
+                    definition.Type.CheckInDevice(definition.Settings, entry.Address,
+                        (code, arguments) => _context.Report(code, entry.Position, pair.Key, arguments));
             }
         }
 

@@ -76,10 +76,10 @@ namespace Configurator.Core.Interfaces
                 throw new ArgumentNullException(nameof(definition));
             if (!definition.IsSupported)
                 throw new ArgumentException("The interface type is not supported.", nameof(definition));
-            if (!definition.Type.Accepts(settings))
+            if (!definition.Accepts(settings))
                 throw new ArgumentException("The settings do not suit the interface.", nameof(settings));
-            if (definition.Type.UsesAdapter != (adapter != null))
-                throw new ArgumentException("An adapter is needed for a serial interface only.", nameof(adapter));
+            if (!definition.Accepts(adapter))
+                throw new ArgumentException("An adapter is needed for a serial interface only, and not every protocol can use a route.", nameof(adapter));
             return new ConnectionAttempt(definition, settings, adapter, false);
         }
 

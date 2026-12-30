@@ -24,6 +24,7 @@ namespace Configurator.Core.Descriptions
         public AddressMap Address { get; set; }
         public DataType? Type { get; set; }
         public int? Length { get; set; }
+        public int? Digits { get; set; }
         public ByteOrder? ByteOrder { get; set; }
         public ByteOrder? WordOrder { get; set; }
         public Access? Access { get; set; }

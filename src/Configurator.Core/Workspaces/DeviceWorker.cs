@@ -18,7 +18,7 @@ namespace Configurator.Core.Workspaces
     {
         public static readonly DeviceAccess Default = new DeviceAccess();
 
-        public Func<AdapterInfo, ModbusRtuConnection, ILine> OpenLine { get; set; } = SerialLine.Open;
+        public Func<AdapterInfo, SerialConnection, ILine> OpenLine { get; set; } = SerialLine.Open;
         public Func<IReadOnlyList<AdapterInfo>> GetAdapters { get; set; } = SerialAdapters.GetPresent;
         public IClock Clock { get; set; } = SystemClock.Instance;
 
@@ -328,7 +328,7 @@ namespace Configurator.Core.Workspaces
             }
         }
 
-        private ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings, bool isSearch) =>
+        private ILine OpenLine(AdapterInfo adapter, SerialConnection settings, bool isSearch) =>
             adapter.Route == null ? _access.OpenLine(adapter, settings) :
             (_route ?? throw new PortException(new PortFailure(PortFailureKind.ConnectionLost, 0))).OpenLine(adapter, settings, isSearch, _cancellation.Token);
 

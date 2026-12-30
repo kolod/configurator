@@ -41,10 +41,10 @@ namespace Configurator.App.Controls
         public static string GetPort(AdapterInfo adapter) => GetPort(adapter.Route, adapter.Port);
 
         /// <summary>Port, speed, frame and address.</summary>
-        public static string Describe(ConnectionAttempt attempt) => Describe(attempt.Adapter.Route, attempt.Adapter.Port, (ModbusRtuConnection)attempt.Settings);
+        public static string Describe(ConnectionAttempt attempt) => Describe(attempt.Adapter.Route, attempt.Adapter.Port, (SerialConnection)attempt.Settings);
 
         /// <summary>Speed and frame are not known for a converter.</summary>
-        public static string Describe(Route route, string port, ModbusRtuConnection settings) => route?.IsConverter == true
+        public static string Describe(Route route, string port, SerialConnection settings) => route?.IsConverter == true
             ? AppText.Format("Converter_Settings", GetPort(route, port), settings.Address)
             : AppText.Format("Connection_Settings", GetPort(route, port), settings.BaudRate, settings.Frame, settings.Address);
 

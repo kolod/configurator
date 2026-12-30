@@ -98,7 +98,7 @@ namespace Configurator.Core.Values
             var number = line.Show(raw);
             return number == null
                 ? Unknown(ValueReason.NotANumber)
-                : new DisplayValue(DisplayKind.Number, raw, number, line.Decimals, unit: r.Unit);
+                : new DisplayValue(DisplayKind.Number, raw, number, raw.Kind == RawValueKind.Decimal ? raw.DecimalPlaces : line.Decimals, unit: r.Unit);
         }
 
         private InputResult ToRaw(Item item, decimal number, ReferencedValues values, bool withNeighbours)
@@ -146,6 +146,8 @@ namespace Configurator.Core.Values
                     : InputResult.Valid(raw);
             if (r.Type == DataType.Float32 && FloatNumber.ToDecimal(raw.FloatBits) == null)
                 return InputResult.Invalid(ValueReason.NotANumber);
+            if (r.Type == DataType.Decimal && !new DecimalLine(r.FixedDecimals, r.Digits).HasPlace(raw))
+                return InputResult.Invalid(ValueReason.BetweenDeviceValues);
             if (r.Min == null && r.Max == null && r.Step == null)
                 return InputResult.Valid(raw);
 
@@ -189,6 +191,8 @@ namespace Configurator.Core.Values
             if (r.Type == DataType.Text || r.Type == DataType.Bool)
                 return null;
 
+            if (r.Type == DataType.Decimal)
+                return new DecimalLine(r.FixedDecimals, r.Digits);
             var numbers = new decimal[3];
             var parts = new[] { r.Display.Multiplier, r.Display.Divisor, r.Display.Decimals };
             for (var i = 0; i < parts.Length; i++)

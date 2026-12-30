@@ -81,6 +81,21 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Null(ProgramSettings.Load(SettingsPath).Route);
         }
 
+        [Fact]
+        public void TheProtocolIsRememberedWithTheConnection()
+        {
+            var settings = ProgramSettings.Load(SettingsPath);
+            settings.Connection = new OvenConnection(9600, new SerialFrame('N', 1), 0);
+            settings.Save();
+            Assert.Contains("connection=9600 8N1 0 oven", File.ReadAllLines(SettingsPath));
+            Assert.Equal(new OvenConnection(9600, new SerialFrame('N', 1), 0), ProgramSettings.Load(SettingsPath).Connection);
+            foreach (var text in new[] { "9600 8N1 0", "9600 8N1 256 oven", "9600 8N1 1 other", "9600 8N1 1 oven 1" })
+            {
+                File.WriteAllText(SettingsPath, "connection=" + text + "\n");
+                Assert.Null(ProgramSettings.Load(SettingsPath).Connection);
+            }
+        }
+
         /// <summary>The file may lie on a stick that anybody can read (FR-007).</summary>
         [Fact]
         public void TheKeyIsNeverReadable()

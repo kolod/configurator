@@ -1,6 +1,5 @@
 using System;
 using System.Threading;
-using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Interfaces;
 
@@ -18,7 +17,7 @@ namespace Configurator.Core.Communication
 
         /// <summary>Changes speed and frame, and forgets everything received so far.</summary>
         /// <exception cref="PortException">The adapter does not accept the settings.</exception>
-        void Configure(ModbusRtuConnection settings);
+        void Configure(SerialConnection settings);
     }
 
     /// <summary>One frame to send, and what a line has to know for collecting its answer.</summary>
@@ -27,13 +26,16 @@ namespace Configurator.Core.Communication
         public const int MinLength = 4;
         public const int MaxLength = 256;
 
-        /// <param name="pause">At least this much silence before the frame; the silence of Modbus RTU is kept in any case.</param>
+        /// <param name="pause">At least this much silence before the frame; the silence of 3.5 characters is kept in any case.</param>
         /// <param name="answerLength">The usual length of the answer, or 0 if it is not known.</param>
         /// <param name="validUntil">By the clock of the line; later the frame is not sent any more. Null: always valid.</param>
+        /// <param name="protocol">Null for Modbus, the only one that a router passes on.</param>
         /// <exception cref="ArgumentException">Not a complete frame for exactly one device.</exception>
-        public LineRequest(byte[] frame, EchoMode echo, TimeSpan timeout, TimeSpan pause, int answerLength, TimeSpan? validUntil = null)
+        public LineRequest(byte[] frame, EchoMode echo, TimeSpan timeout, TimeSpan pause, int answerLength, TimeSpan? validUntil = null,
+            LineProtocol protocol = null)
         {
-            if (frame.Length < MinLength || frame.Length > MaxLength || frame[0] < 1 || frame[0] > 247 || !ModbusFrame.IsIntact(frame, 0, frame.Length, frame.Length))
+            Protocol = protocol ?? LineProtocol.Modbus;
+            if (frame.Length < MinLength || frame.Length > MaxLength || !Protocol.IsRequest(frame))
                 throw new ArgumentException("Not a frame for one device.", nameof(frame));
             Frame = frame;
             Echo = echo;
@@ -52,6 +54,10 @@ namespace Configurator.Core.Communication
         public TimeSpan Pause { get; }
         public int AnswerLength { get; }
         public TimeSpan? ValidUntil { get; }
+        public LineProtocol Protocol { get; }
+
+        /// <summary>The address of the device in the frame.</summary>
+        public byte Address => Protocol.GetAddress(Frame);
     }
 
     internal enum LineStatus

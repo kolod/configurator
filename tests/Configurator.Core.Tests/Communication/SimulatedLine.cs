@@ -10,17 +10,18 @@ namespace Configurator.Core.Tests.Communication
     /// <summary>One request on a line, whoever it was for.</summary>
     internal sealed class LineRequest
     {
-        public LineRequest(string port, ModbusRtuConnection settings, byte[] frame)
+        public LineRequest(string port, SerialConnection settings, byte[] frame)
         {
             Port = port;
-            Settings = new ModbusRtuConnection(settings.BaudRate, settings.Frame, frame[0]);
-            Request = new ReceivedRequest(frame, TimeSpan.Zero);
+            var request = settings is OvenConnection ? new OvenRequest(frame, TimeSpan.Zero) : null;
+            Settings = settings.With(address: request?.Address ?? frame[0]);
+            Request = request ?? new ReceivedRequest(frame, TimeSpan.Zero);
         }
 
         public string Port { get; }
 
         /// <summary>Those of the port, with the address that was asked.</summary>
-        public ModbusRtuConnection Settings { get; }
+        public SerialConnection Settings { get; }
 
         public ReceivedRequest Request { get; }
         public override string ToString() => $"{Port} {Settings}";
@@ -63,7 +64,7 @@ namespace Configurator.Core.Tests.Communication
         /// <summary>In the order in which they were sent.</summary>
         public List<LineRequest> Requests { get; } = new List<LineRequest>();
 
-        public IEnumerable<LineRequest> Writes => Requests.Where(r => r.Request.Function != 3);
+        public IEnumerable<LineRequest> Writes => Requests.Where(r => r.Request.IsWrite);
 
         /// <summary>Called for every request, with its number.</summary>
         public Action<int> OnRequest { get; set; } = number => { };
@@ -80,7 +81,7 @@ namespace Configurator.Core.Tests.Communication
         public SimulatedLine Add(string port) => Add(new AdapterInfo(port, null, "1A86", "7523"));
 
         /// <summary>A drive on the line, which tells this serial number.</summary>
-        public SimulatedDevice AddDrive(SimulatedLine line, ModbusRtuConnection settings, string serial = "SN-0042")
+        public SimulatedDevice AddDrive(SimulatedLine line, SerialConnection settings, string serial = "SN-0042")
         {
             var device = DriveFixtures.Create(settings, Clock);
             DriveFixtures.SetText(device, "F0.02", serial);
@@ -89,9 +90,9 @@ namespace Configurator.Core.Tests.Communication
         }
 
         /// <summary>For the parts that open a line by its adapter.</summary>
-        public ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings) => new SerialLine(Open(adapter.Port, settings), Clock, settings);
+        public ILine OpenLine(AdapterInfo adapter, SerialConnection settings) => new SerialLine(Open(adapter.Port, settings), Clock, settings);
 
-        public IByteChannel Open(string port, ModbusRtuConnection settings)
+        public IByteChannel Open(string port, SerialConnection settings)
         {
             var line = _lines.FirstOrDefault(l => l.Adapter.Port == port) ?? throw new PortException(PortFailure.FromOpening(2));
             if (line.Failure != null)
@@ -109,14 +110,14 @@ namespace Configurator.Core.Tests.Communication
             private readonly SimulatedLines _owner;
             private readonly SimulatedLine _line;
             private readonly SimulatedDevice _silence;
-            private ModbusRtuConnection _settings;
+            private SerialConnection _settings;
 
             /// <summary>What the asked device sends; only one is asked at a time.</summary>
             private IByteChannel _answer;
 
             private bool _isClosed;
 
-            public Channel(SimulatedLines owner, SimulatedLine line, ModbusRtuConnection settings)
+            public Channel(SimulatedLines owner, SimulatedLine line, SerialConnection settings)
             {
                 _owner = owner;
                 _line = line;
@@ -124,7 +125,7 @@ namespace Configurator.Core.Tests.Communication
                 Configure(settings);
             }
 
-            public void Configure(ModbusRtuConnection settings)
+            public void Configure(SerialConnection settings)
             {
                 Check();
                 if (settings.BaudRate == _line.RefusedBaudRate)
@@ -141,7 +142,7 @@ namespace Configurator.Core.Tests.Communication
                 _owner.OnRequest(_owner.Requests.Count);
                 if (_line.IsRemoved)
                     return;
-                SetAnswer(_line.Devices.FirstOrDefault(d => d.Connection.Equals(_owner.Requests.Last().Settings)) ?? _silence);
+                SetAnswer(_line.Devices.FirstOrDefault(d => d.Has(_owner.Requests.Last().Settings)) ?? _silence);
                 _answer.Write(data);
             }
 

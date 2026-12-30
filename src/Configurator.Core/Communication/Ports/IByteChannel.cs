@@ -14,7 +14,7 @@ namespace Configurator.Core.Communication.Ports
         int Read(byte[] buffer);
 
         /// <summary>Changes speed and frame, and forgets everything received so far.</summary>
-        void Configure(ModbusRtuConnection settings);
+        void Configure(SerialConnection settings);
 
         /// <summary>Forgets everything received so far.</summary>
         void DiscardInput();

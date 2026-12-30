@@ -65,7 +65,7 @@ namespace Configurator.Core.Tests.Routing
         }
 
         /// <returns>Whether the port could be opened.</returns>
-        public bool OpenLine(int index, ModbusRtuConnection settings)
+        public bool OpenLine(int index, SerialConnection settings)
         {
             try
             {

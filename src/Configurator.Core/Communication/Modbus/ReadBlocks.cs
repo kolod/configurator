@@ -5,8 +5,14 @@ using Configurator.Core.Interfaces;
 
 namespace Configurator.Core.Communication.Modbus
 {
+    internal interface IRegisterRange
+    {
+        int Register { get; }
+        int Count { get; }
+    }
+
     /// <summary>Items that occupy the same registers, so that one request reads all of them.</summary>
-    internal sealed class ReadUnit
+    internal sealed class ReadUnit : IReadRequest, IRegisterRange
     {
         public ReadUnit(int register, int count, bool isSecret, IReadOnlyList<Item> items)
         {
@@ -14,30 +20,37 @@ namespace Configurator.Core.Communication.Modbus
             Count = count;
             IsSecret = isSecret;
             Items = items;
+            Parts = new[] { this };
         }
 
         public int Register { get; }
         public int Count { get; }
         public bool IsSecret { get; }
         public IReadOnlyList<Item> Items { get; }
+        public IReadOnlyList<IReadRequest> Parts { get; }
         public int End => Register + Count;
     }
 
     /// <summary>Units that are read together.</summary>
-    internal sealed class ReadBlock
+    internal sealed class ReadBlock : IReadRequest, IRegisterRange
     {
         public ReadBlock(IReadOnlyList<ReadUnit> units)
         {
             Units = units;
             Register = units[0].Register;
             Count = units.Max(u => u.End) - Register;
+            Items = units.SelectMany(u => u.Items).ToList();
         }
 
         public int Register { get; }
         public int Count { get; }
         public IReadOnlyList<ReadUnit> Units { get; }
-        public bool IsJoint => Units.Count > 1;
-        public IEnumerable<Item> Items => Units.SelectMany(u => u.Items);
+        public IReadOnlyList<Item> Items { get; }
+
+        /// <summary>A secret unit is never joined with others.</summary>
+        public bool IsSecret => Units[0].IsSecret;
+
+        IReadOnlyList<IReadRequest> IReadRequest.Parts => Units;
     }
 
     /// <summary>Joins neighbouring items into few requests (research R-6).</summary>
@@ -48,7 +61,7 @@ namespace Configurator.Core.Communication.Modbus
         public static IReadOnlyList<ReadBlock> Create(IEnumerable<Item> items, InterfaceDefinition definition, int maxRegisters,
             ICollection<int> secret, out IReadOnlyList<Item> unsupported)
         {
-            var isReadable = items.ToLookup(i => IsHolding(i, definition) && RegisterCodec.CountRegisters(i.Representation) <= maxRegisters);
+            var isReadable = items.ToLookup(i => CanRead(i, definition, maxRegisters));
             unsupported = isReadable[false].ToList();
             return Join(CreateUnits(isReadable[true], definition, secret), maxRegisters);
         }
@@ -60,6 +73,10 @@ namespace Configurator.Core.Communication.Modbus
         public static ICollection<int> FindSecret(DeviceDescription description, InterfaceDefinition definition) =>
             new HashSet<int>(description.Items.Where(i => i.Flags.HasFlag(ItemFlags.Secret) && IsHolding(i, definition))
                 .SelectMany(i => Enumerable.Range(((ModbusAddress)i.GetAddress(definition)).Register, RegisterCodec.CountRegisters(i.Representation))));
+
+        /// <summary>Function 03 can read the item on this interface.</summary>
+        public static bool CanRead(Item item, InterfaceDefinition definition, int maxRegisters) =>
+            IsHolding(item, definition) && RegisterCodec.CountRegisters(item.Representation) <= maxRegisters;
 
         private static bool IsHolding(Item item, InterfaceDefinition definition) =>
             item.GetAddress(definition) is ModbusAddress address && address.Area == ModbusArea.Holding;

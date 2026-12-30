@@ -26,7 +26,7 @@ namespace Configurator.Core.Tests.Interfaces
         private static readonly AdapterInfo Second = new AdapterInfo("COM2", "A10XYZ12", "0403", "6001");
         private static readonly AdapterInfo Third = new AdapterInfo("COM3", "B20", "0403", "6001");
 
-        private static ModbusRtuConnection Parse(string text)
+        private static SerialConnection Parse(string text)
         {
             var parts = text.Split(' ');
             return new ModbusRtuConnection(int.Parse(parts[0]), SerialFrame.TryParse(parts[1]).Value, int.Parse(parts[2]));
@@ -210,7 +210,7 @@ namespace Configurator.Core.Tests.Interfaces
             Assert.Equal(3 * 2 * 9, new SearchPlan(device, device.Interfaces[0], new[] { First }, null).GetAttempts().Count());
             // A given one may be another.
             Assert.All(new SearchPlan(device, device.Interfaces[0], new[] { First }, null, address: 100).GetAttempts(),
-                a => Assert.Equal(100, ((ModbusRtuConnection)a.Settings).Address));
+                a => Assert.Equal(100, ((SerialConnection)a.Settings).Address));
         }
 
         [Fact]

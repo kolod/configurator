@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Configurator.Core.Archives;
-using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
@@ -27,7 +26,7 @@ namespace Configurator.Core.Communication
             Find(request, found, progress, token, SerialLine.Open, SystemClock.Instance);
 
         internal static SearchResult Find(SearchRequest request, Action<FoundDevice> found, IProgress<OperationProgress> progress,
-            CancellationToken token, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock)
+            CancellationToken token, Func<AdapterInfo, SerialConnection, ILine> openLine, IClock clock)
         {
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
@@ -38,18 +37,15 @@ namespace Configurator.Core.Communication
         }
 
         /// <summary>
-        /// The item to ask for: the probe, or the first one of the rules, or else of all parameters, that function 03 can
-        /// read. The answer to a secret one would be of no use, because it is hidden everywhere.
+        /// The item to ask for: the probe, or the first one of the rules, or else of all parameters, that can be read
+        /// on the interface. The answer to a secret one would be of no use, because it is hidden everywhere.
         /// </summary>
         private static Item FindProbe(DeviceDescription description, InterfaceDefinition definition)
         {
             var rules = description.Identification;
-            var maxRegisters = ((ModbusRtuSettings)definition.Settings).MaxRegisters;
             return new[] { rules.Probe }.Concat(rules.Match.Select(m => m.Item)).Where(r => r != null)
                 .Select(r => description.Find(r.Key)).Concat(description.Items)
-                .FirstOrDefault(i => i.Access != Access.Write && !i.Flags.HasFlag(ItemFlags.Secret) &&
-                                     (i.GetAddress(definition) as ModbusAddress)?.Area == ModbusArea.Holding &&
-                                     RegisterCodec.CountRegisters(i.Representation) <= maxRegisters);
+                .FirstOrDefault(i => !i.Flags.HasFlag(ItemFlags.Secret) && ProtocolDrivers.CanRead(i, definition));
         }
 
         /// <summary>See the table in research R-18.</summary>
@@ -69,7 +65,7 @@ namespace Configurator.Core.Communication
             private readonly SearchRequest _request;
             private readonly DeviceDescription _description;
             private readonly SessionOptions _once;
-            private readonly Func<AdapterInfo, ModbusRtuConnection, ILine> _openLine;
+            private readonly Func<AdapterInfo, SerialConnection, ILine> _openLine;
             private readonly IClock _clock;
             private readonly CancellationToken _token;
             private readonly FrameRecord _frames = new FrameRecord();
@@ -77,11 +73,14 @@ namespace Configurator.Core.Communication
             private readonly SearchPlan _plan;
             private readonly Item _probe;
 
+            /// <summary>The same at every address.</summary>
+            private IReadRequest _question;
+
             private ILine _line;
             private AdapterInfo _adapter;
-            private ModbusRtuConnection _settings;
+            private SerialConnection _settings;
 
-            public Search(SearchRequest request, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock, CancellationToken token)
+            public Search(SearchRequest request, Func<AdapterInfo, SerialConnection, ILine> openLine, IClock clock, CancellationToken token)
             {
                 _request = request;
                 _description = request.Description.Description;
@@ -144,7 +143,7 @@ namespace Configurator.Core.Communication
             /// <summary>If no further device answers, with the present attempt.</summary>
             private TimeSpan GetLongestRest()
             {
-                var settings = (ModbusRtuSettings)_request.Interface.Settings;
+                var settings = (SerialSettings)_request.Interface.Settings;
                 var repeated = _plan.FirstLeft + (_plan.IsFirst ? 1 : 0);
                 return Milliseconds.ToTime((1.0 + _plan.Left + (double)repeated * _request.Options.Repetitions) *
                                            ((_request.Options.TimeoutMs ?? settings.TimeoutMs) + settings.PauseMs + SliceMs + (_request.Adapters.Any(a => a.IsConverter) ? ConverterMs : 0)));
@@ -162,7 +161,7 @@ namespace Configurator.Core.Communication
             /// <summary>Opens the port, or changes the settings of the open one.</summary>
             private bool Connect(ConnectionAttempt attempt)
             {
-                var settings = (ModbusRtuConnection)attempt.Settings;
+                var settings = (SerialConnection)attempt.Settings;
                 try
                 {
                     if (_line != null && _adapter != attempt.Adapter)
@@ -198,10 +197,10 @@ namespace Configurator.Core.Communication
 
             private ExchangeResult Ask(ConnectionAttempt attempt)
             {
-                var master = new ModbusMaster(_line, _clock, _frames, (ModbusRtuConnection)attempt.Settings,
-                    (ModbusRtuSettings)attempt.Interface.Settings, _plan.IsFirst ? _request.Options : _once);
-                return master.Read(((ModbusAddress)_probe.GetAddress(attempt.Interface)).Register,
-                    RegisterCodec.CountRegisters(_probe.Representation), false, _token);
+                var driver = ProtocolDrivers.Create(_description, attempt, _line, _clock, _frames, _plan.IsFirst ? _request.Options : _once);
+                if (_question == null)
+                    _question = driver.CreateRequests(new[] { _probe }, out _).Single();
+                return driver.Read(_question, _token);
             }
 
             private void Skip(ConnectionAttempt attempt, PortFailure failure)

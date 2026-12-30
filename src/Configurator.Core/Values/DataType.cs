@@ -5,7 +5,10 @@ namespace Configurator.Core.Values
 {
     public enum DataType
     {
-        Bool, Int8, UInt8, Int16, UInt16, Int32, UInt32, Float32, Bits8, Bits16, Bits32, Text
+        Bool, Int8, UInt8, Int16, UInt16, Int32, UInt32, Float32, Bits8, Bits16, Bits32, Text,
+
+        /// <summary>A number that carries its own decimal point.</summary>
+        Decimal
     }
 
     public static class DataTypes
@@ -24,7 +27,8 @@ namespace Configurator.Core.Values
             ["bits8"] = DataType.Bits8,
             ["bits16"] = DataType.Bits16,
             ["bits32"] = DataType.Bits32,
-            ["text"] = DataType.Text
+            ["text"] = DataType.Text,
+            ["decimal"] = DataType.Decimal
         };
 
         public static bool IsBits(this DataType type) =>
@@ -33,7 +37,7 @@ namespace Configurator.Core.Values
         /// <summary>Integers with a scale; bit fields are not included.</summary>
         public static bool IsInteger(this DataType type) => type >= DataType.Int8 && type <= DataType.UInt32;
 
-        public static bool IsNumeric(this DataType type) => type.IsInteger() || type == DataType.Float32;
+        public static bool IsNumeric(this DataType type) => type.IsInteger() || type == DataType.Float32 || type == DataType.Decimal;
 
         /// <summary>Size in bits of a fixed-size type.</summary>
         public static int BitCount(this DataType type)
