@@ -323,7 +323,7 @@ namespace Configurator.App.Forms
             // Without the dialog the user has decided nothing new.
             if (route != null && entry != null)
                 _settings.Key = entry.KeepsKey ? _workspace.FindKey(route) : null;
-            _settings.Port = _workspace.Attempt.Adapter.Port;
+            _settings.Port = route?.IsConverter == true ? null : _workspace.Attempt.Adapter.Port;
             _settings.Connection = (ModbusRtuConnection)_workspace.Attempt.Settings;
             _settings.Device = new LastDevice(_workspace.Description.Device.Id, _workspace.Device.Model, _workspace.Device.Serial);
             _grid.Focus();

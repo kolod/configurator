@@ -41,6 +41,12 @@ namespace Configurator.App.Tests
                             TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | (box.UseMnemonic ? 0 : TextFormatFlags.NoPrefix));
                         Assert.True(text.Width <= width && text.Height <= box.Height, what + " needs " + text);
                         break;
+                    case ComboBox list when list.DropDownStyle == ComboBoxStyle.DropDownList:
+                        // The frame and the arrow need room too. Versions are described with what users have entered, which may have any length.
+                        Assert.All(list.Items.Cast<object>().Select(list.GetItemText).Where(t => !t.Contains(" · ")), t => Assert.True(
+                            TextRenderer.MeasureText(t, list.Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width +
+                            SystemInformation.VerticalScrollBarWidth + 2 * SystemInformation.Border3DSize.Width <= list.Width, what + " is too narrow for " + t));
+                        break;
                     case ToolStrip strip:
                         Assert.All(strip.Items.Cast<ToolStripItem>(), i => Assert.True(strip.ClientRectangle.Contains(i.Bounds) && !i.IsOnOverflow, i.Text));
                         break;

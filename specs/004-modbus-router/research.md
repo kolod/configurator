@@ -108,6 +108,7 @@ proves both. Whether another product gives the same names does not matter: witho
 
 **Decision**: any well-formed Modbus TCP answer to the recognition, also a refusal, means "translating". Otherwise the search treats the converter as two lines, one of each kind, and leaves the other
 one out as soon as a device answers on one. At port 502 "translating" comes first, otherwise "transparent"; a kind known from the previous session comes first in any case. Changing the kind needs a new network connection.
+A calling converter would have to call again for each change, so with it all other addresses are asked in the form that was used last. A converter that tells that no device has answered has shown its kind too.
 
 **Rationale**: `SearchPlan` already does exactly this with several ports. A new connection is needed because a translating converter takes a raw request for the beginning of a longer message and waits. If the converter is the calling side, the program
 opens its network port again and waits until it calls again from the same address; many do so after some seconds. The dialog shows this and can stop it.
@@ -124,7 +125,9 @@ says that they have no meaning. The search asks only addresses. The time for an 
 ## R-11 Late and foreign answers behind converters
 
 **Decision**: translating: only the answer with the transaction number of the request counts. Transparent: while working with a device that was found, the network connection is renewed after a missing answer if the program is the calling side. During a search, and if the converter calls, the rule of the direct
-connection applies: silence for the time of an answer, with the allowance of R-10. Exceptions 0x0A and 0x0B count as "no answer".
+connection applies: silence for the time of an answer, with the allowance of R-10. After a renewed connection this silence is kept as well: some converters send an answer to every connection that they have at that moment, also to a new one.
+The number of a request to a translating converter lies between 0xF800 and 0xFDFF, so that it is harmless on a line if the converter is transparent (R-8).
+A write without an answer is "unknown", because what is read afterwards may come from a memory. Exceptions 0x0A and 0x0B count as "no answer".
 
 **Rationale**: these are the only means that the converters give. A search has up to 247 silent addresses, and so many connections one after the other are too much for a small device; an answer from another address is recognised there anyway. What remains is the case of FR-021e that another program asks the same device for the same number of registers at the same moment; the assumption that the main program is alone excludes it.
 

@@ -20,6 +20,8 @@ namespace Configurator.Core.Routing
             Address = address;
         }
 
+        internal RouteIdentity With(RouteKind kind) => new RouteIdentity(kind, Name, Manufacturer, Model, Version, Greeting, Address);
+
         public RouteKind Kind { get; }
 
         /// <summary>The name that was given to a router.</summary>

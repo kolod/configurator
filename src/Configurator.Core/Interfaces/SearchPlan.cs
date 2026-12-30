@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Configurator.Core.Archives;
 using Configurator.Core.Descriptions;
+using Configurator.Core.Routing;
 
 namespace Configurator.Core.Interfaces
 {
@@ -20,6 +21,12 @@ namespace Configurator.Core.Interfaces
 
         private readonly IReadOnlyList<Port> _ports;
 
+        /// <summary>The ports are the two kinds that one converter can have.</summary>
+        private readonly bool _isConverter;
+
+        /// <summary>The converter calls, so that every change of the kind takes long.</summary>
+        private readonly bool _isCalled;
+
         /// <param name="definition">A Modbus RTU interface of the description.</param>
         /// <param name="saved">The previous session, or null; not used if it had another interface.</param>
         /// <param name="baudRate">Only this one, also instead of the saved one; null for those of the description.</param>
@@ -27,7 +34,16 @@ namespace Configurator.Core.Interfaces
             int? baudRate = null, SerialFrame? frame = null, int? address = null)
         {
             _definition = definition;
+            _isConverter = adapters.Any(a => a.IsConverter);
+            _isCalled = _isConverter && adapters.Any(a => a.Route.Direction == RouteDirection.Waits);
             var settings = (ModbusRtuSettings)definition.Settings;
+            if (_isConverter)
+            {
+                // Both are set in the converter. The lowest speed only tells how long an answer can take at most (research R-10 of feature 004).
+                baudRate = settings.BaudRates.Min();
+                frame = settings.Factory.Frame;
+            }
+
             if (saved?.InterfaceId == definition.Id && saved.Settings is ModbusRtuConnection former)
             {
                 _saved = Replace(former);
@@ -59,8 +75,10 @@ namespace Configurator.Core.Interfaces
         public IEnumerable<ConnectionAttempt> GetAttempts()
         {
             IsFirst = true;
-            foreach (var settings in _first)
-            foreach (var port in _ports)
+            // A converter needs a new network connection for each change of the kind.
+            foreach (var (settings, port) in _isConverter
+                ? from port in _ports from settings in _first select (settings, port)
+                : from settings in _first from port in _ports select (settings, port))
             {
                 if (port.TakeFirst(settings))
                     yield return new ConnectionAttempt(_definition, settings, port.Adapter, port.Adapter == _known && settings.Equals(_saved));
@@ -68,7 +86,7 @@ namespace Configurator.Core.Interfaces
 
             IsFirst = false;
             // The order is made here, when it is known which ports have answered.
-            foreach (var port in _ports.OrderBy(p => p.IsAnswered ? 0 : 1))
+            foreach (var port in (_isCalled ? _ports.Reverse() : _ports).OrderBy(p => p.IsAnswered ? 0 : 1))
             {
                 for (var settings = port.TakeNext(); settings != null; settings = port.TakeNext())
                     yield return new ConnectionAttempt(_definition, settings, port.Adapter, false);
@@ -76,7 +94,19 @@ namespace Configurator.Core.Interfaces
         }
 
         /// <summary>A device answered: on this port only other addresses are worth trying.</summary>
-        public void Answer(ConnectionAttempt attempt) => Find(attempt).Answer(new Line(attempt));
+        public void Answer(ConnectionAttempt attempt)
+        {
+            Find(attempt).Answer(new Line(attempt));
+            if (_isConverter)
+                Choose(attempt);
+        }
+
+        /// <summary>The converter has this kind, so the other one is left out.</summary>
+        public void Choose(ConnectionAttempt attempt)
+        {
+            foreach (var port in _ports.Where(p => p.Adapter != attempt.Adapter))
+                port.Skip();
+        }
 
         /// <summary>The adapter refuses this speed or frame.</summary>
         public void LeaveOut(ConnectionAttempt attempt) => Find(attempt).LeaveOut(new Line(attempt));

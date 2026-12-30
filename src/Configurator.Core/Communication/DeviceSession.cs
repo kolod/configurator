@@ -56,6 +56,7 @@ namespace Configurator.Core.Communication
             _clock = clock;
             _memory = new ReadingMemory(ReadBlocks.FindSecret(description, attempt.Interface));
             Identity = IdentityComparer.GetIdentity(description, _identification);
+            IsConverterAccepted = !attempt.Adapter.IsConverter;
         }
 
         public DeviceDescription Description { get; }
@@ -98,6 +99,10 @@ namespace Configurator.Core.Communication
             {
                 return new OpenResult(null, ExchangeResult.Failed(e.Failure), frames);
             }
+            catch (OperationCanceledException)
+            {
+                return new OpenResult(null, ExchangeResult.Cancelled, frames);
+            }
 
             var isOpen = false;
             try
@@ -135,6 +140,9 @@ namespace Configurator.Core.Communication
 
         /// <summary>What a version keeps for a quick reconnection.</summary>
         internal ConnectionData GetConnection() => new ConnectionData(Attempt.Interface, Attempt.Settings, Attempt.Adapter.ToIdentity(), Attempt.Adapter.Route);
+
+        /// <summary>The user knows that the converter may answer from its memory, or there is none (FR-021c of feature 004).</summary>
+        internal bool IsConverterAccepted { get; set; }
 
         /// <summary>To be held during an operation.</summary>
         /// <exception cref="InvalidOperationException">Another operation is running.</exception>

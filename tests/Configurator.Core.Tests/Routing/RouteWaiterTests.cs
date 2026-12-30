@@ -30,8 +30,8 @@ namespace Configurator.Core.Tests.Routing
 
         private static Route At(int port) => new Route(RouteDirection.Waits, null, port, RouteKind.Router);
 
-        private Task<RouteConnection> Wait(int port, CancellationToken token = default(CancellationToken), RouterKey key = null, RouteTimes times = null) =>
-            Run(() => RouteConnection.Open(At(port), key ?? Key, SystemClock.Instance, times ?? CreateTimes(), token, _refusals.Enqueue, true));
+        private Task<IRouteConnection> Wait(int port, CancellationToken token = default(CancellationToken), RouterKey key = null, RouteTimes times = null) =>
+            Run(() => RouteConnection.Open(At(port), key ?? Key, SystemClock.Instance, times ?? CreateTimes(), token, new RouteListener { OnRefused = _refusals.Enqueue }, true));
 
         private RouterHost Call(int port, RouterKey key = null, RouteTimes times = null, string host = "127.0.0.1")
         {
@@ -166,7 +166,7 @@ namespace Configurator.Core.Tests.Routing
             var port = GetFreePort();
             using (var source = new CancellationTokenSource())
             {
-                var waiting = Run(() => RouteConnection.Open(At(port), null, SystemClock.Instance, CreateTimes(), source.Token, _refusals.Enqueue, true));
+                var waiting = Run(() => RouteConnection.Open(At(port), null, SystemClock.Instance, CreateTimes(), source.Token, new RouteListener { OnRefused = _refusals.Enqueue }, true));
                 using (Call(port))
                 {
                     TestRouter.Wait(() => _refusals.Count > 0);
@@ -190,7 +190,7 @@ namespace Configurator.Core.Tests.Routing
                 TestRouter.Wait(() => second.Status.Failure != null);
                 Assert.Equal((RouterState.Calling, RouteFailureKind.NotReachable), (second.Status.State, second.Status.Failure.Kind));
                 Assert.Equal(RouterState.Connected, first.Status.State);
-                using (var line = main.OpenLine(main.Adapters[0], DriveFixtures.Settings))
+                using (var line = main.OpenLine(main.Adapters[0], DriveFixtures.Settings, false, CancellationToken.None))
                     Assert.Equal(7, line.Exchange(Read(), CancellationToken.None).Received.Length);
             }
         }
@@ -368,7 +368,7 @@ namespace Configurator.Core.Tests.Routing
             using (var router = Call(port))
             using (var main = await Wait(port))
             {
-                main.OpenLine(main.Adapters[0], DriveFixtures.Settings);
+                main.OpenLine(main.Adapters[0], DriveFixtures.Settings, false, CancellationToken.None);
                 router.Stop();
                 Assert.Equal((RouterState.Stopped, 0), (router.Status.State, _lines.OpenPorts));
                 TestRouter.Wait(() => main.Failure != null);

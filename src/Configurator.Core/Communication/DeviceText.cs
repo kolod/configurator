@@ -19,6 +19,7 @@ namespace Configurator.Core.Communication
     {
         internal const string RefusalCode = "Code";
         internal const string RestartNeeded = "RestartNeeded";
+        internal const string WrittenByConverter = "WrittenByConverter";
 
         /// <summary>The codes that have a text.</summary>
         internal static IReadOnlyList<Type> CodeTypes { get; } = new[]
@@ -73,7 +74,7 @@ namespace Configurator.Core.Communication
         {
             if (result.State == WriteState.Refused)
                 return Get(result.Answer, definition, language);
-            var text = Get(result.State, language);
+            var text = result.IsConfirmedByConverter ? Format(language, WrittenByConverter) : Get(result.State, language);
             return result.State == WriteState.Unknown && result.Answer.Kind != ExchangeKind.Success
                 ? text + " " + Get(result.Answer, definition, language)
                 : text;

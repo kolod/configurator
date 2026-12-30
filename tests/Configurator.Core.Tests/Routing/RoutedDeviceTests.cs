@@ -24,7 +24,7 @@ namespace Configurator.Core.Tests.Routing
         private static readonly string[] Changed = { "F0.06", "F1.00", "F1.01", "F0.23" };
 
         /// <summary>What all kinds of work left behind.</summary>
-        private sealed class Outcome
+        internal sealed class Outcome
         {
             public string Requests { get; set; }
             public string Values { get; set; }
@@ -40,13 +40,14 @@ namespace Configurator.Core.Tests.Routing
         }
 
         /// <summary>Backup, change and restore.</summary>
-        private static Outcome Work(SimulatedDevice device, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock, AdapterInfo adapter)
+        internal static Outcome Work(SimulatedDevice device, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock, AdapterInfo adapter)
         {
             using (var session = Open(openLine, clock, adapter))
             {
                 var backup = ChangeFixtures.Backup(session);
                 var changes = Changed.Select(k => (k, (long)(k == "F0.06" ? 2 : 3))).ToArray();
-                var changed = ChangeFixtures.Execute(ChangeFixtures.Plan(session, changes), new Decisions { Passwords = new[] { RawValue.FromInteger(ChangeFixtures.Password) } });
+                var changed = ChangeFixtures.Execute(ChangeFixtures.Plan(session, changes), new Decisions { ConverterAccepted = adapter.IsConverter, Passwords = new[] { RawValue.FromInteger(ChangeFixtures.Password) } });
+                // The decision about a converter is needed once.
                 var restored = ChangeFixtures.Execute(ChangeFixtures.PlanRestore(session, backup, "F0.23"), ChangeFixtures.Decide(true));
                 Assert.All(new[] { changed, restored }, r => Assert.Equal(ChangeEnd.Finished, r.End));
                 var after = ChangeFixtures.Backup(session);

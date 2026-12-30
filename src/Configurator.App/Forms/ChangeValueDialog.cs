@@ -26,7 +26,7 @@ namespace Configurator.App.Forms
         {
             _plan = plan;
             _write = plan.Writes.Single();
-            foreach (var decision in plan.NeededDecisions.Where(d => d == Decision.ModelConfirmed || d == Decision.UnknownConditionsAccepted))
+            foreach (var decision in plan.NeededDecisions.Where(d => d == Decision.ModelConfirmed || d == Decision.UnknownConditionsAccepted || d == Decision.ConverterAccepted))
             {
                 var box = new WrappingCheckBox();
                 box.CheckedChanged += (sender, e) => UpdateState();
@@ -60,6 +60,8 @@ namespace Configurator.App.Forms
                 if (_write.Item.Flags.HasFlag(ItemFlags.Dangerous))
                     remarks.Add(AppText.Get("Mark_Dangerous"));
                 remarks.AddRange(new[] { ItemFlags.Communication, ItemFlags.DeviceSpecific }.Where(f => _write.Item.Flags.HasFlag(f)).Select(f => AppText.Get(f)));
+                if (_plan.Attempt.Adapter.IsConverter && _write.Item.Flags.HasFlag(ItemFlags.Communication))
+                    remarks.Add(AppText.Get("Converter_Communication"));
                 if (remarks.Count > 0)
                     lines.Add("");
                 return string.Join(Environment.NewLine, lines.Concat(remarks));
@@ -78,6 +80,7 @@ namespace Configurator.App.Forms
                 decision.Value.MaximumSize = new Size(Em(32), 0);
                 decision.Value.Text = decision.Key == Decision.ModelConfirmed
                     ? AppText.Get("Write_ModelConfirmed")
+                    : decision.Key == Decision.ConverterAccepted ? AppText.Get("Write_Converter")
                     : AppText.Format("Change_Condition", (_write.ConditionText ?? _plan.Description.GetText(_write.Item.WriteIf))?.Get(AppText.Language) ?? "?");
             }
 
@@ -89,6 +92,7 @@ namespace Configurator.App.Forms
         private Decisions CreateDecisions() => new Decisions
         {
             ModelConfirmed = IsTicked(Decision.ModelConfirmed),
+            ConverterAccepted = IsTicked(Decision.ConverterAccepted),
             UnknownConditionsAccepted = IsTicked(Decision.UnknownConditionsAccepted) ? new[] { _write.Item.Key } : new ItemKey[0]
         };
 

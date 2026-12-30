@@ -73,7 +73,7 @@ src/Configurator.Core/
 │   ├── Route.cs, RouterKey.cs, RouteFailure.cs, RouteIdentity.cs
 │   ├── RouterMessage.cs, Scram.cs, RouterCertificate.cs, ProtectedStream.cs
 │   ├── RouteConnection.cs, RouteWaiter.cs, RouteReceiver.cs, RouteCaller.cs, ReachableAddresses.cs, RouterLine.cs      # main program
-│   ├── ConverterLine.cs, NetworkChannel.cs                    # foreign converters
+│   ├── ConverterConnection.cs, ConverterLine.cs, ConverterStream.cs, ModbusTcp.cs, NetworkChannel.cs, Recognition.cs  # foreign converters
 │   └── RouterHost.cs, RouterSettings.cs, RouterStatus.cs, RouterCommandLine.cs, AdapterMemory.cs   # router
 ├── Interfaces/ConnectionAttempt.cs, SearchPlan.cs             # AdapterInfo.Route; two kinds of one converter
 ├── Archives/ValueVersion.cs, VersionReader.cs, VersionWriter.cs   # connection.route

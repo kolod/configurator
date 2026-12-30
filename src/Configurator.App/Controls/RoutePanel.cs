@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using Configurator.App.Localization;
 using Configurator.Core.Routing;
@@ -10,7 +11,7 @@ using Configurator.Core.Workspaces;
 namespace Configurator.App.Controls
 {
     /// <summary>
-    /// How the line is reached: directly, or through a router that is called or that calls, with address and key (specs/004-modbus-router/contracts/screens.md).
+    /// How the line is reached: directly, or through a router or converter that is called or that calls, with address and key (specs/004-modbus-router/contracts/screens.md).
     /// It only takes what is entered; the dialog around it connects.
     /// </summary>
     internal sealed class RoutePanel : TableLayoutPanel
@@ -37,6 +38,12 @@ namespace Configurator.App.Controls
         private readonly List<Control> _details = new List<Control>();
 
         private bool _isFilling;
+
+        /// <summary>From <see cref="SetEntry"/>, with the kind that was found there before; or null.</summary>
+        private Route _known;
+
+        /// <summary>One line for the name of the router or the hint about the key.</summary>
+        private bool _isIdentified;
 
         public RoutePanel()
         {
@@ -70,6 +77,7 @@ namespace Configurator.App.Controls
             _port.SelectedIndexChanged += (sender, e) => OnEdited(false);
             foreach (var field in new Control[] { _host, _port, _key })
                 field.TextChanged += (sender, e) => OnEdited(false);
+            _key.TextChanged += (sender, e) => ShowKeyHint();
             _show.Click += (sender, e) =>
             {
                 _key.UseSystemPasswordChar = !_key.UseSystemPasswordChar;
@@ -94,8 +102,21 @@ namespace Configurator.App.Controls
         public Func<IReadOnlyList<string>> GetAddresses { get; set; } = () => new string[0];
 
         /// <summary>Null for a direct connection, and while something is not valid.</summary>
-        public Route Route => !IsRouter || !IsWaiting && !Route.IsHost(HostText) || !TryGetPort(out var port) ? null :
-            IsWaiting ? new Route(RouteDirection.Waits, null, port, RouteKind.Router) : new Route(RouteDirection.Calls, HostText, port, RouteKind.Router);
+        public Route Route
+        {
+            get
+            {
+                if (!IsRouter || !IsWaiting && !Route.IsHost(HostText) || !TryGetPort(out var port))
+                    return null;
+                var (direction, host) = IsWaiting ? (RouteDirection.Waits, null) : (RouteDirection.Calls, HostText);
+                // What was there before is expected there again.
+                return new[] { RouteKind.Router, RouteKind.Translating, RouteKind.Transparent }.Select(k => new Route(direction, host, port, k)).FirstOrDefault(r => r.Equals(_known)) ??
+                    new Route(direction, host, port, HasKey ? RouteKind.Router : RouteKind.Unknown);
+            }
+        }
+
+        /// <summary>Something was entered; a converter has no key.</summary>
+        public bool HasKey => _key.Text.Trim().Length > 0;
 
         /// <summary>Null while it is missing or has a mistake.</summary>
         public RouterKey Key => RouterKey.TryParse(_key.Text, out var key) ? key : null;
@@ -119,6 +140,7 @@ namespace Configurator.App.Controls
         public void SetEntry(Route route, RouterKey key, bool keepsKey)
         {
             _isFilling = true;
+            _known = route;
             _mode.SelectedIndex = route == null ? 0 : route.Direction == RouteDirection.Waits ? Waits : Calls;
             if (route != null)
             {
@@ -142,8 +164,7 @@ namespace Configurator.App.Controls
             return !IsWaiting && HostText.Length == 0 ? AppText.Get("Route_EnterHost") :
                 !IsWaiting && !Route.IsHost(HostText) ? AppText.Get("Route_WrongHost") :
                 !TryGetPort(out _) ? AppText.Format("Route_WrongPort", 1, MaxPort) :
-                _key.Text.Trim().Length == 0 ? AppText.Get("Route_EnterKey") :
-                Key == null ? AppText.Get("Route_WrongKey") : null;
+                HasKey && Key == null ? AppText.Get("Route_WrongKey") : null;
         }
 
         /// <param name="isBusy">Something else is running, or the dialog is about to close.</param>
@@ -154,9 +175,11 @@ namespace Configurator.App.Controls
                 control.Enabled = isClosed && !isBusy;
             _open.Text = AppText.Get(state == RouteState.Opening ? "Button_Cancel" : state == RouteState.Open ? "Button_CloseRoute" : IsWaiting ? "Button_Wait" : "Button_OpenRoute");
             _open.Enabled = !isBusy && (!isClosed || FindMistake() == null);
-            _identity.Text = identity == null ? "" : identity.Address == null
+            _isIdentified = identity != null;
+            _identity.Text = identity == null ? "" : identity.Kind != RouteKind.Router ? SourceNames.Describe(identity, route) : identity.Address == null
                 ? AppText.Format("Route_Identity", identity.Name ?? route.Host, identity.Version ?? "?")
                 : AppText.Format("Route_IdentityCalled", identity.Name ?? "?", identity.Version ?? "?", identity.Address);
+            ShowKeyHint();
         }
 
         /// <param name="em">The height of the font.</param>
@@ -178,15 +201,19 @@ namespace Configurator.App.Controls
             _keep.Text = AppText.Get("Route_KeepKey");
             _key.AccessibleName = AppText.Get("Route_Key");
             _port.AccessibleName = AppText.Get("Route_Port");
-            foreach (var field in new Control[] { _mode, _host, _addresses, _key })
+            foreach (var field in new Control[] { _host, _addresses, _key })
                 field.Size = new Size(14 * em, field.PreferredSize.Height);
+            // As wide as the two fields below it.
+            _mode.Size = new Size(19 * em, _mode.PreferredSize.Height);
             _port.Size = new Size(5 * em, _port.PreferredSize.Height);
             _open.Padding = _show.Padding = new Padding(em / 2, 0, em / 2, 0);
             _keep.MaximumSize = new Size(15 * em, 0);
-            // Its line stays free, so that nothing moves when the router tells its name.
-            _identity.MaximumSize = new Size(26 * em, 0);
-            _identity.MinimumSize = new Size(0, _identity.Font.Height);
+            // Its lines stay free, so that nothing moves when a key is entered or the router tells its name.
+            var size = new Size(26 * em, 0);
+            _identity.MaximumSize = size;
+            _identity.MinimumSize = new Size(0, TextRenderer.MeasureText(AppText.Get("Route_NoKey"), _identity.Font, size, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height);
             ShowKeyButton();
+            ShowKeyHint();
         }
 
         private static Button CreateButton() => new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
@@ -231,6 +258,12 @@ namespace Configurator.App.Controls
             _addresses.Visible = IsWaiting;
             if (IsWaiting)
                 _addresses.Text = string.Join(", ", GetAddresses());
+        }
+
+        private void ShowKeyHint()
+        {
+            if (!_isIdentified)
+                _identity.Text = HasKey ? "" : AppText.Get("Route_NoKey");
         }
 
         private void ShowKeyButton() => _show.Text = AppText.Get(_key.UseSystemPasswordChar ? "Button_ShowKey" : "Button_HideKey");

@@ -7,7 +7,7 @@ namespace Configurator.Core.Interfaces
     /// <summary>A serial adapter that is present now, in this computer or at the other end of a route.</summary>
     public sealed class AdapterInfo
     {
-        /// <param name="port">The name to open, for example "COM7".</param>
+        /// <param name="port">The name to open, for example "COM7"; empty for a converter.</param>
         /// <param name="serial">
         /// The serial number that the adapter itself reports, or null. An identifier that Windows makes up from the
         /// USB port must not be given here: it changes with the port.
@@ -34,8 +34,14 @@ namespace Configurator.Core.Interfaces
         /// <summary>The way to the router or converter with this adapter; null for a port of this computer.</summary>
         public Route Route { get; }
 
-        /// <summary>What to save in a version.</summary>
-        public AdapterIdentity ToIdentity() => new AdapterIdentity(Serial, Vid, Pid, Port);
+        /// <summary>
+        /// The line of a converter of another manufacturer. It has no name and tells nothing about its adapter, and speed and frame are set
+        /// in the converter.
+        /// </summary>
+        public bool IsConverter => Route?.IsConverter == true;
+
+        /// <summary>What to save in a version; null for a converter.</summary>
+        public AdapterIdentity ToIdentity() => IsConverter ? null : new AdapterIdentity(Serial, Vid, Pid, Port);
 
         /// <summary>False unless all three properties are known and equal, because many adapters have no serial number.</summary>
         public bool IsSameAs(AdapterIdentity saved) =>

@@ -984,7 +984,7 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
     <value>Weggelassen, weil die Beschreibung sie nicht enthält: {0}</value>
   </data>
   <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
-    <value>Verbindung zum Router wird hergestellt…</value>
+    <value>Verbindung zum Router oder Konverter wird hergestellt…</value>
   </data>
   <data name="Route_Mode" xml:space="preserve">
     <value>Verbindung:</value>
@@ -993,7 +993,7 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
     <value>Direkt</value>
   </data>
   <data name="Route_Call" xml:space="preserve">
-    <value>Router anrufen</value>
+    <value>Router oder Konverter anrufen</value>
   </data>
   <data name="Route_Host" xml:space="preserve">
     <value>Adresse, Port:</value>
@@ -1011,13 +1011,13 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
     <value>Router „{0}“, Version {1}, nach eigener Angabe</value>
   </data>
   <data name="Route_First" xml:space="preserve">
-    <value>Verbinden Sie zuerst den Router. Dann können seine Anschlüsse durchsucht werden.</value>
+    <value>Öffnen Sie zuerst die Verbindung zum Router oder Konverter. Dann können Geräte gesucht werden.</value>
   </data>
   <data name="Route_NoPorts" xml:space="preserve">
     <value>Der Router bietet keinen seriellen Anschluss an.</value>
   </data>
   <data name="Route_EnterHost" xml:space="preserve">
-    <value>Geben Sie den Namen oder die Adresse des Computers mit dem Router ein.</value>
+    <value>Geben Sie die Adresse des Konverters oder den Namen oder die Adresse des Computers mit dem Router ein.</value>
   </data>
   <data name="Route_WrongHost" xml:space="preserve">
     <value>Das ist kein Name und keine Adresse eines Computers. Für den Port gibt es ein eigenes Feld.</value>
@@ -1026,16 +1026,16 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
     <value>Der Netzwerkport muss eine ganze Zahl von {0} bis {1} sein.</value>
   </data>
   <data name="Route_EnterKey" xml:space="preserve">
-    <value>Geben Sie den Schlüssel ein, den der Router anzeigt.</value>
+    <value>Das ist ein Router dieses Programms. Geben Sie den Schlüssel ein, den er anzeigt.</value>
   </data>
   <data name="Route_WrongKey" xml:space="preserve">
     <value>Der Schlüssel enthält einen Fehler. Er hat 20 Buchstaben und Ziffern.</value>
   </data>
   <data name="Button_OpenRoute" xml:space="preserve">
-    <value>Mit dem Router verbinden</value>
+    <value>Verbindung öffnen</value>
   </data>
   <data name="Button_CloseRoute" xml:space="preserve">
-    <value>Vom Router trennen</value>
+    <value>Verbindung beenden</value>
   </data>
   <data name="Button_ShowKey" xml:space="preserve">
     <value>Anzeigen</value>
@@ -1044,19 +1044,19 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
     <value>Verbergen</value>
   </data>
   <data name="Route_Wait" xml:space="preserve">
-    <value>Auf einen Router warten</value>
+    <value>Auf Router oder Konverter warten</value>
   </data>
   <data name="Button_Wait" xml:space="preserve">
     <value>Warten</value>
   </data>
   <data name="Route_WaitFirst" xml:space="preserve">
-    <value>„{0}“ öffnet den Netzwerkport {1}. Dann kann ein Router anrufen.</value>
+    <value>„{0}“ öffnet den Netzwerkport {1}. Dann kann ein Router oder Konverter anrufen.</value>
   </data>
   <data name="Route_Waiting" xml:space="preserve">
-    <value>Warten auf den Router. Er muss eine dieser Adressen anrufen, Port {1}: {0}</value>
+    <value>Warten auf den Router oder Konverter. Er muss eine dieser Adressen anrufen, Port {1}: {0}</value>
   </data>
   <data name="Route_Firewall" xml:space="preserve">
-    <value>Wenn die Windows-Firewall fragt, erlauben Sie den Zugriff; dafür kann ein Administrator nötig sein. Sonst lassen Sie dieses Programm den Router anrufen.</value>
+    <value>Wenn die Windows-Firewall fragt, erlauben Sie den Zugriff; dafür kann ein Administrator nötig sein. Sonst lassen Sie dieses Programm die andere Seite anrufen.</value>
   </data>
   <data name="Route_Refused" xml:space="preserve">
     <value>Ein Anrufer von {0} wurde abgewiesen: {1}</value>
@@ -1066,5 +1066,68 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   </data>
   <data name="Route_IdentityCalled" xml:space="preserve">
     <value>Router „{0}“, Version {1}, nach eigener Angabe; Anruf von {2}</value>
+  </data>
+  <data name="Route_NoKey" xml:space="preserve">
+    <value>Für einen Konverter eines anderen Herstellers bleibt der Schlüssel leer.</value>
+  </data>
+  <data name="Route_WaitingAgain" xml:space="preserve">
+    <value>Der Konverter muss erneut anrufen, weil jetzt die andere Art von Konverter versucht wird. Adressen, Port {1}: {0}</value>
+  </data>
+  <data name="Route_Converter" xml:space="preserve">
+    <value>Konverter „{0}“, Adresse {1}, nach eigener Angabe</value>
+  </data>
+  <data name="Route_UnknownConverter" xml:space="preserve">
+    <value>Unbekannter Konverter, Adresse {0}</value>
+  </data>
+  <data name="Converter_Name" xml:space="preserve">
+    <value>Konverter {0}</value>
+  </data>
+  <data name="Converter_Settings" xml:space="preserve">
+    <value>{0}, Adresse {1}</value>
+  </data>
+  <data name="Converter_SetThere" xml:space="preserve">
+    <value>(im Konverter eingestellt)</value>
+  </data>
+  <data name="RouteKind_Unknown" xml:space="preserve">
+    <value>Die Art des Konverters ist erst bekannt, wenn ein Gerät antwortet. Beide Arten werden versucht.</value>
+  </data>
+  <data name="RouteKind_Translating" xml:space="preserve">
+    <value>Der Konverter übersetzt zwischen Modbus TCP und Modbus RTU.</value>
+  </data>
+  <data name="RouteKind_Transparent" xml:space="preserve">
+    <value>Der Konverter gibt Modbus RTU unverändert weiter.</value>
+  </data>
+  <data name="Converter_NothingFound" xml:space="preserve">
+    <value>Über den Konverter hat kein Gerät geantwortet. Prüfen Sie mit seinen eigenen Werkzeugen die eingestellte Geschwindigkeit, das Zeichenformat und die Art, außerdem Kabel und Stromversorgung des Geräts.</value>
+  </data>
+  <data name="Converter_Title" xml:space="preserve">
+    <value>Konverter eines anderen Herstellers</value>
+  </data>
+  <data name="Converter_Expected" xml:space="preserve">
+    <value>Hier wurde ein Router dieses Programms erwartet, aber jemand anderes antwortet. Vielleicht gibt sich jemand für ihn aus. Fahren Sie nur fort, wenn Sie sicher wissen, dass dort ein Konverter angeschlossen ist.</value>
+  </data>
+  <data name="Converter_Question" xml:space="preserve">
+    <value>Die andere Seite ist kein Router dieses Programms. Sie kann als Konverter verwendet werden:</value>
+  </data>
+  <data name="Converter_NotProtected" xml:space="preserve">
+    <value>Die Verbindung ist weder geschützt noch verschlüsselt. Wer Zugang zum Netzwerk hat, kann mitlesen, Daten verändern und in das Gerät schreiben.</value>
+  </data>
+  <data name="Converter_Missing" xml:space="preserve">
+    <value>Nicht verfügbar: eine Liste seiner Anschlüsse, Auswahl und Suche von Geschwindigkeit und Zeichenformat, die genaue Ursache einer fehlenden Antwort. Die Einstellungen des Konverters werden nicht geändert; dafür sind seine eigenen Werkzeuge nötig.</value>
+  </data>
+  <data name="Converter_Accept" xml:space="preserve">
+    <value>&amp;Konverter verwenden</value>
+  </data>
+  <data name="Converter_Communication" xml:space="preserve">
+    <value>Danach muss der Konverter von Hand, mit seinen eigenen Werkzeugen, auf dieselben Einstellungen umgestellt werden. Bis dahin ist das Gerät nicht erreichbar.</value>
+  </data>
+  <data name="Write_Converter" xml:space="preserve">
+    <value>Der Konverter kann aus seinem Speicher antworten, statt das Gerät zu fragen; das sollte in seinen Einstellungen abgeschaltet sein. Mir ist bekannt, dass sonst die aktuellen Werte und die Prüfung nach dem Schreiben unsicher sind.</value>
+  </data>
+  <data name="Report_Converter" xml:space="preserve">
+    <value>Die Werte wurden über einen Konverter erneut gelesen. Er kann aus seinem Speicher geantwortet haben, ohne das Gerät zu fragen.</value>
+  </data>
+  <data name="Frames_Translated" xml:space="preserve">
+    <value>Der Konverter bekommt die Anfragen in der Form von Modbus TCP. Adresse und Prüfsumme, die hier stehen, hat das Programm ergänzt.</value>
   </data>
 </root>

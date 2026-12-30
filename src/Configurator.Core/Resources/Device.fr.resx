@@ -138,11 +138,17 @@
   <data name="Decision_Passwords" xml:space="preserve">
     <value>L'appareil nécessite un mot de passe.</value>
   </data>
+  <data name="Decision_ConverterAccepted" xml:space="preserve">
+    <value>Le convertisseur d’un autre fabricant peut répondre depuis sa mémoire sans interroger l’appareil. Dans ce cas, ni les valeurs actuelles ni la vérification après l’écriture ne sont certaines.</value>
+  </data>
   <data name="WriteState_NotAttempted" xml:space="preserve">
     <value>Non tenté.</value>
   </data>
   <data name="WriteState_Written" xml:space="preserve">
     <value>Écrit et vérifié.</value>
+  </data>
+  <data name="WrittenByConverter" xml:space="preserve">
+    <value>Écrit et confirmé par le convertisseur.</value>
   </data>
   <data name="WriteState_Refused" xml:space="preserve">
     <value>Refusé par l'appareil.</value>
@@ -328,7 +334,7 @@
     <value>code {0}</value>
   </data>
   <data name="RouteFailureKind_NotReachable" xml:space="preserve">
-    <value>Rien ne répond à cette adresse et à ce port. Vérifiez que le routeur est démarré et que les deux ordinateurs sont dans le même réseau.</value>
+    <value>Rien ne répond à cette adresse et à ce port. Vérifiez que le routeur est démarré ou le convertisseur allumé, et que les deux côtés sont dans le même réseau.</value>
   </data>
   <data name="RouteFailureKind_NameUnknown" xml:space="preserve">
     <value>Aucun ordinateur ne porte ce nom dans le réseau. Essayez son adresse.</value>
@@ -353,6 +359,9 @@
   </data>
   <data name="RouteFailureKind_NoAnswer" xml:space="preserve">
     <value>L’autre côté n’a pas répondu à temps.</value>
+  </data>
+  <data name="RouteFailureKind_OtherCaller" xml:space="preserve">
+    <value>Seul le convertisseur utilisé jusqu’ici peut rappeler.</value>
   </data>
   <data name="RouteFailureKind_Cancelled" xml:space="preserve">
     <value>La connexion a été annulée.</value>

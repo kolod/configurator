@@ -28,10 +28,10 @@ namespace Configurator.Core.Tests.Workspaces
         private readonly SimulatedLines _lines = new SimulatedLines();
         private readonly SimulatedDevice _device;
         private readonly List<Route> _calls = new List<Route>();
-        private readonly List<RouteConnection> _made = new List<RouteConnection>();
+        private readonly List<IRouteConnection> _made = new List<IRouteConnection>();
 
         /// <summary>Instead of a real connection.</summary>
-        private Func<CancellationToken, RouteConnection> _instead;
+        private Func<CancellationToken, IRouteConnection> _instead;
 
         public RouteTests()
         {
@@ -46,11 +46,11 @@ namespace Configurator.Core.Tests.Workspaces
             OpenLine = (adapter, settings) => throw new InvalidOperationException("A port of this computer was opened."),
             GetAdapters = () => new[] { Local },
             Clock = _lines.Clock,
-            OpenRoute = (route, key, onRefused, token) =>
+            OpenRoute = (route, key, listener, token) =>
             {
                 lock (_calls)
                     _calls.Add(route);
-                var connection = _instead != null ? _instead(token) : RouteConnection.Open(route, key, SystemClock.Instance, times ?? TestRouter.CreateTimes(), token, onRefused, true);
+                var connection = _instead != null ? _instead(token) : RouteConnection.Open(route, key, SystemClock.Instance, times ?? TestRouter.CreateTimes(), token, listener, true);
                 lock (_made)
                     _made.Add(connection);
                 return connection;
@@ -261,6 +261,7 @@ namespace Configurator.Core.Tests.Workspaces
         [InlineData(RouteFailureKind.WrongVersion)]
         [InlineData(RouteFailureKind.NotARouter)]
         [InlineData(RouteFailureKind.NoAnswer)]
+        [InlineData(RouteFailureKind.OtherCaller)]
         [InlineData(RouteFailureKind.Cancelled)]
         [InlineData(RouteFailureKind.Other)]
         public Task EveryFailureIsTold(RouteFailureKind kind) => MessageThread.Run(async () =>
@@ -474,7 +475,7 @@ namespace Configurator.Core.Tests.Workspaces
             {
                 var device = DriveFixtures.Create();
                 var access = new DeviceAccess { OpenLine = device.OpenLine, Clock = device.Clock, GetAdapters = () => new[] { DriveFixtures.Adapter },
-                    OpenRoute = (route, key, onRefused, token) => RouteConnection.Open(route, key, SystemClock.Instance, router.Times, token, onRefused, true) };
+                    OpenRoute = (route, key, listener, token) => RouteConnection.Open(route, key, SystemClock.Instance, router.Times, token, listener, true) };
                 using (var workspace = new Workspace(access))
                 {
                     await Open(workspace, router.Route);

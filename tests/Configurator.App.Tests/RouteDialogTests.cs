@@ -25,6 +25,8 @@ namespace Configurator.App.Tests
     [Collection(nameof(WindowTests))]
     public class RouteDialogTests : TemporaryFolder
     {
+        private const string First = "Open the connection to the router or converter first. Then devices can be searched for.";
+
         private readonly SimulatedLines _lines = new SimulatedLines();
         private readonly SimulatedLines _local = new SimulatedLines();
         private readonly SimulatedDevice _drive;
@@ -97,7 +99,7 @@ namespace Configurator.App.Tests
         {
             using (var dialog = Create(routed))
             {
-                Assert.Equal(new[] { "Direct", "Call a router", "Wait for a router" }, dialog.Route.Mode.Items.Cast<string>());
+                Assert.Equal(new[] { "Direct", "Call a router or converter", "Wait for a router or converter" }, dialog.Route.Mode.Items.Cast<string>());
                 Assert.Equal(0, dialog.Route.Mode.SelectedIndex);
                 Assert.False(dialog.Route.HostField.Visible || dialog.Route.KeyField.Visible || dialog.Route.OpenButton.Visible || dialog.Route.KeepField.Visible);
                 Assert.Equal(new[] { "Any", "COM1" }, dialog.Port.Items.Cast<string>());
@@ -115,7 +117,7 @@ namespace Configurator.App.Tests
                 Enter(dialog, routed);
                 Assert.True(dialog.Route.OpenButton.Enabled);
                 Assert.Same(dialog.Route.OpenButton, dialog.AcceptButton);
-                Assert.Equal("Connect to the router first. Then its ports can be searched.", dialog.StatusText);
+                Assert.Equal(First, dialog.StatusText);
                 Assert.False(dialog.Scan.Enabled);
                 await Task.Delay(100);
                 Assert.Empty(routed.Calls);
@@ -136,7 +138,7 @@ namespace Configurator.App.Tests
             using (var dialog = Create(routed))
             {
                 dialog.Route.Mode.SelectedIndex = 1;
-                AssertMistake("Enter the name or address");
+                AssertMistake("Enter the address of the converter");
                 foreach (var host in new[] { "a b", "192.168.1.20:47502", "[::1]", "http://x" })
                 {
                     dialog.Route.HostField.Text = host;
@@ -151,12 +153,15 @@ namespace Configurator.App.Tests
                 }
 
                 dialog.Route.PortField.Text = "502";
-                AssertMistake("Enter the key");
+                // A converter has no key.
+                Assert.Equal((First, "Leave the key empty for a converter of another manufacturer.", true), (dialog.StatusText, dialog.Route.IdentityText, dialog.Route.OpenButton.Enabled));
+                Assert.Equal(new Route(RouteDirection.Calls, "hall3", 502, RouteKind.Unknown), dialog.Entry.Route);
                 var key = routed.Key.Text;
                 foreach (var wrong in new[] { "1", key.Substring(1), key + "0", (key[0] == '7' ? "8" : "7") + key.Substring(1), key.Replace('-', '_') })
                 {
                     dialog.Route.KeyField.Text = wrong;
                     AssertMistake("There is a mistake in the key");
+                    Assert.Equal("", dialog.Route.IdentityText);
                 }
 
                 dialog.Route.KeyField.Text = key.ToLowerInvariant().Replace("-", " ");
@@ -199,7 +204,7 @@ namespace Configurator.App.Tests
             {
                 await Open(dialog, routed);
                 Assert.Equal("Router “Hall 3”, version 1.0, according to its own statement", dialog.Route.IdentityText);
-                Assert.Equal("Disconnect from the router", dialog.Route.OpenButton.Text);
+                Assert.Equal("Close connection", dialog.Route.OpenButton.Text);
                 Assert.False(dialog.Route.HostField.Enabled || dialog.Route.KeyField.Enabled || dialog.Route.Mode.Enabled);
                 Assert.Equal(new[] { "Any", "COM5", "COM6" }, dialog.Port.Items.Cast<string>());
                 Assert.True(dialog.Scan.Enabled);
@@ -235,7 +240,7 @@ namespace Configurator.App.Tests
                     if (!dialog.Visible)
                         continue;
                     Assert.Equal("", dialog.Route.IdentityText);
-                    Assert.Equal("Connect to the router", dialog.Route.OpenButton.Text);
+                    Assert.Equal("Open connection", dialog.Route.OpenButton.Text);
                     Assert.True(dialog.Route.HostField.Enabled);
                     Assert.Equal(new[] { "Any" }, dialog.Port.Items.Cast<string>());
                     Assert.False(dialog.Scan.Enabled);
@@ -255,7 +260,7 @@ namespace Configurator.App.Tests
             {
                 Enter(dialog, routed);
                 dialog.Route.OpenButton.PerformClick();
-                Assert.Equal("Connecting to the router…", dialog.StatusText);
+                Assert.Equal("Connecting to the router or converter…", dialog.StatusText);
                 Assert.Equal("Cancel", dialog.Route.OpenButton.Text);
                 Assert.False(dialog.Route.HostField.Enabled || dialog.Scan.Enabled);
                 Assert.Null(dialog.AcceptButton);
@@ -266,7 +271,7 @@ namespace Configurator.App.Tests
                 if (way == "close" || way == "window")
                     await Wait(() => !dialog.Visible);
                 else
-                    Assert.Equal((true, true, "Connect to the router first. Then its ports can be searched."), (dialog.Visible, dialog.Route.OpenButton.Enabled, dialog.StatusText));
+                    Assert.Equal((true, true, First), (dialog.Visible, dialog.Route.OpenButton.Enabled, dialog.StatusText));
             }
         });
 
@@ -281,7 +286,7 @@ namespace Configurator.App.Tests
                 await Wait(() => routed.Workspace.Operation == WorkspaceOperation.None && dialog.Route.OpenButton.Enabled);
                 Assert.Equal("The keys of the program and of the router are different.", dialog.StatusText);
                 dialog.Route.KeyField.Text = "";
-                Assert.StartsWith("Enter the key", dialog.StatusText);
+                Assert.Equal(First, dialog.StatusText);
 
                 // One that ends by itself is told too.
                 await Wait(() => routed.IsRouterFree);
@@ -354,8 +359,7 @@ namespace Configurator.App.Tests
                 Assert.False(dialog.Route.HostField.Visible);
                 Assert.Equal(("192.168.1.20, 10.8.0.3", true), (dialog.Route.AddressesField.Text, dialog.Route.AddressesField.ReadOnly));
                 Assert.Equal("Wait", dialog.Route.OpenButton.Text);
-                Assert.StartsWith("Enter the key", dialog.StatusText);
-                Assert.False(dialog.Route.OpenButton.Enabled || dialog.Scan.Enabled);
+                Assert.False(dialog.Scan.Enabled);
 
                 Enter(dialog, routed);
                 Assert.StartsWith("“Wait” opens the network port " + routed.Route.Port + ".", dialog.StatusText);
@@ -369,7 +373,7 @@ namespace Configurator.App.Tests
                 dialog.Route.Mode.SelectedIndex = 1;
                 Assert.True(dialog.Route.HostField.Visible);
                 Assert.False(dialog.Route.AddressesField.Visible);
-                Assert.Equal("Connect to the router", dialog.Route.OpenButton.Text);
+                Assert.Equal("Open connection", dialog.Route.OpenButton.Text);
             }
         });
 
@@ -382,7 +386,7 @@ namespace Configurator.App.Tests
                 Enter(dialog, routed);
                 dialog.Route.OpenButton.PerformClick();
                 await Wait(() => routed.IsPortOpen);
-                Assert.StartsWith("Waiting for the router. It has to call one of these addresses, port " + routed.Route.Port + ": 192.168.1.20, 10.8.0.3", dialog.StatusText);
+                Assert.StartsWith("Waiting for the router or converter. It has to call one of these addresses, port " + routed.Route.Port + ": 192.168.1.20, 10.8.0.3", dialog.StatusText);
                 Assert.Contains("Windows firewall", dialog.StatusText);
                 Assert.Equal("Cancel", dialog.Route.OpenButton.Text);
                 Assert.False(dialog.Scan.Enabled || dialog.Route.PortField.Enabled || dialog.Route.Mode.Enabled);
@@ -461,7 +465,7 @@ namespace Configurator.App.Tests
                 {
                     shown++;
                     await Wait(() => routed.IsPortOpen);
-                    Assert.StartsWith("Waiting for the router.", dialog.StatusText);
+                    Assert.StartsWith("Waiting for the router or converter.", dialog.StatusText);
                     Assert.Contains("192.168.1.20", dialog.StatusText);
                     routed.StartRouter();
                 };

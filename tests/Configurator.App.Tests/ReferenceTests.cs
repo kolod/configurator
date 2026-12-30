@@ -52,7 +52,9 @@ namespace Configurator.App.Tests
             "System.Net.NetworkInformation.UnicastIPAddressInformationCollection",
             "System.Net.Security.AuthenticatedStream", "System.Net.Security.RemoteCertificateValidationCallback", "System.Net.Security.SslPolicyErrors",
             "System.Net.Security.SslStream", "System.Net.Sockets.AddressFamily", "System.Net.Sockets.NetworkStream", "System.Net.Sockets.Socket",
-            "System.Net.Sockets.SocketError", "System.Net.Sockets.SocketException", "System.Net.Sockets.TcpClient", "System.Net.Sockets.TcpListener"
+            "System.Net.Sockets.SocketError", "System.Net.Sockets.SocketException", "System.Net.Sockets.TcpClient", "System.Net.Sockets.TcpListener",
+            // Settings of such a connection to a converter: signs of life, waiting for data, and ending it at once.
+            "System.Net.Sockets.IOControlCode", "System.Net.Sockets.LingerOption", "System.Net.Sockets.SelectMode"
         };
 
         /// <summary>All types of other assemblies, and all members of them, that the code of an assembly uses.</summary>

@@ -138,11 +138,17 @@
   <data name="Decision_Passwords" xml:space="preserve">
     <value>Пристрій потребує пароля.</value>
   </data>
+  <data name="Decision_ConverterAccepted" xml:space="preserve">
+    <value>Перетворювач іншого виробника може відповідати зі своєї пам’яті, не звертаючись до пристрою. Тоді ні поточні значення, ні перевірка після запису не є певними.</value>
+  </data>
   <data name="WriteState_NotAttempted" xml:space="preserve">
     <value>Запис не виконувався.</value>
   </data>
   <data name="WriteState_Written" xml:space="preserve">
     <value>Записано й перевірено.</value>
+  </data>
+  <data name="WrittenByConverter" xml:space="preserve">
+    <value>Записано, підтверджено перетворювачем.</value>
   </data>
   <data name="WriteState_Refused" xml:space="preserve">
     <value>Пристрій відмовив.</value>
@@ -328,7 +334,7 @@
     <value>код {0}</value>
   </data>
   <data name="RouteFailureKind_NotReachable" xml:space="preserve">
-    <value>За цією адресою і портом ніхто не відповідає. Перевірте, чи запущено роутер і чи обидва комп’ютери в одній мережі.</value>
+    <value>За цією адресою і портом ніхто не відповідає. Перевірте, чи запущено роутер або ввімкнено перетворювач і чи обидві сторони в одній мережі.</value>
   </data>
   <data name="RouteFailureKind_NameUnknown" xml:space="preserve">
     <value>У мережі немає комп’ютера з такою назвою. Спробуйте його адресу.</value>
@@ -353,6 +359,9 @@
   </data>
   <data name="RouteFailureKind_NoAnswer" xml:space="preserve">
     <value>Інша сторона вчасно не відповіла.</value>
+  </data>
+  <data name="RouteFailureKind_OtherCaller" xml:space="preserve">
+    <value>Знову викликати може лише той перетворювач, який використовувався досі.</value>
   </data>
   <data name="RouteFailureKind_Cancelled" xml:space="preserve">
     <value>Підключення скасовано.</value>

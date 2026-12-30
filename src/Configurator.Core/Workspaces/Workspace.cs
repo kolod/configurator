@@ -202,7 +202,10 @@ namespace Configurator.Core.Workspaces
         private DescriptionEntry _searched;
 
         // The connection to a router. It stays between searching and connecting (research R-17 of specs/004-modbus-router).
-        private RouteConnection _route;
+        private IRouteConnection _route;
+
+        /// <summary>Without what the connection knows better while it is open.</summary>
+        private Route _way;
         private DeviceWorker _router;
         private TaskCompletionSource<RouteResult> _openingRoute;
 
@@ -211,6 +214,15 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>The key of the connection that is being made.</summary>
         private RouterKey _key;
+
+        /// <summary>How the window asks about a converter; null if nobody can be asked.</summary>
+        private Func<RouteIdentity, bool, bool> _consent;
+
+        /// <summary>The converters to which the user has agreed: where they are, or for those that call their address.</summary>
+        private readonly HashSet<string> _consents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Those that the user does not want, until the waiting has ended; many call again and again.</summary>
+        private readonly HashSet<string> _declined = new HashSet<string>();
 
         // The last successful connection, and the description it was made with.
         private PreviousSession _last;
@@ -291,7 +303,14 @@ namespace Configurator.Core.Workspaces
         public RouteState RouteState { get; private set; }
 
         /// <summary>The way to the router that is connected or was lost, or that is being connected; null for a direct connection.</summary>
-        public Route Route { get; private set; }
+        public Route Route
+        {
+            get => _route?.Route ?? _way;
+            private set => _way = value;
+        }
+
+        /// <summary>During a search or while connecting: the converter has to call again, because the other kind is tried.</summary>
+        public bool IsConverterAwaited { get; private set; }
 
         /// <summary>What the router told about itself; null without a connection to it.</summary>
         public RouteIdentity RouteIdentity => _route?.Identity;
@@ -499,8 +518,12 @@ namespace Configurator.Core.Workspaces
         /// <summary>
         /// Connects to a router, or waits until one calls. A connection to another one ends before. Nothing is sent to a device. <see cref="Cancel"/> ends it.
         /// </summary>
-        /// <param name="key">Null if none was entered.</param>
-        public Task<RouteResult> OpenRoute(Route route, RouterKey key)
+        /// <param name="key">Null if none was entered; then no router is accepted, and while waiting with one no converter.</param>
+        /// <param name="consent">
+        /// Asks the user whether a converter of another manufacturer may be used, although a router was expected if the second value is
+        /// true; on the thread of the window. Null: only those to which the user has agreed already.
+        /// </param>
+        public Task<RouteResult> OpenRoute(Route route, RouterKey key, Func<RouteIdentity, bool, bool> consent = null)
         {
             Require(WorkspaceCommand.Connect);
             if (route == null)
@@ -510,6 +533,8 @@ namespace Configurator.Core.Workspaces
             _router = new DeviceWorker(_access, _events);
             EndRoute();
             _key = key;
+            _consent = consent;
+            _declined.Clear();
             _openingRoute = new TaskCompletionSource<RouteResult>();
             var task = _openingRoute.Task;
             (Route, RouteState) = (route, RouteState.Opening);
@@ -532,7 +557,7 @@ namespace Configurator.Core.Workspaces
         {
             _route?.Dispose();
             Volatile.Write(ref _route, null);
-            (Route, RouteState, RouteLoss, RouteRefusal) = (null, RouteState.Closed, null, null);
+            (Route, RouteState, RouteLoss, RouteRefusal, IsConverterAwaited) = (null, RouteState.Closed, null, null, false);
         }
 
         /// <summary>
@@ -550,10 +575,10 @@ namespace Configurator.Core.Workspaces
                 sessions.Add(_last);
             var definition = description.Description.Interfaces.FirstOrDefault(i => i.Settings is ModbusRtuSettings);
             if (definition != null && settings?.Connection != null && settings.Device?.DescriptionId == description.Description.Device.Id)
-                sessions.Add(new PreviousSession(new ConnectionData(definition, settings.Connection, new AdapterIdentity(null, null, null, settings.Port), settings.Route),
+                sessions.Add(new PreviousSession(new ConnectionData(definition, settings.Connection, settings.Route?.IsConverter == true ? null : new AdapterIdentity(null, null, null, settings.Port), settings.Route),
                     new DeviceIdentity(settings.Device.Model, null, settings.Device.Serial)));
             var proposal = new ConnectionProposal(description, sessions, _optionsDescription?.HasSameBytes(description) == true ? _options : null,
-                route => FindKey(route) ?? settings?.Key, settings?.Key != null);
+                route => route?.IsConverter == true ? null : FindKey(route) ?? settings?.Key, settings?.Key != null);
             FollowProposal(proposal);
             return proposal;
         }
@@ -592,7 +617,7 @@ namespace Configurator.Core.Workspaces
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
             RequireDescription(request.Description);
-            if (request.Adapters.Any(a => a.Route != null && !a.Route.Equals(_route?.Route)))
+            if (request.Adapters.Any(a => a.Route != null && !a.Route.IsSameWay(_route?.Route)))
                 throw new ArgumentException("There is no connection to the router of an adapter.", nameof(request));
 
             // Made first, because it can fail.
@@ -634,11 +659,12 @@ namespace Configurator.Core.Workspaces
 
             // Made first, because it can fail.
             var route = request.Attempt.Adapter?.Route;
-            var isOpen = route != null && route.Equals(_route?.Route);
+            var isOpen = route != null && route.IsSameWay(_route?.Route);
             _worker = new DeviceWorker(_access, _events, isOpen ? _route : null);
             if (!isOpen)
                 EndRoute();
             _key = FindKey(route);
+            _consent = null;
             if (route != null && !isOpen)
                 (Route, RouteState) = (route, RouteState.Opening);
             _request = request;
@@ -1285,7 +1311,7 @@ namespace Configurator.Core.Workspaces
                 _owner.OnChanged(WorkspaceChange.Progress);
             }
 
-            public void OnRouteOpened(RouteConnection route)
+            public void OnRouteOpened(IRouteConnection route)
             {
                 // It was cancelled at the last moment. While connecting, the worker tells the end.
                 if (_owner._isCancelling || _owner._disconnecting != null)
@@ -1298,7 +1324,8 @@ namespace Configurator.Core.Workspaces
 
                 Volatile.Write(ref _owner._route, route);
                 (_owner.Route, _owner.RouteState, _owner.RouteRefusal) = (route.Route, RouteState.Open, null);
-                _owner._keys[route.Route] = _owner._key;
+                if (!route.Route.IsConverter)
+                    _owner._keys[route.Route] = _owner._key;
                 _owner.FollowRoute(route);
                 var task = _owner.EndOpeningRoute();
                 _owner.OnChanged(WorkspaceChange.State | WorkspaceChange.Connection);
@@ -1317,9 +1344,31 @@ namespace Configurator.Core.Workspaces
 
             public void OnRouteRefused(RouteRefusal refusal)
             {
-                if (_owner.RouteState != RouteState.Opening)
+                if (_owner.RouteState != RouteState.Opening && !_owner.IsConverterAwaited)
                     return;
                 _owner.RouteRefusal = refusal;
+                _owner.OnChanged(WorkspaceChange.State);
+            }
+
+            public void OnConsentNeeded(RouteIdentity identity, bool isRouterExpected, Action<bool> answer)
+            {
+                var isAccepted = false;
+                try
+                {
+                    isAccepted = _owner.RouteState == RouteState.Opening && !_owner._isCancelling && _owner.Accepts(identity, isRouterExpected);
+                }
+                finally
+                {
+                    answer(isAccepted);
+                }
+            }
+
+            public void OnConverterAwaited(bool isAwaited)
+            {
+                // It may have been closed meanwhile.
+                if (_owner._route == null || _owner.IsConverterAwaited == isAwaited)
+                    return;
+                (_owner.IsConverterAwaited, _owner.RouteRefusal) = (isAwaited, null);
                 _owner.OnChanged(WorkspaceChange.State);
             }
 
@@ -1567,8 +1616,24 @@ namespace Configurator.Core.Workspaces
             return operation.Task;
         }
 
+        /// <summary>Whether the user agrees to a converter. Each one is asked about once, unless a router was expected in its place.</summary>
+        private bool Accepts(RouteIdentity identity, bool isRouterExpected)
+        {
+            var place = identity.Address ?? _way.Host + " " + _way.Port;
+            if (!isRouterExpected && _consents.Contains(place))
+                return true;
+            if (_declined.Contains(place) || _consent?.Invoke(identity, isRouterExpected) != true)
+            {
+                _declined.Add(place);
+                return false;
+            }
+
+            _consents.Add(place);
+            return true;
+        }
+
         /// <summary>The end of the connection to a router is noticed on another thread, also while nothing is being read.</summary>
-        private void FollowRoute(RouteConnection route)
+        private void FollowRoute(IRouteConnection route)
         {
             var window = _access.HasThread ? SynchronizationContext.Current : null;
             route.Lost += lost =>
@@ -1582,14 +1647,14 @@ namespace Configurator.Core.Workspaces
                 LoseRoute(route);
         }
 
-        private void LoseRoute(RouteConnection route)
+        private void LoseRoute(IRouteConnection route)
         {
             // It may have been closed meanwhile.
             if (route != _route)
                 return;
             route.Dispose();
             Volatile.Write(ref _route, null);
-            (RouteState, RouteLoss) = (RouteState.Lost, route.Failure);
+            (Route, RouteState, RouteLoss, IsConverterAwaited) = (route.Route, RouteState.Lost, route.Failure, false);
             // Also while connecting: the device may have answered just before.
             if (_worker != null && _request.Attempt.Adapter?.Route != null)
                 _worker.Lose(route.Failure);

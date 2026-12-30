@@ -38,6 +38,10 @@ namespace Configurator.App.Forms
                 yield return GetName(_report.StoppedAt);
             if (_report.Reconnection != Reconnection.NotNeeded)
                 yield return DeviceText.Get(_report.Reconnection, AppText.Language);
+            if (_report.Reconnection != Reconnection.NotNeeded && plan.Attempt.Adapter.IsConverter)
+                yield return AppText.Get("Converter_Communication");
+            if (_report.IsThroughMemory)
+                yield return AppText.Get("Report_Converter");
             // A single change has no copy, and nothing else is compared.
             if (plan.Kind == ChangeKind.Restore)
                 yield return _report.CopyNumber == null ? AppText.Get("Report_NoCopy") : AppText.Format("Report_Copy", _report.CopyNumber);

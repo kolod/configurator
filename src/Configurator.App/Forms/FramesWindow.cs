@@ -8,6 +8,7 @@ using Configurator.App.Controls;
 using Configurator.App.Localization;
 using Configurator.Core.Communication;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 
 namespace Configurator.App.Forms
 {
@@ -20,6 +21,7 @@ namespace Configurator.App.Forms
         private readonly Func<FrameRecord> _getRecord;
         private readonly Func<AdapterInfo> _getAdapter;
         private readonly ListView _list = new ListView { View = View.Details, VirtualMode = true, FullRowSelect = true, HideSelection = false, Dock = DockStyle.Fill };
+        private readonly Label _remark = new Label { AutoSize = true, UseMnemonic = false, Dock = DockStyle.Fill };
         private readonly Button _copy = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         private readonly Button _close = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         private readonly Timer _timer = new Timer { Interval = RefreshMs };
@@ -36,12 +38,14 @@ namespace Configurator.App.Forms
             _list.RetrieveVirtualItem += (sender, e) => e.Item = new ListViewItem(Describe(_frames[e.ItemIndex]));
             var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
             buttons.Controls.AddRange(new Control[] { _close, _copy });
-            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(Em(0.5)) };
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(Em(0.5)) };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.Controls.Add(_list, 0, 0);
-            layout.Controls.Add(buttons, 0, 1);
+            layout.Controls.Add(_remark, 0, 0);
+            layout.Controls.Add(_list, 0, 1);
+            layout.Controls.Add(buttons, 0, 2);
             Controls.Add(layout);
 
             _copy.Click += (sender, e) => Copy();
@@ -59,6 +63,7 @@ namespace Configurator.App.Forms
         }
 
         internal ListView List => _list;
+        internal Label Remark => _remark;
 
         /// <summary>The chosen frames, or all of them if none or one is chosen.</summary>
         internal string GetText()
@@ -88,6 +93,8 @@ namespace Configurator.App.Forms
         {
             ShowTitle();
             _list.Font = Font;
+            _remark.Text = AppText.Get("Frames_Translated");
+            _remark.Margin = new Padding(Em(0.25));
             _list.Columns[0].Text = AppText.Get("Frames_Time");
             _list.Columns[1].Text = AppText.Get("Frames_Direction");
             _list.Columns[2].Text = AppText.Get("Frames_Bytes");
@@ -113,6 +120,7 @@ namespace Configurator.App.Forms
             var title = AppText.Get("Frames_Title") + (adapter == null ? "" : " – " + SourceNames.GetPort(adapter));
             if (title != Text)
                 Text = title;
+            _remark.Visible = adapter?.Route?.Kind == RouteKind.Translating;
         }
 
         private int Measure(params string[] texts) => texts.Max(t => TextRenderer.MeasureText(t, Font).Width) + Em(1);

@@ -33,7 +33,7 @@ namespace Configurator.Core.Tests.Workspaces
                 Clock = local.Clock,
                 GetAdapters = () => local.Adapters,
                 GetReachableAddresses = () => new[] { "192.168.1.20", "10.8.0.3" },
-                OpenRoute = (route, key, onRefused, token) =>
+                OpenRoute = (route, key, listener, token) =>
                 {
                     lock (_calls)
                         _calls.Add(route);
@@ -43,7 +43,7 @@ namespace Configurator.Core.Tests.Workspaces
                         throw new RouteException(token.IsCancellationRequested ? RouteFailureKind.Cancelled : RouteFailureKind.NotReachable);
                     }
 
-                    return RouteConnection.Open(route, key, SystemClock.Instance, _router.Times, token, onRefused, true);
+                    return RouteConnection.Open(route, key, SystemClock.Instance, _router.Times, token, listener, true);
                 }
             });
         }

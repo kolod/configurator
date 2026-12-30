@@ -42,6 +42,10 @@ namespace Configurator.App.Tests
             ["Connection (waiting again)"] = CreateWaiting,
             ["Connection (router has called)"] = folder => CreateRouted(folder, true, RouteDirection.Waits),
             ["Connection (router, connected)"] = folder => CreateRouted(folder, true),
+            ["Connection (converter)"] = folder => CreateConverted(folder, RouteDirection.Calls),
+            ["Connection (converter has called)"] = folder => CreateConverted(folder, RouteDirection.Waits),
+            ["Converter"] = folder => new ConverterDialog(OnlineFixtures.NamedConverter, LongRoute, false),
+            ["Converter (router expected)"] = folder => new ConverterDialog(OnlineFixtures.NamedConverter, LongRoute, true),
             ["ChooseDescription"] = folder => new ChooseDescriptionDialog(new[] { OnlineFixtures.Describe(OnlineFixtures.DriveYaml), DescriptionCatalog.Read(folder) }, owner => null),
             ["DeviceFound"] = folder => new DeviceFoundDialog(DriveFixtures.Drive, OnlineTests.CompareWithOther()),
             ["OtherDescription"] = folder => new OtherDescriptionDialog("a-long-name-of-a-file-with-another-description.dpar"),
@@ -51,15 +55,29 @@ namespace Configurator.App.Tests
             ["IncompleteReading (measured)"] = folder => new IncompleteReadingDialog(SaveDialogTests.CreateMeasuredOffer(), ReadEnd.DeviceLost),
             ["Compare"] = folder => new CompareDialog(CompareTests.CreateOffer(folder), owner => null),
             ["WritePlan"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder)),
+            ["WritePlan (converter)"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder, true)),
             ["WriteReport"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder)),
+            ["WriteReport (converter)"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder, true)),
             ["Unsaved"] = folder => new UnsavedDialog(PendingLoss.LoadedValues | PendingLoss.OfflineEdits),
             ["ChangeValue"] = folder => new ChangeValueDialog(EditingTests.CreatePlan()),
+            ["ChangeValue (converter)"] = folder => new ChangeValueDialog(CreateChange("F0.23", true)),
             ["GoingOffline"] = folder => new GoingOfflineDialog(EditingTests.CreateChanged(), GoingOfflineReason.LeavingLost),
-            ["FramesWindow"] = folder => new FramesWindow(() => null, () => null)
+            ["FramesWindow"] = folder => new FramesWindow(() => null, () => null),
+            ["FramesWindow (converter)"] = folder => new FramesWindow(() => null, () => OnlineFixtures.ConverterAdapter)
         };
 
         public static IEnumerable<object[]> Cases =>
             from window in Windows.Keys from language in TextTables.Languages from scale in new[] { 1, 2 } select new object[] { window, language, scale };
+
+        private static readonly Route LongRoute = new Route(RouteDirection.Calls, "converter-in-the-switch-room.example.org", 502, RouteKind.Translating);
+
+        /// <summary>One value; the port is closed already.</summary>
+        internal static ChangePlan CreateChange(string key, bool isConverter)
+        {
+            var device = DriveFixtures.Create();
+            using (var session = isConverter ? OnlineFixtures.OpenByConverter(device) : DriveFixtures.Open(device))
+                return ChangeFixtures.Plan(session, (key, 2));
+        }
 
         /// <summary>With devices of all kinds in the list.</summary>
         internal static ConnectionDialog CreateConnection(string folder)
@@ -95,6 +113,28 @@ namespace Configurator.App.Tests
 
             var dialog = new ConnectionDialog(routed.Workspace, routed.Workspace.GetProposal(settings, OnlineFixtures.Describe(OnlineFixtures.DriveYaml)));
             dialog.Disposed += (sender, e) => routed.Dispose();
+            return dialog;
+        }
+
+        /// <summary>With the consent of the user; the kind is not known.</summary>
+        private static ConnectionDialog CreateConverted(string folder, RouteDirection direction)
+        {
+            var lines = new SimulatedLines();
+            lines.Add("COM12");
+            var converted = new ConvertedWorkspace(lines, RouteKind.Transparent, direction);
+            converted.Converter.Greeting = System.Text.Encoding.ASCII.GetBytes(new string('W', 60));
+            converted.Converter.Start();
+            var opening = converted.Workspace.OpenRoute(converted.Converter.Route, null, (identity, isRouterExpected) => true);
+            for (var i = 0; i < 2000 && !opening.IsCompleted; i++)
+            {
+                Application.DoEvents();
+                Thread.Sleep(5);
+            }
+
+            Assert.True(opening.Result.Succeeded);
+            var settings = ProgramSettings.Load(Path.Combine(folder, "x.ini"));
+            var dialog = new ConnectionDialog(converted.Workspace, converted.Workspace.GetProposal(settings, OnlineFixtures.Describe(OnlineFixtures.DriveYaml)));
+            dialog.Disposed += (sender, e) => converted.Dispose();
             return dialog;
         }
 

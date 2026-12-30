@@ -984,7 +984,7 @@ Free software under the MIT licence. Parts by others:</value>
     <value>Left out, because the description does not have them: {0}</value>
   </data>
   <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
-    <value>Connecting to the router…</value>
+    <value>Connecting to the router or converter…</value>
   </data>
   <data name="Route_Mode" xml:space="preserve">
     <value>Connection:</value>
@@ -993,7 +993,7 @@ Free software under the MIT licence. Parts by others:</value>
     <value>Direct</value>
   </data>
   <data name="Route_Call" xml:space="preserve">
-    <value>Call a router</value>
+    <value>Call a router or converter</value>
   </data>
   <data name="Route_Host" xml:space="preserve">
     <value>Address, port:</value>
@@ -1011,13 +1011,13 @@ Free software under the MIT licence. Parts by others:</value>
     <value>Router “{0}”, version {1}, according to its own statement</value>
   </data>
   <data name="Route_First" xml:space="preserve">
-    <value>Connect to the router first. Then its ports can be searched.</value>
+    <value>Open the connection to the router or converter first. Then devices can be searched for.</value>
   </data>
   <data name="Route_NoPorts" xml:space="preserve">
     <value>The router offers no serial port.</value>
   </data>
   <data name="Route_EnterHost" xml:space="preserve">
-    <value>Enter the name or address of the computer with the router.</value>
+    <value>Enter the address of the converter, or the name or address of the computer with the router.</value>
   </data>
   <data name="Route_WrongHost" xml:space="preserve">
     <value>This is not a name or address of a computer. The port has a field of its own.</value>
@@ -1026,16 +1026,16 @@ Free software under the MIT licence. Parts by others:</value>
     <value>The network port must be a whole number from {0} to {1}.</value>
   </data>
   <data name="Route_EnterKey" xml:space="preserve">
-    <value>Enter the key that the router shows.</value>
+    <value>This is a router of this program. Enter the key that it shows.</value>
   </data>
   <data name="Route_WrongKey" xml:space="preserve">
     <value>There is a mistake in the key. It has 20 letters and digits.</value>
   </data>
   <data name="Button_OpenRoute" xml:space="preserve">
-    <value>Connect to the router</value>
+    <value>Open connection</value>
   </data>
   <data name="Button_CloseRoute" xml:space="preserve">
-    <value>Disconnect from the router</value>
+    <value>Close connection</value>
   </data>
   <data name="Button_ShowKey" xml:space="preserve">
     <value>Show</value>
@@ -1044,19 +1044,19 @@ Free software under the MIT licence. Parts by others:</value>
     <value>Hide</value>
   </data>
   <data name="Route_Wait" xml:space="preserve">
-    <value>Wait for a router</value>
+    <value>Wait for a router or converter</value>
   </data>
   <data name="Button_Wait" xml:space="preserve">
     <value>Wait</value>
   </data>
   <data name="Route_WaitFirst" xml:space="preserve">
-    <value>“{0}” opens the network port {1}. Then a router can call.</value>
+    <value>“{0}” opens the network port {1}. Then a router or converter can call.</value>
   </data>
   <data name="Route_Waiting" xml:space="preserve">
-    <value>Waiting for the router. It has to call one of these addresses, port {1}: {0}</value>
+    <value>Waiting for the router or converter. It has to call one of these addresses, port {1}: {0}</value>
   </data>
   <data name="Route_Firewall" xml:space="preserve">
-    <value>If the Windows firewall asks, allow the access; an administrator may be needed for that. Otherwise let this program call the router.</value>
+    <value>If the Windows firewall asks, allow the access; an administrator may be needed for that. Otherwise let this program call the other side.</value>
   </data>
   <data name="Route_Refused" xml:space="preserve">
     <value>A caller from {0} was refused: {1}</value>
@@ -1066,5 +1066,68 @@ Free software under the MIT licence. Parts by others:</value>
   </data>
   <data name="Route_IdentityCalled" xml:space="preserve">
     <value>Router “{0}”, version {1}, according to its own statement; called from {2}</value>
+  </data>
+  <data name="Route_NoKey" xml:space="preserve">
+    <value>Leave the key empty for a converter of another manufacturer.</value>
+  </data>
+  <data name="Route_WaitingAgain" xml:space="preserve">
+    <value>The converter has to call again, because the other kind of converter is tried now. Addresses, port {1}: {0}</value>
+  </data>
+  <data name="Route_Converter" xml:space="preserve">
+    <value>Converter “{0}” at {1}, according to its own statement</value>
+  </data>
+  <data name="Route_UnknownConverter" xml:space="preserve">
+    <value>Unknown converter at {0}</value>
+  </data>
+  <data name="Converter_Name" xml:space="preserve">
+    <value>converter {0}</value>
+  </data>
+  <data name="Converter_Settings" xml:space="preserve">
+    <value>{0}, address {1}</value>
+  </data>
+  <data name="Converter_SetThere" xml:space="preserve">
+    <value>(set in the converter)</value>
+  </data>
+  <data name="RouteKind_Unknown" xml:space="preserve">
+    <value>The kind of the converter is not known until a device answers. Both kinds are tried.</value>
+  </data>
+  <data name="RouteKind_Translating" xml:space="preserve">
+    <value>The converter translates between Modbus TCP and Modbus RTU.</value>
+  </data>
+  <data name="RouteKind_Transparent" xml:space="preserve">
+    <value>The converter passes Modbus RTU on unchanged.</value>
+  </data>
+  <data name="Converter_NothingFound" xml:space="preserve">
+    <value>No device answered through the converter. Check the speed, character format and kind that are set in it, with its own tools, and also the cable and the power supply of the device.</value>
+  </data>
+  <data name="Converter_Title" xml:space="preserve">
+    <value>Converter of another manufacturer</value>
+  </data>
+  <data name="Converter_Expected" xml:space="preserve">
+    <value>A router of this program was expected here, but somebody else answers. Someone may be pretending to be in its place. Go on only if you know for certain that a converter is connected there.</value>
+  </data>
+  <data name="Converter_Question" xml:space="preserve">
+    <value>The other side is not a router of this program. It can be used as a converter:</value>
+  </data>
+  <data name="Converter_NotProtected" xml:space="preserve">
+    <value>The connection is neither protected nor encrypted. Whoever has access to the network can read and change what is exchanged, and can write into the device.</value>
+  </data>
+  <data name="Converter_Missing" xml:space="preserve">
+    <value>Not available: a list of its ports, choosing or searching for speed and character format, and the exact cause of a missing answer. The settings of the converter are not changed; its own tools are needed for that.</value>
+  </data>
+  <data name="Converter_Accept" xml:space="preserve">
+    <value>&amp;Use the converter</value>
+  </data>
+  <data name="Converter_Communication" xml:space="preserve">
+    <value>Afterwards the converter has to be changed by hand, with its own tools, to the same settings. Until then the device cannot be reached.</value>
+  </data>
+  <data name="Write_Converter" xml:space="preserve">
+    <value>The converter may answer from its memory instead of asking the device; this should be switched off in its settings. I know that the present values and the check after writing are uncertain otherwise.</value>
+  </data>
+  <data name="Report_Converter" xml:space="preserve">
+    <value>The values were read again through a converter. It may have answered from its memory, without asking the device.</value>
+  </data>
+  <data name="Frames_Translated" xml:space="preserve">
+    <value>The converter gets the requests in the form of Modbus TCP. Address and checksum shown here were added by the program.</value>
   </data>
 </root>

@@ -984,7 +984,7 @@
     <value>Не зберігаються, бо їх немає в описі: {0}</value>
   </data>
   <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
-    <value>З’єднання з роутером…</value>
+    <value>З’єднання з роутером або перетворювачем…</value>
   </data>
   <data name="Route_Mode" xml:space="preserve">
     <value>З’єднання:</value>
@@ -993,7 +993,7 @@
     <value>Напряму</value>
   </data>
   <data name="Route_Call" xml:space="preserve">
-    <value>Викликати роутер</value>
+    <value>Викликати роутер або перетворювач</value>
   </data>
   <data name="Route_Host" xml:space="preserve">
     <value>Адреса, порт:</value>
@@ -1011,13 +1011,13 @@
     <value>Роутер «{0}», версія {1}, за його власними даними</value>
   </data>
   <data name="Route_First" xml:space="preserve">
-    <value>Спочатку з’єднайтеся з роутером. Тоді можна шукати на його портах.</value>
+    <value>Спочатку відкрийте з’єднання з роутером або перетворювачем. Тоді можна шукати пристрої.</value>
   </data>
   <data name="Route_NoPorts" xml:space="preserve">
     <value>Роутер не надає жодного послідовного порту.</value>
   </data>
   <data name="Route_EnterHost" xml:space="preserve">
-    <value>Введіть ім’я або адресу комп’ютера з роутером.</value>
+    <value>Введіть адресу перетворювача або ім’я чи адресу комп’ютера з роутером.</value>
   </data>
   <data name="Route_WrongHost" xml:space="preserve">
     <value>Це не ім’я і не адреса комп’ютера. Для порту є окреме поле.</value>
@@ -1026,16 +1026,16 @@
     <value>Мережевий порт має бути цілим числом від {0} до {1}.</value>
   </data>
   <data name="Route_EnterKey" xml:space="preserve">
-    <value>Введіть ключ, який показує роутер.</value>
+    <value>Це роутер цієї програми. Введіть ключ, який він показує.</value>
   </data>
   <data name="Route_WrongKey" xml:space="preserve">
     <value>У ключі є помилка. Він має 20 літер і цифр.</value>
   </data>
   <data name="Button_OpenRoute" xml:space="preserve">
-    <value>З’єднатися з роутером</value>
+    <value>Відкрити з’єднання</value>
   </data>
   <data name="Button_CloseRoute" xml:space="preserve">
-    <value>Роз’єднатися з роутером</value>
+    <value>Закрити з’єднання</value>
   </data>
   <data name="Button_ShowKey" xml:space="preserve">
     <value>Показати</value>
@@ -1044,19 +1044,19 @@
     <value>Сховати</value>
   </data>
   <data name="Route_Wait" xml:space="preserve">
-    <value>Чекати на роутер</value>
+    <value>Чекати на роутер або перетворювач</value>
   </data>
   <data name="Button_Wait" xml:space="preserve">
     <value>Чекати</value>
   </data>
   <data name="Route_WaitFirst" xml:space="preserve">
-    <value>«{0}» відкриває мережевий порт {1}. Тоді роутер зможе викликати.</value>
+    <value>«{0}» відкриває мережевий порт {1}. Тоді роутер або перетворювач зможе викликати.</value>
   </data>
   <data name="Route_Waiting" xml:space="preserve">
-    <value>Очікування роутера. Він має викликати одну з цих адрес, порт {1}: {0}</value>
+    <value>Очікування роутера або перетворювача. Він має викликати одну з цих адрес, порт {1}: {0}</value>
   </data>
   <data name="Route_Firewall" xml:space="preserve">
-    <value>Якщо брандмауер Windows запитає, дозвольте доступ; для цього може знадобитися адміністратор. Інакше нехай ця програма викликає роутер.</value>
+    <value>Якщо брандмауер Windows запитає, дозвольте доступ; для цього може знадобитися адміністратор. Інакше нехай ця програма викликає іншу сторону.</value>
   </data>
   <data name="Route_Refused" xml:space="preserve">
     <value>Відмовлено тому, хто викликав з {0}: {1}</value>
@@ -1066,5 +1066,68 @@
   </data>
   <data name="Route_IdentityCalled" xml:space="preserve">
     <value>Роутер «{0}», версія {1}, за його власними даними; викликав з {2}</value>
+  </data>
+  <data name="Route_NoKey" xml:space="preserve">
+    <value>Для перетворювача іншого виробника залиште ключ порожнім.</value>
+  </data>
+  <data name="Route_WaitingAgain" xml:space="preserve">
+    <value>Перетворювач має викликати ще раз, бо тепер пробується інший вид перетворювача. Адреси, порт {1}: {0}</value>
+  </data>
+  <data name="Route_Converter" xml:space="preserve">
+    <value>Перетворювач «{0}», адреса {1}, за його власними даними</value>
+  </data>
+  <data name="Route_UnknownConverter" xml:space="preserve">
+    <value>Невідомий перетворювач, адреса {0}</value>
+  </data>
+  <data name="Converter_Name" xml:space="preserve">
+    <value>перетворювач {0}</value>
+  </data>
+  <data name="Converter_Settings" xml:space="preserve">
+    <value>{0}, адреса {1}</value>
+  </data>
+  <data name="Converter_SetThere" xml:space="preserve">
+    <value>(задано у перетворювачі)</value>
+  </data>
+  <data name="RouteKind_Unknown" xml:space="preserve">
+    <value>Вид перетворювача невідомий, доки не відповість якийсь пристрій. Пробуються обидва види.</value>
+  </data>
+  <data name="RouteKind_Translating" xml:space="preserve">
+    <value>Перетворювач перекладає між Modbus TCP і Modbus RTU.</value>
+  </data>
+  <data name="RouteKind_Transparent" xml:space="preserve">
+    <value>Перетворювач передає Modbus RTU без змін.</value>
+  </data>
+  <data name="Converter_NothingFound" xml:space="preserve">
+    <value>Через перетворювач не відповів жоден пристрій. Перевірте задані в ньому швидкість, формат символу та вид роботи його власними засобами, а також кабель і живлення пристрою.</value>
+  </data>
+  <data name="Converter_Title" xml:space="preserve">
+    <value>Перетворювач іншого виробника</value>
+  </data>
+  <data name="Converter_Expected" xml:space="preserve">
+    <value>Тут очікувався роутер цієї програми, але відповідає хтось інший. Можливо, хтось видає себе за нього. Продовжуйте, лише якщо точно знаєте, що там під’єднано перетворювач.</value>
+  </data>
+  <data name="Converter_Question" xml:space="preserve">
+    <value>Інша сторона – не роутер цієї програми. Її можна використати як перетворювач:</value>
+  </data>
+  <data name="Converter_NotProtected" xml:space="preserve">
+    <value>З’єднання не захищене й не зашифроване. Кожен, хто має доступ до мережі, може читати й змінювати те, чим обмінюються, та записувати в пристрій.</value>
+  </data>
+  <data name="Converter_Missing" xml:space="preserve">
+    <value>Недоступні: список його портів, вибір і пошук швидкості та формату символу, точна причина відсутньої відповіді. Налаштування перетворювача не змінюються; для цього потрібні його власні засоби.</value>
+  </data>
+  <data name="Converter_Accept" xml:space="preserve">
+    <value>&amp;Використати перетворювач</value>
+  </data>
+  <data name="Converter_Communication" xml:space="preserve">
+    <value>Після цього перетворювач треба вручну, його власними засобами, перевести на такі самі налаштування. Доти пристрій буде недоступний.</value>
+  </data>
+  <data name="Write_Converter" xml:space="preserve">
+    <value>Перетворювач може відповідати зі своєї пам’яті, не питаючи пристрій; це слід вимкнути в його налаштуваннях. Мені відомо, що інакше поточні значення й перевірка після запису ненадійні.</value>
+  </data>
+  <data name="Report_Converter" xml:space="preserve">
+    <value>Значення прочитано знову через перетворювач. Він міг відповісти зі своєї пам’яті, не питаючи пристрій.</value>
+  </data>
+  <data name="Frames_Translated" xml:space="preserve">
+    <value>Перетворювач отримує запити у формі Modbus TCP. Показані тут адресу й контрольну суму додала програма.</value>
   </data>
 </root>

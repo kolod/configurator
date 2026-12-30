@@ -138,11 +138,17 @@
   <data name="Decision_Passwords" xml:space="preserve">
     <value>Das Gerät benötigt ein Passwort.</value>
   </data>
+  <data name="Decision_ConverterAccepted" xml:space="preserve">
+    <value>Ein Konverter eines anderen Herstellers kann aus seinem Speicher antworten, statt das Gerät zu fragen. Dann sind weder die aktuellen Werte noch die Prüfung nach dem Schreiben sicher.</value>
+  </data>
   <data name="WriteState_NotAttempted" xml:space="preserve">
     <value>Nicht versucht.</value>
   </data>
   <data name="WriteState_Written" xml:space="preserve">
     <value>Geschrieben und geprüft.</value>
+  </data>
+  <data name="WrittenByConverter" xml:space="preserve">
+    <value>Geschrieben und vom Konverter bestätigt.</value>
   </data>
   <data name="WriteState_Refused" xml:space="preserve">
     <value>Vom Gerät abgelehnt.</value>
@@ -328,7 +334,7 @@
     <value>Code {0}</value>
   </data>
   <data name="RouteFailureKind_NotReachable" xml:space="preserve">
-    <value>Unter dieser Adresse und diesem Port antwortet nichts. Prüfen Sie, ob der Router gestartet ist und beide Computer im selben Netzwerk sind.</value>
+    <value>An dieser Adresse und diesem Port antwortet niemand. Prüfen Sie, ob der Router gestartet oder der Konverter eingeschaltet ist und ob beide Seiten im selben Netzwerk sind.</value>
   </data>
   <data name="RouteFailureKind_NameUnknown" xml:space="preserve">
     <value>Im Netzwerk gibt es keinen Computer mit diesem Namen. Versuchen Sie es mit seiner Adresse.</value>
@@ -353,6 +359,9 @@
   </data>
   <data name="RouteFailureKind_NoAnswer" xml:space="preserve">
     <value>Die andere Seite hat nicht rechtzeitig geantwortet.</value>
+  </data>
+  <data name="RouteFailureKind_OtherCaller" xml:space="preserve">
+    <value>Nur der bisher verwendete Konverter darf erneut anrufen.</value>
   </data>
   <data name="RouteFailureKind_Cancelled" xml:space="preserve">
     <value>Das Verbinden wurde abgebrochen.</value>

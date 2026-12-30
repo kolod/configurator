@@ -24,6 +24,8 @@ namespace Configurator.Core.Communication
 
         private readonly IByteChannel _channel;
         private readonly IClock _clock;
+        private readonly TimeSpan _allowance;
+        private readonly Action _renew;
         private readonly byte[] _chunk = new byte[256];
 
         /// <summary>The last request to each address whose answer did not come and may still arrive.</summary>
@@ -39,8 +41,12 @@ namespace Configurator.Core.Communication
         private TimeSpan _lastUse;
 
         /// <param name="channel">Open with these settings; belongs to the line from now on.</param>
-        public SerialLine(IByteChannel channel, IClock clock, ModbusRtuConnection settings)
+        /// <param name="allowance">For the way to the line and back, in addition to the time in which the device has to answer.</param>
+        /// <param name="renew">Lets nothing arrive any more that is still under way to the channel; null if it cannot.</param>
+        public SerialLine(IByteChannel channel, IClock clock, ModbusRtuConnection settings, TimeSpan allowance = default(TimeSpan), Action renew = null)
         {
+            _allowance = allowance;
+            _renew = renew;
             _channel = channel;
             _clock = clock;
             SetTimes(settings);
@@ -127,9 +133,12 @@ namespace Configurator.Core.Communication
             if (!_unanswered.TryGetValue(request.Frame[0], out var earlier) ||
                 request.Frame[1] == ModbusFrame.ReadFunction && request.Frame.SequenceEqual(earlier))
                 return CanSend(request, token);
+            // Silence is needed nevertheless: some converters send an answer to every connection that they have at that moment.
+            _renew?.Invoke();
+            var timeout = request.Timeout + _allowance;
             var quietSince = _clock.Elapsed;
-            var end = quietSince + Multiply(request.Timeout, Math.Max(2 * (_unansweredCount + 1), MinDrainFactor));
-            while (_clock.Elapsed < end && _clock.Elapsed - quietSince < Multiply(request.Timeout, _isSlow ? 2 : 1))
+            var end = quietSince + Multiply(timeout, Math.Max(2 * (_unansweredCount + 1), MinDrainFactor));
+            while (_clock.Elapsed < end && _clock.Elapsed - quietSince < Multiply(timeout, _isSlow ? 2 : 1))
             {
                 if (!CanSend(request, token))
                     return false;
@@ -169,7 +178,7 @@ namespace Configurator.Core.Communication
         {
             // Windows takes the bytes at once; they are on the line for a while.
             _lastUse = sentAt + GetLineTime(request.Frame.Length);
-            var deadline = _lastUse + request.Timeout;
+            var deadline = _lastUse + request.Timeout + _allowance;
             var isExtended = false;
             var received = new byte[MaxReceived];
             var count = 0;

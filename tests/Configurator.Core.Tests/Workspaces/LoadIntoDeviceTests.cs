@@ -108,7 +108,7 @@ namespace Configurator.Core.Tests.Workspaces
             await workspace.Open(ArchivePath);
             await Connect(workspace, Direct(workspace.GetProposal(null).Description));
             var plan = await Plan(workspace);
-            Assert.Equal(Enum.GetValues(typeof(Decision)).Cast<Decision>().Where(d => d != Decision.CopyDeclined).OrderBy(d => d), plan.NeededDecisions.OrderBy(d => d));
+            Assert.Equal(Enum.GetValues(typeof(Decision)).Cast<Decision>().Where(d => d != Decision.CopyDeclined && d != Decision.ConverterAccepted).OrderBy(d => d), plan.NeededDecisions.OrderBy(d => d));
 
             foreach (var missing in plan.NeededDecisions)
             {

@@ -60,6 +60,14 @@ namespace Configurator.Core.Routing
         /// <summary>As told by the other side, or null.</summary>
         public string Name { get; }
 
+        /// <summary>The other side is not the router program of this project, and the connection is not protected.</summary>
+        public bool IsConverter => Kind != RouteKind.Router;
+
+        internal Route With(RouteKind kind) => new Route(Direction, Host, Port, kind, Name);
+
+        /// <summary>The same place, whatever is there.</summary>
+        internal bool IsSameWay(Route other) => other != null && Equals(other.With(Kind));
+
         public static bool IsHost(string text) =>
             !string.IsNullOrEmpty(text) && text.Length <= MaxHostLength && text[0] != '[' && Uri.CheckHostName(text) != UriHostNameType.Unknown;
 

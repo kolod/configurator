@@ -984,7 +984,7 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
     <value>説明にないため保存されません: {0}</value>
   </data>
   <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
-    <value>ルーターに接続中…</value>
+    <value>ルーターまたはコンバーターに接続中…</value>
   </data>
   <data name="Route_Mode" xml:space="preserve">
     <value>接続方法:</value>
@@ -993,7 +993,7 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
     <value>直接</value>
   </data>
   <data name="Route_Call" xml:space="preserve">
-    <value>ルーターを呼び出す</value>
+    <value>ルーターまたはコンバーターを呼び出す</value>
   </data>
   <data name="Route_Host" xml:space="preserve">
     <value>アドレス、ポート:</value>
@@ -1011,13 +1011,13 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
     <value>ルーター「{0}」、バージョン {1}(ルーター自身の申告)</value>
   </data>
   <data name="Route_First" xml:space="preserve">
-    <value>先にルーターに接続してください。その後、ルーターのポートを検索できます。</value>
+    <value>先にルーターまたはコンバーターとの接続を開いてください。その後、機器を検索できます。</value>
   </data>
   <data name="Route_NoPorts" xml:space="preserve">
     <value>ルーターにはシリアルポートがありません。</value>
   </data>
   <data name="Route_EnterHost" xml:space="preserve">
-    <value>ルーターが動作しているコンピューターの名前またはアドレスを入力してください。</value>
+    <value>コンバーターのアドレス、またはルーターが動作しているコンピューターの名前かアドレスを入力してください。</value>
   </data>
   <data name="Route_WrongHost" xml:space="preserve">
     <value>コンピューターの名前でもアドレスでもありません。ポートは別の欄に入力してください。</value>
@@ -1026,16 +1026,16 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
     <value>ネットワークポートは {0} から {1} までの整数で指定してください。</value>
   </data>
   <data name="Route_EnterKey" xml:space="preserve">
-    <value>ルーターに表示されているキーを入力してください。</value>
+    <value>このプログラムのルーターです。ルーターに表示されているキーを入力してください。</value>
   </data>
   <data name="Route_WrongKey" xml:space="preserve">
     <value>キーに誤りがあります。キーは 20 文字の英数字です。</value>
   </data>
   <data name="Button_OpenRoute" xml:space="preserve">
-    <value>ルーターに接続</value>
+    <value>接続を開く</value>
   </data>
   <data name="Button_CloseRoute" xml:space="preserve">
-    <value>ルーターから切断</value>
+    <value>接続を閉じる</value>
   </data>
   <data name="Button_ShowKey" xml:space="preserve">
     <value>表示</value>
@@ -1044,19 +1044,19 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
     <value>隠す</value>
   </data>
   <data name="Route_Wait" xml:space="preserve">
-    <value>ルーターを待つ</value>
+    <value>ルーターまたはコンバーターを待つ</value>
   </data>
   <data name="Button_Wait" xml:space="preserve">
     <value>待つ</value>
   </data>
   <data name="Route_WaitFirst" xml:space="preserve">
-    <value>「{0}」でネットワークポート {1} を開くと、ルーターから呼び出せます。</value>
+    <value>「{0}」でネットワークポート {1} を開くと、ルーターまたはコンバーターから呼び出せます。</value>
   </data>
   <data name="Route_Waiting" xml:space="preserve">
-    <value>ルーターを待っています。次のアドレスのいずれか、ポート {1} を呼び出してください: {0}</value>
+    <value>ルーターまたはコンバーターを待っています。次のアドレスのいずれか、ポート {1} を呼び出してください: {0}</value>
   </data>
   <data name="Route_Firewall" xml:space="preserve">
-    <value>Windows ファイアウォールの確認が表示されたらアクセスを許可してください。管理者権限が必要な場合があります。許可できない場合は、このプログラムからルーターを呼び出してください。</value>
+    <value>Windows ファイアウォールの確認が表示されたらアクセスを許可してください。管理者権限が必要な場合があります。許可できない場合は、このプログラムから相手側を呼び出してください。</value>
   </data>
   <data name="Route_Refused" xml:space="preserve">
     <value>{0} からの呼び出しを拒否しました: {1}</value>
@@ -1066,5 +1066,68 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   </data>
   <data name="Route_IdentityCalled" xml:space="preserve">
     <value>ルーター「{0}」、バージョン {1}（ルーター自身の情報）、{2} から呼び出し</value>
+  </data>
+  <data name="Route_NoKey" xml:space="preserve">
+    <value>他社製のコンバーターの場合、キーは空のままにしてください。</value>
+  </data>
+  <data name="Route_WaitingAgain" xml:space="preserve">
+    <value>別の種類のコンバーターとして試すため、コンバーターからもう一度呼び出す必要があります。アドレス、ポート {1}: {0}</value>
+  </data>
+  <data name="Route_Converter" xml:space="preserve">
+    <value>コンバーター「{0}」、アドレス {1}（コンバーター自身の情報）</value>
+  </data>
+  <data name="Route_UnknownConverter" xml:space="preserve">
+    <value>不明なコンバーター、アドレス {0}</value>
+  </data>
+  <data name="Converter_Name" xml:space="preserve">
+    <value>コンバーター {0}</value>
+  </data>
+  <data name="Converter_Settings" xml:space="preserve">
+    <value>{0}, アドレス {1}</value>
+  </data>
+  <data name="Converter_SetThere" xml:space="preserve">
+    <value>（コンバーターで設定）</value>
+  </data>
+  <data name="RouteKind_Unknown" xml:space="preserve">
+    <value>コンバーターの種類は、機器が応答するまで分かりません。両方の種類を試します。</value>
+  </data>
+  <data name="RouteKind_Translating" xml:space="preserve">
+    <value>コンバーターは Modbus TCP と Modbus RTU を変換します。</value>
+  </data>
+  <data name="RouteKind_Transparent" xml:space="preserve">
+    <value>コンバーターは Modbus RTU をそのまま通します。</value>
+  </data>
+  <data name="Converter_NothingFound" xml:space="preserve">
+    <value>コンバーター経由で応答した機器はありません。コンバーター専用のツールで、設定されている速度、文字形式、種類を確認し、ケーブルと機器の電源も確認してください。</value>
+  </data>
+  <data name="Converter_Title" xml:space="preserve">
+    <value>他社製のコンバーター</value>
+  </data>
+  <data name="Converter_Expected" xml:space="preserve">
+    <value>ここではこのプログラムのルーターが応答するはずですが、別の相手が応答しています。ルーターになりすましている可能性があります。そこにコンバーターが接続されていることが確実な場合だけ続けてください。</value>
+  </data>
+  <data name="Converter_Question" xml:space="preserve">
+    <value>相手側はこのプログラムのルーターではありません。コンバーターとして使用できます:</value>
+  </data>
+  <data name="Converter_NotProtected" xml:space="preserve">
+    <value>この接続は保護も暗号化もされていません。ネットワークにアクセスできる人は、通信内容を読み取り、変更し、機器に書き込むことができます。</value>
+  </data>
+  <data name="Converter_Missing" xml:space="preserve">
+    <value>使用できない機能: ポートの一覧、速度と文字形式の選択と検索、応答がない場合の正確な原因。コンバーターの設定は変更しません。変更には専用のツールが必要です。</value>
+  </data>
+  <data name="Converter_Accept" xml:space="preserve">
+    <value>コンバーターを使用(&amp;U)</value>
+  </data>
+  <data name="Converter_Communication" xml:space="preserve">
+    <value>その後、コンバーターも専用のツールで同じ設定に手動で変更する必要があります。それまで機器には接続できません。</value>
+  </data>
+  <data name="Write_Converter" xml:space="preserve">
+    <value>コンバーターは機器に問い合わせずに自身のメモリーから応答することがあります。この機能はコンバーターの設定で無効にしてください。無効でない場合、現在の値と書き込み後の確認が不確実であることを理解しています。</value>
+  </data>
+  <data name="Report_Converter" xml:space="preserve">
+    <value>値はコンバーター経由で再度読み取られました。コンバーターが機器に問い合わせずに自身のメモリーから応答した可能性があります。</value>
+  </data>
+  <data name="Frames_Translated" xml:space="preserve">
+    <value>コンバーターには Modbus TCP の形式で要求が送られます。ここに表示されるアドレスとチェックサムはプログラムが付け加えたものです。</value>
   </data>
 </root>

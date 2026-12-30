@@ -15,7 +15,7 @@ namespace Configurator.Core.Routing
     /// An open connection of the main program to a router. It shows signs of life, notices the end of the connection, and gives every
     /// request the time until which the router may still send it (research R-6, R-7). Requests are sent one at a time and never again.
     /// </summary>
-    internal sealed class RouteConnection : IDisposable
+    internal sealed class RouteConnection : IRouteConnection
     {
         private readonly ProtectedStream _stream;
         private readonly IClock _clock;
@@ -67,32 +67,41 @@ namespace Configurator.Core.Routing
         public PortFailure Failure { get; private set; }
 
         /// <summary>The connection has ended without <see cref="Dispose"/>. On any thread, once.</summary>
-        public event Action<RouteConnection> Lost;
+        public event Action<IRouteConnection> Lost;
 
-        /// <summary>Calls a router, or waits until one calls. Blocks until the lines are known.</summary>
+        /// <summary>
+        /// Calls a router or converter, or waits until one calls. Blocks until the lines are known, and with a converter until the user has
+        /// agreed to it.
+        /// </summary>
         /// <param name="key">Null if none was entered; then no router can be used.</param>
-        /// <param name="onRefused">While waiting: for everybody who called and is not the router. On any thread.</param>
+        /// <param name="listener">Null: only a router is accepted, and nobody is told who else has called.</param>
         /// <param name="isLocal">Wait only for callers on this computer; then no firewall has to be asked.</param>
         /// <exception cref="RouteException">There is no connection.</exception>
-        public static RouteConnection Open(Route route, RouterKey key, IClock clock, RouteTimes times, CancellationToken token,
-            Action<RouteRefusal> onRefused = null, bool isLocal = false)
+        public static IRouteConnection Open(Route route, RouterKey key, IClock clock, RouteTimes times, CancellationToken token,
+            RouteListener listener = null, bool isLocal = false)
         {
             if (route.Direction == RouteDirection.Waits)
-                return RouteReceiver.Wait(route.Port, isLocal, (caller, address) => Protect(caller.GetStream(), route, key, clock, times, address), onRefused, token);
+                return RouteReceiver.Wait(route.Port, isLocal, (caller, address) => Protect(caller, route, key, clock, times, listener, isLocal, address), listener?.OnRefused, token);
             TcpClient client = null;
             try
             {
                 client = RouteCaller.Call(route.Host, route.Port, times, token);
                 using (token.Register(client.Close))
-                    return Protect(client.GetStream(), route, key, clock, times);
+                    return Protect(client, route, key, clock, times, listener, isLocal);
             }
-            catch (Exception e) when (e is RouteException || e is ObjectDisposedException || e is InvalidOperationException || e is IOException || e is OperationCanceledException)
+            catch (Exception e) when (e is RouteException || e is ObjectDisposedException || e is InvalidOperationException || e is IOException || e is SocketException || e is OperationCanceledException)
             {
                 client?.Close();
                 if (token.IsCancellationRequested)
                     throw new RouteException(RouteFailureKind.Cancelled, e);
                 throw e as RouteException ?? new RouteException(RouteFailureKind.NotReachable, e);
             }
+        }
+
+        ILine IRouteConnection.OpenLine(AdapterInfo adapter, ModbusRtuConnection settings, bool isSearch, CancellationToken token) => OpenLine(adapter, settings);
+
+        void IRouteConnection.Confirm(AdapterInfo adapter)
+        {
         }
 
         /// <summary>Opens a line of <see cref="Adapters"/>.</summary>
@@ -164,12 +173,21 @@ namespace Configurator.Core.Routing
             Close();
         }
 
-        private static RouteConnection Protect(Stream stream, Route route, RouterKey key, IClock clock, RouteTimes times, string address = null)
+        private static IRouteConnection Protect(TcpClient client, Route route, RouterKey key, IClock clock, RouteTimes times, RouteListener listener, bool isLocal,
+            string address = null)
         {
-            Recognise(stream, times);
+            var other = Recognition.Ask(client, times, address);
+            if (other != null)
+            {
+                // Whoever has entered a key and waits must not be led to agree to a stranger (FR-021a).
+                if (route.Direction == RouteDirection.Waits && key != null || listener?.Consent?.Invoke(other, key != null || route.Kind == RouteKind.Router) != true)
+                    throw new RouteException(RouteFailureKind.NotARouter);
+                return new ConverterConnection(route, other, client, clock, times, listener, isLocal);
+            }
+
             if (key == null)
                 throw new RouteException(RouteFailureKind.WrongKey);
-            var connection = new RouteConnection(ProtectedStream.Open(stream, key, times), clock, times);
+            var connection = new RouteConnection(ProtectedStream.Open(client.GetStream(), key, times), clock, times);
             try
             {
                 connection.Introduce(route, address);
@@ -180,33 +198,6 @@ namespace Configurator.Core.Routing
                 connection.Dispose();
                 throw;
             }
-        }
-
-        /// <summary>Asks who is there. Until foreign converters are supported, everything but a router is refused.</summary>
-        private static void Recognise(Stream stream, RouteTimes times)
-        {
-            using (new Timer(state => stream.Dispose(), null, times.Recognition, Timeout.InfiniteTimeSpan))
-            {
-                try
-                {
-                    var question = RouterMessage.Identify();
-                    var bytes = question.ToBytes();
-                    stream.Write(bytes, 0, bytes.Length);
-                    var answer = RouterMessage.Read(stream, RouterMessage.MaxPlain);
-                    if (answer?.Transaction == question.Transaction && answer.Function == question.Function)
-                    {
-                        var names = answer.ReadIdentity();
-                        if (names.TryGetValue(0, out var maker) && maker == RouterMessage.Maker && names.TryGetValue(1, out var product) && product == RouterMessage.Product)
-                            return;
-                    }
-                }
-                catch (Exception e) when (e is IOException || e is ObjectDisposedException || e is FormatException)
-                {
-                    throw new RouteException(RouteFailureKind.NotARouter, e);
-                }
-            }
-
-            throw new RouteException(RouteFailureKind.NotARouter);
         }
 
         /// <summary>Learns the name and the lines of the router.</summary>

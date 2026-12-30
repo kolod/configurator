@@ -138,11 +138,17 @@
   <data name="Decision_Passwords" xml:space="preserve">
     <value>The device needs a password.</value>
   </data>
+  <data name="Decision_ConverterAccepted" xml:space="preserve">
+    <value>A converter of another manufacturer may answer from its memory instead of asking the device. Then neither the present values nor the check after writing are certain.</value>
+  </data>
   <data name="WriteState_NotAttempted" xml:space="preserve">
     <value>Not attempted.</value>
   </data>
   <data name="WriteState_Written" xml:space="preserve">
     <value>Written and verified.</value>
+  </data>
+  <data name="WrittenByConverter" xml:space="preserve">
+    <value>Written and confirmed by the converter.</value>
   </data>
   <data name="WriteState_Refused" xml:space="preserve">
     <value>Refused by the device.</value>
@@ -328,7 +334,7 @@
     <value>code {0}</value>
   </data>
   <data name="RouteFailureKind_NotReachable" xml:space="preserve">
-    <value>Nothing answers at this address and port. Check that the router is started and that both computers are in the same network.</value>
+    <value>Nothing answers at this address and port. Check that the router is started or the converter is switched on, and that both sides are in the same network.</value>
   </data>
   <data name="RouteFailureKind_NameUnknown" xml:space="preserve">
     <value>There is no computer with this name in the network. Try its address.</value>
@@ -353,6 +359,9 @@
   </data>
   <data name="RouteFailureKind_NoAnswer" xml:space="preserve">
     <value>The other side did not answer in time.</value>
+  </data>
+  <data name="RouteFailureKind_OtherCaller" xml:space="preserve">
+    <value>Only the converter that was used until now may call again.</value>
   </data>
   <data name="RouteFailureKind_Cancelled" xml:space="preserve">
     <value>Connecting was cancelled.</value>

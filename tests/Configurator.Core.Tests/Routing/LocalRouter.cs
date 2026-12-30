@@ -17,7 +17,7 @@ namespace Configurator.Core.Tests.Routing
         private readonly SimulatedLines _lines;
         private readonly RouteTimes _times = TestRouter.CreateTimes();
         private RouterHost _host;
-        private RouteConnection _main;
+        private IRouteConnection _main;
         private ILine _line;
 
         public LocalRouter(SimulatedLines lines) => _lines = lines;
@@ -69,7 +69,7 @@ namespace Configurator.Core.Tests.Routing
         {
             try
             {
-                _line = _main.OpenLine(_main.Adapters[index], settings);
+                _line = _main.OpenLine(_main.Adapters[index], settings, false, CancellationToken.None);
                 return true;
             }
             catch (PortException)

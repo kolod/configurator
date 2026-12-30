@@ -203,7 +203,7 @@ namespace Configurator.Router
             _layout.Padding = new Padding(Em(0.5));
             foreach (var field in new Control[] { _name, _host, _addresses, _key })
                 field.Size = new Size(Em(18), field.PreferredSize.Height);
-            _language.Size = new Size(Em(9), _language.PreferredSize.Height);
+            _language.Size = new Size(Em(13), _language.PreferredSize.Height);
             _ports.Size = new Size(Em(18), Em(5));
             _port.Size = new Size(Em(4), _port.PreferredSize.Height);
             foreach (var button in new[] { _copy, _newKey, _start, _close })

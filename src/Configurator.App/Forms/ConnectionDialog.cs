@@ -44,6 +44,9 @@ namespace Configurator.App.Forms
     {
         private const int MaxPort = 65535;
 
+        /// <summary>Instead of speed and frame of a converter; the list of ports has room for words.</summary>
+        private const string SetElsewhere = "–";
+
         /// <summary>Shown in the status line; the field has all of them.</summary>
         private const int MaxAddresses = 4;
 
@@ -61,6 +64,12 @@ namespace Configurator.App.Forms
 
         private SearchResult _result;
         private RouteFailure _routeFailure;
+
+        /// <summary>Port, speed and frame are set in a converter; what was entered before comes back without it.</summary>
+        private bool _isConverter;
+
+        private string _enteredSpeed;
+        private string _enteredFrame;
 
         /// <summary>What to connect again without another decision; null as soon as the user wants something else.</summary>
         private ConnectionRequest _lost;
@@ -102,6 +111,7 @@ namespace Configurator.App.Forms
         public ConnectionDialog(Workspace workspace, ConnectionProposal proposal, ConnectionEntry entry = null, ConnectionRequest lost = null)
         {
             _lost = lost;
+            AskConverter = ShowConverter;
             var settings = entry?.Search;
             _workspace = workspace;
             _proposal = proposal;
@@ -209,14 +219,17 @@ namespace Configurator.App.Forms
         {
             get
             {
-                if (!TryGetNumber(_baudRate, MinBaudRate, MaxBaudRate, out var baudRate) || !TryGetNumber(_address, MinAddress, MaxAddress, out var address))
+                if (!TryGetSpeed(out var baudRate) || !TryGetNumber(_address, MinAddress, MaxAddress, out var address))
                     return null;
                 var adapters = _port.SelectedIndex > 0 ? new[] { _adapters[_port.SelectedIndex - 1] } : _adapters;
-                return new SearchRequest(_proposal, Interface, adapters, baudRate, _frame.SelectedIndex > 0 ? SerialFrame.TryParse((string)_frame.SelectedItem) : null, address, Options);
+                return new SearchRequest(_proposal, Interface, adapters, baudRate, !_isConverter && _frame.SelectedIndex > 0 ? SerialFrame.TryParse((string)_frame.SelectedItem) : null, address, Options);
             }
         }
 
         public ConnectionEntry Entry => new ConnectionEntry(Settings, _route.Route, _route.Key, _route.KeepsKey);
+
+        /// <summary>Whether a converter may be used, although a router was expected if the second value is true.</summary>
+        internal Func<RouteIdentity, bool, bool> AskConverter { get; set; }
 
         internal RoutePanel Route => _route;
         internal DeviceList List => _list;
@@ -278,7 +291,7 @@ namespace Configurator.App.Forms
             // Room for the longest text from the beginning, so that the window does not jump while devices are chosen.
             Reserve(_details, 25, new string('\n', 3), AppText.Get("Connection_NotIdentified"), AppText.Get("Connection_OtherType"));
             Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_NothingFound"), DeviceText.Get(RouteFailureKind.NotReachable, AppText.Language),
-                DescribeWaiting(MaxPort, null), DescribeWaiting(MaxPort, AppText.Format("Route_Refused", "192.168.100.100", DeviceText.Get(RouteFailureKind.WrongKey, AppText.Language))));
+                AppText.Get("Converter_NothingFound"), DescribeWaiting("Route_Waiting", MaxPort, AppText.Get("Route_Firewall")), DescribeWaiting("Route_WaitingAgain", MaxPort, AppText.Format("Route_Refused", "192.168.100.100", DeviceText.Get(RouteFailureKind.WrongKey, AppText.Language))));
 
             _isFilling = true;
             var protocol = _protocol.SelectedIndex;
@@ -396,19 +409,35 @@ namespace Configurator.App.Forms
             return true;
         }
 
+        private bool TryGetSpeed(out int? baudRate)
+        {
+            baudRate = null;
+            return _isConverter || TryGetNumber(_baudRate, MinBaudRate, MaxBaudRate, out baudRate);
+        }
+
         /// <summary>The speeds, frames and addresses of the description; what was entered stays.</summary>
         private void ShowInterface()
         {
             var settings = (ModbusRtuSettings)Interface.Settings;
             _isFilling = true;
-            Fill(_baudRate, settings.BaudRates.OrderByDescending(b => b));
-            Fill(_frame, settings.Frames.Select(f => f.ToString()));
-            Fill(_address, Enumerable.Range(settings.AddressMin, settings.AddressMax - settings.AddressMin + 1));
+            Fill(_baudRate, settings.BaudRates.OrderByDescending(b => b), _enteredSpeed);
+            Fill(_frame, settings.Frames.Select(f => f.ToString()), _enteredFrame);
+            Fill(_address, Enumerable.Range(settings.AddressMin, settings.AddressMax - settings.AddressMin + 1), null);
+            _enteredSpeed = _isConverter ? _baudRate.Text : null;
+            _enteredFrame = _isConverter ? _frame.Text : null;
+            foreach (var list in new[] { _baudRate, _frame }.Where(l => _isConverter))
+            {
+                list.Items.Clear();
+                list.Items.Add(SetElsewhere);
+                list.SelectedIndex = 0;
+            }
+
+            _port.Enabled = _baudRate.Enabled = _frame.Enabled = !_isConverter;
             _isFilling = false;
 
-            void Fill<T>(ComboBox list, IEnumerable<T> values)
+            void Fill<T>(ComboBox list, IEnumerable<T> values, string entered)
             {
-                var text = list.Text;
+                var text = entered ?? list.Text;
                 var any = AppText.Get("Connection_Any");
                 list.BeginUpdate();
                 list.Items.Clear();
@@ -428,12 +457,21 @@ namespace Configurator.App.Forms
             var chosen = _port.SelectedIndex > 0 ? _adapters[_port.SelectedIndex - 1].Port : null;
             if (!IsSearching)
                 _adapters = IsRouterMissing ? new AdapterInfo[0] : _workspace.GetAdapters();
+            var isConverter = _adapters.Any(a => a.IsConverter);
+            if (isConverter != _isConverter)
+            {
+                (_enteredSpeed, _enteredFrame) = isConverter ? (_baudRate.Text, _frame.Text) : (_enteredSpeed, _enteredFrame);
+                _isConverter = isConverter;
+                ShowInterface();
+            }
+
             _isFilling = true;
             _port.BeginUpdate();
             _port.Items.Clear();
-            _port.Items.Add(AppText.Get("Connection_Any"));
-            _port.Items.AddRange(_adapters.Select(a => (object)Describe(a)).ToArray());
-            _port.SelectedIndex = _adapters.ToList().FindIndex(a => a.Port == chosen) + 1;
+            _port.Items.Add(AppText.Get(_isConverter ? "Converter_SetThere" : "Connection_Any"));
+            if (!_isConverter)
+                _port.Items.AddRange(_adapters.Select(a => (object)Describe(a)).ToArray());
+            _port.SelectedIndex = _isConverter ? 0 : _adapters.ToList().FindIndex(a => a.Port == chosen) + 1;
             _port.EndUpdate();
             _isFilling = false;
         }
@@ -488,7 +526,7 @@ namespace Configurator.App.Forms
                 return;
             try
             {
-                var result = await _workspace.OpenRoute(_route.Route, _route.Key);
+                var result = await _workspace.OpenRoute(_route.Route, _route.Key, AskConverter);
                 _routeFailure = result.IsCancelled ? null : result.Failure;
                 _isRouterBack = _lost != null && result.Succeeded && _end == DialogResult.None;
                 if (_isRouterBack)
@@ -500,6 +538,12 @@ namespace Configurator.App.Forms
             {
                 EndRunning();
             }
+        }
+
+        private bool ShowConverter(RouteIdentity identity, bool isRouterExpected)
+        {
+            using (var dialog = new ConverterDialog(identity, _workspace.Route, isRouterExpected))
+                return dialog.ShowDialog(this) == DialogResult.OK;
         }
 
         private void EndRunning()
@@ -572,9 +616,10 @@ namespace Configurator.App.Forms
             _details.Text = chosen != null ? Describe(chosen) : _workspace.FoundDevices.Count > 0 ? AppText.Get("Connection_ChooseDevice") : "";
 
             var progress = isSearching ? _workspace.Progress : null;
-            _status.Text = isSearching ? DescribeProgress(progress) :
+            _status.Text = isSearching && _workspace.IsConverterAwaited ? DescribeWaiting("Route_WaitingAgain", _workspace.Route.Port, DescribeRefusal()) :
+                isSearching ? DescribeProgress(progress) :
                 IsRouterMissing ? DescribeRoute() :
-                !TryGetNumber(_baudRate, MinBaudRate, MaxBaudRate, out _) ? AppText.Format("Connection_WrongSpeed", MinBaudRate, MaxBaudRate) :
+                !TryGetSpeed(out _) ? AppText.Format("Connection_WrongSpeed", MinBaudRate, MaxBaudRate) :
                 !TryGetNumber(_address, MinAddress, MaxAddress, out _) ? AppText.Format("Connection_WrongAddress", MinAddress, MaxAddress) :
                 _result != null ? Describe(_result) : GetHint();
             // Its place stays, so that nothing jumps.
@@ -590,25 +635,34 @@ namespace Configurator.App.Forms
             AcceptButton = chosen != null ? _connect : isSearching || IsOpeningRoute ? null : IsRouterMissing ? _route.OpenButton : _scan;
         }
 
-        private string GetHint() => _adapters.Count == 0 ? AppText.Get(_route.IsRouter ? "Route_NoPorts" : "Connection_NoPorts") : GetSearchHint();
+        private string GetHint() => _adapters.Count == 0 ? AppText.Get(_route.IsRouter ? "Route_NoPorts" : "Connection_NoPorts") :
+            _isConverter ? AppText.Get(_workspace.Route.Kind) + Environment.NewLine + AppText.Get("Connection_OnlyReads") : GetSearchHint();
 
         /// <summary>Why the ports of the router cannot be searched now.</summary>
-        private string DescribeRoute() => IsOpeningRoute && _route.IsWaiting ? DescribeWaiting(_workspace.Route.Port, _workspace.RouteRefusal == null ? null :
-                AppText.Format("Route_Refused", _workspace.RouteRefusal.Address, DeviceText.Get(_workspace.RouteRefusal.Failure, AppText.Language))) :
+        private string DescribeRoute() => IsOpeningRoute && _route.IsWaiting ? DescribeWaiting("Route_Waiting", _workspace.Route.Port, DescribeRefusal() ?? AppText.Get("Route_Firewall")) :
             IsOpeningRoute ? AppText.Get(WorkspaceOperation.OpeningRoute) :
-            _routeFailure != null ? DeviceText.Get(_routeFailure, AppText.Language) :
+            _routeFailure != null ? Describe(_routeFailure) :
             _route.FindMistake() ??
             (_workspace.RouteLoss != null ? DeviceText.Get(_workspace.RouteLoss, AppText.Language) :
             _route.IsWaiting ? AppText.Format("Route_WaitFirst", AppText.Get("Button_Wait"), _route.Route.Port) + Environment.NewLine + AppText.Get("Route_Firewall") :
             AppText.Get("Route_First"));
 
-        /// <summary>What to do at the router. As soon as somebody has called, the firewall is no question any more.</summary>
-        /// <param name="refusal">Who was not let in, or null.</param>
-        private string DescribeWaiting(int port, string refusal)
+        /// <summary>Who was not let in the last time, or null.</summary>
+        private string DescribeRefusal() => _workspace.RouteRefusal == null ? null :
+            AppText.Format("Route_Refused", _workspace.RouteRefusal.Address, Describe(_workspace.RouteRefusal.Failure));
+
+        /// <summary>Without a key it is not a wrong one that is the matter.</summary>
+        private string Describe(RouteFailure failure) => failure.Kind == RouteFailureKind.WrongKey && !_route.HasKey
+            ? AppText.Get("Route_EnterKey")
+            : DeviceText.Get(failure, AppText.Language);
+
+        /// <summary>What to do at the other side. As soon as somebody has called, the firewall is no question any more.</summary>
+        /// <param name="more">The firewall, or who was not let in; or null.</param>
+        private string DescribeWaiting(string key, int port, string more)
         {
             var addresses = _workspace.GetReachableAddresses().Take(MaxAddresses).ToList();
-            return (addresses.Count == 0 ? AppText.Get("Route_NoNetwork") : AppText.Format("Route_Waiting", string.Join(", ", addresses), port)) +
-                Environment.NewLine + (refusal ?? AppText.Get("Route_Firewall"));
+            return (addresses.Count == 0 ? AppText.Get("Route_NoNetwork") : AppText.Format(key, string.Join(", ", addresses), port)) +
+                (more == null ? "" : Environment.NewLine + more);
         }
 
         /// <summary>What the search will do, told before it starts.</summary>
@@ -617,7 +671,7 @@ namespace Configurator.App.Forms
             var saved = _proposal.Saved?.InterfaceId == Interface.Id ? _proposal.Saved.Settings as ModbusRtuConnection : null;
             var first = saved == null
                 ? AppText.Get("Connection_FirstFactory")
-                : AppText.Format("Connection_FirstSaved", SourceNames.Describe(SourceNames.GetPort(_proposal.Saved.Route, _proposal.Saved.Adapter?.LastPort ?? "?"), saved));
+                : AppText.Format("Connection_FirstSaved", SourceNames.Describe(_proposal.Saved.Route, _proposal.Saved.Adapter?.LastPort ?? "?", saved));
             return first + Environment.NewLine + AppText.Get("Connection_OnlyReads");
         }
 
@@ -625,10 +679,10 @@ namespace Configurator.App.Forms
             ? AppText.Get(WorkspaceOperation.Searching)
             : AppText.Format("Connection_Rest", SourceNames.Describe(progress.Attempt), Math.Ceiling(progress.LongestRest.GetValueOrDefault().TotalMinutes));
 
-        private static string Describe(SearchResult result)
+        private string Describe(SearchResult result)
         {
             var end = DeviceText.Get(result.End, AppText.Language);
-            var text = result.End == SearchEnd.Finished && result.DeviceCount == 0 ? AppText.Get("Connection_NothingFound") :
+            var text = result.End == SearchEnd.Finished && result.DeviceCount == 0 ? AppText.Get(_isConverter ? "Converter_NothingFound" : "Connection_NothingFound") :
                 result.End == SearchEnd.Finished || result.End == SearchEnd.Cancelled ? AppText.Format("Connection_Count", end, result.DeviceCount) : end;
             return string.Join(Environment.NewLine, new[] { text }
                 .Concat(result.UnusablePorts.Select(p => SourceNames.GetPort(p.Adapter) + ": " + DeviceText.Get(p.Failure, AppText.Language))));

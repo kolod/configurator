@@ -17,7 +17,7 @@ namespace Configurator.Core.Routing
     }
 
     /// <summary>
-    /// Waits for the call of a router. The network port is open only until one has proved the key; whoever cannot is refused, and the
+    /// Waits for the call of a router or converter. The network port is open only until one has proved the key or was accepted by the user; whoever cannot is refused, and the
     /// waiting goes on (FR-003, FR-018).
     /// </summary>
     internal sealed class RouteReceiver
@@ -25,21 +25,21 @@ namespace Configurator.Core.Routing
         /// <summary>That have not proved the key yet, at the same time.</summary>
         internal const int MaxCallers = 4;
 
-        private readonly Func<TcpClient, string, RouteConnection> _protect;
+        private readonly Func<TcpClient, string, IRouteConnection> _protect;
         private readonly Action<RouteRefusal> _onRefused;
         private readonly object _lock = new object();
         private readonly HashSet<TcpClient> _callers = new HashSet<TcpClient>();
-        private RouteConnection _connection;
+        private IRouteConnection _connection;
         private bool _isOver;
 
-        private RouteReceiver(Func<TcpClient, string, RouteConnection> protect, Action<RouteRefusal> onRefused) => (_protect, _onRefused) = (protect, onRefused);
+        private RouteReceiver(Func<TcpClient, string, IRouteConnection> protect, Action<RouteRefusal> onRefused) => (_protect, _onRefused) = (protect, onRefused);
 
         /// <param name="protect">Gives the connection with a caller at this address, or throws.</param>
         /// <exception cref="RouteException">The port cannot be used, or the waiting was cancelled.</exception>
-        public static RouteConnection Wait(int port, bool isLocal, Func<TcpClient, string, RouteConnection> protect, Action<RouteRefusal> onRefused, CancellationToken token) =>
+        public static IRouteConnection Wait(int port, bool isLocal, Func<TcpClient, string, IRouteConnection> protect, Action<RouteRefusal> onRefused, CancellationToken token) =>
             new RouteReceiver(protect, onRefused).Wait(port, isLocal, token);
 
-        private RouteConnection Wait(int port, bool isLocal, CancellationToken token)
+        private IRouteConnection Wait(int port, bool isLocal, CancellationToken token)
         {
             try
             {
@@ -88,7 +88,7 @@ namespace Configurator.Core.Routing
 
         private void Examine(TcpClient caller)
         {
-            RouteConnection connection = null;
+            IRouteConnection connection = null;
             string address = null;
             RouteFailure failure = null;
             try

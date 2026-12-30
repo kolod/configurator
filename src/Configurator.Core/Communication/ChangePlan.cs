@@ -158,6 +158,8 @@ namespace Configurator.Core.Communication
                         return decisions.OtherDeviceAccepted;
                     case Decision.IncompleteCopyAccepted:
                         return decisions.IncompleteCopyAccepted || decisions.CopyDeclined;
+                    case Decision.ConverterAccepted:
+                        return decisions.ConverterAccepted;
                     case Decision.Passwords:
                         var steps = Unlock.Where(s => s.Ask != null).ToList();
                         return decisions.Passwords?.Count == steps.Count && steps.Zip(decisions.Passwords, Session.Fits).All(fits => fits);
@@ -224,6 +226,8 @@ namespace Configurator.Core.Communication
                 yield return Decision.UnknownConditionsAccepted;
             if (Copy?.IsComplete == false)
                 yield return Decision.IncompleteCopyAccepted;
+            if (!Session.IsConverterAccepted)
+                yield return Decision.ConverterAccepted;
             if (Unlock.Any(s => s.Ask != null))
                 yield return Decision.Passwords;
         }

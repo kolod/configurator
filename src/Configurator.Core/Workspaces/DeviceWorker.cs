@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Communication.Ports;
@@ -22,8 +23,8 @@ namespace Configurator.Core.Workspaces
         public IClock Clock { get; set; } = SystemClock.Instance;
 
         /// <summary>The way to a router; throws a <see cref="RouteException"/>. The network always needs the real time.</summary>
-        public Func<Route, RouterKey, Action<RouteRefusal>, CancellationToken, RouteConnection> OpenRoute { get; set; } =
-            (route, key, onRefused, token) => RouteConnection.Open(route, key, SystemClock.Instance, RouteTimes.Default, token, onRefused);
+        public Func<Route, RouterKey, RouteListener, CancellationToken, IRouteConnection> OpenRoute { get; set; } =
+            (route, key, listener, token) => RouteConnection.Open(route, key, SystemClock.Instance, RouteTimes.Default, token, listener);
 
         public Func<IReadOnlyList<string>> GetReachableAddresses { get; set; } = ReachableAddresses.Get;
 
@@ -63,11 +64,14 @@ namespace Configurator.Core.Workspaces
         private bool _isFinished;
 
         /// <summary>It belongs to the workspace and is only used here.</summary>
-        private RouteConnection _route;
+        private IRouteConnection _route;
+
+        /// <summary>One question at a time.</summary>
+        private readonly object _asking = new object();
 
         /// <param name="events">Told on the thread that calls this constructor.</param>
         /// <param name="route">The open way to a router, or null.</param>
-        public DeviceWorker(DeviceAccess access, IWorkerEvents events, RouteConnection route = null)
+        public DeviceWorker(DeviceAccess access, IWorkerEvents events, IRouteConnection route = null)
         {
             _access = access;
             _events = events;
@@ -94,8 +98,12 @@ namespace Configurator.Core.Workspaces
         /// <summary>Instead of <see cref="Connect"/>: looks for devices, and then the worker has ended.</summary>
         public void Search(SearchRequest request) => Enqueue(() =>
         {
-            var result = DeviceFinder.Find(request, device => Post(() => _events.OnFound(device)), new Progress(this), _cancellation.Token,
-                OpenLine, _access.Clock);
+            var result = DeviceFinder.Find(request, device =>
+            {
+                if (device.Attempt.Adapter.IsConverter)
+                    _route?.Confirm(device.Attempt.Adapter);
+                Post(() => _events.OnFound(device));
+            }, new Progress(this), _cancellation.Token, (adapter, settings) => OpenLine(adapter, settings, true), _access.Clock);
             Finish();
             Post(() => _events.OnSearched(result));
         });
@@ -285,7 +293,12 @@ namespace Configurator.Core.Workspaces
         {
             try
             {
-                var opened = _access.OpenRoute(route, key, refusal => Post(() => _events.OnRouteRefused(refusal)), _cancellation.Token);
+                var opened = _access.OpenRoute(route, key, new RouteListener
+                {
+                    OnRefused = refusal => Post(() => _events.OnRouteRefused(refusal)),
+                    OnWaiting = isWaiting => Post(() => _events.OnConverterAwaited(isWaiting)),
+                    Consent = AskConsent
+                }, _cancellation.Token);
                 _route = opened;
                 Post(() => _events.OnRouteOpened(opened), opened.Dispose);
                 return null;
@@ -296,9 +309,28 @@ namespace Configurator.Core.Workspaces
             }
         }
 
-        private ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings) =>
+        /// <summary>Asks the user, on the thread of the window, and waits for the answer or the end.</summary>
+        private bool AskConsent(RouteIdentity identity, bool isRouterExpected)
+        {
+            lock (_asking)
+            {
+                var answer = new TaskCompletionSource<bool>();
+                Post(() => _events.OnConsentNeeded(identity, isRouterExpected, isAccepted => answer.TrySetResult(isAccepted)), () => answer.TrySetResult(false));
+                try
+                {
+                    answer.Task.Wait(_cancellation.Token);
+                    return answer.Task.Result;
+                }
+                catch (OperationCanceledException)
+                {
+                    return false;
+                }
+            }
+        }
+
+        private ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings, bool isSearch) =>
             adapter.Route == null ? _access.OpenLine(adapter, settings) :
-            (_route ?? throw new PortException(new PortFailure(PortFailureKind.ConnectionLost, 0))).OpenLine(adapter, settings);
+            (_route ?? throw new PortException(new PortFailure(PortFailureKind.ConnectionLost, 0))).OpenLine(adapter, settings, isSearch, _cancellation.Token);
 
         private void Open(ConnectionRequest request, RouterKey key)
         {
@@ -311,7 +343,8 @@ namespace Configurator.Core.Workspaces
                 return;
             }
 
-            var opened = DeviceSession.Open(request.Description.Description, request.Attempt, request.Options, _cancellation.Token, OpenLine, _access.Clock);
+            var opened = DeviceSession.Open(request.Description.Description, request.Attempt, request.Options, _cancellation.Token,
+                (adapter, settings) => OpenLine(adapter, settings, false), _access.Clock);
             _session = opened.Session;
             var result = new ConnectResult(opened);
             if (_session == null)
@@ -321,6 +354,8 @@ namespace Configurator.Core.Workspaces
                 return;
             }
 
+            if (_session.IsEchoKnown && request.Attempt.Adapter.IsConverter)
+                _route.Confirm(request.Attempt.Adapter);
             _reading = _session.StartReading(_cancellation.Token);
             var session = _session;
             Post(() => _events.OnConnected(session, result));
@@ -405,13 +440,19 @@ namespace Configurator.Core.Workspaces
         /// A connection to a router was made: the last answer to <see cref="DeviceWorker.OpenRoute"/>, but only the first one to
         /// <see cref="DeviceWorker.Connect"/>. Whoever is told has to dispose it.
         /// </summary>
-        void OnRouteOpened(RouteConnection route);
+        void OnRouteOpened(IRouteConnection route);
 
         /// <summary>The other answer to <see cref="DeviceWorker.OpenRoute"/>.</summary>
         void OnRouteNotOpened(RouteFailure failure);
 
-        /// <summary>While waiting for a router: somebody else has called.</summary>
+        /// <summary>While waiting for a router or converter: somebody else has called.</summary>
         void OnRouteRefused(RouteRefusal refusal);
+
+        /// <summary>A converter of another manufacturer is there. The answer must be given, on this thread.</summary>
+        void OnConsentNeeded(RouteIdentity identity, bool isRouterExpected, Action<bool> answer);
+
+        /// <summary>During a search or while connecting: a converter has to call again, or that has ended.</summary>
+        void OnConverterAwaited(bool isAwaited);
 
         /// <summary>During a search, for each device.</summary>
         void OnFound(FoundDevice device);

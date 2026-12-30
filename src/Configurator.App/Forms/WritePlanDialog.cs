@@ -63,7 +63,7 @@ namespace Configurator.App.Forms
                 _kinds.Add(kind, AddBox(_choices, (sender, e) => IncludeKind(kind)));
             if (plan.Copy != null)
                 _decisions.Add(Decision.CopyDeclined, AddBox(_choices, (sender, e) => UpdateState()));
-            foreach (var decision in new[] { Decision.ModelConfirmed, Decision.OtherDeviceAccepted, Decision.IncompleteCopyAccepted })
+            foreach (var decision in new[] { Decision.ModelConfirmed, Decision.OtherDeviceAccepted, Decision.IncompleteCopyAccepted, Decision.ConverterAccepted })
             {
                 if (plan.NeededDecisions.Contains(decision))
                     _decisions.Add(decision, AddBox(_points, (sender, e) => UpdateState()));
@@ -192,6 +192,8 @@ namespace Configurator.App.Forms
                     // The other reasons belong to a complete copy, and so do measured values without one.
                     return AppText.Format("Write_IncompleteCopy", _plan.Copy.Unread.Count(u => u.Value != UnreadReason.WriteOnly && u.Value != UnreadReason.Secret &&
                         !_plan.Description.Find(u.Key).Flags.HasFlag(ItemFlags.Volatile)));
+                case Decision.ConverterAccepted:
+                    return AppText.Get("Write_Converter");
                 default:
                     return AppText.Get("Write_DeclineCopy");
             }
@@ -292,6 +294,7 @@ namespace Configurator.App.Forms
                 ModelConfirmed = IsTicked(Decision.ModelConfirmed),
                 OtherDeviceAccepted = IsTicked(Decision.OtherDeviceAccepted),
                 IncompleteCopyAccepted = IsTicked(Decision.IncompleteCopyAccepted),
+                ConverterAccepted = IsTicked(Decision.ConverterAccepted),
                 CopyDeclined = IsTicked(Decision.CopyDeclined),
                 UnknownConditionsAccepted = _conditionBoxes.Where(b => b.Box.Checked).SelectMany(b => b.Keys).ToList(),
                 Passwords = passwords.Contains(null) ? new RawValue[0] : passwords.ToArray()

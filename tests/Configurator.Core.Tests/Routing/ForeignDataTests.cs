@@ -42,7 +42,7 @@ namespace Configurator.Core.Tests.Routing
                 {
                     return null;
                 }
-                catch (IOException)
+                catch (Exception e) when (e is IOException || e is SocketException) // the latter by Shutdown
                 {
                     // Closed while there was still something to send.
                 }
@@ -172,6 +172,7 @@ namespace Configurator.Core.Tests.Routing
                 var waiting = Run(() => router.Connect(onRefused: refusals.Enqueue));
                 var question = RouterMessage.Identify();
                 var random = new Random(5);
+                var asked = 0;
                 for (var i = 0; i < 60; i++)
                 {
                     var bytes = new byte[random.Next(1, 2000)];
@@ -185,12 +186,17 @@ namespace Configurator.Core.Tests.Routing
                     if (waiting.IsCompleted)
                         break;
                     Assert.NotNull(answer);
+                    // Windows may forget the question if the connection is ended before everything was read.
+                    if (answer.Length == 0)
+                        continue;
+                    asked++;
                     // The questions of the main program tell nothing but themselves.
                     Assert.Equal(question.ToBytes(), answer.Take(11));
                     Assert.DoesNotContain("SCRAM", Encoding.ASCII.GetString(answer));
                     Assert.False(Contains(answer, Encoding.ASCII.GetBytes(Key.Password)));
                 }
 
+                Assert.True(asked > 0);
                 Assert.NotEmpty(refusals);
                 Assert.All(refusals, r => Assert.Equal(("127.0.0.1", RouteFailureKind.NotARouter), (r.Address, r.Failure.Kind)));
                 using (var main = await waiting)

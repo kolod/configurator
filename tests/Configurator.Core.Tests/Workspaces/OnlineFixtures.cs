@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Descriptions;
@@ -76,6 +77,22 @@ namespace Configurator.Core.Tests.Workspaces
             {
                 File.Delete(path);
             }
+        }
+
+        /// <summary>A translating converter that is not there.</summary>
+        public static readonly AdapterInfo ConverterAdapter = new AdapterInfo("", null, null, null, null, new Route(RouteDirection.Calls, "hall3", 502, RouteKind.Translating));
+
+        /// <summary>One that tells nothing about itself.</summary>
+        public static readonly RouteIdentity UnknownConverter = new RouteIdentity(RouteKind.Unknown);
+
+        public static readonly RouteIdentity NamedConverter = new RouteIdentity(RouteKind.Translating, null, "Fictional Instruments", "Gateway-485-Ethernet", "3.2.117");
+
+        /// <summary>The line of the device, as if a converter were in between.</summary>
+        public static DeviceSession OpenByConverter(SimulatedDevice device)
+        {
+            var result = DriveFixtures.TryOpen(device, attempt: ConnectionAttempt.Manual(DriveFixtures.Drive.Interfaces[0], DriveFixtures.Settings, ConverterAdapter));
+            Assert.Null(result.Failure);
+            return result.Session;
         }
 
         /// <summary>A request with the settings of the simulated drive.</summary>

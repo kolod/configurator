@@ -70,8 +70,11 @@ namespace Configurator.Core.Tests.Routing
         /// <summary>Test processes that run at the same time have neighbouring numbers, all divisible by 4; their ports must lie far apart.</summary>
         private static int _lastPort = 20000 + System.Diagnostics.Process.GetCurrentProcess().Id / 4 * 997 % 20000;
 
+        /// <summary>Tell other test processes which ports are taken, also while nobody listens on them.</summary>
+        private static readonly List<Mutex> Reserved = new List<Mutex>();
+
         /// <summary>
-        /// To wait on, for the main program; the port has to be known before. Below those that Windows gives to outgoing connections, so
+        /// To wait on, for the main program; the port has to be known before. Outside of those that Windows gives to outgoing connections, so
         /// that no other test gets it meanwhile.
         /// </summary>
         public static int GetFreePort()
@@ -79,6 +82,15 @@ namespace Configurator.Core.Tests.Routing
             while (true)
             {
                 var port = Interlocked.Increment(ref _lastPort);
+                var mutex = new Mutex(false, "Configurator.Tests.Port." + port, out var isNew);
+                if (!isNew)
+                {
+                    mutex.Dispose();
+                    continue;
+                }
+
+                lock (Reserved)
+                    Reserved.Add(mutex);
                 try
                 {
                     new RouteWaiter(port, true, c => c.Close()).Dispose();
@@ -108,7 +120,7 @@ namespace Configurator.Core.Tests.Routing
         /// <summary>A main program.</summary>
         public RouteConnection Connect(RouterKey key = null, RouteTimes times = null, CancellationToken token = default(CancellationToken), Action<RouteRefusal> onRefused = null)
         {
-            var connection = RouteConnection.Open(Route, key ?? Key, SystemClock.Instance, times ?? Times, token, onRefused, true);
+            var connection = (RouteConnection)RouteConnection.Open(Route, key ?? Key, SystemClock.Instance, times ?? Times, token, new RouteListener { OnRefused = onRefused }, true);
             _open.Add(connection);
             return connection;
         }

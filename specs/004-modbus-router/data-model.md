@@ -72,6 +72,6 @@ If the network connection ends before the result: port error `ConnectionLost`. F
 
 New kinds of `PortFailureKind`, for an open connection: `ConnectionLost`, `RouterStopped`.
 
-`RouteFailureKind`, while connecting: `NotReachable`, `NameUnknown`, `PortInUse`, `NotAllowed` (firewall or rights), `WrongKey`, `InUse`, `WrongVersion`, `NotARouter` (no router where one is needed, or it breaks the exchange), `NoAnswer`, `Cancelled`, `Other`.
+`RouteFailureKind`, while connecting: `NotReachable`, `NameUnknown`, `PortInUse`, `NotAllowed` (firewall or rights), `WrongKey`, `InUse`, `WrongVersion`, `NotARouter` (no router where one is needed, or it breaks the exchange), `OtherCaller` (somebody else than the converter that has to call again), `NoAnswer`, `Cancelled`, `Other`.
 
 "Device does not answer" stays `NoAnswer` and is used only when the router reports silence or a converter does not pass on an answer.

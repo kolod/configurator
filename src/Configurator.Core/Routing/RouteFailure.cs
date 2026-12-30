@@ -23,6 +23,9 @@ namespace Configurator.Core.Routing
         /// <summary>No router where one is needed, or it breaks the exchange.</summary>
         NotARouter,
         NoAnswer,
+
+        /// <summary>Only the converter in use may call again, and this caller has another address.</summary>
+        OtherCaller,
         Cancelled,
         Other
     }
