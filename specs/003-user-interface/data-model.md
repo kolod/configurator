@@ -139,6 +139,9 @@ end:           last attempt (Finished) | stopped (Cancelled) | no port usable (N
 
 ## States of the connection
 
+The connection to a router or converter has states of its own, see [feature 004](../004-modbus-router/data-model.md#state-of-a-route-connection).
+If it is lost while a device is connected, that is Lost here too.
+
 ```text
 Offline ──connect──> Connecting ──ok──> Online ──disconnect──> (question) ──> Offline
    ^                     │                 │  ^

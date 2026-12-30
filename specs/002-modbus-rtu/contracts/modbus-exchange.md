@@ -1,5 +1,17 @@
 # Contract: Modbus RTU Exchange
 
+## Which part runs where
+
+Since [feature 004](../../004-modbus-router/spec.md) the line can be at another computer.
+
+| Part | Class | Direct | Through our router | Through a foreign converter |
+|------|-------|--------|--------------------|-----------------------------|
+| pauses, late answers, sending, collecting (steps 1 to 3 below, and the silence before a different request) | `SerialLine` | program | router | translating: the converter; transparent: program |
+| judging (step 4), repetition, echo, record of frames | `ModbusMaster` | program | program | program |
+
+The way to a router is in [router-exchange.md](../../004-modbus-router/contracts/router-exchange.md), that to a converter in
+R-9 to R-11 of the [research](../../004-modbus-router/research.md). A router never repeats a request and never sends one on its own.
+
 ## Frames
 
 All numbers have the high byte first; the CRC (polynomial 0xA001, start 0xFFFF) has the low byte first.
@@ -50,7 +62,7 @@ Leading bytes that cannot begin an answer are skipped, because switching the lin
 |---|------|-------|
 | NoAnswer, InvalidAnswer | repeated, default 2 times; during the search only with the saved and the factory settings and for the identity | never |
 | Refused | no | no |
-| PortError | no | no |
+| PortError, also a lost connection to a router or converter | no | no |
 
 Codes 5 (acknowledge) and 6 (busy) of a standard exception are refusals like the others.
 

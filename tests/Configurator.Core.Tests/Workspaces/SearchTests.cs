@@ -74,7 +74,7 @@ namespace Configurator.Core.Tests.Workspaces
         {
             var description = Describe(yaml).Description;
             using (var session = DeviceSession.Open(description, ConnectionAttempt.Manual(description.Interfaces[0], settings, _line.Adapter), null,
-                default(System.Threading.CancellationToken), _lines.Open, _lines.Clock).Session)
+                default(System.Threading.CancellationToken), _lines.OpenLine, _lines.Clock).Session)
             {
                 var read = DeviceReader.ReadAll(session, ArchiveFixtures.Time, "1.0").Version;
                 if (!hasConnection)

@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator ルーター</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>コピー(&amp;C)</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>クリップボードは他のプログラムが使用中です。もう一度お試しください。</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>予期しないエラー</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>予期しないエラーが発生しました。プログラムが開いたままであれば、作業を続けられます。このテキストをコピーして作者に送ってください。</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>不明な引数: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} が 2 回指定されています。</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>{0} の後に値がありません。</value>
+  </data>
+  <data name="Argument_Missing" xml:space="preserve">
+    <value>{0} が指定されていません。</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>「{0}」はネットワークポートではありません。1～65535 の数値です。</value>
+  </data>
+  <data name="Ports_Unknown" xml:space="preserve">
+    <value>シリアルポート {0} はありません。--list で使用できるポートを表示します。</value>
+  </data>
+  <data name="Ports_None" xml:space="preserve">
+    <value>シリアルポートがありません。</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>キーのファイルを読み取れません: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>ファイルの 1 行目が有効なキーではありません: {0}</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C で終了します。</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>ネットワークポート {0} でメインプログラムを待っています</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>{0} と接続しました</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>停止しました</value>
+  </data>
+  <data name="Line_Open" xml:space="preserve">
+    <value>{0} を開きました: {1} {2}</value>
+  </data>
+  <data name="Line_Released" xml:space="preserve">
+    <value>{0} を解放しました</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>「{0}」は名前またはアドレスではありません。必要なら「:」と 1～65535 のポートを付けます。IPv6 アドレスは角かっこで囲みます。</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} と {1} は同時に指定できません。</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>{0} または {1} が必要です。</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>メインプログラムを呼び出しています: {0}、ポート {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>メインプログラムがまだ応答しません。このアドレスとポートでルーターを待っている必要があります。呼び出しを続けます。</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>相手はルーターを待っているメインプログラムではありません。</value>
+  </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>名前:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>言語:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>シリアルポート:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>メインプログラムを待つ</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>メインプログラムを呼び出す</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>アドレス、ポート:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>ネットワークポート</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>キー:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>状態:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>回線:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>要求: {0} · 応答: {1} · 応答なし: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>開始していません</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>開始しています…</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>現在の要求を終了しています…</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>使用していません</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0}（未接続）</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0}（現在は {1}）</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>開始</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>新しいキー</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>シリアルポートがありません。機器がつながっているアダプターを接続してください。</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>機器がつながっているシリアルポートにチェックを付けてください。</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>メインプログラムのコンピューターの名前またはアドレスを、ポートなしで入力してください。</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>ネットワークポートは {0}～{1} の数値です。</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>キーがないか、間違いがあります。「{0}」で作成できます。</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>まだ何も開いていません。「{0}」で開始します。メインプログラムには同じキーが必要です。</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>メインプログラムから、上に表示されたアドレスをこのポートとキーで呼び出してください。</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>このコンピューターにはネットワークのアドレスがありません。同じコンピューターのメインプログラムだけが呼び出せます。</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Windows ファイアウォールの確認が出たら、アクセスを許可してください。管理者が必要な場合があります。できない場合は、ルーターからメインプログラムを呼び出してください。</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>メインプログラムが接続されています（{0}）。ルーターを停止すると、機器との接続が切れます。現在の要求は先に完了します。</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>新しいキーにすると、現在のキーを使うメインプログラムは、新しいキーを入力するまで接続できなくなります。</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>使い方:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --list | --new-key | --help [--language CODE]
+
+  --ports     メインプログラムが使用できるシリアルポート
+  --listen    このネットワークポートでメインプログラムを待つ
+  --call      応答があるまでこのアドレスのメインプログラムを呼び出す
+  --key-file  このファイルの 1 行目がキー。指定しない場合は {1} のキーを使用
+  --name      このコンピューターの名前の代わりにメインプログラムに表示
+  --language  Windows の言語の代わりに en、uk、de、fr、es、ja のいずれか
+  --list      このコンピューターのシリアルポートを表示
+  --new-key   キーを作成し、{1} に保存して出力
+  --help      この説明を表示
+
+引数がない場合はウィンドウを開きます。</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} は単独か、{1} と一緒にだけ使用できます。</value>
+  </data>
+  <data name="Argument_Key" xml:space="preserve">
+    <value>引数は他のプログラムから見えるため、キーは指定できません。ファイルに書き、{0} を使用してください。</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>「{0}」は使用できる言語（{1}）ではありません。</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>新しいキー: {0}</value>
+  </data>
+  <data name="Key_NotKept" xml:space="preserve">
+    <value>このファイルに書き込めないため、新しいキーを保存できません: {0}</value>
+  </data>
+</root>

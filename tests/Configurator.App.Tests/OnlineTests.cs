@@ -256,7 +256,7 @@ namespace Configurator.App.Tests
             var pause = 0L;
             using (var gate = new ManualResetEventSlim(false))
             {
-                lines.OnRequest = number => gate.Wait(5000);
+                lines.OnRequest = number => gate.Wait(30000);
                 _dialogs.OnSearch = async dialog =>
                 {
                     dialog.Scan.PerformClick();
@@ -530,7 +530,7 @@ namespace Configurator.App.Tests
             {
                 await form.Connect();
                 await Wait(() => IsRead(form));
-                using (var frames = AppFixtures.Place(new FramesWindow(() => form.Workspace.Frames)))
+                using (var frames = AppFixtures.Place(new FramesWindow(() => form.Workspace.Frames, () => form.Workspace.Attempt?.Adapter)))
                 {
                     frames.Show();
                     var lines = frames.GetText().Split(new[] { Environment.NewLine }, StringSplitOptions.None);

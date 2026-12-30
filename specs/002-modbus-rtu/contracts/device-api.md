@@ -5,7 +5,7 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 
 | Member | Responsibility |
 |--------|----------------|
-| `SerialAdapters.GetPresent()` | present ports as `AdapterInfo` |
+| `SerialAdapters.GetPresent()` | present ports of this computer as `AdapterInfo`; those of a router have an `AdapterInfo.Route` |
 | `ConnectionAttempt.Manual(definition, settings, adapter)` | public way to make an attempt from settings entered by the user; the constructor stays internal |
 | `SessionOptions(timeoutMs, repetitions)` | timeout and repetition of readings; missing values come from the description and the defaults |
 | `DeviceSession.Open(description, attempt, options)` | opens the port and reads the identification items; a failure is a result with its code, not an exception |
@@ -26,6 +26,11 @@ long ones report `IProgress<OperationProgress>` (done, total, current item or at
 | `ChangeExecutor.Execute(confirmation, archive)` | carries out the plan and returns `ChangeReport` (end, result of every item, unlocking, commit, copy, whether everything was read again, differences, reconnection, restart); `archive` receives the copy and may be missing only for single changes or with "copy declined" |
 | `DeviceText.Get(code, language)` | localized text of every result code, exclusion, block, decision, write result and report |
 
+- Through a router or converter ([feature 004](../../004-modbus-router/contracts/routes-api.md)) everything here works in the same way. The
+  line is opened by its `AdapterInfo`, not by the name of a port. `PortFailureKind` has two more values: `ConnectionLost` and
+  `RouterStopped`; a write without a result is then unknown, as after every port error.
+- With a foreign converter the first write in each connection needs one more decision, `ConverterAccepted`. The report tells with
+  `IsThroughMemory` that values were read back through a translating converter, which may answer from its memory.
 - Errors of the device, line and port are results. Exceptions are for wrong use: a disposed session, a second call at the same time, a used
   confirmation.
 - Handlers of progress and of `Frames.Added` are called by the working thread between requests and must not throw: the exception would

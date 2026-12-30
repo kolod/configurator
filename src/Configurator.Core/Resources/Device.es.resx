@@ -42,6 +42,12 @@
   <data name="PortFailureKind_Removed" xml:space="preserve">
     <value>El adaptador se desconectó durante la comunicación.</value>
   </data>
+  <data name="PortFailureKind_ConnectionLost" xml:space="preserve">
+    <value>Se ha perdido la conexión de red con el router o el convertidor.</value>
+  </data>
+  <data name="PortFailureKind_RouterStopped" xml:space="preserve">
+    <value>El router se ha detenido.</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>El puerto notifica el error {0}.</value>
   </data>
@@ -132,11 +138,17 @@
   <data name="Decision_Passwords" xml:space="preserve">
     <value>El dispositivo necesita una contraseña.</value>
   </data>
+  <data name="Decision_ConverterAccepted" xml:space="preserve">
+    <value>Un convertidor de otro fabricante puede responder desde su memoria sin preguntar al dispositivo. En ese caso, ni los valores actuales ni la verificación después de escribir son seguros.</value>
+  </data>
   <data name="WriteState_NotAttempted" xml:space="preserve">
     <value>No se intentó.</value>
   </data>
   <data name="WriteState_Written" xml:space="preserve">
     <value>Escrito y verificado.</value>
+  </data>
+  <data name="WrittenByConverter" xml:space="preserve">
+    <value>Escrito y confirmado por el convertidor.</value>
   </data>
   <data name="WriteState_Refused" xml:space="preserve">
     <value>Rechazado por el dispositivo.</value>
@@ -320,5 +332,41 @@
   </data>
   <data name="Code" xml:space="preserve">
     <value>código {0}</value>
+  </data>
+  <data name="RouteFailureKind_NotReachable" xml:space="preserve">
+    <value>Nada responde en esta dirección y este puerto. Compruebe que el router esté iniciado o el convertidor encendido, y que ambos lados estén en la misma red.</value>
+  </data>
+  <data name="RouteFailureKind_NameUnknown" xml:space="preserve">
+    <value>No hay ningún equipo con este nombre en la red. Pruebe con su dirección.</value>
+  </data>
+  <data name="RouteFailureKind_PortInUse" xml:space="preserve">
+    <value>Otro programa está usando el puerto de red. Elija otro en ambos lados.</value>
+  </data>
+  <data name="RouteFailureKind_NotAllowed" xml:space="preserve">
+    <value>Windows no permite usar este puerto de red. Elija otro o deje que espere el otro lado.</value>
+  </data>
+  <data name="RouteFailureKind_WrongKey" xml:space="preserve">
+    <value>Las claves del programa y del router son distintas.</value>
+  </data>
+  <data name="RouteFailureKind_InUse" xml:space="preserve">
+    <value>Otro programa está usando el router.</value>
+  </data>
+  <data name="RouteFailureKind_WrongVersion" xml:space="preserve">
+    <value>Las versiones del programa y del router no son compatibles. Use la misma versión en ambos lados.</value>
+  </data>
+  <data name="RouteFailureKind_NotARouter" xml:space="preserve">
+    <value>El otro lado no es un router de este programa.</value>
+  </data>
+  <data name="RouteFailureKind_NoAnswer" xml:space="preserve">
+    <value>El otro lado no ha respondido a tiempo.</value>
+  </data>
+  <data name="RouteFailureKind_OtherCaller" xml:space="preserve">
+    <value>Solo puede volver a llamar el convertidor utilizado hasta ahora.</value>
+  </data>
+  <data name="RouteFailureKind_Cancelled" xml:space="preserve">
+    <value>Se ha cancelado la conexión.</value>
+  </data>
+  <data name="RouteFailureKind_Other" xml:space="preserve">
+    <value>La red notifica el error {0}.</value>
   </data>
 </root>

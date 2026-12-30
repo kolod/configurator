@@ -4,6 +4,7 @@ using Configurator.Core.Archives;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Values;
 
 namespace Configurator.Core.Communication
@@ -42,6 +43,11 @@ namespace Configurator.Core.Communication
 
         public PlannedWrite Write { get; }
         public WriteState State { get; }
+
+        /// <summary>
+        /// It is <see cref="WriteState.Written"/> by what a translating converter told, which was perhaps not read from the device (FR-021c of feature 004).
+        /// </summary>
+        public bool IsConfirmedByConverter { get; internal set; }
 
         /// <summary>The answer to the write; null when it was not attempted.</summary>
         public ExchangeResult Answer { get; }
@@ -128,6 +134,9 @@ namespace Configurator.Core.Communication
             LocalizedText condition, PortFailure portFailure, Reconnection reconnection)
         {
             Plan = plan;
+            IsThroughMemory = plan.Attempt.Adapter.Route?.Kind == RouteKind.Translating;
+            foreach (var result in results)
+                result.IsConfirmedByConverter = IsThroughMemory && result.State == WriteState.Written;
             End = end;
             Results = results;
             StoppedAt = stoppedAt;
@@ -137,6 +146,10 @@ namespace Configurator.Core.Communication
         }
 
         public ChangePlan Plan { get; }
+
+        /// <summary>What was read back came through a translating converter, perhaps from its memory.</summary>
+        public bool IsThroughMemory { get; }
+
         public ChangeEnd End { get; }
 
         /// <summary>One for every planned write, in the order of writing.</summary>

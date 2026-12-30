@@ -1,6 +1,10 @@
+using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Workspaces;
 using Xunit;
@@ -20,6 +24,8 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Null(settings.Port);
             Assert.Null(settings.Connection);
             Assert.Null(settings.Device);
+            Assert.Null(settings.Route);
+            Assert.Null(settings.Key);
         }
 
         private static void Fill(ProgramSettings settings)
@@ -31,7 +37,11 @@ namespace Configurator.Core.Tests.Workspaces
             settings.Port = "COM7";
             settings.Connection = new ModbusRtuConnection(19200, new SerialFrame('E', 1), 17);
             settings.Device = new LastDevice("example.drive22", "Drive = 22 µ", "SN-0042");
+            settings.Route = new Route(RouteDirection.Calls, "192.168.1.20", 47502, RouteKind.Router, "Цех = 3");
+            settings.Key = Key;
         }
+
+        private static readonly RouterKey Key = RouterKey.Create();
 
         [Fact]
         public void RemembersEverything()
@@ -49,6 +59,62 @@ namespace Configurator.Core.Tests.Workspaces
             Assert.Equal("COM7", settings.Port);
             Assert.Equal(new ModbusRtuConnection(19200, new SerialFrame('E', 1), 17), settings.Connection);
             Assert.Equal(("example.drive22", "Drive = 22 µ", "SN-0042"), (settings.Device.DescriptionId, settings.Device.Model, settings.Device.Serial));
+            Assert.Equal(new Route(RouteDirection.Calls, "192.168.1.20", 47502, RouteKind.Router), settings.Route);
+            Assert.Equal("Цех = 3", settings.Route.Name);
+            Assert.Equal(Key.Text, settings.Key.Text);
+        }
+
+        [Theory]
+        [InlineData(RouteDirection.Waits, "", 502, RouteKind.Translating, null)]
+        [InlineData(RouteDirection.Calls, "fe80::1", 65535, RouteKind.Transparent, "a\u0001b")]
+        public void EveryRouteIsRemembered(RouteDirection direction, string host, int port, RouteKind kind, string name)
+        {
+            var route = new Route(direction, host, port, kind, name);
+            var settings = ProgramSettings.Load(SettingsPath);
+            settings.Route = route;
+            settings.Save();
+            settings = ProgramSettings.Load(SettingsPath);
+            Assert.Equal(route, settings.Route);
+            Assert.Equal(route.Name, settings.Route.Name);
+            settings.Route = null;
+            settings.Save();
+            Assert.Null(ProgramSettings.Load(SettingsPath).Route);
+        }
+
+        /// <summary>The file may lie on a stick that anybody can read (FR-007).</summary>
+        [Fact]
+        public void TheKeyIsNeverReadable()
+        {
+            var settings = ProgramSettings.Load(SettingsPath);
+            Fill(settings);
+            settings.Save();
+            var content = File.ReadAllText(SettingsPath);
+            foreach (var form in new[] { Key.Text, Key.Password })
+            {
+                Assert.DoesNotContain(form, content, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain(Convert.ToBase64String(Encoding.ASCII.GetBytes(form)).TrimEnd('=').Substring(0, 20), content);
+            }
+
+            settings.Key = null;
+            settings.Save();
+            Assert.Null(ProgramSettings.Load(SettingsPath).Key);
+            Assert.DoesNotContain(File.ReadAllLines(SettingsPath), l => l.StartsWith("key=") && l.Length > 4);
+        }
+
+        /// <summary>For example the settings of another user, or a damaged file.</summary>
+        [Fact]
+        public void AKeyThatCannotBeDecryptedCountsAsMissing()
+        {
+            var foreign = ProtectedData.Protect(Encoding.ASCII.GetBytes(Key.Text), null, DataProtectionScope.CurrentUser);
+            var noKey = ProtectedData.Protect(Encoding.ASCII.GetBytes("no key"), Encoding.ASCII.GetBytes("Configurator router key"), DataProtectionScope.CurrentUser);
+            foreach (var value in new[] { Key.Text, "AAAA", "%%", Convert.ToBase64String(foreign), Convert.ToBase64String(noKey) })
+            {
+                File.WriteAllText(SettingsPath, "key=" + value + "\n");
+                var settings = ProgramSettings.Load(SettingsPath);
+                Assert.Null(settings.Key);
+                settings.Key = Key;
+                Assert.Equal(Key.Text, settings.Key.Text);
+            }
         }
 
         [Fact]
@@ -73,6 +139,13 @@ namespace Configurator.Core.Tests.Workspaces
         [InlineData("window=1 2 3\ncolumns=100 x\nconnection=9600 8X1 1\nlanguage=\nfolder=  \nport=\ndevice=\nmodel=22\nserial=5")]
         [InlineData("window=1 2 -3 4 0\ncolumns=0 5\nconnection=9600 8N1 248")]
         [InlineData("window=1 2 3 4 99999999999\ncolumns=\nconnection=-1 8N1 5")]
+        [InlineData("route=calls router 47502\nroutename=x\nkey=")]
+        [InlineData("route=calls router 47502 a b")]
+        [InlineData("route=calls router 0 a")]
+        [InlineData("route=calls unknown 1 a")]
+        [InlineData("route=both router 1 a")]
+        [InlineData("route=waits router 1 a")]
+        [InlineData("route=router\nkey=0")]
         public void UnusableValuesGiveDefaults(string content)
         {
             File.WriteAllText(SettingsPath, content);

@@ -4,6 +4,7 @@ using System.Linq;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 
 namespace Configurator.Core.Workspaces
 {
@@ -35,23 +36,46 @@ namespace Configurator.Core.Workspaces
             Frames = opened.Frames;
         }
 
-        public bool Succeeded => Failure == null;
-        public bool IsCancelled => Failure?.Kind == ExchangeKind.Cancelled;
+        internal ConnectResult(RouteFailure failure) => RouteFailure = failure;
 
-        /// <summary>Why the connection failed; null otherwise.</summary>
+        public bool Succeeded => Failure == null && RouteFailure == null;
+        public bool IsCancelled => Failure?.Kind == ExchangeKind.Cancelled || RouteFailure?.Kind == RouteFailureKind.Cancelled;
+
+        /// <summary>Why the device was not reached; null otherwise.</summary>
         public ExchangeResult Failure { get; }
+
+        /// <summary>Why the router was not reached, so that no device was asked; null otherwise.</summary>
+        public RouteFailure RouteFailure { get; }
 
         internal FrameRecord Frames { get; }
 
         /// <summary>Why there is no connection; empty after success.</summary>
-        public string GetText(string language) => Failure == null ? "" : DeviceText.Get(Failure, null, language);
+        public string GetText(string language) => RouteFailure != null ? DeviceText.Get(RouteFailure, language) :
+            Failure == null ? "" : DeviceText.Get(Failure, null, language);
+    }
+
+    /// <summary>How opening the way to a router ended.</summary>
+    public sealed class RouteResult
+    {
+        internal RouteResult(RouteFailure failure = null) => Failure = failure;
+
+        public bool Succeeded => Failure == null;
+        public bool IsCancelled => Failure?.Kind == RouteFailureKind.Cancelled;
+
+        /// <summary>Null after success.</summary>
+        public RouteFailure Failure { get; }
+
+        /// <summary>Why there is no connection to the router; empty after success.</summary>
+        public string GetText(string language) => Failure == null ? "" : DeviceText.Get(Failure, language);
     }
 
     /// <summary>What the dialog for connecting starts with.</summary>
     public sealed class ConnectionProposal
     {
         /// <param name="previous">Sessions, the most important one first; the first one with a usable connection counts.</param>
-        internal ConnectionProposal(DescriptionEntry description, IEnumerable<PreviousSession> previous, SessionOptions options)
+        /// <param name="findKey">The key that is known for a way; the way is null without one.</param>
+        /// <param name="keepsKey">The key is remembered also after the end of the program.</param>
+        internal ConnectionProposal(DescriptionEntry description, IEnumerable<PreviousSession> previous, SessionOptions options, Func<Route, RouterKey> findKey = null, bool keepsKey = false)
         {
             Description = description;
             Interfaces = description.Description.Interfaces.Where(i => i.Settings is ModbusRtuSettings).ToList();
@@ -60,6 +84,8 @@ namespace Configurator.Core.Workspaces
             SavedDevice = session?.Device;
             Interface = session == null ? Interfaces.FirstOrDefault() : FindInterface(session);
             Options = options ?? SessionOptions.Default;
+            Key = findKey?.Invoke(Route);
+            KeepsKey = keepsKey;
 
             InterfaceDefinition FindInterface(PreviousSession p) => Interfaces.FirstOrDefault(i => i.Id == p.Connection.InterfaceId);
         }
@@ -74,6 +100,15 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>The connection of the previous session, or null.</summary>
         public ConnectionData Saved { get; }
+
+        /// <summary>The way of the previous session; null for a direct one or without one.</summary>
+        public Route Route => Saved?.Route;
+
+        /// <summary>The key of the router, from this run of the program or from its settings; null if it has to be entered.</summary>
+        public RouterKey Key { get; }
+
+        /// <summary>The user wanted the key to be kept.</summary>
+        public bool KeepsKey { get; }
 
         /// <summary>What is known about the device of the previous session, or null.</summary>
         public DeviceIdentity SavedDevice { get; }

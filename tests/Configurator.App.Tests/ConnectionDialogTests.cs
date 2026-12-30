@@ -30,13 +30,13 @@ namespace Configurator.App.Tests
         private IReadOnlyList<AdapterInfo> _adapters = new[] { DriveFixtures.Adapter };
         private Workspace _workspace;
 
-        private ConnectionDialog Create(bool isRemembered = true, DescriptionEntry description = null, SearchRequest settings = null)
+        private ConnectionDialog Create(bool isRemembered = true, DescriptionEntry description = null, ConnectionEntry entry = null)
         {
             AppText.SetLanguage("en");
             _workspace = _workspace ?? OnlineFixtures.Create(_lines, true, () => _adapters);
             var remembered = ProgramSettings.Load(Path.Combine(Folder, "x.ini"));
             var proposal = _workspace.GetProposal(isRemembered ? OnlineFixtures.Remember(remembered) : remembered, description ?? _drive);
-            var dialog = AppFixtures.Place(new ConnectionDialog(_workspace, proposal, settings));
+            var dialog = AppFixtures.Place(new ConnectionDialog(_workspace, proposal, entry));
             dialog.Show();
             return dialog;
         }
@@ -138,7 +138,7 @@ namespace Configurator.App.Tests
         public void TheGivenSettingsComeAgain() => WindowThread.Run(() =>
         {
             _adapters = new[] { DriveFixtures.Adapter, Other };
-            SearchRequest settings;
+            ConnectionEntry entry;
             using (var dialog = Create())
             {
                 dialog.Port.SelectedIndex = 1;
@@ -146,10 +146,10 @@ namespace Configurator.App.Tests
                 dialog.Frame.SelectedItem = "8E1";
                 dialog.Address.Text = "17";
                 dialog.AnswerTime.Value = 700;
-                settings = dialog.Settings;
+                entry = dialog.Entry;
             }
 
-            using (var dialog = Create(settings: settings))
+            using (var dialog = Create(entry: entry))
             {
                 Assert.Equal(("COM7", "12345", "8E1", "17", 700m), (dialog.Port.Text, dialog.BaudRate.Text, dialog.Frame.Text, dialog.Address.Text, dialog.AnswerTime.Value));
                 Assert.Equal((12345, 17), (dialog.Settings.BaudRate, dialog.Settings.Address));

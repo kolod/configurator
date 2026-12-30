@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 using Configurator.Core.Values;
 
 namespace Configurator.Core.Archives
@@ -71,29 +72,34 @@ namespace Configurator.Core.Archives
     /// <summary>How the device was connected, for a quick reconnection.</summary>
     public sealed class ConnectionData
     {
-        public ConnectionData(InterfaceDefinition definition, ConnectionSettings settings, AdapterIdentity adapter = null)
-            : this(definition.Id, definition.TypeName, settings ?? throw new ArgumentNullException(nameof(settings)), adapter)
+        /// <param name="route">The way to the router with the adapter; null for an adapter of this computer.</param>
+        public ConnectionData(InterfaceDefinition definition, ConnectionSettings settings, AdapterIdentity adapter = null, Route route = null)
+            : this(definition.Id, definition.TypeName, settings ?? throw new ArgumentNullException(nameof(settings)), adapter, route)
         {
             if (!definition.IsSupported)
                 throw new ArgumentException("The interface type is not supported.", nameof(definition));
         }
 
-        internal ConnectionData(string interfaceId, string typeName, ConnectionSettings settings, AdapterIdentity adapter)
+        internal ConnectionData(string interfaceId, string typeName, ConnectionSettings settings, AdapterIdentity adapter, Route route = null)
         {
             InterfaceId = interfaceId;
             TypeName = typeName;
             Settings = settings;
             Adapter = adapter;
+            Route = route;
         }
 
         public string InterfaceId { get; }
         public string TypeName { get; }
 
-        /// <summary>Null when the file names an interface type that this program does not know.</summary>
+        /// <summary>Null when the file names an interface type that this program does not know, or a route that is not possible.</summary>
         public ConnectionSettings Settings { get; }
 
         /// <summary>Null for a network connection.</summary>
         public AdapterIdentity Adapter { get; }
+
+        /// <summary>The way to the line behind a network; null for a direct connection.</summary>
+        public Route Route { get; }
     }
 
     /// <summary>All values of one device at one moment. Read-only; a stored version is never changed.</summary>

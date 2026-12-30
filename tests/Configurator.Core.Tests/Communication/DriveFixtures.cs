@@ -119,7 +119,7 @@ namespace Configurator.Core.Tests.Communication
 
         public static OpenResult TryOpen(SimulatedDevice device, SessionOptions options = null,
             CancellationToken token = default(CancellationToken), DeviceDescription description = null, ConnectionAttempt attempt = null) =>
-            DeviceSession.Open(description ?? Drive, attempt ?? Attempt(description), options, token, device.Open, device.Clock);
+            DeviceSession.Open(description ?? Drive, attempt ?? Attempt(description), options, token, device.OpenLine, device.Clock);
 
         public static DeviceSession Open(SimulatedDevice device, SessionOptions options = null, DeviceDescription description = null)
         {

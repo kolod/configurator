@@ -59,7 +59,7 @@ namespace Configurator.Core.Tests.Communication
             {
                 _found.Add(device);
                 _onFound(device);
-            }, new Recorder(_progress), token, _lines.Open, _lines.Clock);
+            }, new Recorder(_progress), token, _lines.OpenLine, _lines.Clock);
             Assert.Empty(_lines.Writes);
             Assert.Equal(0, _lines.OpenPorts);
             Assert.Equal(_found.Count, result.DeviceCount);
@@ -299,7 +299,7 @@ namespace Configurator.Core.Tests.Communication
             _lines.Clock.Wait(TimeSpan.FromSeconds(1));
             var alone = new SimulatedDevice(Settings(9600, 'N', 1), _lines.Clock) { HasEcho = true, IsAbsent = true };
             var proposal = new ConnectionProposal(Drive(), new PreviousSession[0], null);
-            Assert.Equal(0, DeviceFinder.Find(new SearchRequest(proposal, proposal.Interface, _lines.Adapters), d => { }, null, default(CancellationToken), alone.Open, alone.Clock).DeviceCount);
+            Assert.Equal(0, DeviceFinder.Find(new SearchRequest(proposal, proposal.Interface, _lines.Adapters), d => { }, null, default(CancellationToken), alone.OpenLine, alone.Clock).DeviceCount);
         }
 
         [Fact]

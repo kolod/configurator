@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator router</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Copy</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>The clipboard is used by another program. Try again.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Unexpected error</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>An unexpected error has occurred. If the program is still open, you can go on. Please copy this text and send it to the author.</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Unknown argument: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} is given twice.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>A value is missing after {0}.</value>
+  </data>
+  <data name="Argument_Missing" xml:space="preserve">
+    <value>{0} is missing.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>“{0}” is not a network port. It is a number from 1 to 65535.</value>
+  </data>
+  <data name="Ports_Unknown" xml:space="preserve">
+    <value>There is no serial port {0}. The argument --list shows those that are present.</value>
+  </data>
+  <data name="Ports_None" xml:space="preserve">
+    <value>No serial port is present.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>The file with the key cannot be read: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>The first line of the file is not a valid key: {0}</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C ends the program.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>Waiting for the main program on network port {0}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>Connected with {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="Line_Open" xml:space="preserve">
+    <value>{0} is open: {1} {2}</value>
+  </data>
+  <data name="Line_Released" xml:space="preserve">
+    <value>{0} is released</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>“{0}” is not a name or address, perhaps with “:” and a port from 1 to 65535. An IPv6 address stands in square brackets.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} and {1} exclude each other.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>Either {0} or {1} is needed.</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>Calling the main program at {0}, port {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>The main program does not answer yet. It has to wait for a router, at this address and port. The router goes on calling.</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>The other side is not a main program that waits for a router.</value>
+  </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>Language:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>Serial ports:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>Wait for the main program</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>Call the main program</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>Address, port:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>Network port</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>Key:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>State:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>Line:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>Requests: {0} · Answers: {1} · No answer: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>Not started</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Starting …</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Finishing the present request …</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>Not in use</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0} (not connected)</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0} (now {1})</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>New key</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>No serial port is present. Plug in the adapter to which the device is connected.</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>Tick the serial port to which the device is connected.</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>Enter the name or address of the computer with the main program, without a port.</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>The network port is a number from {0} to {1}.</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>The key is missing or has a mistake. “{0}” makes one.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Nothing is open yet. “{0}” begins; the main program needs the same key.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>The main program has to call an address shown above, with this port and key.</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>This computer has no address in a network, so only a main program on this computer can call.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>If the Windows firewall asks, allow the access; an administrator may be needed for that. Otherwise let the router call the main program.</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>A main program is connected ({0}). If the router is stopped, it loses the connection to the device. The present request is finished first.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>With a new key, main programs that have the present one cannot connect any more until the new one is entered there.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Usage:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --list | --new-key | --help [--language CODE]
+
+  --ports     the serial ports that the main program may use
+  --listen    wait for the main program on this network port
+  --call      call the main program at this address, until it answers
+  --key-file  the first line of this file is the key; without it the key in {1} is used, or made there
+  --name      shown in the main program, instead of the name of this computer
+  --language  en, uk, de, fr, es or ja, instead of the language of Windows
+  --list      show the serial ports of this computer
+  --new-key   make a key, keep it in {1} and write it out
+  --help      show this text
+
+Without arguments the window is opened.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} can be used only alone or together with {1}.</value>
+  </data>
+  <data name="Argument_Key" xml:space="preserve">
+    <value>A key cannot be an argument, because other programs can see it. Write it into a file and use {0}.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>“{0}” is not one of the languages {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>New key: {0}</value>
+  </data>
+  <data name="Key_NotKept" xml:space="preserve">
+    <value>The new key cannot be kept, because this file cannot be written: {0}</value>
+  </data>
+</root>

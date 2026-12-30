@@ -28,7 +28,7 @@ namespace Configurator.Core.Tests.Communication
             var text = DescriptionFixtures.DeviceText("relay.yaml").Replace("type: modbus-rtu",
                 $"type: modbus-rtu\n    pauseMs: {pauseMs}\n    timeoutMs: 500" + (errorRegister == null ? "" : $"\n    errorAnswer: {{ register: {errorRegister} }}"));
             var settings = (ModbusRtuSettings)DescriptionFixtures.ReadText(text).Value.Interfaces[0].Settings;
-            return new ModbusMaster(_device.Open("COM1", _device.Connection), _device.Clock, _frames, _device.Connection, settings,
+            return new ModbusMaster(new SerialLine(_device.Open("COM1", _device.Connection), _device.Clock, _device.Connection), _device.Clock, _frames, _device.Connection, settings,
                 new SessionOptions(null, repetitions));
         }
 
@@ -309,6 +309,38 @@ namespace Configurator.Core.Tests.Communication
             Assert.Equal(FrameRecord.MaxFrames, record.GetFrames().Count);
             Assert.Equal((byte?)5, record.GetFrames()[0].Bytes[0]);
             Assert.Equal(FrameRecord.MaxFrames + 5, added);
+        }
+
+        /// <summary>FR-013 of feature 004: the network was too slow, and the device was not asked at all. That is no silence, and nothing goes on.</summary>
+        [Fact]
+        public void ARequestThatWasTooLateForTheRouterIsALostConnection()
+        {
+            var line = new LateLine();
+            var settings = (ModbusRtuSettings)DescriptionFixtures.ReadText(DescriptionFixtures.DeviceText("relay.yaml")).Value.Interfaces[0].Settings;
+            var master = new ModbusMaster(line, _device.Clock, _frames, _device.Connection, settings, new SessionOptions(null, 2));
+            foreach (var result in new[] { Read(master, 1), Read(master, 1) })
+                Assert.Equal((ExchangeKind.PortError, PortFailureKind.ConnectionLost), (result.Kind, result.PortFailure.Kind));
+            Assert.Equal((1, true), (line.Exchanges, line.IsDisposed));
+            Assert.Empty(_frames.GetFrames());
+        }
+
+        /// <summary>A line of a router that a request always reaches too late.</summary>
+        private sealed class LateLine : ILine
+        {
+            public int Exchanges { get; private set; }
+            public bool IsDisposed { get; private set; }
+
+            public LineResult Exchange(Configurator.Core.Communication.LineRequest request, CancellationToken token)
+            {
+                Exchanges++;
+                return new LineResult(LineStatus.TooLate);
+            }
+
+            public void Configure(ModbusRtuConnection settings)
+            {
+            }
+
+            public void Dispose() => IsDisposed = true;
         }
     }
 }

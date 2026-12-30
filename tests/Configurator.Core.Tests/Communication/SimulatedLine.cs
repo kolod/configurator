@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Configurator.Core.Communication;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Interfaces;
 
@@ -86,6 +87,9 @@ namespace Configurator.Core.Tests.Communication
             line.Devices.Add(device);
             return device;
         }
+
+        /// <summary>For the parts that open a line by its adapter.</summary>
+        public ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings) => new SerialLine(Open(adapter.Port, settings), Clock, settings);
 
         public IByteChannel Open(string port, ModbusRtuConnection settings)
         {

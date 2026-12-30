@@ -83,7 +83,7 @@ namespace Configurator.App.Controls
             var current = CurrentRow?.Tag as ItemKey;
             var rows = new List<DataGridViewRow> { CreateHeading(AppText.Format("Write_Changes", plan.Writes.Count)) };
             rows.AddRange(plan.Writes.Select(w => Create(w.Item.Key, w.Item, values.Format(w.Item, w.Present, plan.PresentValues),
-                values.Format(w.Item, w.New, plan.PlannedValues), string.Join(Environment.NewLine, GetRemarks(w)))));
+                values.Format(w.Item, w.New, plan.PlannedValues), string.Join(Environment.NewLine, GetRemarks(w, plan.Attempt.Adapter.IsConverter)))));
             // Nearly all measured values differ, and among them the other exclusions would be overlooked.
             var excluded = plan.Exclusions.ToLookup(e => e.Reason == ExclusionReason.Volatile);
             AddExcluded("Write_Excluded", excluded[false].ToList());
@@ -149,7 +149,7 @@ namespace Configurator.App.Controls
             return row;
         }
 
-        private static IEnumerable<string> GetRemarks(PlannedWrite write)
+        private static IEnumerable<string> GetRemarks(PlannedWrite write, bool isConverter)
         {
             if (write.Item.Flags.HasFlag(ItemFlags.Dangerous))
                 yield return AppText.Get("Mark_Dangerous");
@@ -158,6 +158,9 @@ namespace Configurator.App.Controls
                 if (write.Item.Flags.HasFlag(flag))
                     yield return AppText.Get(flag);
             }
+
+            if (isConverter && write.Item.Flags.HasFlag(ItemFlags.Communication))
+                yield return AppText.Get("Converter_Communication");
 
             if (write.Condition == PlannedCondition.Unknown)
                 yield return AppText.Format("Write_ConditionUnknown", write.ConditionText?.Get(AppText.Language) ?? "?");

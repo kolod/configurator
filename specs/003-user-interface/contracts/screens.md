@@ -91,6 +91,9 @@ Language: menu View, each language by its own name; applied at once.
 
 ## Connecting
 
+The choice between a direct connection, a router and a converter, and what the other windows show for them, came with
+[feature 004](../../004-modbus-router/contracts/screens.md). The following is the direct connection.
+
 ```text
 ┌ Connect to the device ───────────────────────────────────────────┐
 │ Example Drive X200                                               │

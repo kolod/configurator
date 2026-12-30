@@ -30,12 +30,17 @@ namespace Configurator.App.Tests
         private readonly TestDialogs _dialogs = new TestDialogs { OnConnect = proposal => OnlineFixtures.Direct(proposal.Description) };
 
         /// <summary>A plan that needs every decision there is; the port is closed already.</summary>
-        internal static ChangePlan CreatePlan(string folder) => Use(folder, true, (session, archive) => ChangeFixtures.PlanRestore(session, archive.Versions[0]));
+        internal static ChangePlan CreatePlan(string folder, bool isConverter = false) =>
+            Use(folder, true, (session, archive) => ChangeFixtures.PlanRestore(session, archive.Versions[0]), isConverter);
 
-        internal static ChangeReport CreateReport(string folder) => Use(folder, false, (session, archive) =>
-            ChangeExecutor.Execute(ChangeFixtures.Confirm(ChangeFixtures.PlanRestore(session, archive.Versions[0], "F0.20"), ChangeFixtures.Decide()), archive));
+        internal static ChangeReport CreateReport(string folder, bool isConverter = false) => Use(folder, false, (session, archive) =>
+        {
+            var decisions = ChangeFixtures.Decide();
+            decisions.ConverterAccepted = isConverter;
+            return ChangeExecutor.Execute(ChangeFixtures.Confirm(ChangeFixtures.PlanRestore(session, archive.Versions[0], "F0.20"), decisions), archive);
+        }, isConverter);
 
-        private static T Use<T>(string folder, bool isUnknown, Func<DeviceSession, ParameterArchive, T> action)
+        private static T Use<T>(string folder, bool isUnknown, Func<DeviceSession, ParameterArchive, T> action, bool isConverter = false)
         {
             var device = ChangeFixtures.CreateLockable();
             ParameterArchive archive;
@@ -51,7 +56,7 @@ namespace Configurator.App.Tests
                 DriveFixtures.Set(device, "F0.02", 0x4242);
             }
 
-            using (var session = DriveFixtures.Open(device))
+            using (var session = isConverter ? OnlineFixtures.OpenByConverter(device) : DriveFixtures.Open(device))
                 return action(session, archive);
         }
 

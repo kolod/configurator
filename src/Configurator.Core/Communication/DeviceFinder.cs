@@ -7,6 +7,7 @@ using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Routing;
 using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
 
@@ -23,16 +24,16 @@ namespace Configurator.Core.Communication
         /// <param name="progress">Told before each attempt.</param>
         public static SearchResult Find(SearchRequest request, Action<FoundDevice> found, IProgress<OperationProgress> progress = null,
             CancellationToken token = default(CancellationToken)) =>
-            Find(request, found, progress, token, Win32SerialPort.Open, SystemClock.Instance);
+            Find(request, found, progress, token, SerialLine.Open, SystemClock.Instance);
 
         internal static SearchResult Find(SearchRequest request, Action<FoundDevice> found, IProgress<OperationProgress> progress,
-            CancellationToken token, Func<string, ModbusRtuConnection, IByteChannel> openPort, IClock clock)
+            CancellationToken token, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock)
         {
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
             if (found == null)
                 throw new ArgumentNullException(nameof(found));
-            using (var search = new Search(request, openPort, clock, token))
+            using (var search = new Search(request, openLine, clock, token))
                 return search.Run(found, progress);
         }
 
@@ -62,10 +63,13 @@ namespace Configurator.Core.Communication
             /// <summary>The end of a timeout is noticed up to this much later, see <see cref="IByteChannel.Read"/>.</summary>
             private const int SliceMs = 50;
 
+            /// <summary>For the network and a converter.</summary>
+            private static readonly double ConverterMs = RouteTimes.Default.Network.TotalMilliseconds;
+
             private readonly SearchRequest _request;
             private readonly DeviceDescription _description;
             private readonly SessionOptions _once;
-            private readonly Func<string, ModbusRtuConnection, IByteChannel> _openPort;
+            private readonly Func<AdapterInfo, ModbusRtuConnection, ILine> _openLine;
             private readonly IClock _clock;
             private readonly CancellationToken _token;
             private readonly FrameRecord _frames = new FrameRecord();
@@ -73,16 +77,16 @@ namespace Configurator.Core.Communication
             private readonly SearchPlan _plan;
             private readonly Item _probe;
 
-            private IByteChannel _channel;
-            private string _port;
+            private ILine _line;
+            private AdapterInfo _adapter;
             private ModbusRtuConnection _settings;
 
-            public Search(SearchRequest request, Func<string, ModbusRtuConnection, IByteChannel> openPort, IClock clock, CancellationToken token)
+            public Search(SearchRequest request, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock, CancellationToken token)
             {
                 _request = request;
                 _description = request.Description.Description;
                 _once = new SessionOptions(request.Options.TimeoutMs, 0);
-                _openPort = openPort;
+                _openLine = openLine;
                 _clock = clock;
                 _token = token;
                 _probe = FindProbe(_description, request.Interface);
@@ -106,13 +110,16 @@ namespace Configurator.Core.Communication
                     if (result.Kind == ExchangeKind.Cancelled)
                         return Finish(SearchEnd.Cancelled);
                     asked++;
+                    // It may have told that no device has answered, which only one kind can.
+                    if ((_line as ConverterLine)?.IsConfirmed == true)
+                        _plan.Choose(attempt);
                     if (result.Kind == ExchangeKind.PortError)
                         Skip(attempt, result.PortFailure);
                     if (!result.IsAnswered)
                         continue;
 
                     _plan.Answer(attempt);
-                    var opened = DeviceSession.Identify(_description, attempt, _request.Options, _token, _channel, _clock, _frames);
+                    var opened = DeviceSession.Identify(_description, attempt, _request.Options, _token, _line, _clock, _frames);
                     if (opened.Failure?.Kind == ExchangeKind.Cancelled)
                         return Finish(SearchEnd.Cancelled);
                     if (opened.Failure?.Kind == ExchangeKind.PortError)
@@ -125,6 +132,8 @@ namespace Configurator.Core.Communication
                     found(Describe(attempt, opened.Session));
                 }
 
+                if (_token.IsCancellationRequested)
+                    return Finish(SearchEnd.Cancelled);
                 return Finish(asked == 0 ? SearchEnd.NoPort : SearchEnd.Finished);
 
                 SearchResult Finish(SearchEnd end) => new SearchResult(end, count, asked, _unusable, _frames);
@@ -138,7 +147,7 @@ namespace Configurator.Core.Communication
                 var settings = (ModbusRtuSettings)_request.Interface.Settings;
                 var repeated = _plan.FirstLeft + (_plan.IsFirst ? 1 : 0);
                 return Milliseconds.ToTime((1.0 + _plan.Left + (double)repeated * _request.Options.Repetitions) *
-                                           ((_request.Options.TimeoutMs ?? settings.TimeoutMs) + settings.PauseMs + SliceMs));
+                                           ((_request.Options.TimeoutMs ?? settings.TimeoutMs) + settings.PauseMs + SliceMs + (_request.Adapters.Any(a => a.IsConverter) ? ConverterMs : 0)));
             }
 
             /// <param name="session">Null if the device did not say anything about itself.</param>
@@ -156,15 +165,19 @@ namespace Configurator.Core.Communication
                 var settings = (ModbusRtuConnection)attempt.Settings;
                 try
                 {
-                    if (_channel != null && _port != attempt.Adapter.Port)
+                    if (_line != null && _adapter != attempt.Adapter)
                         Close();
-                    if (_channel == null)
-                        _channel = _openPort(attempt.Adapter.Port, settings);
+                    if (_line == null)
+                        _line = _openLine(attempt.Adapter, settings);
                     else if (settings.BaudRate != _settings.BaudRate || !settings.Frame.Equals(_settings.Frame))
-                        _channel.Configure(settings);
-                    _port = attempt.Adapter.Port;
+                        _line.Configure(settings);
+                    _adapter = attempt.Adapter;
                     _settings = settings;
                     return true;
+                }
+                catch (OperationCanceledException)
+                {
+                    return false;
                 }
                 catch (PortException e)
                 {
@@ -185,7 +198,7 @@ namespace Configurator.Core.Communication
 
             private ExchangeResult Ask(ConnectionAttempt attempt)
             {
-                var master = new ModbusMaster(_channel, _clock, _frames, (ModbusRtuConnection)attempt.Settings,
+                var master = new ModbusMaster(_line, _clock, _frames, (ModbusRtuConnection)attempt.Settings,
                     (ModbusRtuSettings)attempt.Interface.Settings, _plan.IsFirst ? _request.Options : _once);
                 return master.Read(((ModbusAddress)_probe.GetAddress(attempt.Interface)).Register,
                     RegisterCodec.CountRegisters(_probe.Representation), false, _token);
@@ -200,14 +213,14 @@ namespace Configurator.Core.Communication
 
             private void Report(ConnectionAttempt attempt, PortFailure failure)
             {
-                if (_unusable.All(u => u.Adapter.Port != attempt.Adapter.Port || u.Failure.Kind != failure.Kind))
+                if (_unusable.All(u => u.Adapter != attempt.Adapter || u.Failure.Kind != failure.Kind))
                     _unusable.Add(new UnusablePort(attempt.Adapter, failure));
             }
 
             private void Close()
             {
-                _channel?.Dispose();
-                _channel = null;
+                _line?.Dispose();
+                _line = null;
             }
         }
     }

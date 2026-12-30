@@ -20,7 +20,7 @@ namespace Configurator.Core.Tests.Communication
             var table = DeviceText.GetTable(language);
             var english = DeviceText.GetTable("en");
             var expected = DeviceText.CodeTypes.SelectMany(t => Enum.GetValues(t).Cast<Enum>()).Select(DeviceText.KeyOf)
-                .Concat(new[] { DeviceText.RefusalCode, DeviceText.RestartNeeded });
+                .Concat(new[] { DeviceText.RefusalCode, DeviceText.RestartNeeded, DeviceText.WrittenByConverter });
             Assert.Equal(expected.OrderBy(k => k, StringComparer.Ordinal), table.Keys.OrderBy(k => k, StringComparer.Ordinal));
             foreach (var key in table.Keys)
             {

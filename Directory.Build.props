@@ -8,6 +8,14 @@
   </PropertyGroup>
 
   <!--
+    The compiler writes the path of the PDB into the program, and with it the name of the user who builds it. Not in Debug, where
+    breakpoints would not work.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+
+  <!--
     .NET Framework reference assemblies from NuGet, so the build does not depend on a targeting
     pack installed with Visual Studio. Build-time only.
   -->

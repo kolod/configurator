@@ -54,6 +54,23 @@ The value as the device holds it, after byte and word order and before scaling.
 }
 ```
 
+For `modbus-rtu` behind a router or converter also:
+
+```json
+"route": { "direction": "calls", "kind": "router", "host": "192.168.1.20", "port": 47502, "name": "Hall 3" }
+```
+
+| Field | Req. | Rule |
+|-------|------|------|
+| `direction` | yes | who made the network connection: `calls` (the program) or `waits` (the program waited for the call) |
+| `kind` | yes | `router`, `translating`, `transparent` |
+| `host` | with `calls` only | name or address, at most 255 characters |
+| `port` | yes | 1–65535 |
+| `name` | no | what the other side told |
+
+Then `adapter` belongs to the computer of the router. Without `route` the connection is a direct one. A route with a mistake gives the
+warning `invalid-route`, and the connection is not proposed. The key of a router is never written.
+
 For `modbus-tcp`: `interface`, `type`, `host`, `port`, `unitId`. `serial` is `null` when the adapter has none.
 
 **Selection**: an adapter matches when `serial`, `vid` and `pid` are all present and equal. Exactly one
@@ -61,5 +78,5 @@ match is recognised, and the search begins on it. Letter case is ignored. No mat
 serial number: the saved settings are still tried on every port, on `lastPort` first. The
 interface is found by `interface` and `type`; if the description lacks it, the saved settings are not used.
 The user chooses the interface and may give the port, speed, frame and address; then only this value is
-tried. The program does not connect over a network yet. After connecting, the device identity is
+tried. `modbus-tcp` is not used for connecting yet. After connecting, the device identity is
 compared with `device` and with the description (`match`, firmware range); a difference is reported.

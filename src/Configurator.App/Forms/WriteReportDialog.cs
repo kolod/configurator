@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Configurator.App.Controls;
 using Configurator.App.Localization;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
@@ -32,10 +33,15 @@ namespace Configurator.App.Forms
         {
             var plan = _report.Plan;
             var values = new RowValues(plan.Description) { Language = AppText.Language };
+            yield return AppText.Format("Write_Device", SourceNames.Describe(plan));
             if (_report.StoppedAt != null && _report.End != ChangeEnd.DifferencesFound)
                 yield return GetName(_report.StoppedAt);
             if (_report.Reconnection != Reconnection.NotNeeded)
                 yield return DeviceText.Get(_report.Reconnection, AppText.Language);
+            if (_report.Reconnection != Reconnection.NotNeeded && plan.Attempt.Adapter.IsConverter)
+                yield return AppText.Get("Converter_Communication");
+            if (_report.IsThroughMemory)
+                yield return AppText.Get("Report_Converter");
             // A single change has no copy, and nothing else is compared.
             if (plan.Kind == ChangeKind.Restore)
                 yield return _report.CopyNumber == null ? AppText.Get("Report_NoCopy") : AppText.Format("Report_Copy", _report.CopyNumber);

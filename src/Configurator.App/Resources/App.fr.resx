@@ -983,4 +983,151 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Save_Unknown" xml:space="preserve">
     <value>Omis, car la description ne les contient pas : {0}</value>
   </data>
+  <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
+    <value>Connexion au routeur ou convertisseur…</value>
+  </data>
+  <data name="Route_Mode" xml:space="preserve">
+    <value>Connexion :</value>
+  </data>
+  <data name="Route_Direct" xml:space="preserve">
+    <value>Directe</value>
+  </data>
+  <data name="Route_Call" xml:space="preserve">
+    <value>Appeler un routeur ou convertisseur</value>
+  </data>
+  <data name="Route_Host" xml:space="preserve">
+    <value>Adresse, port :</value>
+  </data>
+  <data name="Route_Port" xml:space="preserve">
+    <value>Port réseau</value>
+  </data>
+  <data name="Route_Key" xml:space="preserve">
+    <value>Clé :</value>
+  </data>
+  <data name="Route_KeepKey" xml:space="preserve">
+    <value>Conserver la clé sur cet ordinateur</value>
+  </data>
+  <data name="Route_Identity" xml:space="preserve">
+    <value>Routeur « {0} », version {1}, selon ses propres indications</value>
+  </data>
+  <data name="Route_First" xml:space="preserve">
+    <value>Ouvrez d’abord la connexion au routeur ou convertisseur. Les appareils pourront alors être recherchés.</value>
+  </data>
+  <data name="Route_NoPorts" xml:space="preserve">
+    <value>Le routeur ne propose aucun port série.</value>
+  </data>
+  <data name="Route_EnterHost" xml:space="preserve">
+    <value>Saisissez l’adresse du convertisseur, ou le nom ou l’adresse de l’ordinateur du routeur.</value>
+  </data>
+  <data name="Route_WrongHost" xml:space="preserve">
+    <value>Ce n’est ni un nom ni une adresse d’ordinateur. Le port a son propre champ.</value>
+  </data>
+  <data name="Route_WrongPort" xml:space="preserve">
+    <value>Le port réseau doit être un nombre entier de {0} à {1}.</value>
+  </data>
+  <data name="Route_EnterKey" xml:space="preserve">
+    <value>C’est un routeur de ce programme. Saisissez la clé qu’il affiche.</value>
+  </data>
+  <data name="Route_WrongKey" xml:space="preserve">
+    <value>La clé contient une erreur. Elle comporte 20 lettres et chiffres.</value>
+  </data>
+  <data name="Button_OpenRoute" xml:space="preserve">
+    <value>Ouvrir la connexion</value>
+  </data>
+  <data name="Button_CloseRoute" xml:space="preserve">
+    <value>Fermer la connexion</value>
+  </data>
+  <data name="Button_ShowKey" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="Button_HideKey" xml:space="preserve">
+    <value>Masquer</value>
+  </data>
+  <data name="Route_Wait" xml:space="preserve">
+    <value>Attendre un routeur ou convertisseur</value>
+  </data>
+  <data name="Button_Wait" xml:space="preserve">
+    <value>Attendre</value>
+  </data>
+  <data name="Route_WaitFirst" xml:space="preserve">
+    <value>« {0} » ouvre le port réseau {1}. Un routeur ou convertisseur peut alors appeler.</value>
+  </data>
+  <data name="Route_Waiting" xml:space="preserve">
+    <value>En attente du routeur ou convertisseur. Il doit appeler l’une de ces adresses, port {1} : {0}</value>
+  </data>
+  <data name="Route_Firewall" xml:space="preserve">
+    <value>Si le pare-feu Windows le demande, autorisez l’accès ; un administrateur peut être nécessaire. Sinon, faites appeler l’autre côté par ce programme.</value>
+  </data>
+  <data name="Route_Refused" xml:space="preserve">
+    <value>Un appelant de {0} a été refusé : {1}</value>
+  </data>
+  <data name="Route_NoNetwork" xml:space="preserve">
+    <value>Cet ordinateur n’a pas d’adresse dans un réseau.</value>
+  </data>
+  <data name="Route_IdentityCalled" xml:space="preserve">
+    <value>Routeur « {0} », version {1}, selon ses propres indications ; appel de {2}</value>
+  </data>
+  <data name="Route_NoKey" xml:space="preserve">
+    <value>Pour un convertisseur d’un autre fabricant, laissez la clé vide.</value>
+  </data>
+  <data name="Route_WaitingAgain" xml:space="preserve">
+    <value>Le convertisseur doit rappeler, car l’autre type de convertisseur est essayé maintenant. Adresses, port {1} : {0}</value>
+  </data>
+  <data name="Route_Converter" xml:space="preserve">
+    <value>Convertisseur « {0} » à l’adresse {1}, selon ses propres indications</value>
+  </data>
+  <data name="Route_UnknownConverter" xml:space="preserve">
+    <value>Convertisseur inconnu à l’adresse {0}</value>
+  </data>
+  <data name="Converter_Name" xml:space="preserve">
+    <value>convertisseur {0}</value>
+  </data>
+  <data name="Converter_Settings" xml:space="preserve">
+    <value>{0}, adresse {1}</value>
+  </data>
+  <data name="Converter_SetThere" xml:space="preserve">
+    <value>(réglé dans le convertisseur)</value>
+  </data>
+  <data name="RouteKind_Unknown" xml:space="preserve">
+    <value>Le type du convertisseur n’est connu que lorsqu’un appareil répond. Les deux types sont essayés.</value>
+  </data>
+  <data name="RouteKind_Translating" xml:space="preserve">
+    <value>Le convertisseur traduit entre Modbus TCP et Modbus RTU.</value>
+  </data>
+  <data name="RouteKind_Transparent" xml:space="preserve">
+    <value>Le convertisseur transmet Modbus RTU sans modification.</value>
+  </data>
+  <data name="Converter_NothingFound" xml:space="preserve">
+    <value>Aucun appareil n’a répondu à travers le convertisseur. Vérifiez avec ses propres outils la vitesse, le format des caractères et le type qui y sont réglés, ainsi que le câble et l’alimentation de l’appareil.</value>
+  </data>
+  <data name="Converter_Title" xml:space="preserve">
+    <value>Convertisseur d’un autre fabricant</value>
+  </data>
+  <data name="Converter_Expected" xml:space="preserve">
+    <value>Un routeur de ce programme était attendu ici, mais quelqu’un d’autre répond. Quelqu’un se fait peut-être passer pour lui. Continuez seulement si vous êtes certain qu’un convertisseur y est raccordé.</value>
+  </data>
+  <data name="Converter_Question" xml:space="preserve">
+    <value>L’autre côté n’est pas un routeur de ce programme. Il peut être utilisé comme convertisseur :</value>
+  </data>
+  <data name="Converter_NotProtected" xml:space="preserve">
+    <value>La connexion n’est ni protégée ni chiffrée. Quiconque a accès au réseau peut lire et modifier les échanges et écrire dans l’appareil.</value>
+  </data>
+  <data name="Converter_Missing" xml:space="preserve">
+    <value>Non disponibles : la liste de ses ports, le choix et la recherche de la vitesse et du format des caractères, la cause exacte d’une réponse manquante. Les réglages du convertisseur ne sont pas modifiés ; ses propres outils sont nécessaires pour cela.</value>
+  </data>
+  <data name="Converter_Accept" xml:space="preserve">
+    <value>&amp;Utiliser le convertisseur</value>
+  </data>
+  <data name="Converter_Communication" xml:space="preserve">
+    <value>Ensuite, le convertisseur doit être réglé à la main, avec ses propres outils, sur les mêmes paramètres. D’ici là, l’appareil est inaccessible.</value>
+  </data>
+  <data name="Write_Converter" xml:space="preserve">
+    <value>Le convertisseur peut répondre depuis sa mémoire au lieu d’interroger l’appareil ; il faut désactiver cela dans ses réglages. Je sais que sinon les valeurs actuelles et la vérification après l’écriture sont incertaines.</value>
+  </data>
+  <data name="Report_Converter" xml:space="preserve">
+    <value>Les valeurs ont été relues à travers un convertisseur. Il a pu répondre depuis sa mémoire, sans interroger l’appareil.</value>
+  </data>
+  <data name="Frames_Translated" xml:space="preserve">
+    <value>Le convertisseur reçoit les requêtes sous la forme Modbus TCP. L’adresse et la somme de contrôle affichées ici ont été ajoutées par le programme.</value>
+  </data>
 </root>

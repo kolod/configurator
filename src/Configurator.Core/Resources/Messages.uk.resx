@@ -96,6 +96,9 @@
   <data name="foreign-version" xml:space="preserve">
     <value>Значення належать типу пристрою {0}, а архів описує {1}.</value>
   </data>
+  <data name="invalid-route" xml:space="preserve">
+    <value>Шлях до роутера непридатний, тому це підключення не пропонується. Помилка в: {0}.</value>
+  </data>
   <data name="Term_Anchor" xml:space="preserve">
     <value>якір (&amp;)</value>
   </data>

@@ -983,4 +983,151 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Save_Unknown" xml:space="preserve">
     <value>Se omiten porque la descripción no los contiene: {0}</value>
   </data>
+  <data name="WorkspaceOperation_OpeningRoute" xml:space="preserve">
+    <value>Conectando con el router o convertidor…</value>
+  </data>
+  <data name="Route_Mode" xml:space="preserve">
+    <value>Conexión:</value>
+  </data>
+  <data name="Route_Direct" xml:space="preserve">
+    <value>Directa</value>
+  </data>
+  <data name="Route_Call" xml:space="preserve">
+    <value>Llamar a un router o convertidor</value>
+  </data>
+  <data name="Route_Host" xml:space="preserve">
+    <value>Dirección, puerto:</value>
+  </data>
+  <data name="Route_Port" xml:space="preserve">
+    <value>Puerto de red</value>
+  </data>
+  <data name="Route_Key" xml:space="preserve">
+    <value>Clave:</value>
+  </data>
+  <data name="Route_KeepKey" xml:space="preserve">
+    <value>Guardar la clave en este equipo</value>
+  </data>
+  <data name="Route_Identity" xml:space="preserve">
+    <value>Router «{0}», versión {1}, según sus propios datos</value>
+  </data>
+  <data name="Route_First" xml:space="preserve">
+    <value>Abra primero la conexión con el router o convertidor. Después se podrán buscar dispositivos.</value>
+  </data>
+  <data name="Route_NoPorts" xml:space="preserve">
+    <value>El router no ofrece ningún puerto serie.</value>
+  </data>
+  <data name="Route_EnterHost" xml:space="preserve">
+    <value>Escriba la dirección del convertidor, o el nombre o la dirección del equipo con el router.</value>
+  </data>
+  <data name="Route_WrongHost" xml:space="preserve">
+    <value>No es un nombre ni una dirección de un equipo. El puerto tiene su propio campo.</value>
+  </data>
+  <data name="Route_WrongPort" xml:space="preserve">
+    <value>El puerto de red debe ser un número entero de {0} a {1}.</value>
+  </data>
+  <data name="Route_EnterKey" xml:space="preserve">
+    <value>Es un router de este programa. Escriba la clave que muestra.</value>
+  </data>
+  <data name="Route_WrongKey" xml:space="preserve">
+    <value>La clave contiene un error. Tiene 20 letras y cifras.</value>
+  </data>
+  <data name="Button_OpenRoute" xml:space="preserve">
+    <value>Abrir la conexión</value>
+  </data>
+  <data name="Button_CloseRoute" xml:space="preserve">
+    <value>Cerrar la conexión</value>
+  </data>
+  <data name="Button_ShowKey" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="Button_HideKey" xml:space="preserve">
+    <value>Ocultar</value>
+  </data>
+  <data name="Route_Wait" xml:space="preserve">
+    <value>Esperar a un router o convertidor</value>
+  </data>
+  <data name="Button_Wait" xml:space="preserve">
+    <value>Esperar</value>
+  </data>
+  <data name="Route_WaitFirst" xml:space="preserve">
+    <value>«{0}» abre el puerto de red {1}. Entonces un router o convertidor puede llamar.</value>
+  </data>
+  <data name="Route_Waiting" xml:space="preserve">
+    <value>Esperando al router o convertidor. Debe llamar a una de estas direcciones, puerto {1}: {0}</value>
+  </data>
+  <data name="Route_Firewall" xml:space="preserve">
+    <value>Si el firewall de Windows pregunta, permita el acceso; puede hacer falta un administrador. Si no, deje que este programa llame al otro lado.</value>
+  </data>
+  <data name="Route_Refused" xml:space="preserve">
+    <value>Se rechazó una llamada de {0}: {1}</value>
+  </data>
+  <data name="Route_NoNetwork" xml:space="preserve">
+    <value>Este ordenador no tiene ninguna dirección en una red.</value>
+  </data>
+  <data name="Route_IdentityCalled" xml:space="preserve">
+    <value>Router «{0}», versión {1}, según sus propios datos; llamada desde {2}</value>
+  </data>
+  <data name="Route_NoKey" xml:space="preserve">
+    <value>Para un convertidor de otro fabricante, deje la clave vacía.</value>
+  </data>
+  <data name="Route_WaitingAgain" xml:space="preserve">
+    <value>El convertidor debe volver a llamar, porque ahora se prueba el otro tipo de convertidor. Direcciones, puerto {1}: {0}</value>
+  </data>
+  <data name="Route_Converter" xml:space="preserve">
+    <value>Convertidor «{0}» en {1}, según sus propios datos</value>
+  </data>
+  <data name="Route_UnknownConverter" xml:space="preserve">
+    <value>Convertidor desconocido en {0}</value>
+  </data>
+  <data name="Converter_Name" xml:space="preserve">
+    <value>convertidor {0}</value>
+  </data>
+  <data name="Converter_Settings" xml:space="preserve">
+    <value>{0}, dirección {1}</value>
+  </data>
+  <data name="Converter_SetThere" xml:space="preserve">
+    <value>(ajustado en el convertidor)</value>
+  </data>
+  <data name="RouteKind_Unknown" xml:space="preserve">
+    <value>El tipo del convertidor no se conoce hasta que responda un dispositivo. Se prueban ambos tipos.</value>
+  </data>
+  <data name="RouteKind_Translating" xml:space="preserve">
+    <value>El convertidor traduce entre Modbus TCP y Modbus RTU.</value>
+  </data>
+  <data name="RouteKind_Transparent" xml:space="preserve">
+    <value>El convertidor transmite Modbus RTU sin cambios.</value>
+  </data>
+  <data name="Converter_NothingFound" xml:space="preserve">
+    <value>Ningún dispositivo respondió a través del convertidor. Compruebe con sus propias herramientas la velocidad, el formato de caracteres y el tipo ajustados en él, así como el cable y la alimentación del dispositivo.</value>
+  </data>
+  <data name="Converter_Title" xml:space="preserve">
+    <value>Convertidor de otro fabricante</value>
+  </data>
+  <data name="Converter_Expected" xml:space="preserve">
+    <value>Aquí se esperaba un router de este programa, pero responde otro. Quizá alguien se hace pasar por él. Continúe solo si sabe con certeza que allí hay conectado un convertidor.</value>
+  </data>
+  <data name="Converter_Question" xml:space="preserve">
+    <value>El otro lado no es un router de este programa. Se puede utilizar como convertidor:</value>
+  </data>
+  <data name="Converter_NotProtected" xml:space="preserve">
+    <value>La conexión no está protegida ni cifrada. Quien tenga acceso a la red puede leer y modificar lo que se intercambia y escribir en el dispositivo.</value>
+  </data>
+  <data name="Converter_Missing" xml:space="preserve">
+    <value>No disponibles: la lista de sus puertos, la elección y búsqueda de velocidad y formato de caracteres, y la causa exacta de una respuesta que falta. Los ajustes del convertidor no se modifican; para ello se necesitan sus propias herramientas.</value>
+  </data>
+  <data name="Converter_Accept" xml:space="preserve">
+    <value>&amp;Usar el convertidor</value>
+  </data>
+  <data name="Converter_Communication" xml:space="preserve">
+    <value>Después hay que cambiar a mano el convertidor, con sus propias herramientas, a los mismos ajustes. Hasta entonces no se puede acceder al dispositivo.</value>
+  </data>
+  <data name="Write_Converter" xml:space="preserve">
+    <value>El convertidor puede responder desde su memoria en lugar de preguntar al dispositivo; conviene desactivarlo en sus ajustes. Sé que, de lo contrario, los valores actuales y la verificación después de escribir son inseguros.</value>
+  </data>
+  <data name="Report_Converter" xml:space="preserve">
+    <value>Los valores se volvieron a leer a través de un convertidor. Puede haber respondido desde su memoria, sin preguntar al dispositivo.</value>
+  </data>
+  <data name="Frames_Translated" xml:space="preserve">
+    <value>El convertidor recibe las solicitudes en forma de Modbus TCP. La dirección y la suma de comprobación que se muestran aquí las añadió el programa.</value>
+  </data>
 </root>

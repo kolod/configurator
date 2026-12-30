@@ -67,7 +67,7 @@ namespace Configurator.App.Tests
             foreach (var (button, name) in new[] { ("Bar_Open", "Open"), ("Bar_Save", "Save"), ("Bar_Load", "Load"), ("Bar_LoadInto", "LoadInto") })
             {
                 var item = Items(form).Single(i => i.Name == "Menu_" + name);
-                var control = LayoutTests.Descendants(form).OfType<Button>().Single(b => b.Text == AppText.Get(button));
+                var control = LayoutCheck.Descendants(form).OfType<Button>().Single(b => b.Text == AppText.Get(button));
                 Assert.True(item.Enabled == control.Enabled, name);
                 Assert.Equal(item.ToolTipText ?? "", form.GetBarToolTip(new Point(control.Left + control.Width / 2, control.Top + control.Height / 2)));
             }
@@ -264,7 +264,7 @@ namespace Configurator.App.Tests
             using (var form = AppFixtures.Place(LayoutTests.Windows[window](Folder)))
             {
                 form.Show();
-                var controls = LayoutTests.Descendants(form).Where(c => c.Visible && c.Enabled && c.CanSelect &&
+                var controls = LayoutCheck.Descendants(form).Where(c => c.Visible && c.Enabled && c.CanSelect &&
                     (c is ButtonBase || c is TextBoxBase || c is ListControl || c is ListView || c is DataGridView)).ToList();
                 var reached = Walk(form);
 

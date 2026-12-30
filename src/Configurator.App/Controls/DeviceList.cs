@@ -46,7 +46,7 @@ namespace Configurator.App.Controls
                 _devices.Add(device);
                 var kind = Array.IndexOf(Kinds, device.Kind);
                 var settings = (ModbusRtuConnection)device.Attempt.Settings;
-                Items.Add(new ListViewItem(device.Attempt.Adapter.Port + SourceNames.Separator + settings.Address, kind, Groups[kind]));
+                Items.Add(new ListViewItem(SourceNames.GetPort(device.Attempt.Adapter) + SourceNames.Separator + settings.Address, kind, Groups[kind]));
             }
         }
 

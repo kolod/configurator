@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator-Router</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Kopieren</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Die Zwischenablage wird von einem anderen Programm verwendet. Versuchen Sie es erneut.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Unerwarteter Fehler</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Ein unerwarteter Fehler ist aufgetreten. Wenn das Programm noch geöffnet ist, können Sie weiterarbeiten. Bitte kopieren Sie diesen Text und senden Sie ihn an den Autor.</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Unbekanntes Argument: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} ist doppelt angegeben.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>Nach {0} fehlt ein Wert.</value>
+  </data>
+  <data name="Argument_Missing" xml:space="preserve">
+    <value>{0} fehlt.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>„{0}“ ist kein Netzwerkport. Er ist eine Zahl von 1 bis 65535.</value>
+  </data>
+  <data name="Ports_Unknown" xml:space="preserve">
+    <value>Es gibt keinen seriellen Anschluss {0}. Das Argument --list zeigt die vorhandenen.</value>
+  </data>
+  <data name="Ports_None" xml:space="preserve">
+    <value>Es ist kein serieller Anschluss vorhanden.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>Die Datei mit dem Schlüssel kann nicht gelesen werden: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>Die erste Zeile der Datei ist kein gültiger Schlüssel: {0}</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Strg+C beendet das Programm.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>Warten auf das Hauptprogramm am Netzwerkport {0}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>Verbunden mit {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Beendet</value>
+  </data>
+  <data name="Line_Open" xml:space="preserve">
+    <value>{0} ist offen: {1} {2}</value>
+  </data>
+  <data name="Line_Released" xml:space="preserve">
+    <value>{0} ist freigegeben</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>„{0}“ ist kein Name und keine Adresse, gegebenenfalls mit „:“ und einem Port von 1 bis 65535. Eine IPv6-Adresse steht in eckigen Klammern.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} und {1} schließen sich gegenseitig aus.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>{0} oder {1} ist nötig.</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>Das Hauptprogramm wird angerufen: {0}, Port {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>Das Hauptprogramm antwortet noch nicht. Es muss unter dieser Adresse und diesem Port auf einen Router warten. Der Router ruft weiter an.</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>Die Gegenseite ist kein Hauptprogramm, das auf einen Router wartet.</value>
+  </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>Sprache:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>Serielle Anschlüsse:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>Auf das Hauptprogramm warten</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>Das Hauptprogramm anrufen</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>Adresse, Port:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>Netzwerkport</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>Schlüssel:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>Zustand:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>Leitung:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>Anfragen: {0} · Antworten: {1} · Keine Antwort: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>Nicht gestartet</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Wird gestartet …</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Die laufende Anfrage wird beendet …</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>Nicht in Benutzung</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0} (nicht angeschlossen)</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0} (jetzt {1})</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Anhalten</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Neuer Schlüssel</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>Es ist kein serieller Anschluss vorhanden. Stecken Sie den Adapter ein, an dem das Gerät angeschlossen ist.</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>Wählen Sie den seriellen Anschluss aus, an dem das Gerät angeschlossen ist.</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>Geben Sie Name oder Adresse des Computers mit dem Hauptprogramm ein, ohne Port.</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>Der Netzwerkport ist eine Zahl von {0} bis {1}.</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>Der Schlüssel fehlt oder enthält einen Fehler. „{0}“ erzeugt einen.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Noch ist nichts geöffnet. „{0}“ beginnt; das Hauptprogramm braucht denselben Schlüssel.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>Das Hauptprogramm muss eine der oben gezeigten Adressen anrufen, mit diesem Port und Schlüssel.</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>Dieser Computer hat keine Adresse in einem Netzwerk; nur ein Hauptprogramm auf ihm selbst kann anrufen.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Falls die Windows-Firewall fragt, erlauben Sie den Zugriff; dafür kann ein Administrator nötig sein. Sonst lassen Sie den Router das Hauptprogramm anrufen.</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>Ein Hauptprogramm ist verbunden ({0}). Wird der Router angehalten, verliert es die Verbindung zum Gerät. Die laufende Anfrage wird vorher beendet.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>Mit einem neuen Schlüssel können sich Hauptprogramme mit dem jetzigen nicht mehr verbinden, bis dort der neue eingegeben ist.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Verwendung:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --list | --new-key | --help [--language CODE]
+
+  --ports     die seriellen Anschlüsse, die das Hauptprogramm benutzen darf
+  --listen    an diesem Netzwerkport auf das Hauptprogramm warten
+  --call      das Hauptprogramm unter dieser Adresse anrufen, bis es antwortet
+  --key-file  die erste Zeile dieser Datei ist der Schlüssel; sonst gilt der in {1}
+  --name      wird im Hauptprogramm statt des Computernamens angezeigt
+  --language  en, uk, de, fr, es oder ja statt der Sprache von Windows
+  --list      die seriellen Anschlüsse dieses Computers anzeigen
+  --new-key   einen Schlüssel erzeugen, in {1} aufbewahren und ausgeben
+  --help      diesen Text anzeigen
+
+Ohne Argumente wird das Fenster geöffnet.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} kann nur allein oder zusammen mit {1} verwendet werden.</value>
+  </data>
+  <data name="Argument_Key" xml:space="preserve">
+    <value>Ein Schlüssel kann kein Argument sein, weil andere Programme es sehen. Schreiben Sie ihn in eine Datei und verwenden Sie {0}.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>„{0}“ ist keine der Sprachen {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Neuer Schlüssel: {0}</value>
+  </data>
+  <data name="Key_NotKept" xml:space="preserve">
+    <value>Der neue Schlüssel kann nicht aufbewahrt werden, weil diese Datei nicht geschrieben werden kann: {0}</value>
+  </data>
+</root>

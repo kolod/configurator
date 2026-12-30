@@ -35,6 +35,7 @@ ends the checking of its file.
 | `unexpected-entry` | error | entry name is not allowed |
 | `missing-entry` | error | no `device.yaml` |
 | `foreign-version` | error | version belongs to another description |
+| `invalid-route` | warning | way to a router cannot be used; the connection is not proposed |
 
 The program's own exceptions never reach the caller because of file content; only access to the file
 itself (missing, locked, disk full) is reported as an I/O error.

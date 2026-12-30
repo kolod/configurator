@@ -42,6 +42,12 @@
   <data name="PortFailureKind_Removed" xml:space="preserve">
     <value>通信中にアダプターが取り外されました。</value>
   </data>
+  <data name="PortFailureKind_ConnectionLost" xml:space="preserve">
+    <value>ルーターまたはコンバーターとのネットワーク接続が切れました。</value>
+  </data>
+  <data name="PortFailureKind_RouterStopped" xml:space="preserve">
+    <value>ルーターが停止されました。</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>ポートがエラー {0} を報告しました。</value>
   </data>
@@ -132,11 +138,17 @@
   <data name="Decision_Passwords" xml:space="preserve">
     <value>機器にはパスワードが必要です。</value>
   </data>
+  <data name="Decision_ConverterAccepted" xml:space="preserve">
+    <value>他社製のコンバーターは、機器に問い合わせずに自身のメモリーから応答することがあります。その場合、現在の値も書き込み後の確認も確実ではありません。</value>
+  </data>
   <data name="WriteState_NotAttempted" xml:space="preserve">
     <value>実行されていません。</value>
   </data>
   <data name="WriteState_Written" xml:space="preserve">
     <value>書き込み、確認しました。</value>
+  </data>
+  <data name="WrittenByConverter" xml:space="preserve">
+    <value>書き込み、コンバーターが確認しました。</value>
   </data>
   <data name="WriteState_Refused" xml:space="preserve">
     <value>機器に拒否されました。</value>
@@ -320,5 +332,41 @@
   </data>
   <data name="Code" xml:space="preserve">
     <value>コード {0}</value>
+  </data>
+  <data name="RouteFailureKind_NotReachable" xml:space="preserve">
+    <value>このアドレスとポートでは応答がありません。ルーターが起動しているか、コンバーターの電源が入っているか、双方が同じネットワークにあるかを確認してください。</value>
+  </data>
+  <data name="RouteFailureKind_NameUnknown" xml:space="preserve">
+    <value>この名前のコンピューターはネットワークにありません。アドレスで試してください。</value>
+  </data>
+  <data name="RouteFailureKind_PortInUse" xml:space="preserve">
+    <value>ネットワークポートは他のプログラムが使用中です。両側で別のポートを選んでください。</value>
+  </data>
+  <data name="RouteFailureKind_NotAllowed" xml:space="preserve">
+    <value>Windows がこのネットワークポートの使用を許可していません。別のポートを選ぶか、相手側を待ち受けにしてください。</value>
+  </data>
+  <data name="RouteFailureKind_WrongKey" xml:space="preserve">
+    <value>プログラムとルーターのキーが異なります。</value>
+  </data>
+  <data name="RouteFailureKind_InUse" xml:space="preserve">
+    <value>ルーターは他のプログラムが使用中です。</value>
+  </data>
+  <data name="RouteFailureKind_WrongVersion" xml:space="preserve">
+    <value>プログラムとルーターのバージョンが合いません。両側で同じバージョンを使用してください。</value>
+  </data>
+  <data name="RouteFailureKind_NotARouter" xml:space="preserve">
+    <value>相手側はこのプログラムのルーターではありません。</value>
+  </data>
+  <data name="RouteFailureKind_NoAnswer" xml:space="preserve">
+    <value>相手側から時間内に応答がありませんでした。</value>
+  </data>
+  <data name="RouteFailureKind_OtherCaller" xml:space="preserve">
+    <value>再度呼び出せるのは、これまで使用していたコンバーターだけです。</value>
+  </data>
+  <data name="RouteFailureKind_Cancelled" xml:space="preserve">
+    <value>接続はキャンセルされました。</value>
+  </data>
+  <data name="RouteFailureKind_Other" xml:space="preserve">
+    <value>ネットワークからエラー {0} が報告されました。</value>
   </data>
 </root>

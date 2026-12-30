@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Threading;
 using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Forms;
@@ -13,11 +14,13 @@ using Configurator.Core.Archives;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Communication;
 using Configurator.Core.Resources;
+using Configurator.Core.Routing;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Workspaces;
 using Xunit;
+using static Configurator.App.Tests.LayoutCheck;
 using OpenResult = Configurator.Core.Workspaces.OpenResult;
 
 namespace Configurator.App.Tests
@@ -34,6 +37,15 @@ namespace Configurator.App.Tests
             ["Error"] = folder => new ErrorDialog(ErrorDialog.Describe(new InvalidOperationException("Example"))),
             ["About"] = folder => new AboutDialog(),
             ["Connection"] = CreateConnection,
+            ["Connection (router)"] = folder => CreateRouted(folder, false),
+            ["Connection (wait)"] = folder => CreateRouted(folder, false, RouteDirection.Waits),
+            ["Connection (waiting again)"] = CreateWaiting,
+            ["Connection (router has called)"] = folder => CreateRouted(folder, true, RouteDirection.Waits),
+            ["Connection (router, connected)"] = folder => CreateRouted(folder, true),
+            ["Connection (converter)"] = folder => CreateConverted(folder, RouteDirection.Calls),
+            ["Connection (converter has called)"] = folder => CreateConverted(folder, RouteDirection.Waits),
+            ["Converter"] = folder => new ConverterDialog(OnlineFixtures.NamedConverter, LongRoute, false),
+            ["Converter (router expected)"] = folder => new ConverterDialog(OnlineFixtures.NamedConverter, LongRoute, true),
             ["ChooseDescription"] = folder => new ChooseDescriptionDialog(new[] { OnlineFixtures.Describe(OnlineFixtures.DriveYaml), DescriptionCatalog.Read(folder) }, owner => null),
             ["DeviceFound"] = folder => new DeviceFoundDialog(DriveFixtures.Drive, OnlineTests.CompareWithOther()),
             ["OtherDescription"] = folder => new OtherDescriptionDialog("a-long-name-of-a-file-with-another-description.dpar"),
@@ -43,15 +55,29 @@ namespace Configurator.App.Tests
             ["IncompleteReading (measured)"] = folder => new IncompleteReadingDialog(SaveDialogTests.CreateMeasuredOffer(), ReadEnd.DeviceLost),
             ["Compare"] = folder => new CompareDialog(CompareTests.CreateOffer(folder), owner => null),
             ["WritePlan"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder)),
+            ["WritePlan (converter)"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder, true)),
             ["WriteReport"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder)),
+            ["WriteReport (converter)"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder, true)),
             ["Unsaved"] = folder => new UnsavedDialog(PendingLoss.LoadedValues | PendingLoss.OfflineEdits),
             ["ChangeValue"] = folder => new ChangeValueDialog(EditingTests.CreatePlan()),
+            ["ChangeValue (converter)"] = folder => new ChangeValueDialog(CreateChange("F0.23", true)),
             ["GoingOffline"] = folder => new GoingOfflineDialog(EditingTests.CreateChanged(), GoingOfflineReason.LeavingLost),
-            ["FramesWindow"] = folder => new FramesWindow(() => null)
+            ["FramesWindow"] = folder => new FramesWindow(() => null, () => null),
+            ["FramesWindow (converter)"] = folder => new FramesWindow(() => null, () => OnlineFixtures.ConverterAdapter)
         };
 
         public static IEnumerable<object[]> Cases =>
             from window in Windows.Keys from language in TextTables.Languages from scale in new[] { 1, 2 } select new object[] { window, language, scale };
+
+        private static readonly Route LongRoute = new Route(RouteDirection.Calls, "converter-in-the-switch-room.example.org", 502, RouteKind.Translating);
+
+        /// <summary>One value; the port is closed already.</summary>
+        internal static ChangePlan CreateChange(string key, bool isConverter)
+        {
+            var device = DriveFixtures.Create();
+            using (var session = isConverter ? OnlineFixtures.OpenByConverter(device) : DriveFixtures.Open(device))
+                return ChangeFixtures.Plan(session, (key, 2));
+        }
 
         /// <summary>With devices of all kinds in the list.</summary>
         internal static ConnectionDialog CreateConnection(string folder)
@@ -62,6 +88,70 @@ namespace Configurator.App.Tests
             OnlineFixtures.Run(workspace);
             Assert.Equal(4, workspace.FoundDevices.Select(d => d.Kind).Distinct().Count());
             return new ConnectionDialog(workspace, proposal);
+        }
+
+        /// <summary>With a router that has a long name.</summary>
+        private static ConnectionDialog CreateRouted(string folder, bool isConnected, RouteDirection direction = RouteDirection.Calls)
+        {
+            var lines = new SimulatedLines();
+            lines.Add("COM12");
+            var routed = new RoutedWorkspace(lines, new SimulatedLines(), direction);
+            var settings = OnlineFixtures.Remember(ProgramSettings.Load(Path.Combine(folder, "x.ini")));
+            settings.Route = routed.Route;
+            settings.Key = routed.Key;
+            if (isConnected)
+            {
+                var opening = routed.Workspace.OpenRoute(routed.Route, routed.Key);
+                for (var i = 0; i < 2000 && !opening.IsCompleted; i++)
+                {
+                    Application.DoEvents();
+                    Thread.Sleep(5);
+                }
+
+                Assert.True(opening.Result.Succeeded);
+            }
+
+            var dialog = new ConnectionDialog(routed.Workspace, routed.Workspace.GetProposal(settings, OnlineFixtures.Describe(OnlineFixtures.DriveYaml)));
+            dialog.Disposed += (sender, e) => routed.Dispose();
+            return dialog;
+        }
+
+        /// <summary>With the consent of the user; the kind is not known.</summary>
+        private static ConnectionDialog CreateConverted(string folder, RouteDirection direction)
+        {
+            var lines = new SimulatedLines();
+            lines.Add("COM12");
+            var converted = new ConvertedWorkspace(lines, RouteKind.Transparent, direction);
+            converted.Converter.Greeting = System.Text.Encoding.ASCII.GetBytes(new string('W', 60));
+            converted.Converter.Start();
+            var opening = converted.Workspace.OpenRoute(converted.Converter.Route, null, (identity, isRouterExpected) => true);
+            for (var i = 0; i < 2000 && !opening.IsCompleted; i++)
+            {
+                Application.DoEvents();
+                Thread.Sleep(5);
+            }
+
+            Assert.True(opening.Result.Succeeded);
+            var settings = ProgramSettings.Load(Path.Combine(folder, "x.ini"));
+            var dialog = new ConnectionDialog(converted.Workspace, converted.Workspace.GetProposal(settings, OnlineFixtures.Describe(OnlineFixtures.DriveYaml)));
+            dialog.Disposed += (sender, e) => converted.Dispose();
+            return dialog;
+        }
+
+        /// <summary>After a loss: it waits as soon as it is shown.</summary>
+        private static ConnectionDialog CreateWaiting(string folder)
+        {
+            var lines = new SimulatedLines();
+            lines.Add("COM12");
+            var routed = new RoutedWorkspace(lines, new SimulatedLines(), RouteDirection.Waits);
+            routed.StopRouter();
+            var settings = OnlineFixtures.Remember(ProgramSettings.Load(Path.Combine(folder, "x.ini")));
+            settings.Key = routed.Key;
+            var description = OnlineFixtures.Describe(OnlineFixtures.DriveYaml);
+            var lost = OnlineFixtures.Direct(description, adapter: new AdapterInfo("COM12", null, null, null, "USB Serial Port", routed.Route));
+            var dialog = new ConnectionDialog(routed.Workspace, routed.Workspace.GetProposal(settings, description), null, lost);
+            dialog.Disposed += (sender, e) => routed.Dispose();
+            return dialog;
         }
 
         private static OpenResult OpenDamaged(string folder)
@@ -241,54 +331,6 @@ namespace Configurator.App.Tests
         {
             var keys = texts.Select(t => Regex.Match(t, "&(.)").Groups[1].Value.ToUpperInvariant()).Where(k => k.Length > 0).ToList();
             Assert.True(keys.Distinct().Count() == keys.Count, string.Join(" ", keys));
-        }
-
-        internal static IEnumerable<Control> Descendants(Control control) =>
-            control.Controls.Cast<Control>().SelectMany(c => new[] { c }.Concat(Descendants(c)));
-
-        private static void Check(Form form)
-        {
-            form.PerformLayout();
-            Application.DoEvents();
-            foreach (var control in Descendants(form).Where(c => c.Visible && (c.Text.Length > 0 || c is ToolStrip || c is ParameterGrid)))
-            {
-                var what = $"{control.GetType().Name} “{control.Text}” {control.Bounds} in {control.Parent.ClientRectangle}";
-                switch (control)
-                {
-                    case Label label:
-                        // The size with line breaks at the width that the label has.
-                        var needed = label.GetPreferredSize(new Size(label.Width, 0));
-                        Assert.True(needed.Width <= label.Width && needed.Height <= label.Height, what + " needs " + needed);
-                        break;
-                    case Button button:
-                        Assert.True(button.PreferredSize.Width <= button.Width && button.PreferredSize.Height <= button.Height, what);
-                        break;
-                    case ButtonBase box:
-                        // Boxes with a text, which may have several lines.
-                        var size = box.GetPreferredSize(new Size(box.Width, 0));
-                        Assert.True(size.Width <= box.Width && size.Height <= box.Height, what + " needs " + size);
-                        // What Windows Forms says about them is not enough: it cuts a text that is too long.
-                        var width = box.Width - SystemInformation.MenuCheckSize.Width;
-                        var text = TextRenderer.MeasureText(box.Text, box.Font, new Size(width, int.MaxValue),
-                            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | (box.UseMnemonic ? 0 : TextFormatFlags.NoPrefix));
-                        Assert.True(text.Width <= width && text.Height <= box.Height, what + " needs " + text);
-                        break;
-                    case ToolStrip strip:
-                        Assert.All(strip.Items.Cast<ToolStripItem>(), i => Assert.True(strip.ClientRectangle.Contains(i.Bounds) && !i.IsOnOverflow, i.Text));
-                        break;
-                    case ParameterGrid grid:
-                        Assert.All(grid.Columns.Cast<DataGridViewColumn>(), c =>
-                            Assert.True(TextRenderer.MeasureText(c.HeaderText, grid.Font).Width < c.Width, c.HeaderText));
-                        Assert.True(TextRenderer.MeasureText("Äg", grid.Font).Height <= grid.RowTemplate.Height);
-                        break;
-                }
-
-                Assert.DoesNotContain(control.Parent.Controls.Cast<Control>(), c => c != control && c.Visible && c.Dock == DockStyle.None &&
-                    control.Dock == DockStyle.None && c.Bounds.IntersectsWith(control.Bounds));
-
-                for (var c = control; c != form; c = c.Parent)
-                    Assert.True(c.Parent.ClientRectangle.Contains(c.Bounds), what + " is outside of " + c.Parent.GetType().Name);
-            }
         }
     }
 }

@@ -7,6 +7,7 @@ using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Tests.Archives;
+using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Workspaces;
 using Xunit;
 
@@ -58,6 +59,36 @@ namespace Configurator.Core.Tests.Communication
             DriveFixtures.Set(_device, "F0.00", 23);
             using (var session = DriveFixtures.Open(_device))
                 Assert.Throws<InvalidOperationException>(() => ChangeFixtures.Plan(session, ("F1.01", 1)).Confirm(new Decisions { ModelConfirmed = true }));
+        }
+
+        /// <summary>FR-021c of feature 004: a converter can answer from its memory, so what is read is not certain.</summary>
+        [Fact]
+        public void AConverterHasToBeAccepted()
+        {
+            using (var session = OnlineFixtures.OpenByConverter(_device))
+            {
+                var plan = ChangeFixtures.Plan(session, ("F1.01", 100));
+                Assert.Equal(new[] { Decision.ConverterAccepted }, plan.NeededDecisions);
+                foreach (var decisions in new[] { null, new Decisions(), new Decisions { ModelConfirmed = true, OtherDeviceAccepted = true, CopyDeclined = true } })
+                {
+                    var none = plan.Confirm(decisions);
+                    Assert.Null(none.Confirmation);
+                    Assert.Equal(new[] { Decision.ConverterAccepted }, none.Missing);
+                }
+
+                Assert.Empty(_device.Writes);
+                // Only a write remembers it, not the confirmation alone.
+                var confirmation = plan.Confirm(new Decisions { ConverterAccepted = true }).Confirmation;
+                Assert.Equal(new[] { Decision.ConverterAccepted }, ChangeFixtures.Plan(session, ("F1.04", 10)).NeededDecisions);
+                Assert.Equal(ChangeEnd.Finished, ChangeExecutor.Execute(confirmation).End);
+                Assert.Empty(ChangeFixtures.Plan(session, ("F1.04", 10)).NeededDecisions);
+            }
+
+            // Another connection needs it again, and a line without a converter never does.
+            using (var session = OnlineFixtures.OpenByConverter(_device))
+                Assert.Equal(new[] { Decision.ConverterAccepted }, ChangeFixtures.Plan(session, ("F1.04", 20)).NeededDecisions);
+            using (var session = DriveFixtures.Open(_device))
+                Assert.Empty(ChangeFixtures.Plan(session, ("F1.04", 20)).NeededDecisions);
         }
 
         [Fact]

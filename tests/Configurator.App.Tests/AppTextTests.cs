@@ -7,6 +7,7 @@ using Configurator.App.Localization;
 using Configurator.Core.Archives;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Resources;
+using Configurator.Core.Routing;
 using Configurator.Core.Tests.Descriptions;
 using Configurator.Core.Workspaces;
 using Xunit;
@@ -25,6 +26,7 @@ namespace Configurator.App.Tests
             .Concat(Enum.GetValues(typeof(RowResult)).Cast<Enum>().Where(r => !r.Equals(RowResult.None)))
             .Concat(new[] { typeof(ConnectionState), typeof(WorkspaceDisplay), typeof(ComparisonMode), typeof(IdentityProperty), typeof(IdentityState), typeof(DeviceKind) }.SelectMany(t => Enum.GetValues(t).Cast<Enum>()))
             .Concat(Enum.GetValues(typeof(WorkspaceOperation)).Cast<Enum>().Where(o => !o.Equals(WorkspaceOperation.None)))
+            .Concat(Enum.GetValues(typeof(RouteKind)).Cast<Enum>().Where(k => !k.Equals(RouteKind.Router)))
             .Concat(new Enum[] { DescriptionPlace.Shipped })
             .Concat(Enum.GetValues(typeof(EditObstacle)).Cast<Enum>().Where(o => !o.Equals(EditObstacle.None)))
             .Concat(Enum.GetValues(typeof(SaveTarget)).Cast<Enum>())

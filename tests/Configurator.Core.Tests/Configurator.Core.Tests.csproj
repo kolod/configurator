@@ -14,9 +14,11 @@
 
   <ItemGroup>
     <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Security" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <!-- The fixtures and the simulated device are used there too. -->
     <InternalsVisibleTo Include="Configurator.App.Tests" />
+    <InternalsVisibleTo Include="Configurator.Router.Tests" />
   </ItemGroup>
 
   <ItemGroup>

@@ -19,7 +19,10 @@ namespace Configurator.Core.Communication
 
         /// <summary>Never needed by a plan: it replaces the archive for the copy.</summary>
         CopyDeclined,
-        Passwords
+        Passwords,
+
+        /// <summary>Once in each connection: a converter of another manufacturer may answer from its memory.</summary>
+        ConverterAccepted
     }
 
     /// <summary>The decisions of the user; <see cref="ChangePlan.NeededDecisions"/> tells which are needed.</summary>
@@ -33,6 +36,7 @@ namespace Configurator.Core.Communication
 
         public bool IncompleteCopyAccepted { get; set; }
         public bool CopyDeclined { get; set; }
+        public bool ConverterAccepted { get; set; }
 
         /// <summary>One for each unlocking step that asks, in their order. Never saved.</summary>
         public IReadOnlyList<RawValue> Passwords { get; set; } = new RawValue[0];

@@ -62,7 +62,7 @@ namespace Configurator.Core.Tests.Communication
                 device.Registers[Register(item)] = unchecked((ushort)saved.Find(item.Key).Integer);
 
             var attempt = ConnectionAttempt.Manual(definition, saved.Connection.Settings, new AdapterInfo("COM1", null, null, null));
-            var open = DeviceSession.Open(description, attempt, null, default(System.Threading.CancellationToken), device.Open, device.Clock);
+            var open = DeviceSession.Open(description, attempt, null, default(System.Threading.CancellationToken), device.OpenLine, device.Clock);
             ReadOutcome outcome;
             using (open.Session)
                 outcome = DeviceReader.ReadAll(open.Session, DateTimeOffset.Now, "1");

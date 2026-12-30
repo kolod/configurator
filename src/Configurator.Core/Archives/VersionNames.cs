@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Configurator.Core.Routing;
 
 namespace Configurator.Core.Archives
 {
@@ -21,6 +22,20 @@ namespace Configurator.Core.Archives
             ["write-only"] = UnreadReason.WriteOnly,
             ["secret"] = UnreadReason.Secret,
             ["unsupported"] = UnreadReason.Unsupported
+        };
+
+        public static readonly IReadOnlyDictionary<string, RouteDirection> Directions = new Dictionary<string, RouteDirection>
+        {
+            ["calls"] = RouteDirection.Calls,
+            ["waits"] = RouteDirection.Waits
+        };
+
+        /// <summary>Without <see cref="RouteKind.Unknown"/>, which never belongs to a device that answered.</summary>
+        public static readonly IReadOnlyDictionary<string, RouteKind> RouteKinds = new Dictionary<string, RouteKind>
+        {
+            ["router"] = RouteKind.Router,
+            ["translating"] = RouteKind.Translating,
+            ["transparent"] = RouteKind.Transparent
         };
     }
 }

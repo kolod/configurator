@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Router de Configurator</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Copiar</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Otro programa está usando el portapapeles. Inténtelo de nuevo.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Error inesperado</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Se ha producido un error inesperado. Si el programa sigue abierto, puede continuar. Copie este texto y envíelo al autor.</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Argumento desconocido: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} se indica dos veces.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>Falta un valor después de {0}.</value>
+  </data>
+  <data name="Argument_Missing" xml:space="preserve">
+    <value>Falta {0}.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>«{0}» no es un puerto de red. Es un número de 1 a 65535.</value>
+  </data>
+  <data name="Ports_Unknown" xml:space="preserve">
+    <value>No existe el puerto serie {0}. El argumento --list muestra los presentes.</value>
+  </data>
+  <data name="Ports_None" xml:space="preserve">
+    <value>No hay ningún puerto serie.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>No se puede leer el archivo con la clave: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>La primera línea del archivo no es una clave válida: {0}</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C termina el programa.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>Esperando al programa principal en el puerto de red {0}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>Conectado con {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Detenido</value>
+  </data>
+  <data name="Line_Open" xml:space="preserve">
+    <value>{0} está abierto: {1} {2}</value>
+  </data>
+  <data name="Line_Released" xml:space="preserve">
+    <value>{0} está liberado</value>
+  </data>
+  <data name="Argument_Host" xml:space="preserve">
+    <value>«{0}» no es un nombre ni una dirección, si hace falta con «:» y un puerto de 1 a 65535. Una dirección IPv6 va entre corchetes.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} y {1} se excluyen mutuamente.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>Hace falta {0} o {1}.</value>
+  </data>
+  <data name="State_Calling" xml:space="preserve">
+    <value>Llamando al programa principal: {0}, puerto {1}</value>
+  </data>
+  <data name="Failure_NotReachable" xml:space="preserve">
+    <value>El programa principal aún no responde. Debe esperar a un router en esta dirección y este puerto. El router sigue llamando.</value>
+  </data>
+  <data name="Failure_NotTheProgram" xml:space="preserve">
+    <value>El otro lado no es un programa principal que espere a un router.</value>
+  </data>
+  <data name="Router_Name" xml:space="preserve">
+    <value>Nombre:</value>
+  </data>
+  <data name="Router_Language" xml:space="preserve">
+    <value>Idioma:</value>
+  </data>
+  <data name="Router_Ports" xml:space="preserve">
+    <value>Puertos serie:</value>
+  </data>
+  <data name="Router_Wait" xml:space="preserve">
+    <value>Esperar al programa principal</value>
+  </data>
+  <data name="Router_Call" xml:space="preserve">
+    <value>Llamar al programa principal</value>
+  </data>
+  <data name="Router_Address" xml:space="preserve">
+    <value>Dirección, puerto:</value>
+  </data>
+  <data name="Router_Port" xml:space="preserve">
+    <value>Puerto de red</value>
+  </data>
+  <data name="Router_Key" xml:space="preserve">
+    <value>Clave:</value>
+  </data>
+  <data name="Router_State" xml:space="preserve">
+    <value>Estado:</value>
+  </data>
+  <data name="Router_Line" xml:space="preserve">
+    <value>Línea:</value>
+  </data>
+  <data name="Router_Counts" xml:space="preserve">
+    <value>Solicitudes: {0} · Respuestas: {1} · Sin respuesta: {2}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>No iniciado</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Iniciando…</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Terminando la solicitud actual…</value>
+  </data>
+  <data name="Line_None" xml:space="preserve">
+    <value>Sin usar</value>
+  </data>
+  <data name="Port_Missing" xml:space="preserve">
+    <value>{0} (no conectado)</value>
+  </data>
+  <data name="Port_Moved" xml:space="preserve">
+    <value>{0} (ahora {1})</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Clave nueva</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Hint_NoPorts" xml:space="preserve">
+    <value>No hay ningún puerto serie. Conecte el adaptador al que está unido el dispositivo.</value>
+  </data>
+  <data name="Hint_ChoosePort" xml:space="preserve">
+    <value>Marque el puerto serie al que está conectado el dispositivo.</value>
+  </data>
+  <data name="Hint_Host" xml:space="preserve">
+    <value>Escriba el nombre o la dirección del ordenador con el programa principal, sin puerto.</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>El puerto de red es un número de {0} a {1}.</value>
+  </data>
+  <data name="Hint_Key" xml:space="preserve">
+    <value>Falta la clave o contiene un error. «{0}» crea una.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Todavía no hay nada abierto. «{0}» empieza; el programa principal necesita la misma clave.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>El programa principal debe llamar a una de las direcciones de arriba, con este puerto y esta clave.</value>
+  </data>
+  <data name="Hint_NoNetwork" xml:space="preserve">
+    <value>Este ordenador no tiene dirección de red; solo puede llamar un programa principal en este mismo ordenador.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Si el cortafuegos de Windows pregunta, permita el acceso; puede hacer falta un administrador. Si no, deje que el router llame al programa principal.</value>
+  </data>
+  <data name="Stop_Question" xml:space="preserve">
+    <value>Hay un programa principal conectado ({0}). Si se detiene el router, pierde la conexión con el dispositivo. Antes se termina la solicitud actual.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>Con una clave nueva, los programas principales que tienen la actual no podrán conectarse hasta que se escriba en ellos la nueva.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Uso:
+  {0} --ports COM5[,COM7] --listen [47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --ports COM5[,COM7] --call HOST[:47502] [--key-file FILE] [--name TEXT] [--language CODE]
+  {0} --list | --new-key | --help [--language CODE]
+
+  --ports     los puertos serie que puede usar el programa principal
+  --listen    esperar al programa principal en este puerto de red
+  --call      llamar al programa principal en esta dirección hasta que responda
+  --key-file  la primera línea de este archivo es la clave; sin él se usa la de {1}
+  --name      se muestra en el programa principal en vez del nombre de este ordenador
+  --language  en, uk, de, fr, es o ja en vez del idioma de Windows
+  --list      mostrar los puertos serie de este ordenador
+  --new-key   crear una clave, guardarla en {1} y mostrarla
+  --help      mostrar este texto
+
+Sin argumentos se abre la ventana.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} solo se puede usar solo o junto con {1}.</value>
+  </data>
+  <data name="Argument_Key" xml:space="preserve">
+    <value>La clave no puede ser un argumento, porque otros programas lo ven. Escríbala en un archivo y use {0}.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>«{0}» no es uno de los idiomas {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Clave nueva: {0}</value>
+  </data>
+  <data name="Key_NotKept" xml:space="preserve">
+    <value>La clave nueva no se puede guardar, porque no se puede escribir este archivo: {0}</value>
+  </data>
+</root>

@@ -39,6 +39,8 @@ namespace Configurator.Core.Communication
             {
                 if (!confirmation.TryUse())
                     throw new InvalidOperationException("The confirmation was used already.");
+                // Without this decision there is no confirmation.
+                confirmation.Plan.Session.IsConverterAccepted = true;
                 return new Execution(confirmation, needsArchive ? archive : null, progress, token).Run();
             }
         }
@@ -340,9 +342,10 @@ namespace Configurator.Core.Communication
                 return new WriteResult(write, state, answer, held);
             }
 
-            private static WriteState GetState(PlannedWrite write, ExchangeResult answer, ItemReading reading, RawValue held, bool isCommunication)
+            private WriteState GetState(PlannedWrite write, ExchangeResult answer, ItemReading reading, RawValue held, bool isCommunication)
             {
-                if (answer.Kind == ExchangeKind.InvalidAnswer)
+                // What a converter tells afterwards may come from its memory (FR-021e of feature 004).
+                if (answer.Kind == ExchangeKind.InvalidAnswer || answer.Kind == ExchangeKind.NoAnswer && _plan.Attempt.Adapter.IsConverter)
                     return WriteState.Unknown;
                 if (held != null)
                     return held.Equals(write.New) ? WriteState.Written : WriteState.Different;
