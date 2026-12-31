@@ -48,10 +48,19 @@ With the simulated MCP server of the tests, which offers one harmless tool, and 
 
 ## By hand, before a release
 
-- A real internet router: forwarding made, shown in its own pages, removed after "Stop", gone within an hour after a kill. Note the product.
-- A call over the internet, for example with the MCP server at a mobile connection.
-- Windows 7 SP1 on the side of the bridge, with an agent on another computer; firewall with and without administrator rights.
-- SC-001 with a person who does not know the program.
+The MCP server of the main program is not made yet. The one of the tests takes its place; its only tool waits and gives a text back. `Configurator.Bridge.Tests.exe` with the other files of its folder
+can be copied to another computer; `key.txt` holds the key that the window of the bridge shows:
+
+```powershell
+Configurator.Bridge.Tests.exe mcp-server 203.0.113.7:47503 key.txt
+```
+
+1. **A real internet router.** Tick "Reachable from the internet (UPnP)" and press "Start". The forwarding "Configurator MCP bridge" stands in the pages of the internet router, for at most an hour. It is gone after "Stop".
+   Start again and kill `ConfiguratorBridge.exe` in the Task Manager: it is gone within an hour. Note the product.
+2. **A call over the internet**, with the MCP server at a mobile connection and the public address that the window shows. An agent at the bridge uses the tool.
+3. **Two computers**: the bridge on Windows 7 SP1 with its address in the local network chosen for the agent, and the agent on another computer. The certificate file has to be copied there and its path in the settings changed.
+4. **Firewall**: the first start with and without administrator rights. A question of Windows that is refused must not stop the bridge from working within the computer.
+5. **SC-001**: a person who does not know the program gets the file, the running MCP server of the tests and Claude Code, but no help. They use the tool within 5 minutes after copying the file. Note where they hesitate.
 
 ## Results
 
@@ -68,4 +77,16 @@ With the simulated MCP server of the tests, which offers one harmless tool, and 
 
 Not tried: a session that began while no MCP server was connected, and the interactive window of Claude Code.
 
-Of "before a release" **nothing is done yet**.
+### Automatic scenarios (T051)
+
+2026-12-31, Windows 11, each as a 64-bit and as a 32-bit process; the latter in a fresh copy of the repository, built with `-p:PlatformTarget=x86`, so that the programs which the tests start are 32-bit too:
+
+- 2,970 tests pass: library 2,136, bridge program 104, router program 78, main program 652. No warnings. In the fresh copy two are skipped, because their recorded frames are not in the repository, and one cannot
+  pass, because it demands a program that is not bound to 32 bits. The programs have 1.57 MB, 1.16 MB (bridge) and 1.09 MB.
+- An MCP server and an agent written in another language, only from [bridge-exchange.md](contracts/bridge-exchange.md) and [agent-port.md](contracts/agent-port.md), worked with the code of the bridge in both forms: 57 checks.
+- `git status`, the embedded files and all three programs contain nothing private. Found and corrected: router and bridge contained the path of the folder in which they were built, and with it the name of the user, if the
+  drive was written as "c:" instead of "C:", as Visual Studio Code does.
+
+### Before a release (T052)
+
+**Nothing is done yet.**

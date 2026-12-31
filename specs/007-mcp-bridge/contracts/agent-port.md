@@ -8,12 +8,12 @@ Each request needs `Authorization: Bearer <token>`.
 
 ## Answers of the bridge itself
 
-Checked from top to bottom. Nothing of these requests reaches the MCP server.
+Checked from top to bottom, first the head and then the body; only the 48 connections are counted before the body. Nothing of these requests reaches the MCP server.
 
 | Status | Cause |
 |--------|-------|
-| 400 | not a request of HTTP/1.1, or its length is unclear |
-| 408 | the head was not complete within 10 s |
+| 400 | not a request of HTTP/1.1, or its length or its chunks are unclear |
+| 408 | the head was not complete within 10 s, or nothing more of the body came for 10 s |
 | 431 | the head is longer than 32 KB; after the check of the token also when the fields to be passed on do not fit into one message of the [exchange](bridge-exchange.md#message), 16,384 bytes and 255 fields |
 | 421 | `Host` names no address of this port |
 | 403 | `Origin` is present: the request comes from a web page |
@@ -35,6 +35,8 @@ A standing GET stream is only ended.
 A 401 has the field `WWW-Authenticate: Bearer`, a 405 the field `Allow`. After an answer of the first table the connection ends, except after a 503 without an MCP server or with 32 calls, and a 431 after the check of the token.
 
 The body after the check of the token is `{"jsonrpc":"2.0","error":{"code":-32000,"message":"…"}}`, in English; in the event with the `id` of the request. Before it there is no body.
+
+A connection without a request is closed after 60 s, and so is one whose agent takes nothing of its answer for 60 s. Of the connections that have not shown the token yet 16 are possible; a further one takes the place of another.
 
 ## Settings for Claude Code
 

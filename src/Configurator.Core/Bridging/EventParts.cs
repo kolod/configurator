@@ -27,13 +27,13 @@ namespace Configurator.Core.Bridging
             return complete;
         }
 
-        /// <summary>Behind the last empty line. A line may end with CR LF, LF or CR.</summary>
+        /// <summary>Behind the last empty line. A line may end with CR LF, LF or CR; the first two may be mixed.</summary>
         /// <param name="from">Before it there is none.</param>
         private static int FindEnd(byte[] data, int from)
         {
             for (var i = data.Length - 1; i > from; i--)
             {
-                if (data[i] == '\n' && (data[i - 1] == '\n' || i > from + 2 && data[i - 1] == '\r' && data[i - 2] == '\n' && data[i - 3] == '\r'))
+                if (data[i] == '\n' && (data[i - 1] == '\n' || i > from + 1 && data[i - 1] == '\r' && (data[i - 2] == '\n' || data[i - 2] == '\r')))
                     return i + 1;
                 if (data[i] == '\r' && data[i - 1] == '\r')
                     return i + 1;

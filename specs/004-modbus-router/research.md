@@ -167,6 +167,9 @@ asked again. On the command line the key comes from the settings file or from a 
 
 **Rationale**: no file moves, and no further library has to be embedded. The router uses only public members of the library, among which nothing can write a parameter.
 
+**Since feature 007** a third program, `Configurator.Bridge`, links the same files of the window, and `ConsoleEnd`, `NativeMethods` and `QuestionForm` of the router. In the library, what router and bridge both need moved into files of its own: the key container from `RouterCertificate` to `KeyContainer`, and the time limit
+and the check of the encryption from `ProtectedStream` to `Protection`. `RouteWaiter` can also listen on one given address. The behaviour of the router did not change.
+
 ## R-17 Connection kept between search and work
 
 **Decision**: a connection to a router or converter belongs to the `Workspace`, not to a search or session. It lives from the dialog until going offline or until the dialog is closed without connecting; only the serial port is opened and released in between.

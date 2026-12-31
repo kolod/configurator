@@ -207,6 +207,20 @@ namespace Configurator.Core.Tests.Bridging
             Assert.Equal(0, places.Count);
         }
 
+        /// <summary>Neither the newest nor the oldest has to go every time; otherwise a stranger could always push the right one out.</summary>
+        [Fact]
+        public void AmongNewCallersItIsRandomWhoMakesRoom()
+        {
+            var places = new CallerPlaces(8, 8, TimeSpan.FromSeconds(3), new VirtualClock());
+            var callers = Enumerable.Range(0, 48).Select(i => new TcpClient()).ToArray();
+            foreach (var caller in callers)
+                places.Add(caller, IPAddress.Loopback);
+            var left = callers.Select((c, i) => places.Remove(c) ? i : -1).Where(i => i >= 0).ToList();
+            Assert.Equal(8, left.Count);
+            Assert.NotEqual(Enumerable.Range(0, 7), left.Take(7));
+            Assert.NotEqual(Enumerable.Range(40, 8), left);
+        }
+
         [Fact]
         public void RandomAndLongDataDoNotEndTheWaiting()
         {

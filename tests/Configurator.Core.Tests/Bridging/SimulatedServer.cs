@@ -79,14 +79,15 @@ namespace Configurator.Core.Tests.Bridging
         /// <param name="handle">Works on a call, on a thread of its own.</param>
         /// <param name="version">In "hello".</param>
         /// <param name="from">The own address, to be somebody else on this computer.</param>
+        /// <param name="to">The computer of the bridge, if it is not this one.</param>
         /// <exception cref="RefusedException">The bridge does not want it.</exception>
-        public SimulatedServer(int port, RouterKey key, Action<SimulatedCall> handle = null, string name = "Hall 3", byte version = 1, string from = "127.0.0.1", int alive = 200)
+        public SimulatedServer(int port, RouterKey key, Action<SimulatedCall> handle = null, string name = "Hall 3", byte version = 1, string from = "127.0.0.1", int alive = 200, IPAddress to = null)
         {
             Handle = handle ?? (c => c.Answer(200, "{}"));
-            _client = new TcpClient(new IPEndPoint(IPAddress.Parse(from), 0)) { NoDelay = true };
+            _client = new TcpClient(new IPEndPoint(to == null ? IPAddress.Parse(from) : IPAddress.Any, 0)) { NoDelay = true };
             try
             {
-                _client.Connect(IPAddress.Loopback, port);
+                _client.Connect(to ?? IPAddress.Loopback, port);
                 Open(key, name, version);
             }
             catch
@@ -119,6 +120,9 @@ namespace Configurator.Core.Tests.Bridging
 
         /// <summary>All calls, also those that were cancelled.</summary>
         public ConcurrentQueue<SimulatedCall> Calls { get; } = new ConcurrentQueue<SimulatedCall>();
+
+        /// <summary>How many messages of each kind have come.</summary>
+        public ConcurrentDictionary<byte, int> Received { get; } = new ConcurrentDictionary<byte, int>();
 
         /// <summary>The reason of the farewell, or null.</summary>
         public byte? Farewell { get; private set; }
@@ -264,6 +268,7 @@ namespace Configurator.Core.Tests.Bridging
 
         private void Receive(byte kind, uint number, byte[] data)
         {
+            Received.AddOrUpdate(kind, 1, (k, count) => count + 1);
             switch (kind)
             {
                 case 0x10:

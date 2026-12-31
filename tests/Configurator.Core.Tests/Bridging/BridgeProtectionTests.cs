@@ -249,6 +249,23 @@ namespace Configurator.Core.Tests.Bridging
             }
         }
 
+        /// <summary>Nobody can make the bridge wait for something long, or keep it, before the key is proved.</summary>
+        [Fact]
+        public void ALongMessageBeforeTheProofEndsTheConnectionAtOnce()
+        {
+            using (var bridge = new LocalBridge())
+            using (var client = Call(bridge.Host.OuterPort))
+            using (var stream = new SslStream(client.GetStream(), false, (sender, certificate, chain, errors) => true))
+            {
+                stream.AuthenticateAsClient("x", null, SslProtocols.Tls12, false);
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                // 2,049
+                stream.Write(new byte[] { 0, 0, 8, 1 }, 0, 4);
+                Assert.Empty(ReadAll(stream));
+                Assert.True(watch.Elapsed.TotalSeconds < bridge.Times.Protection.TotalSeconds / 2);
+            }
+        }
+
         [Fact]
         public void TwoBridgesInOneProgramDoNotDisturbEachOtherAndLeaveNoKey()
         {

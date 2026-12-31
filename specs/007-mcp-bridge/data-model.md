@@ -50,3 +50,41 @@ Off | Searching → Active → Off
 A failure never ends the waiting. After every failure and a failed renewal the bridge tries again every 5 minutes. A renewal is not shown; "Active" becomes "Failed" only when the time of the forwarding is over. A missing or private public address is no failure, but is told as a warning beside "Active".
 
 What has become of an unlimited forwarding of an earlier run is told separately: none, removed, remaining.
+
+## Where the rules are tested
+
+Without another name the tests are in `Configurator.Core.Tests/Bridging`. "Program" is `Configurator.Bridge.Tests`.
+
+| Requirement | Test |
+|-------------|------|
+| FR-002 | `StopTests`: both ports free after the end; program: nothing open at the start of the window and after wrong arguments |
+| FR-004 | `ServerReceiverTests`: a second MCP server while the first answers, while it is silent, and many at the same time |
+| FR-005 | `BridgeMessageTests`: every message byte by byte; `BridgeProtectionTests`: another version |
+| FR-008 to FR-010 | `PortForwardingTests`: port, duration, renewal and removal; one without an end; entries of others, also of a bridge on another computer |
+| FR-011 | `PortForwardingTests`: every failure told apart; addresses that cannot be reached; program: advice in window and output |
+| FR-012 | `PortForwardingTests`: wrong, endless and too long answers, DTD, addresses of other hosts |
+| FR-013, FR-017 | `BridgeProtectionTests`: wrong key, somebody in between, proof of a router, older versions of TLS, what is told before the proof |
+| FR-014 | `AgentPortTests`, `AgentSettingsTests`: token, identity; `BridgeCertificateTests`: addresses, no authority |
+| FR-015, FR-020, FR-030 | `BridgeSecrecyTests`: recorded traffic of both sides, state, exceptions, public members; `BridgeSettingsTests`: the file; `BridgeCommandLineTests`: secrets as arguments; program: hidden token, output |
+| FR-016 | `StopTests`: a new key and a new token end the connections with the old ones; `BridgeCertificateTests`: random token |
+| FR-018 | `ServerReceiverTests`, `AgentPortTests`, `HttpTests`: places, times, lengths, random data |
+| FR-019 | `AgentPortTests`: `Origin` and foreign `Host` |
+| FR-021 | `AgentPortTests`: possible addresses, and where the port is open; program: the question |
+| FR-022, FR-023, FR-029 | `PassingOnTests`: both forms of MCP directly and through the bridge, any bytes, fields, order, streams, slow agents; `HttpTests`: whole events |
+| FR-024 | `CutBridgeTests`: either connection cut before and after every message |
+| FR-025 | `CutBridgeTests`: silence and a jump of the clock; `PassingOnTests`: going on after a new call |
+
+Confirmed on 2026-12-31 by breaking the rules in a temporary copy: 109 violations, at least one for each requirement of the task (FR-002, FR-004, FR-008 to FR-025, FR-029, FR-030). 13 were not noticed at first. For eleven of them the cause was a gap in the tests:
+
+- a window that starts the bridge by itself: the test looked before the window was shown (FR-002);
+- the removal of an entry that a bridge on another computer has meanwhile (FR-010);
+- a description of the internet router that is too long, or has a DTD, but is right otherwise (FR-012, two violations);
+- a long message before the proof (FR-013);
+- a token of which only the first byte is compared (FR-014);
+- the newest caller that always has to go, and the numbers of places at the agent port (FR-018, three violations);
+- a bridge that gives no signs of life, or does not answer those of the MCP server (FR-025, two violations).
+
+Tests were added; now a test fails for each of them. For four violations the test does not come to an end instead of failing, and the time limit of the run tells it. Two change nothing that a test could see:
+
+- the proxy of Windows for the calls to the internet router (FR-012): .NET never uses one for the own computer, where the tests are;
+- the check of the token once more after the body of a request has come (FR-016): a new token closes the connections with the old one anyway; the check is for the moment in between.

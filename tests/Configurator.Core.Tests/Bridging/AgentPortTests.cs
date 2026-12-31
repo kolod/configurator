@@ -230,6 +230,38 @@ namespace Configurator.Core.Tests.Bridging
         }
 
         /// <summary>Somebody on this computer without the token cannot keep an agent out.</summary>
+        /// <summary>The numbers of contracts/agent-port.md.</summary>
+        [Fact]
+        public void EachKindOfConnectionHasItsPlaces()
+        {
+            using (var bridge = new LocalBridge())
+            {
+                var agents = new List<SimulatedAgent>();
+                for (var i = 0; i < 48; i++)
+                {
+                    agents.Add(bridge.Connect());
+                    // At once: until then it has only one of the few places for strangers.
+                    Assert.Contains("No MCP server", agents[i].Ask("POST", "{}").Text);
+                }
+
+                var tooMany = bridge.Connect().Ask("POST", "{}");
+                Assert.Equal(503, tooMany.Status);
+                Assert.Contains("Too many connections", tooMany.Text);
+
+                var strangers = Enumerable.Range(0, 40).Select(i => new TcpClient("127.0.0.1", bridge.Host.AgentPort)).ToList();
+                try
+                {
+                    Wait(() => strangers.Count(s => !s.Client.Poll(0, SelectMode.SelectRead)) == 16);
+                }
+                finally
+                {
+                    strangers.ForEach(s => s.Dispose());
+                }
+
+                Assert.All(agents, a => Assert.Contains("No MCP server", a.Ask("POST", "{}").Text));
+            }
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

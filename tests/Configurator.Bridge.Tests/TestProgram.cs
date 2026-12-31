@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Configurator.Core.Bridging;
@@ -19,7 +20,7 @@ namespace Configurator.Bridge.Tests
     {
         public const string Send = "send";
 
-        /// <summary>Calls the bridge at a port, with the key in the first line of a file.</summary>
+        /// <summary>Calls the bridge at a port, or at an address and a port, with the key in the first line of a file.</summary>
         public const string Serve = "mcp-server";
 
         /// <summary>A variable with the port for the search of a simulated internet router; without it there is none.</summary>
@@ -30,7 +31,7 @@ namespace Configurator.Bridge.Tests
         private delegate bool ConsoleHandler(uint reason);
 
         /// <param name="arguments">
-        /// "send", a process and an event; "mcp-server", a port and a file with the key; or "run", a folder and the arguments of the bridge.
+        /// "send", a process and an event; "mcp-server", a port or "address:port", and a file with the key; or "run", a folder and the arguments of the bridge.
         /// </param>
         private static int Main(string[] arguments)
         {
@@ -39,7 +40,8 @@ namespace Configurator.Bridge.Tests
             if (arguments[0] == Serve)
             {
                 RouterKey.TryParse(File.ReadLines(arguments[2]).First(), out var key);
-                McpServer.Run(int.Parse(arguments[1], CultureInfo.InvariantCulture), key, l => Console.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff ", CultureInfo.InvariantCulture) + l));
+                var parts = arguments[1].Split(':');
+                McpServer.Run(parts.Length > 1 ? IPAddress.Parse(parts[0]) : null, int.Parse(parts.Last(), CultureInfo.InvariantCulture), key, l => Console.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff ", CultureInfo.InvariantCulture) + l));
             }
 
             // Whoever runs the tests may have switched it off for all that it starts.

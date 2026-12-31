@@ -152,11 +152,11 @@ description: "Task list for the MCP bridge"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T047 [P] Describe the third program in `README.md`: purpose, the first use, what is not checked yet, that whoever controls the computer of the bridge can read the messages (FR-015), and that an agent sends what it reads to the provider of its language model; say in `specs/004-modbus-router/research.md` R-16 which parts moved
-- [ ] T048 [P] Compare the three files of [contracts/](contracts/) with the program, `bridge-exchange.md` byte by byte
-- [ ] T049 Break the rules of FR-002, FR-004, FR-008 to FR-025, FR-029 and FR-030 in a temporary copy of `Core/` and `Bridge/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md) (depends on T046)
-- [ ] T050 Review the feature with Principles I and IV of the constitution, above all both open ports, and write the result to `specs/007-mcp-bridge/checklists/safety.md` (depends on T046)
-- [ ] T051 Run the automatic scenarios of `specs/007-mcp-bridge/quickstart.md` as 32-bit and 64-bit processes, record the result there, and confirm that `git status`, the embedded files and all three programs contain nothing private (depends on T047 to T050)
+- [X] T047 [P] Describe the third program in `README.md`: purpose, the first use, what is not checked yet, that whoever controls the computer of the bridge can read the messages (FR-015), and that an agent sends what it reads to the provider of its language model; say in `specs/004-modbus-router/research.md` R-16 which parts moved
+- [X] T048 [P] Compare the three files of [contracts/](contracts/) with the program, `bridge-exchange.md` byte by byte
+- [X] T049 Break the rules of FR-002, FR-004, FR-008 to FR-025, FR-029 and FR-030 in a temporary copy of `Core/` and `Bridge/` and confirm that a test fails for each; record the result in [data-model.md](data-model.md) (depends on T046)
+- [X] T050 Review the feature with Principles I and IV of the constitution, above all both open ports, and write the result to `specs/007-mcp-bridge/checklists/safety.md` (depends on T046)
+- [X] T051 Run the automatic scenarios of `specs/007-mcp-bridge/quickstart.md` as 32-bit and 64-bit processes, record the result there, and confirm that `git status`, the embedded files and all three programs contain nothing private (depends on T047 to T050)
 - [ ] T052 Carry out "By hand, before a release" of `specs/007-mcp-bridge/quickstart.md` **with the user**, including SC-001, and record the results there
 
 ---

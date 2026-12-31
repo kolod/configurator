@@ -61,6 +61,9 @@ namespace Configurator.Core.Tests.Bridging
         public volatile string BaseAddress;
         public volatile string ServiceType = Service;
 
+        /// <summary>Changes the description before it is sent.</summary>
+        public Func<string, string> Change { get; set; } = description => description;
+
         /// <summary>The computer that the answer to a search comes from.</summary>
         public volatile string Sender;
 
@@ -199,7 +202,7 @@ namespace Configurator.Core.Tests.Bridging
                     if (TakeOver(lines[0], stream))
                         return;
                     if (lines[0].StartsWith("GET /rootDesc.xml "))
-                        Send(stream, "200 OK", Describe());
+                        Send(stream, "200 OK", Change(Describe()));
                     else if (lines[0].StartsWith("POST /ctl/IPConn "))
                         Call(stream, lines, Encoding.UTF8.GetString(body));
                     else

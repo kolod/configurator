@@ -124,7 +124,8 @@ namespace Configurator.Core.Tests.Bridging
             settings.OuterPort = Routing.TestRouter.GetFreePort();
             var foreign = new[]
             {
-                CreateForeign(),
+                // Of a bridge on another computer of the same network.
+                CreateForeign("192.168.1.77", PortForwarding.Description, settings.OuterPort.ToString()),
                 // Of another program on this computer: the internet router would replace it without a word.
                 CreateForeign(Own, "Another program", settings.OuterPort.ToString()),
                 CreateForeign(Own, PortForwarding.Description)
@@ -141,6 +142,23 @@ namespace Configurator.Core.Tests.Bridging
 
             Assert.Equal(foreign, _router.Entries.OrderBy(e => e.Key).Select(e => e.Value));
             Assert.Equal(1, _router.Count("DeletePortMapping"));
+        }
+
+        /// <summary>For example after a restart of the internet router: a bridge on another computer was faster, with the same ports.</summary>
+        [Fact]
+        public void AnEntryThatSomebodyElseHasNowStays()
+        {
+            var settings = Choose(CreateSettings());
+            settings.OuterPort = Routing.TestRouter.GetFreePort();
+            var foreign = CreateForeign("192.168.1.77", PortForwarding.Description, settings.OuterPort.ToString());
+            using (var bridge = Start(settings))
+            {
+                Assert.Equal(settings.OuterPort, WaitFor(bridge, ForwardingState.Active).PublicPort);
+                _router.Entries[settings.OuterPort] = foreign;
+            }
+
+            Assert.Same(foreign, Assert.Single(_router.Entries).Value);
+            Assert.Equal(0, _router.Count("DeletePortMapping"));
         }
 
         [Fact]
@@ -483,6 +501,24 @@ namespace Configurator.Core.Tests.Bridging
             }
 
             Assert.Empty(_router.Calls);
+        }
+
+        /// <summary>Everything else in it is right, so nothing but the one rule keeps it from being used.</summary>
+        [Theory]
+        [InlineData("", 1000, true)]
+        [InlineData("", InternetRouter.MaxAnswer, false)]
+        [InlineData("<!DOCTYPE root [<!ENTITY b \"c\">]>", 0, false)]
+        public void ADescriptionWithADtdOrWithoutMeasureIsNotUsed(string type, int length, bool isUsed)
+        {
+            _times.ForwardingSearch = TimeSpan.FromSeconds(1);
+            _router.Change = d => d.Replace("<root ", type + "<root ") + "<!--" + new string('x', length) + "-->";
+            using (var bridge = Start())
+            {
+                if (isUsed)
+                    WaitFor(bridge, ForwardingState.Active);
+                else
+                    WaitForFailure(bridge, ForwardingFailureKind.NotFound);
+            }
         }
 
         /// <summary>Wherever the answers point to, nobody else is called (FR-012).</summary>

@@ -181,6 +181,7 @@ namespace Configurator.Core.Tests.Bridging
         [InlineData("data: a\n\ndata: b\ndata: c\n\n: remark\n\nda", "data: a\n\ndata: b\ndata: c\n\n: remark\n\n")]
         [InlineData("data: a\r\n\r\ndata: b\r\ndata: c\r\n\r\nid: 1\r\n", "data: a\r\n\r\ndata: b\r\ndata: c\r\n\r\n")]
         [InlineData("data: a\r\rdata: b\r", "data: a\r\r")]
+        [InlineData("data: a\n\r\ndata: b\r\n\ndata: c\r\n", "data: a\n\r\ndata: b\r\n\n")]
         [InlineData("data: a\n", "")]
         [InlineData("\n\n", "\n\n")]
         public void EventsStayWhole(string text, string whole)

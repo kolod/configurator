@@ -128,6 +128,8 @@ namespace Configurator.Bridge.Tests
         {
             using (var form = Create(false))
             {
+                // Only now does the window learn that it is shown, and could begin something by itself.
+                Application.DoEvents();
                 Assert.Equal("Configurator MCP bridge", form.Text);
                 Assert.Equal(("47503", "47504"), (form.PortField.Text, form.AgentPortField.Text));
                 Assert.Equal(new[] { "192.168.1.20", "10.8.0.3" }, form.AddressList.Items.Cast<string>());

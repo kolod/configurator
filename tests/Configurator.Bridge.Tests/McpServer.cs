@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Net;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Threading;
@@ -19,15 +20,16 @@ namespace Configurator.Bridge.Tests
         private const string Version = "2025-11-25";
 
         /// <summary>Calls the bridge again and again until the process is ended.</summary>
+        /// <param name="address">The computer of the bridge; null for this one.</param>
         /// <param name="log">Gets the method and the beginning of each request.</param>
-        public static void Run(int port, RouterKey key, Action<string> log)
+        public static void Run(IPAddress address, int port, RouterKey key, Action<string> log)
         {
             while (true)
             {
                 var session = Guid.NewGuid().ToString("N");
                 try
                 {
-                    using (var server = new SimulatedServer(port, key, c => Answer(c, session, log), "Test server", alive: 2000))
+                    using (var server = new SimulatedServer(port, key, c => Answer(c, session, log), "Test server", alive: 2000, to: address))
                     {
                         log("connected");
                         server.Ended.Wait();

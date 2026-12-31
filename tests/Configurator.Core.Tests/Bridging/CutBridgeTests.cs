@@ -227,6 +227,22 @@ namespace Configurator.Core.Tests.Bridging
             }
         }
 
+        /// <summary>Without them the MCP server could not notice a loss either.</summary>
+        [Fact]
+        public void TheBridgeGivesSignsOfLife()
+        {
+            Assert.Equal((2.0, 8.0), (BridgeTimes.Default.Alive.TotalSeconds, BridgeTimes.Default.Loss.TotalSeconds));
+            using (var bridge = new LocalBridge())
+            {
+                // This one begins nothing by itself.
+                var server = bridge.Serve(alive: 0);
+                Wait(() => server.Received.TryGetValue(0x20, out var count) && count >= 3);
+                Assert.False(server.Received.ContainsKey(0x21));
+                server.Send(0x20);
+                Wait(() => server.Received.ContainsKey(0x21));
+            }
+        }
+
         /// <summary>The computer has slept: the connection is not believed to be alive only because no time was counted.</summary>
         [Fact]
         public void AJumpOfTheClockIsSilenceToo()

@@ -80,6 +80,9 @@ namespace Configurator.Core.Tests.Bridging
             }
 
             var text = tokens[0].Text;
+            for (var i = 0; i < text.Length; i++)
+                // A sign that is possible at every place, also at the last one.
+                Assert.Equal(text[i] == 'A', tokens[0].Matches(text.Substring(0, i) + "A" + text.Substring(i + 1)));
             // The two last bits of the last character mean nothing.
             const string signs = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
             var alike = text.Substring(0, 42) + signs[signs.IndexOf(text[42]) + 1];

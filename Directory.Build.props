@@ -9,10 +9,10 @@
 
   <!--
     The compiler writes the path of the PDB into the program, and with it the name of the user who builds it. Not in Debug, where
-    breakpoints would not work.
+    breakpoints would not work. The compiler compares letter by letter, and some programs write the drive as "c:" and others as "C:".
   -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <PathMap>$(MSBuildThisFileDirectory.Substring(0, 1).ToUpperInvariant())$(MSBuildThisFileDirectory.Substring(1))=/_/,$(MSBuildThisFileDirectory.Substring(0, 1).ToLowerInvariant())$(MSBuildThisFileDirectory.Substring(1))=/_/</PathMap>
   </PropertyGroup>
 
   <!--
