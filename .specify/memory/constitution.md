@@ -39,8 +39,17 @@ wrong value can damage equipment or injure people.
 - All rules of this principle apply unchanged when the device is reached through a router or a
   converter. The router program MUST NOT send anything to a device on its own, MUST NOT repeat a
   request, and MUST NOT send a request that the main program has already given up.
+- An agent (a program with a language model that uses the tools of the application) MAY read and
+  MAY propose changes; it MUST NOT be able to write by itself. Every write that it proposes counts
+  as started by the user only when a person has confirmed it in the window of the main program,
+  after the display required above. A confirmation in the agent, a setting, an argument or an
+  earlier confirmation MUST NOT replace this. All other rules of this principle apply unchanged.
+- Access by agents MUST be off by default and enabled only by an explicit action of the user, who
+  MUST be able to see that it is active and to end it at any time. Values that the description
+  marks as secret, device passwords and keys MUST NOT be given to an agent.
 
-**Rationale**: a wrong parameter in running equipment cannot be undone by a patch.
+**Rationale**: a wrong parameter in running equipment cannot be undone by a patch, and an agent can
+err or be misled by what it reads.
 
 ### II. Faithful, Versioned Parameter Archives
 
@@ -98,12 +107,14 @@ wrong value can damage equipment or injure people.
 
 ### IV. Portable & Compact
 
-- The project delivers two programs: the main program and the router program, which passes the
-  exchange of the main program on to devices at another place. Each MUST be a single executable
-  that runs without installation (copy-and-run from any folder or USB stick), and the main program
-  MUST be fully usable with directly connected devices without the router program. A further
-  program requires an amendment. The other rules of this constitution for "the application" and
-  "the executable" apply to both programs, as far as a program has the function concerned.
+- The project delivers three programs: the main program; the router program, which passes the
+  exchange of the main program on to devices at another place; and the bridge program, which passes
+  the exchange between an agent and the MCP server (the part of the main program that offers its
+  functions to agents) on. Each MUST be a single executable that runs without installation
+  (copy-and-run from any folder or USB stick), and the main program MUST be fully usable with
+  directly connected devices without the other two and without an agent. A further program requires
+  an amendment. The other rules of this constitution for "the application" and "the executable"
+  apply to all three programs, as far as a program has the function concerned.
 - Localized UI resources and bundled device descriptions MUST be embedded in the executable that
   uses them. Additional user descriptions MAY be loaded from a folder next to it.
 - The application MUST NOT write to the registry, install services/drivers, or leave files
@@ -114,13 +125,22 @@ wrong value can damage equipment or injure people.
 - The executable MUST declare `asInvoker` in its manifest, since ports and sockets need no
   elevation, and MUST be DPI-aware.
 - The application MUST work fully offline. It MUST NOT make network connections other than to the
-  devices, routers and converters whose address the user gave, or, for the router program, to the
-  main program whose address the user gave. A network port MUST be opened only by an explicit
+  devices, routers, converters and bridges whose address the user gave, or, for the router program,
+  to the main program whose address the user gave. The only exception is port forwarding by UPnP
+  (next rule). A network port MUST be opened only by an explicit
   action of the user (a command in the window or on the command line) and MUST be closed when it is
   no longer needed.
-- The connection between the main program and the router program MUST be authenticated on both
-  sides and encrypted, without a possibility to switch this off, and with established methods
-  only, never own cryptography. Converters of other manufacturers that offer no protection MAY be
+- The bridge program MAY look for the internet router of the local network by UPnP and ask it for
+  port forwarding, only if the user has chosen this after being told that the port can then be
+  reached from the internet; it MUST be off by default. Only the port for the MCP server MUST be
+  forwarded, never the port for the agent. The forwarding MUST be limited in time where the internet
+  router allows it, and MUST be removed when it is no longer needed. Forwardings of others MUST NOT
+  be changed, and answers of the internet router MUST be treated as untrusted input.
+- The connections between the main program and the router program, between the MCP server and the
+  bridge program, and between the bridge program and the agent MUST be authenticated on both sides
+  and encrypted, without a possibility to switch this off, and with established methods only, never
+  own cryptography. The port for the agent MUST be reachable only from the same computer unless the
+  user chooses another local address. Converters of other manufacturers that offer no protection MAY be
   used only after the user has been told so and has agreed.
 
 **Rationale**: the tool is used on site, on arbitrary service laptops; zero setup matters.
@@ -169,7 +189,8 @@ An open network port gives access to the parameters of machinery, so it needs pr
   specification or captured from real devices, and against timeouts, damaged, truncated and
   exception responses.
 - The exchange through a router MUST be tested without hardware, including delayed, split and
-  broken network connections, wrong keys and foreign data at an open network port.
+  broken network connections, wrong keys and foreign data at an open network port. The same applies
+  to the exchange through the bridge, with a simulated MCP server, agent and internet router.
 - Archive reading MUST be tested against damaged, truncated, malicious and unsupported files.
 - Every bundled device description MUST pass automated schema validation.
 - Every safety rule in Principle I MUST have at least one automated test.
@@ -184,6 +205,9 @@ An open network port gives access to the parameters of machinery, so it needs pr
   devices, and to backing them up to and restoring them from versioned archives.
 - The router program only passes on the exchange of the main program; it MUST NOT read, interpret
   for its own purposes, change or store parameters.
+- Access by agents is limited to the scope above. The bridge program only passes on the exchange
+  between an agent and the MCP server; it MUST NOT interpret, permit, change, show or store the
+  content. The programs MUST NOT contain a language model or connect to one themselves.
 - Features outside that scope (SCADA or continuous monitoring, data logging, process control,
   programming of PLC logic, firmware updates, cloud synchronization, scheduled backup, branching
   and merging of versions) require a constitution amendment.
@@ -238,4 +262,4 @@ An open network port gives access to the parameters of machinery, so it needs pr
 - Compliance is reviewed at every plan's Constitution Check and in every code review; any
   justified deviation MUST be recorded in the plan's Complexity Tracking table.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-29
+**Version**: 1.2.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-31
