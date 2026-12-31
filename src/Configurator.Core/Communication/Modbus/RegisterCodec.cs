@@ -8,9 +8,9 @@ using Configurator.Core.Values;
 namespace Configurator.Core.Communication.Modbus
 {
     /// <summary>
-    /// Conversion between registers and raw values ("Item access by function 06" in data-model.md). The byte order
+    /// Conversion between registers and raw values ("Item access" in data-model.md). The byte order
     /// applies to values of whole registers and to texts; a single bit and a half of a register are found in the
-    /// register as it was sent.
+    /// register as it was sent. A coil counts as a register with 0 or 1.
     /// </summary>
     internal static class RegisterCodec
     {

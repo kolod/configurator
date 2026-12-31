@@ -62,8 +62,8 @@
 format: 1
 
 device:
-  id: aqteck.tpm138
-  revision: 7
+  id: aqteck.tpm138-modbus
+  revision: 8
   name:
     en: "AQTECK TPM138 controller (Modbus: a part of the settings)"
     uk: "АКУТЕК ТРМ138, вимірювач-регулятор (Modbus: лише частина налаштувань)"
@@ -79,6 +79,7 @@ device:
     - { revision: 5, text: "The decimal point of C.SP is confirmed, so the setpoint can be written; that of HYSt is the one of C.SP in a device of 2011" }
     - { revision: 6, text: "The search tries only multiples of 8, and other addresses are refused" }
     - { revision: 7, text: "The setpoint and its decimal point are only read: writing the decimal point sets the setpoint to 0" }
+    - { revision: 8, text: "New identifier; it was aqteck.tpm138" }
 
 interfaces:
   - id: rs485
@@ -289,7 +290,7 @@ parameters:
     flags: [volatile]
     sub: { set: logicUnits, addressStep: 4 }
 
-  # Function 04. The program does not use it yet and shows these values as not supported.
+  # Function 04.
   - id: "rEAd"
     name: { en: Measured value, uk: Виміряне значення }
     group: measured
@@ -344,7 +345,7 @@ parameters:
     display: { divisor: 10, decimals: 1 }
     flags: [volatile]
     sub: { set: outputs, addressStep: 1 }
-  # Function 01. The program does not use it yet and shows these values as not supported.
+  # Function 01. Only read: writing a coil would switch the output.
   - id: "dr.dG"
     name: { en: State of the output, uk: Стан вихідного пристрою }
     group: outputs

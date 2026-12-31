@@ -84,7 +84,7 @@ namespace Configurator.Core.Communication
         /// <summary>Only for <see cref="ReadEnd.PortError"/>.</summary>
         public PortFailure PortFailure { get; }
 
-        /// <summary>How many items functions 03 and 06 cannot reach.</summary>
+        /// <summary>How many items this program cannot reach.</summary>
         public int UnsupportedCount { get; }
     }
 }

@@ -27,7 +27,7 @@ with virtual time.
 **Performance Goals**: about 350 single registers in no more than 40 s at 38400 bit/s with the answer times
 of a real converter (SC-002); lost device reported within 10 s, cancellation within 2 s
 
-**Constraints**: only functions 03 and 06; a write is never repeated; no dependence on regional settings
+**Constraints**: only functions 01, 03, 04 (read) and 06 (write); a write is never repeated; no dependence on regional settings
 
 **Scale/Scope**: 39 functional requirements; one device and one connection at a time; up to 20,000 items; no
 screen and no command line tool

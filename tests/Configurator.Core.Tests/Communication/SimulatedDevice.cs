@@ -39,7 +39,7 @@ namespace Configurator.Core.Tests.Communication
         public int Function => Frame[1];
         public int Register => (Frame[2] << 8) | Frame[3];
         public int Value => (Frame[4] << 8) | Frame[5];
-        public virtual bool IsWrite => Function != ModbusFrame.ReadFunction;
+        public virtual bool IsWrite => Function > 4;
         public override string ToString() => BitConverter.ToString(Frame).Replace('-', ' ');
     }
 
@@ -72,6 +72,12 @@ namespace Configurator.Core.Tests.Communication
 
         /// <summary>A register that is not here is refused with exception 2.</summary>
         public Dictionary<int, ushort> Registers { get; } = new Dictionary<int, ushort>();
+
+        /// <summary>The input registers (function 04).</summary>
+        public Dictionary<int, ushort> Inputs { get; } = new Dictionary<int, ushort>();
+
+        /// <summary>The coils (function 01).</summary>
+        public Dictionary<int, bool> Coils { get; } = new Dictionary<int, bool>();
 
         public List<ReceivedRequest> Requests { get; } = new List<ReceivedRequest>();
         public IEnumerable<ReceivedRequest> Writes => Requests.Where(r => r.IsWrite);
@@ -168,11 +174,22 @@ namespace Configurator.Core.Tests.Communication
             var registers = Enumerable.Range(request.Register, request.Value).ToList();
             if (IgnoresJointReads && registers.Count > 1 || registers.Any(IgnoredRegisters.Contains))
                 return null;
-            if (request.Function != 3 || registers.Count > MaxRegisters || RefusesJointReads && registers.Count > 1 ||
-                !registers.All(Registers.ContainsKey))
+            if (registers.Count > MaxRegisters || RefusesJointReads && registers.Count > 1)
                 return Refuse(address, request.Function, 2);
-            return Seal(new[] { address, (byte)3, (byte)(2 * registers.Count) }
-                .Concat(registers.SelectMany(r => new[] { (byte)(Registers[r] >> 8), (byte)Registers[r] })));
+            if (request.Function == 1 && registers.All(Coils.ContainsKey))
+            {
+                var bytes = new byte[(registers.Count - 1) / 8 + 1];
+                for (var i = 0; i < registers.Count; i++)
+                    if (Coils[registers[i]])
+                        bytes[i / 8] += (byte)Math.Pow(2, i % 8);
+                return Seal(new[] { address, (byte)1, (byte)bytes.Length }.Concat(bytes));
+            }
+
+            var area = request.Function == 3 ? Registers : request.Function == 4 ? Inputs : new Dictionary<int, ushort>();
+            if (!registers.All(area.ContainsKey))
+                return Refuse(address, request.Function, 2);
+            return Seal(new[] { address, (byte)request.Function, (byte)(2 * registers.Count) }
+                .Concat(registers.SelectMany(r => new[] { (byte)(area[r] >> 8), (byte)area[r] })));
         }
 
         private byte[] Refuse(byte address, int function, int exception) => ErrorRegister == null

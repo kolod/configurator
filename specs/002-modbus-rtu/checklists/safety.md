@@ -27,6 +27,14 @@ the rules in temporary copies: each of 84 changes made at least one test fail, a
 - [x] A write is sent once. The first failure ends the operation, and the report names the item, the cause, and the state of every item.
   A cancellation between any two requests gives the same report.
 
+## Input registers and coils (added 2026-12-31, by Claude (AI), not reviewed by an independent person)
+
+- [x] Functions 01 and 04 only read. The only function that writes is still 06, and only holding registers (`RegisterCodec.CanWrite`); there is no code that
+  switches a coil.
+- [x] A value of one area is never taken for the same number of another one: areas are read separately (`AreasAreNeverReadTogether`), and an answer must have the function of
+  the request (`AnswerOfAnotherAreaIsNotAccepted`, `ALateAnswerIsNotTakenForAnotherArea`).
+- [x] An echo cannot pass for an answer (`NoAnswerWithCoilsIsAsLongAsItsRequest`, `EveryReadIsRepeatedAndSkipsAnEcho`).
+
 ## What remains
 
 These points cannot be closed by this library or are left to later features.

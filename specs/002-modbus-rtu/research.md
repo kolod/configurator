@@ -40,7 +40,7 @@ specification, and at least `pauseMs`.
 right. After an exchange in which any attempt had no valid answer, the line is drained for one more timeout before a
 *different* request.
 
-**Rationale**: an answer to function 03 does not contain the register number. Without the rule, a late answer of
+**Rationale**: an answer to a read (functions 01, 03 and 04) does not contain the register number. Without the rule, a late answer of
 one parameter could be taken for the value of the next.
 
 ## R-4 Echo of the request
@@ -73,7 +73,7 @@ mostly pauses.
 
 ## R-7 Parameters that cannot be reached
 
-**Decision**: a new reason `unsupported` for items in other areas than `holding`. Such a version is incomplete.
+**Decision**: a new reason `unsupported` for items in areas that the program does not read (since R-17 only `discrete`). Such a version is incomplete.
 
 **Rationale**: `rejected` would blame the device, and silence would break "marked as incomplete".
 
@@ -162,3 +162,19 @@ number or firmware needs its own decision. The copy goes to the same archive wit
 **Rationale**: replacing a failed device is the main use of a backup, and the new one always has another serial number. The
 constitution blocks a mismatch with the description. A different model blocks too, because one description may cover several
 power ratings. A separate archive would split the history of one place in the installation.
+
+## R-17 Input registers and coils
+
+**Decision** (2026-12-31): functions 04 and 01 are used for reading, chosen by the `area` of the address. Coils are asked for in groups of at most 16.
+
+**Rationale**: a TPM138 gives its measured values, their error codes and the state of its outputs only with these functions. The rules for late
+answers, repetition and secret values are those of function 03, because these answers do not name their register either. The answer about 17 to 24
+coils has 8 bytes like its request, and with an address from 0x0300 to 0x03FF also the same form, so an echo could pass for an answer.
+
+**Limits seen on the device**: it answers function 01 with 0 also for coils that do not exist, so "off" proves nothing about the presence of an output.
+
+**Rejected**:
+- *Function 05 (write a coil)*: in a TPM138 it switches outputs, which FR-026 forbids; its command to change to the OVEN protocol is refused by the device.
+- *Function 02*: no device at hand needs it (Principle VIII).
+- *Function 16*: the TPM138 does not write with it, but answers with its name and version. Using that to identify the model would be a special rule
+  for one device.

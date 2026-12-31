@@ -152,7 +152,7 @@ namespace Configurator.Core.Tests.Routing
         public static Task<T> Run<T>(Func<T> action) => Task.Factory.StartNew(action, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
         /// <summary>Of a parameter that the simulated drive has.</summary>
-        public static LineRequest Read(int address = 1) => Request(ModbusFrame.Read(address, DriveFixtures.Address(DriveFixtures.Drive.Find("F0.00")).Register, 1));
+        public static LineRequest Read(int address = 1) => Request(ModbusFrame.Read(address, 3, DriveFixtures.Address(DriveFixtures.Drive.Find("F0.00")).Register, 1));
 
         public static LineRequest Request(byte[] frame) => new LineRequest(frame, EchoMode.Unknown, TimeSpan.FromMilliseconds(300), TimeSpan.Zero, ModbusFrame.GetAnswerLength(frame));
 

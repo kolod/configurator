@@ -179,7 +179,7 @@ namespace Configurator.Core.Tests.Communication
             _lines.Add("COM5");
             var yaml = "format: 1\ndevice: { id: example.input, revision: 1, name: Input, manufacturer: Example, author: A, source: \"-\", verified: false }\n" +
                        "interfaces:\n  - { id: rs485, type: modbus-rtu, baudRates: [9600], frames: [8N1], factory: { baudRate: 9600, frame: 8N1, address: 1 } }\n" +
-                       "identification: none\nparameters:\n  - { id: \"1\", name: Value, address: { modbus: { area: input, register: 1 } }, type: uint16, access: read }\n";
+                       "identification: none\nparameters:\n  - { id: \"1\", name: Value, address: { modbus: { area: discrete, register: 1 } }, type: bool, access: read }\n";
             Assert.Equal(SearchEnd.NotSearchable, Find(Request(OnlineFixtures.Describe(yaml))).End);
             Assert.Empty(_lines.Requests);
         }

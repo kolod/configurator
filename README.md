@@ -31,8 +31,8 @@ The program
 - changes single values: without a device they are kept until they are saved; with a device each one is written after its
   own confirmation.
 
-With Modbus it uses the functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
-not written. The protocol of OVEN needs addresses of 8 bits and does not work through converters of other manufacturers.
+With Modbus it uses the functions 03, 04 and 01 (read registers, input registers and coils) and 06 (write one register), so
+32-bit values, texts and coils can be read but not written. Discrete inputs (function 02) are not read. The protocol of OVEN needs addresses of 8 bits and does not work through converters of other manufacturers.
 
 ### Not checked yet
 

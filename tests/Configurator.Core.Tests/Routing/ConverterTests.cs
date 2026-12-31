@@ -66,7 +66,7 @@ namespace Configurator.Core.Tests.Routing
             line.Exchange(new Configurator.Core.Communication.LineRequest(frame, Core.Communication.EchoMode.None, TimeSpan.FromMilliseconds(timeoutMs), TimeSpan.Zero,
                 Core.Communication.Modbus.ModbusFrame.GetAnswerLength(frame)), CancellationToken.None);
 
-        private static byte[] ReadOf(string key) => Core.Communication.Modbus.ModbusFrame.Read(1, ChangeFixtures.Register(key), 1);
+        private static byte[] ReadOf(string key) => Core.Communication.Modbus.ModbusFrame.Read(1, 3, ChangeFixtures.Register(key), 1);
 
         /// <summary>
         /// Acceptance scenarios 2 and 3: values, requests and reports are those of a direct connection, whatever else the converter sends
@@ -241,11 +241,12 @@ namespace Configurator.Core.Tests.Routing
                 {
                     Assert.Equal((RouteKind.Unknown, 2), (main.Route.Kind, main.Adapters.Count));
                     using (var line = main.OpenLine(Get(main, Translating), DriveFixtures.Settings, true, CancellationToken.None))
-                        Assert.Empty(Exchange(line, ReadOf("F0.00"), 50).Received);
+                        foreach (var function in new[] { 1, 3, 4 })
+                            Assert.Empty(Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(1, function, 7, 1), 50).Received);
                     Assert.Equal((RouteKind.Unknown, 2), (main.Route.Kind, main.Adapters.Count));
                 }
 
-                Assert.Equal(2, await echo);
+                Assert.Equal(4, await echo);
             }
             finally
             {
@@ -421,7 +422,7 @@ namespace Configurator.Core.Tests.Routing
                     Assert.Equal(exception != null, line.IsConfirmed);
                     _device.IsAbsent = false;
                     // The refusal of a device stays one.
-                    Assert.Equal(SimulatedDevice.Seal(new byte[] { 1, 0x83, 2 }), Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(1, 0x7777, 1)).Received);
+                    Assert.Equal(SimulatedDevice.Seal(new byte[] { 1, 0x83, 2 }), Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(1, 3, 0x7777, 1)).Received);
                     Assert.True(line.IsConfirmed);
                 }
             }
@@ -491,7 +492,7 @@ namespace Configurator.Core.Tests.Routing
                 {
                     Assert.Equal((RouteKind.Unknown, 2), (main.Route.Kind, main.Adapters.Count));
                     converter.NoAnswer = 0x0B;
-                    Assert.Empty(Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(9, 0, 1), 50).Received);
+                    Assert.Empty(Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(9, 3, 0, 1), 50).Received);
                     Assert.Equal((Translating, Translating, Translating), (main.Route.Kind, main.Identity.Kind, Assert.Single(main.Adapters).Route.Kind));
                 }
             }
@@ -525,8 +526,8 @@ namespace Configurator.Core.Tests.Routing
             using (var line = main.OpenLine(Get(main, Transparent), DriveFixtures.Settings, true, CancellationToken.None))
             {
                 foreach (var address in new[] { 2, 3, 3, 4, 2, 5 })
-                    Assert.Empty(Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(address, 0, 1), 20).Received);
-                Assert.Empty(Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(3, 1, 1), 20).Received);
+                    Assert.Empty(Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(address, 3, 0, 1), 20).Received);
+                Assert.Empty(Exchange(line, Core.Communication.Modbus.ModbusFrame.Read(3, 3, 1, 1), 20).Received);
                 Assert.Equal(7, Exchange(line, ReadOf("F0.00")).Received.Length);
                 Assert.Equal(1, converter.Connections);
             }

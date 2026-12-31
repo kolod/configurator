@@ -124,7 +124,7 @@ namespace Configurator.Core.Communication
 
         /// <summary>
         /// Waits until a late answer to an earlier request can no longer be taken for the answer to this one: an
-        /// answer to function 03 does not name its register, but its address. False when the frame must not be sent.
+        /// answer to a read over Modbus does not name its register, but its address. False when the frame must not be sent.
         /// </summary>
         private bool Drain(LineRequest request, List<byte> late, ref TimeSpan? lateAt, CancellationToken token)
         {

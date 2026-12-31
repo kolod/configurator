@@ -40,7 +40,7 @@ namespace Configurator.Core.Communication
 
         public ExchangeKind Kind { get; }
 
-        /// <summary>The registers that were read; empty unless a read over Modbus succeeded.</summary>
+        /// <summary>The registers that were read, or the coils as 0 and 1; empty unless a read over Modbus succeeded.</summary>
         public IReadOnlyList<ushort> Registers { get; }
 
         /// <summary>The bytes of the value that was read; empty unless a read over a protocol without registers succeeded.</summary>

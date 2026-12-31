@@ -55,7 +55,7 @@ namespace Configurator.Core.Tests.Communication
         }
 
         /// <summary>
-        /// The description without the two items that function 03 cannot reach, but with more measured parameters: U9.00 at
+        /// The description without the two items that the program cannot reach, but with more measured parameters: U9.00 at
         /// register 0x5000 and so on. The device gets a value for each, from 1.
         /// </summary>
         /// <param name="distance">1 for neighbours, which are asked for together.</param>

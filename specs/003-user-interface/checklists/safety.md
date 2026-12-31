@@ -12,7 +12,7 @@ write, what the user sees before, and what happens at the end.
 
 ## Principle I
 
-- [x] **Reading does not write.** Connecting, showing, comparing and loading from the device send only function 03. Planning a change or a
+- [x] **Reading does not write.** Connecting, showing, comparing and loading from the device send only functions that read (03, since 2026-12-31 also 04 and 01). Planning a change or a
   restore writes nothing either (`NothingIsWrittenBeforeTheConfirmation`).
 - [x] **One way to a write.** `DeviceWorker.Execute` is the only caller of `ChangeExecutor` and needs a `Confirmation`. The program is not in
   `InternalsVisibleTo` and refers neither to the session nor to the executor (`TheProgramUsesOnlyPublicMembersOfTheLibrary`).
@@ -46,7 +46,7 @@ write, what the user sees before, and what happens at the end.
 Reviewed on 2026-12-29 by Claude (AI) together with the implementation: `SearchPlan`, `DeviceFinder`, `SearchRequest`, the search in
 `Workspace` and `DeviceWorker`, and `ConnectionDialog`. 38 violations of the rules, each noticed by a test.
 
-- [x] **Only reads.** `DeviceFinder` uses nothing but the reading method of the master, function 03. The simulated lines count writes; there
+- [x] **Only reads.** `DeviceFinder` uses nothing but the reading methods of the master. The simulated lines count writes; there
   are none in any test of the search.
 - [x] **Nothing without the user.** Opening the dialog sends nothing. The search starts with "Scan", can be stopped after every request, and
   the dialog does not close before the port is free.

@@ -36,7 +36,7 @@ namespace Configurator.Core.Tests.Communication
             Assert.Empty(_device.Writes);
         }
 
-        /// <summary>The drive without the items that function 03 cannot reach.</summary>
+        /// <summary>The drive without the items that the program cannot reach.</summary>
         private static DeviceDescription Reachable()
         {
             var lines = DescriptionFixtures.DeviceText("drive.yaml").Split('\n').Where(l => !l.Contains("\"U0.02\"") && !l.Contains("\"F0.24\""));
@@ -63,6 +63,39 @@ namespace Configurator.Core.Tests.Communication
 
             // A write-only item is never asked for.
             Assert.DoesNotContain(_device.Requests, r => r.Register <= 0xF063 && r.Register + r.Value > 0xF063);
+        }
+
+        /// <summary>
+        /// All three functions with the description of the TPM138. The device of 2011 does not have the registers of C.dr and DAC and refuses them.
+        /// </summary>
+        [Fact]
+        public void ReadsCoilsAndInputRegistersOfTheTpm138()
+        {
+            var relay = DescriptionFixtures.ReadText(DescriptionFixtures.FileText("aqteck.tpm138-modbus.yaml")).Value;
+            var settings = new ModbusRtuConnection(9600, new SerialFrame('N', 1), 8);
+            var device = new SimulatedDevice(settings);
+            for (var i = 0; i < 65; i++)
+                device.Registers[i] = 0;
+            for (var i = 0; i < 104; i++)
+                if (i < 40 || i >= 64)
+                    device.Inputs[i] = (ushort)i;
+            for (var i = 0; i < 8; i++)
+                device.Coils[i] = i == 2 || i == 7;
+            (device.Inputs[8], device.Inputs[9]) = (0x41BC, 0x0000); // 23.5 at sensor 2, high word first
+            ValueVersion version;
+            using (var session = DriveFixtures.TryOpen(device, description: relay, attempt: DriveFixtures.Attempt(relay, settings)).Session)
+                version = DeviceReader.ReadAll(session, ArchiveFixtures.Time, "1").Version;
+
+            Assert.Equal(new[] { "C.dr", "DAC" }, version.Unread.Keys.Select(k => k.Number).Distinct().OrderBy(k => k, StringComparer.Ordinal));
+            Assert.All(version.Unread.Values, r => Assert.Equal(UnreadReason.Rejected, r));
+            Assert.Equal(RawValue.FromFloatBits(0x41BC0000), version.Find(relay.Items.Single(i => i.Key.ToString() == "rEAd[2]").Key));
+            Assert.Equal("7 12 37", string.Join(" ", new[] { 2, 3, 8 }.Select(n => version.Find(Key($"rEAd.Err[{n}]")).Integer)));
+            Assert.Equal("66 101", string.Join(" ", new[] { 1, 8 }.Select(n => version.Find(Key($"rCAL.Err[{n}]")).Integer)));
+            Assert.Equal(new[] { 3, 8 }, Enumerable.Range(1, 8).Where(n => version.Find(Key($"dr.dG[{n}]")).Equals(RawValue.FromBoolean(true))));
+            Assert.Equal(new[] { 1, 3, 4 }, device.Requests.Select(r => r.Function).Distinct().OrderBy(f => f));
+            Assert.Empty(device.Writes);
+
+            ItemKey Key(string text) => relay.Items.Single(i => i.Key.ToString() == text).Key;
         }
 
         [Fact]

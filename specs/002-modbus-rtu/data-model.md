@@ -48,14 +48,18 @@ EchoModeUnknown.
 - "copy declined" is never in the needed decisions: it takes the place of the archive, and of "incomplete copy accepted".
 - EchoModeUnknown: no request of this session has had a valid answer or a refusal yet (R-4).
 
-## Item access by function 06
+## Item access
 
 | Item | Read | Write |
 |------|------|-------|
 | 16-bit integer, `bits16` in `holding` | yes | yes |
 | 32-bit, `float32`, text | yes, in one request | no |
 | bool in a register, 8-bit | yes | no: the rest of the register would be rewritten |
-| any in `input`, `coil`, `discrete` | no: `unsupported` | no |
+| any in `input` | yes, with function 04, otherwise as in `holding` | no |
+| bool in `coil` | yes, with function 01 | no |
+| bool in `discrete` | no: `unsupported` | no |
+
+Items of different areas are never read in one request, and a secret register hides only the same number of its own area.
 
 A text or value longer than `maxRegisters` cannot be read in one request and is `unsupported` as well.
 

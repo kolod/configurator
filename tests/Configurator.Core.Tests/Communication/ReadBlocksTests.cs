@@ -62,11 +62,41 @@ namespace Configurator.Core.Tests.Communication
         }
 
         [Fact]
-        public void ItemWithoutAnAddressOnTheInterfaceIsUnsupported()
+        public void CoilsAndInputRegistersAreSupported()
         {
             var device = DescriptionFixtures.Device("relay.yaml");
             ReadBlocks.Create(device.Items, device.Interfaces[0], 125, ReadBlocks.FindSecret(device, device.Interfaces[0]), out var unsupported);
-            Assert.Contains("1-20", unsupported.Select(i => i.Key.ToString())); // a coil
+            Assert.Empty(unsupported);
         }
+
+        private static IReadOnlyList<ReadBlock> CreateAreas(int maxRegisters)
+        {
+            var text = DescriptionFixtures.DeviceText("drive.yaml");
+            var lines = "";
+            foreach (var area in new[] { "input", "holding", "coil" })
+                for (var i = 0; i < 40; i++)
+                    lines += $"  - {{ id: {area}{i:D2}, name: X, address: {{ modbus: {{ area: {area}, register: {i} }} }}, type: {(area == "coil" ? "bool" : "uint16")}, access: read" +
+                             (area == "input" && i == 5 ? ", flags: [secret]" : "") + " }\n";
+            var device = DescriptionFixtures.ReadText(text.TrimEnd() + "\n" + lines).Value;
+            var definition = device.Interfaces[0];
+            return ReadBlocks.Create(device.Items.Where(i => ((ModbusAddress)i.GetAddress(definition)).Register < 40 && i.Key.ToString() != "U0.02" && i.Access == Access.Read),
+                definition, maxRegisters, ReadBlocks.FindSecret(device, definition), out _);
+        }
+
+        /// <summary>The same number is another value in another area, and a secret of one area hides nothing in another.</summary>
+        [Fact]
+        public void AreasAreNeverReadTogether()
+        {
+            var blocks = CreateAreas(125);
+            Assert.All(blocks, b => Assert.Single(b.Items.Select(i => i.Key.ToString().TrimEnd("0123456789".ToCharArray())).Distinct()));
+            Assert.Equal(new[] { "1:0+16", "1:16+16", "1:32+8", "3:0+40", "4:0+5", "4:5+1", "4:6+34" },
+                blocks.Select(b => $"{b.Function}:{b.Register}+{b.Count}").OrderBy(b => b, System.StringComparer.Ordinal));
+            Assert.Equal("input05", Assert.Single(blocks, b => b.IsSecret).Items.Single().Key.ToString());
+        }
+
+        /// <summary>The request has 8 bytes. An answer of the same length and form could not be told from its echo.</summary>
+        [Fact]
+        public void NoAnswerWithCoilsIsAsLongAsItsRequest() =>
+            Assert.All(CreateAreas(125).Where(b => b.Function == 1), b => Assert.True(ModbusFrame.GetAnswerLength(ModbusFrame.Read(1, 1, b.Register, b.Count)) < ModbusFrame.RequestLength));
     }
 }

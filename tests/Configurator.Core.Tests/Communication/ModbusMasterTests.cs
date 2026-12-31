@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Configurator.Core.Communication;
@@ -12,7 +13,7 @@ namespace Configurator.Core.Tests.Communication
 {
     public class ModbusMasterTests
     {
-        private static readonly byte[] Request = ModbusFrame.Read(1, 10, 1);
+        private static readonly byte[] Request = ModbusFrame.Read(1, 3, 10, 1);
 
         private readonly SimulatedDevice _device = new SimulatedDevice(DriveFixtures.Settings);
         private readonly FrameRecord _frames = new FrameRecord();
@@ -33,7 +34,7 @@ namespace Configurator.Core.Tests.Communication
         }
 
         private static ExchangeResult Read(ModbusMaster master, int register, CancellationToken token = default(CancellationToken)) =>
-            master.Read(register, 1, false, token);
+            master.Read(3, register, 1, false, token);
 
         private static void AssertValue(int expected, ExchangeResult result)
         {
@@ -223,7 +224,7 @@ namespace Configurator.Core.Tests.Communication
         public void LongAnswerAtALowSpeedHasTimeToArrive()
         {
             _device.Connection = new ModbusRtuConnection(300, new SerialFrame('E', 1), 1);
-            Assert.Equal(100, Open(repetitions: 0).Read(0, 100, false, CancellationToken.None).Registers.Count);
+            Assert.Equal(100, Open(repetitions: 0).Read(3, 0, 100, false, CancellationToken.None).Registers.Count);
         }
 
         [Fact]
@@ -279,7 +280,7 @@ namespace Configurator.Core.Tests.Communication
         {
             _device.Registers[7] = 0xABCD;
             var master = Open();
-            master.Read(7, 1, true, CancellationToken.None);
+            master.Read(3, 7, 1, true, CancellationToken.None);
             master.Write(7, 0x9876, true, CancellationToken.None);
             Assert.Equal(new[] { "> 01 03 00 07 00 01 35 CB", "< 01 03 02 ** ** ** **", "> 01 06 00 07 ** ** ** **", "< 01 06 00 07 ** ** ** **" },
                 _frames.GetFrames().Select(f => f.ToString()));
@@ -291,11 +292,48 @@ namespace Configurator.Core.Tests.Communication
             _device.Registers[7] = 0xABCD;
             _device.GetFault = (n, r) => r.Register == 7 ? new Fault { DelayMs = 700 } : null;
             var master = Open(repetitions: 0);
-            var result = master.Read(7, 1, true, CancellationToken.None);
+            var result = master.Read(3, 7, 1, true, CancellationToken.None);
             AssertValue(1001, Read(master, 1));
             Assert.Null(result.Answer);
             Assert.Contains(_frames.GetFrames(), f => !f.IsSent && f.Bytes.All(b => b == null));
             Assert.DoesNotContain(_frames.GetFrames(), f => f.Bytes.Contains((byte)0xAB) || f.Bytes.Contains((byte)0xCD));
+        }
+
+        /// <summary>Register 7 of one area is not register 7 of another, whatever arrives late.</summary>
+        [Theory]
+        [InlineData(3, 4)]
+        [InlineData(4, 3)]
+        [InlineData(1, 4)]
+        [InlineData(4, 1)]
+        public void ALateAnswerIsNotTakenForAnotherArea(int first, int second)
+        {
+            var values = SetAreas();
+            _device.GetFault = (n, r) => n == 1 ? new Fault { DelayMs = 700 } : null;
+            var master = Open(repetitions: 0);
+            Assert.Equal(ExchangeKind.NoAnswer, master.Read(first, 7, 1, false, CancellationToken.None).Kind);
+            AssertValue(values[second], master.Read(second, 7, 1, false, CancellationToken.None));
+        }
+
+        /// <summary>A repeated read may use the late answer to the first attempt, as with function 03.</summary>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(4)]
+        public void EveryReadIsRepeatedAndSkipsAnEcho(int function)
+        {
+            var values = SetAreas();
+            _device.HasEcho = true;
+            _device.GetFault = (n, r) => n == 1 ? Fault.Silent : null;
+            var master = Open();
+            AssertValue(values[function], master.Read(function, 7, 1, false, CancellationToken.None));
+            Assert.Equal((EchoMode.Echo, 2), (master.Echo, _device.Requests.Count));
+            Assert.Empty(_device.Writes);
+        }
+
+        private Dictionary<int, int> SetAreas()
+        {
+            _device.Inputs[7] = 2007;
+            _device.Coils[7] = true;
+            return new Dictionary<int, int> { [1] = 1, [3] = 1007, [4] = 2007 };
         }
 
         [Fact]

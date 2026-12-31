@@ -7,14 +7,14 @@ using Configurator.Core.Values;
 
 namespace Configurator.Core.Communication.Modbus
 {
-    /// <summary>Items as holding registers: neighbours are read together, and one register is written at a time.</summary>
+    /// <summary>Items as registers and coils: neighbours are read together, and one holding register is written at a time.</summary>
     internal sealed class ModbusDriver : IProtocolDriver
     {
         private readonly DeviceDescription _description;
         private readonly InterfaceDefinition _interface;
         private readonly ModbusMaster _master;
         private readonly int _maxRegisters;
-        private ICollection<int> _secret;
+        private ICollection<(ModbusArea, int)> _secret;
 
         public ModbusDriver(DeviceDescription description, InterfaceDefinition definition, ModbusMaster master)
         {
@@ -33,7 +33,7 @@ namespace Configurator.Core.Communication.Modbus
         public ExchangeResult Read(IReadRequest request, CancellationToken token)
         {
             var registers = (IRegisterRange)request;
-            return _master.Read(registers.Register, registers.Count, request.IsSecret, token);
+            return _master.Read(registers.Function, registers.Register, registers.Count, request.IsSecret, token);
         }
 
         public RawValue Decode(Item item, IReadRequest request, ExchangeResult result, out UnreadReason reason)
