@@ -176,6 +176,9 @@ namespace Configurator.Bridge
                         : status.State == BridgeState.Stopped ? AppText.Get("State_Stopped") : AppText.Format("State_Waiting", StatusText.ToText(port)));
                 }
 
+                var left = StatusText.Describe(status.Forwarding.Left);
+                if (left != null && status.Forwarding.Left != before.Forwarding.Left)
+                    Write(_error, left);
                 if (status.Refusal == null || status.Refusal == before.Refusal || _refusal?.Address == status.Refusal.Address && _refusal.Failure.Kind == status.Refusal.Failure.Kind)
                     return;
                 _refusal = status.Refusal;

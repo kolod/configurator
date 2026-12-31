@@ -19,7 +19,8 @@ using Timer = System.Windows.Forms.Timer;
 
 namespace Configurator.Bridge
 {
-    /// <summary>The window of the bridge (specs/007-mcp-bridge/contracts/bridge-program.md). Nothing is open before "Start".</summary>
+    /// <summary>The window of the bridge (specs/007-mcp-bridge/contracts/bridge-program.md). Nothing is open before "Start", and nothing is sent, except to
+    /// remove a forwarding without an end that an earlier run has left.</summary>
     internal sealed class BridgeForm : LocalizedForm
     {
         private const int MaxPort = 65535;
@@ -48,6 +49,9 @@ namespace Configurator.Bridge
         private readonly TextBox _key = new TextBox { ReadOnly = true };
         private readonly Button _copyKey = CreateButton();
         private readonly Button _newKey = CreateButton();
+        private readonly CheckBox _forward = new CheckBox { AutoSize = true };
+        private readonly TextBox _publicAddress = new TextBox { ReadOnly = true };
+        private readonly Button _copyPublicAddress = CreateButton();
         private readonly Label _state = CreateLabel();
         private readonly ComboBox _agentAddress = CreateList();
         private readonly TextBox _agentPort = new TextBox { MaxLength = 5 };
@@ -86,6 +90,14 @@ namespace Configurator.Bridge
 
         private DateTimeOffset? _serverGone;
 
+        /// <summary>What an earlier run has left in the internet router, until the next start.</summary>
+        private LeftForwarding _left;
+
+        /// <summary>The removal of it.</summary>
+        private Task _removal = Task.CompletedTask;
+
+        private readonly CancellationTokenSource _removalEnd = new CancellationTokenSource();
+
         /// <summary>The window closes as soon as the bridge has stopped.</summary>
         private bool _isClosing;
 
@@ -109,6 +121,7 @@ namespace Configurator.Bridge
             _language.Items.AddRange(AppText.Languages.Select(l => (object)l.Value).ToArray());
             _port.Text = StatusText.ToText(settings.OuterPort);
             _agentPort.Text = StatusText.ToText(settings.AgentPort);
+            _forward.Checked = settings.IsForwardingWanted;
             _isFilling = false;
 
             _language.SelectedIndexChanged += (sender, e) =>
@@ -119,6 +132,8 @@ namespace Configurator.Bridge
                 AppText.SetLanguage(_settings.Language);
             };
             _agentAddress.SelectedIndexChanged += (sender, e) => OnAgentAddressChosen();
+            _forward.CheckedChanged += (sender, e) => OnForwardChosen();
+            _copyPublicAddress.Click += (sender, e) => Copy(_publicAddress.Text);
             foreach (var field in new[] { _port, _agentPort })
                 field.TextChanged += (sender, e) => OnEdited();
             _copyAddress.Click += (sender, e) => Copy(_addresses.Text);
@@ -157,6 +172,9 @@ namespace Configurator.Bridge
         internal TextBox KeyField => _key;
         internal Button CopyKeyButton => _copyKey;
         internal Button NewKeyButton => _newKey;
+        internal CheckBox ForwardChoice => _forward;
+        internal TextBox PublicAddressField => _publicAddress;
+        internal Button CopyPublicAddressButton => _copyPublicAddress;
         internal ComboBox AgentAddressList => _agentAddress;
         internal TextBox AgentPortField => _agentPort;
         internal Button AgentSettingsButton => _agentSettings;
@@ -185,7 +203,8 @@ namespace Configurator.Bridge
             _isFilling = true;
             _language.SelectedIndex = AppText.Languages.ToList().FindIndex(l => l.Key == AppText.Language);
             _isFilling = false;
-            _copyAddress.Text = _copyKey.Text = AppText.Get("Button_Copy");
+            _copyAddress.Text = _copyKey.Text = _copyPublicAddress.Text = AppText.Get("Button_Copy");
+            _forward.Text = AppText.Get("Window_Forward");
             _newKey.Text = AppText.Get("Button_NewKey");
             _newToken.Text = AppText.Get("Button_NewToken");
             _agentSettings.Text = AppText.Get("Button_AgentSettings");
@@ -196,17 +215,36 @@ namespace Configurator.Bridge
             foreach (var list in new[] { _language, _addresses, _agentAddress })
                 list.Size = new Size(Em(16), list.PreferredSize.Height);
             _key.Size = new Size(Em(18), _key.PreferredSize.Height);
+            _publicAddress.Size = new Size(Em(16), _publicAddress.PreferredSize.Height);
             foreach (var port in new[] { _port, _agentPort })
                 port.Size = new Size(Em(4), port.PreferredSize.Height);
-            foreach (var button in new[] { _copyAddress, _copyKey, _newKey, _newToken, _agentSettings, _start, _close })
+            foreach (var button in new[] { _copyAddress, _copyKey, _newKey, _copyPublicAddress, _newToken, _agentSettings, _start, _close })
                 button.Padding = new Padding(Em(0.5), 0, Em(0.5), 0);
 
             // The places of all texts stay free, so that nothing moves while the bridge works.
             Reserve(_state, 32, 2);
             Reserve(_agentState, 32, 1);
             Reserve(_counts, 42, 1);
-            Reserve(_hint, 42, 8);
+            Reserve(_hint, 42, 10);
             ShowAddresses();
+        }
+
+        protected override async void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            if (_settings.ForwardingLeftBehind == null || _failure != null)
+                return;
+            var removal = Task.Run(() =>
+            {
+                using (var bridge = _create(_settings))
+                    return bridge.RemoveLeftForwarding(_removalEnd.Token);
+            });
+            _removal = removal;
+            var left = await removal;
+            if (IsDisposed)
+                return;
+            _left = left;
+            ShowState();
         }
 
         protected override async void OnFormClosing(FormClosingEventArgs e)
@@ -242,6 +280,7 @@ namespace Configurator.Bridge
             if (disposing)
             {
                 _refresh.Dispose();
+                _removalEnd.Cancel();
                 _bridge?.Dispose();
             }
 
@@ -259,6 +298,8 @@ namespace Configurator.Bridge
             AddRow("Window_Port", _port);
             AddRow("Window_Addresses", CreatePanel(_addresses, _copyAddress));
             AddRow("Window_Key", CreatePanel(_key, _copyKey, _newKey));
+            AddWide(_forward);
+            AddRow("Window_PublicAddress", CreatePanel(_publicAddress, _copyPublicAddress));
             AddRow("Window_State", _state);
             AddGroup("Group_Agent");
             AddRow("Window_AgentAddress", CreatePanel(_agentAddress, _agentPort));
@@ -356,6 +397,21 @@ namespace Configurator.Bridge
             OnEdited();
         }
 
+        private void OnForwardChosen()
+        {
+            if (_isFilling)
+                return;
+            if (_forward.Checked && !Ask("Forward_Question", "Button_Forward"))
+            {
+                _isFilling = true;
+                _forward.Checked = false;
+                _isFilling = false;
+            }
+
+            _settings.IsForwardingWanted = _forward.Checked;
+            OnEdited();
+        }
+
         private void Copy(string text)
         {
             _isCopyFailed = !SetClipboard(text);
@@ -406,7 +462,7 @@ namespace Configurator.Bridge
             var status = _bridge?.Status;
             var isStopped = _phase == Phase.Stopped;
             var isReady = _settings.Key != null && _settings.Token != null;
-            foreach (var control in new Control[] { _port, _agentAddress, _agentPort })
+            foreach (var control in new Control[] { _port, _forward, _agentAddress, _agentPort })
                 control.Enabled = isStopped;
             var mistake = isStopped ? FindMistake() : null;
             _start.Text = AppText.Get(isStopped || _phase == Phase.Starting ? "Button_Start" : "Button_Stop");
@@ -415,6 +471,8 @@ namespace Configurator.Bridge
             _agentSettings.Enabled = isReady && !_isReplacing && (_phase == Phase.Running || isStopped && mistake == null);
             _copyAddress.Enabled = _addresses.Items.Count > 0;
             _copyKey.Enabled = isReady;
+            _publicAddress.Text = StatusText.DescribePublicAddress(status?.Forwarding);
+            _copyPublicAddress.Enabled = _publicAddress.Text.Length > 0;
             _key.Text = _settings.Key?.Text ?? "";
 
             if (_phase == Phase.Running)
@@ -452,6 +510,7 @@ namespace Configurator.Bridge
                 yield return AppText.Get("Hint_TokenReplaced");
             if (_isKeyReplaced)
                 yield return AppText.Get("Hint_KeyReplaced");
+            yield return StatusText.Describe(status == null || status.Forwarding.Left == LeftForwarding.None ? _left : status.Forwarding.Left);
             if (_phase == Phase.Stopped)
             {
                 if (_failure != null)
@@ -468,6 +527,9 @@ namespace Configurator.Bridge
             if (_serverGone != null)
                 yield return AppText.Format("Hint_ServerGone", _server, StatusText.ToTime(_serverGone));
             yield return StatusText.DescribeRefusals(status);
+            // Whoever has come needs no way any more.
+            if (status.State == BridgeState.Waiting)
+                yield return StatusText.Describe(status.Forwarding, _settings.OuterPort);
             if (status.State == BridgeState.Waiting)
             {
                 yield return AppText.Get(_addresses.Items.Count == 0 ? "Reach_None" : "Hint_Waiting");
@@ -579,6 +641,7 @@ namespace Configurator.Bridge
         private async Task Start()
         {
             (_failure, _isCopyFailed, _server, _serverGone) = (null, false, null, null);
+            _left = LeftForwarding.None;
             TakeOver();
             if (!Prepare())
             {
@@ -588,6 +651,7 @@ namespace Configurator.Bridge
 
             _phase = Phase.Starting;
             ShowState();
+            await _removal;
             var bridge = _create(_settings);
             bridge.Changed += OnBridgeChanged;
             _bridge = bridge;
@@ -626,6 +690,9 @@ namespace Configurator.Bridge
                 Release();
             }
 
+            // One without an end, if the internet router did not answer any more.
+            if (_settings.ForwardingLeftBehind != null)
+                _left = LeftForwarding.Remaining;
             await EndPhase();
         }
 

@@ -307,6 +307,60 @@ After moving this program to another folder, take the second part over again.</v
   <data name="Save_Failed" xml:space="preserve">
     <value>The file cannot be written: {0}</value>
   </data>
+  <data name="Window_Forward" xml:space="preserve">
+    <value>Reachable from the internet (UPnP)</value>
+  </data>
+  <data name="Window_PublicAddress" xml:space="preserve">
+    <value>Public address:</value>
+  </data>
+  <data name="Button_Forward" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="Forward_Question" xml:space="preserve">
+    <value>While the bridge runs, the internet router will let calls from the whole internet reach the port for the MCP server. Whoever calls still needs the key. The port for the agent is never opened this way.</value>
+  </data>
+  <data name="Forward_Searching" xml:space="preserve">
+    <value>The internet router is being asked for the port forwarding …</value>
+  </data>
+  <data name="Forward_Reach" xml:space="preserve">
+    <value>Over the internet the MCP server has to call the public address with its port.</value>
+  </data>
+  <data name="Forward_Unlimited" xml:space="preserve">
+    <value>The internet router allows only a port forwarding without an end. It is removed when the bridge stops, or at the next start of the program.</value>
+  </data>
+  <data name="Forward_NotPublic" xml:space="preserve">
+    <value>The internet router itself has only the address {0}, which is not public. A call from the internet will not arrive; ask the internet provider for a public address.</value>
+  </data>
+  <data name="Forward_NoAddress" xml:space="preserve">
+    <value>The internet router forwards port {0}, but tells no public address. Perhaps it has none, and a call from the internet will not arrive.</value>
+  </data>
+  <data name="Forward_NotFound" xml:space="preserve">
+    <value>No internet router answers by UPnP. Perhaps UPnP is switched off in its settings.</value>
+  </data>
+  <data name="Forward_Refused" xml:space="preserve">
+    <value>The internet router does not allow the port forwarding.</value>
+  </data>
+  <data name="Forward_Taken" xml:space="preserve">
+    <value>The internet router forwards port {0} and the next ones to others already.</value>
+  </data>
+  <data name="Forward_CannotBeNoted" xml:space="preserve">
+    <value>The internet router allows only a port forwarding without an end. It was not made, because the program cannot remember here that it has to remove it.</value>
+  </data>
+  <data name="Forward_Unusable" xml:space="preserve">
+    <value>The answers of the internet router cannot be used.</value>
+  </data>
+  <data name="Forward_Other" xml:space="preserve">
+    <value>The internet router reports error {0}.</value>
+  </data>
+  <data name="Forward_ByHand" xml:space="preserve">
+    <value>For calls from the internet, forward TCP port {0} to this computer by hand in the settings of the internet router.</value>
+  </data>
+  <data name="Forward_LeftRemoved" xml:space="preserve">
+    <value>A port forwarding without an end that an earlier run had left is gone from the internet router.</value>
+  </data>
+  <data name="Forward_LeftRemaining" xml:space="preserve">
+    <value>A port forwarding without an end could not be removed. The next start tries it again; or remove “{0}” by hand in the settings of the internet router.</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Usage:
   {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]

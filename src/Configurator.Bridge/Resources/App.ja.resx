@@ -307,6 +307,60 @@ NODE_EXTRA_CA_CERTS がすでに設定されている場合は、代わりにそ
   <data name="Save_Failed" xml:space="preserve">
     <value>ファイルに書き込めません: {0}</value>
   </data>
+  <data name="Window_Forward" xml:space="preserve">
+    <value>インターネットから接続可能（UPnP）</value>
+  </data>
+  <data name="Window_PublicAddress" xml:space="preserve">
+    <value>公開アドレス:</value>
+  </data>
+  <data name="Button_Forward" xml:space="preserve">
+    <value>許可</value>
+  </data>
+  <data name="Forward_Question" xml:space="preserve">
+    <value>ブリッジの動作中、インターネット全体から MCP サーバー用ポートへの接続をルーターが通すようになります。接続には引き続きキーが必要です。エージェント用ポートがこの方法で開かれることはありません。</value>
+  </data>
+  <data name="Forward_Searching" xml:space="preserve">
+    <value>ルーターにポート転送を要求しています…</value>
+  </data>
+  <data name="Forward_Reach" xml:space="preserve">
+    <value>インターネット経由の場合、MCP サーバーは公開アドレスとそのポートに接続する必要があります。</value>
+  </data>
+  <data name="Forward_Unlimited" xml:space="preserve">
+    <value>ルーターは無期限のポート転送しか許可しません。ブリッジの停止時、または次回のプログラム起動時に削除されます。</value>
+  </data>
+  <data name="Forward_NotPublic" xml:space="preserve">
+    <value>ルーター自体のアドレスが {0} で、公開アドレスではありません。インターネットからの接続は届きません。プロバイダーに公開アドレスを依頼してください。</value>
+  </data>
+  <data name="Forward_NoAddress" xml:space="preserve">
+    <value>ルーターはポート {0} を転送していますが、公開アドレスを通知しません。公開アドレスがなく、インターネットからの接続が届かない可能性があります。</value>
+  </data>
+  <data name="Forward_NotFound" xml:space="preserve">
+    <value>UPnP に応答するルーターがありません。ルーターの設定で UPnP が無効になっている可能性があります。</value>
+  </data>
+  <data name="Forward_Refused" xml:space="preserve">
+    <value>ルーターがポート転送を許可しません。</value>
+  </data>
+  <data name="Forward_Taken" xml:space="preserve">
+    <value>ルーターはポート {0} とそれに続くポートをすでに他へ転送しています。</value>
+  </data>
+  <data name="Forward_CannotBeNoted" xml:space="preserve">
+    <value>ルーターは無期限のポート転送しか許可しません。削除が必要なことをこの場所に記録できないため、転送は作成されませんでした。</value>
+  </data>
+  <data name="Forward_Unusable" xml:space="preserve">
+    <value>ルーターの応答を利用できません。</value>
+  </data>
+  <data name="Forward_Other" xml:space="preserve">
+    <value>ルーターがエラー {0} を報告しました。</value>
+  </data>
+  <data name="Forward_ByHand" xml:space="preserve">
+    <value>インターネットからの接続には、ルーターの設定で TCP ポート {0} をこのコンピューターへ手動で転送してください。</value>
+  </data>
+  <data name="Forward_LeftRemoved" xml:space="preserve">
+    <value>以前の実行で残っていた無期限のポート転送は、ルーターからなくなりました。</value>
+  </data>
+  <data name="Forward_LeftRemaining" xml:space="preserve">
+    <value>無期限のポート転送を削除できませんでした。次回の起動時に再試行します。または、ルーターの設定で「{0}」を手動で削除してください。</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>使い方:
   {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]

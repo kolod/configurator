@@ -43,6 +43,12 @@ namespace Configurator.Core.Bridging
         /// <summary>Null for settings that are only for one run.</summary>
         private SettingsFile _file;
 
+        /// <summary>That of <see cref="Prepare(string, bool)"/>; a forwarding is noted there too.</summary>
+        private SettingsFile _secretsFile;
+
+        /// <summary>The forwarding is noted on another thread than everything else.</summary>
+        private readonly object _saving = new object();
+
         private string _knownCertificatePath;
 
         /// <summary>Shown at the MCP server.</summary>
@@ -68,8 +74,8 @@ namespace Configurator.Core.Bridging
         /// <summary>By which agents recognise the bridge.</summary>
         internal BridgeIdentity Identity { get; set; }
 
-        /// <summary>An unlimited forwarding that could not be removed, or null.</summary>
-        public string ForwardingLeftBehind { get; set; }
+        /// <summary>A forwarding without an end that exists or was not removed yet, or null. For <see cref="PortForwarding"/> alone.</summary>
+        public string ForwardingLeftBehind { get; internal set; }
 
         /// <summary>The code of the language, or null to follow the system.</summary>
         public string Language { get; set; }
@@ -144,8 +150,10 @@ namespace Configurator.Core.Bridging
         {
             var stored = Load(path);
             (Key, Token, Identity, Lost, CertificatePath) = (stored.Key, stored.Token, stored.Identity, stored.Lost, stored.CertificatePath);
+            (_secretsFile, ForwardingLeftBehind) = (stored._file, stored.ForwardingLeftBehind);
             MakeMissing(needsKey);
-            return SaveSecrets(stored._file);
+            lock (_saving)
+                return SaveSecrets(stored._file);
         }
 
         /// <summary>The user is taking the settings for the agent over again.</summary>
@@ -174,6 +182,27 @@ namespace Configurator.Core.Bridging
         {
             if (_file == null)
                 return false;
+            lock (_saving)
+                return SaveAll();
+        }
+
+        /// <summary>Remembers a forwarding that the next start has to remove, or forgets it.</summary>
+        /// <returns>False if this cannot be written.</returns>
+        internal bool NoteForwarding(string note)
+        {
+            lock (_saving)
+            {
+                ForwardingLeftBehind = note;
+                var file = _file ?? _secretsFile;
+                if (file == null)
+                    return false;
+                file.Set("forwarding-left", note);
+                return file.Save();
+            }
+        }
+
+        private bool SaveAll()
+        {
             // The folder can be prepared for another computer, which then has its own name.
             _file.Set("name", Name == Environment.MachineName ? null : SettingsFile.ToLine(Name));
             _file.Set("port", OuterPort.ToString(CultureInfo.InvariantCulture));

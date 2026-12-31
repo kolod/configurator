@@ -307,6 +307,60 @@
   <data name="Save_Failed" xml:space="preserve">
     <value>Не вдається записати файл: {0}</value>
   </data>
+  <data name="Window_Forward" xml:space="preserve">
+    <value>Доступний з інтернету (UPnP)</value>
+  </data>
+  <data name="Window_PublicAddress" xml:space="preserve">
+    <value>Публічна адреса:</value>
+  </data>
+  <data name="Button_Forward" xml:space="preserve">
+    <value>Дозволити</value>
+  </data>
+  <data name="Forward_Question" xml:space="preserve">
+    <value>Поки міст працює, інтернет-роутер пропускатиме виклики з усього інтернету до порту для MCP-сервера. Щоб з’єднатися, однаково потрібен ключ. Порт для агента так ніколи не відкривається.</value>
+  </data>
+  <data name="Forward_Searching" xml:space="preserve">
+    <value>Запит на переспрямування порту до інтернет-роутера…</value>
+  </data>
+  <data name="Forward_Reach" xml:space="preserve">
+    <value>Через інтернет MCP-сервер має викликати публічну адресу з її портом.</value>
+  </data>
+  <data name="Forward_Unlimited" xml:space="preserve">
+    <value>Інтернет-роутер дозволяє лише безстрокове переспрямування порту. Його буде прибрано, коли міст зупиниться, або під час наступного запуску програми.</value>
+  </data>
+  <data name="Forward_NotPublic" xml:space="preserve">
+    <value>Сам інтернет-роутер має лише адресу {0}, яка не є публічною. Виклик з інтернету не надійде; попросіть у провайдера публічну адресу.</value>
+  </data>
+  <data name="Forward_NoAddress" xml:space="preserve">
+    <value>Інтернет-роутер переспрямовує порт {0}, але не повідомляє публічної адреси. Можливо, її немає, і виклик з інтернету не надійде.</value>
+  </data>
+  <data name="Forward_NotFound" xml:space="preserve">
+    <value>Жоден інтернет-роутер не відповідає через UPnP. Можливо, UPnP вимкнено в його налаштуваннях.</value>
+  </data>
+  <data name="Forward_Refused" xml:space="preserve">
+    <value>Інтернет-роутер не дозволяє переспрямування порту.</value>
+  </data>
+  <data name="Forward_Taken" xml:space="preserve">
+    <value>Інтернет-роутер уже переспрямовує порт {0} і наступні за ним іншим.</value>
+  </data>
+  <data name="Forward_CannotBeNoted" xml:space="preserve">
+    <value>Інтернет-роутер дозволяє лише безстрокове переспрямування порту. Його не створено, бо програма не може записати тут, що його треба прибрати.</value>
+  </data>
+  <data name="Forward_Unusable" xml:space="preserve">
+    <value>Відповіді інтернет-роутера непридатні.</value>
+  </data>
+  <data name="Forward_Other" xml:space="preserve">
+    <value>Інтернет-роутер повідомляє про помилку {0}.</value>
+  </data>
+  <data name="Forward_ByHand" xml:space="preserve">
+    <value>Для викликів з інтернету переспрямуйте TCP-порт {0} на цей комп’ютер вручну в налаштуваннях інтернет-роутера.</value>
+  </data>
+  <data name="Forward_LeftRemoved" xml:space="preserve">
+    <value>Безстрокове переспрямування порту, що лишилося від попереднього запуску, прибрано з інтернет-роутера.</value>
+  </data>
+  <data name="Forward_LeftRemaining" xml:space="preserve">
+    <value>Не вдалося прибрати безстрокове переспрямування порту. Наступний запуск спробує знову; або приберіть «{0}» вручну в налаштуваннях інтернет-роутера.</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Використання:
   {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]

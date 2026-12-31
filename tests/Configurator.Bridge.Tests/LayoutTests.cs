@@ -161,6 +161,94 @@ namespace Configurator.Bridge.Tests
             }
         });
 
+        /// <summary>All that can be told about the forwarding, with everything else that can stand beside it.</summary>
+        [WindowTheory]
+        [MemberData(nameof(Cases))]
+        public void NoTextAboutTheForwardingIsCutOff(string language, int scale) => WindowThread.Run(async () =>
+        {
+            var path = Path.Combine(Folder, "x.ini");
+            try
+            {
+                UiFont.Scale = scale;
+                AppText.SetLanguage(language);
+                using (var router = new SimulatedInternetRouter { PublicAddress = "203.100.113.107" })
+                {
+                    await LocalBridge.Run(() => router.LeaveBehind(path));
+                    router.IsSilent = true;
+                    SimulatedInternetRouter present = router;
+                    using (var form = Place(new BridgeForm(BridgeSettings.Load(path), () => new[] { LongAddress }, () => new[] { IPAddress.Loopback },
+                        s => LocalBridge.CreateHost(s, TimeSpan.Zero, present))))
+                    {
+                        form.ShowQuestion = dialog =>
+                        {
+                            Place(dialog).Show();
+                            Check(dialog);
+                            return DialogResult.OK;
+                        };
+                        form.SetClipboard = text => false;
+                        form.Show();
+                        var size = form.Size;
+                        var before = form.HintText;
+                        await Next();
+                        router.IsSilent = false;
+                        (form.PortField.Text, form.AgentPortField.Text) = (TestRouter.GetFreePort().ToString(), TestRouter.GetFreePort().ToString());
+                        form.ForwardChoice.Checked = true;
+                        CheckAll();
+                        await Try(() => form.PublicAddressField.Text.Length > 0);
+                        router.PublicAddress = "100.100.100.100";
+                        await Try(() => form.HintText.Contains(router.PublicAddress));
+                        router.PublicAddress = "";
+                        await Try(() => router.Calls.Last().StartsWith("GetExternal"));
+                        present = null;
+                        await Try(() => true);
+                        present = router;
+                        foreach (var code in new[] { 501, 606, 718 })
+                        {
+                            router.Refuse = (action, port) => action == "AddPortMapping" ? code : 0;
+                            await Try(() => router.Calls.Last().StartsWith("AddPort"));
+                        }
+
+                        async Task Try(Func<bool> condition)
+                        {
+                            form.StartButton.PerformClick();
+                            await Wait(() => form.StartButton.Enabled);
+                            // The longest that can stand together.
+                            form.NewKeyButton.PerformClick();
+                            form.NewTokenButton.PerformClick();
+                            CheckAll();
+                            await Wait(condition);
+                            await Wait(() => form.HintText != AppText.Get("Forward_Searching"));
+                            await Task.Delay(100);
+                            CheckAll();
+                            form.CopyKeyButton.PerformClick();
+                            CheckAll();
+                            await Wait(() => form.StartButton.Enabled);
+                            form.StartButton.PerformClick();
+                            await Wait(() => form.PortField.Enabled);
+                            CheckAll();
+                        }
+
+                        async Task Next()
+                        {
+                            await Wait(() => form.HintText != before);
+                            CheckAll();
+                        }
+
+                        void CheckAll()
+                        {
+                            Check(form);
+                            Assert.Equal(size, form.Size);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                UiFont.Scale = 1;
+                AppText.SetLanguage("en");
+            }
+        });
+
         /// <summary>At normal size everything fits on a small screen.</summary>
         [WindowTheory]
         [MemberData(nameof(Languages))]

@@ -307,6 +307,60 @@ Si ce programme est déplacé dans un autre dossier, reprenez la seconde partie.
   <data name="Save_Failed" xml:space="preserve">
     <value>Impossible d’écrire le fichier : {0}</value>
   </data>
+  <data name="Window_Forward" xml:space="preserve">
+    <value>Accessible depuis Internet (UPnP)</value>
+  </data>
+  <data name="Window_PublicAddress" xml:space="preserve">
+    <value>Adresse publique :</value>
+  </data>
+  <data name="Button_Forward" xml:space="preserve">
+    <value>Autoriser</value>
+  </data>
+  <data name="Forward_Question" xml:space="preserve">
+    <value>Tant que le pont fonctionne, le routeur Internet laissera les appels de tout Internet atteindre le port du serveur MCP. La clé reste nécessaire pour se connecter. Le port de l’agent n’est jamais ouvert ainsi.</value>
+  </data>
+  <data name="Forward_Searching" xml:space="preserve">
+    <value>Demande de redirection de port au routeur Internet…</value>
+  </data>
+  <data name="Forward_Reach" xml:space="preserve">
+    <value>Par Internet, le serveur MCP doit appeler l’adresse publique avec son port.</value>
+  </data>
+  <data name="Forward_Unlimited" xml:space="preserve">
+    <value>Le routeur Internet n’autorise qu’une redirection de port sans fin. Elle est supprimée à l’arrêt du pont ou au prochain démarrage du programme.</value>
+  </data>
+  <data name="Forward_NotPublic" xml:space="preserve">
+    <value>Le routeur Internet n’a lui-même que l’adresse {0}, qui n’est pas publique. Un appel depuis Internet n’arrivera pas ; demandez une adresse publique au fournisseur d’accès.</value>
+  </data>
+  <data name="Forward_NoAddress" xml:space="preserve">
+    <value>Le routeur Internet redirige le port {0}, mais n’indique pas d’adresse publique. Il n’en a peut-être pas, et un appel depuis Internet n’arrivera pas.</value>
+  </data>
+  <data name="Forward_NotFound" xml:space="preserve">
+    <value>Aucun routeur Internet ne répond par UPnP. UPnP est peut-être désactivé dans ses réglages.</value>
+  </data>
+  <data name="Forward_Refused" xml:space="preserve">
+    <value>Le routeur Internet n’autorise pas la redirection de port.</value>
+  </data>
+  <data name="Forward_Taken" xml:space="preserve">
+    <value>Le routeur Internet redirige déjà le port {0} et les suivants vers d’autres.</value>
+  </data>
+  <data name="Forward_CannotBeNoted" xml:space="preserve">
+    <value>Le routeur Internet n’autorise qu’une redirection de port sans fin. Elle n’a pas été créée, car le programme ne peut pas noter ici qu’il doit la supprimer.</value>
+  </data>
+  <data name="Forward_Unusable" xml:space="preserve">
+    <value>Les réponses du routeur Internet sont inutilisables.</value>
+  </data>
+  <data name="Forward_Other" xml:space="preserve">
+    <value>Le routeur Internet signale l’erreur {0}.</value>
+  </data>
+  <data name="Forward_ByHand" xml:space="preserve">
+    <value>Pour les appels depuis Internet, redirigez à la main le port TCP {0} vers cet ordinateur dans les réglages du routeur Internet.</value>
+  </data>
+  <data name="Forward_LeftRemoved" xml:space="preserve">
+    <value>Une redirection de port sans fin laissée par une exécution précédente a disparu du routeur Internet.</value>
+  </data>
+  <data name="Forward_LeftRemaining" xml:space="preserve">
+    <value>Une redirection de port sans fin n’a pas pu être supprimée. Le prochain démarrage réessaiera ; ou supprimez « {0} » à la main dans les réglages du routeur Internet.</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Utilisation :
   {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]

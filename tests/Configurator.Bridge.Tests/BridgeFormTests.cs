@@ -19,7 +19,7 @@ using Xunit;
 
 namespace Configurator.Bridge.Tests
 {
-    /// <summary>"Window" in contracts/bridge-program.md, without the forwarding. Nothing here waits on an address that others can reach.</summary>
+    /// <summary>"Window" in contracts/bridge-program.md. Nothing here waits on an address that others can reach.</summary>
     [Collection(nameof(AppText))]
     public class BridgeFormTests : TemporaryFolder
     {
@@ -38,6 +38,9 @@ namespace Configurator.Bridge.Tests
         private bool _isClipboardFree = true;
         private int _created;
 
+        /// <summary>Null without any.</summary>
+        private SimulatedInternetRouter _router;
+
         public BridgeFormTests() => AppText.SetLanguage("en");
 
         private string SettingsPath => Path.Combine(Folder, BridgeSettings.FileName);
@@ -48,7 +51,7 @@ namespace Configurator.Bridge.Tests
             var form = new BridgeForm(BridgeSettings.Load(SettingsPath), () => _addresses.ToList(), () => new[] { IPAddress.Loopback, Lan }, settings =>
             {
                 _created++;
-                return LocalBridge.CreateHost(settings, _agentPresence);
+                return LocalBridge.CreateHost(settings, _agentPresence, _router);
             }) { ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-10000, -10000), ShowQuestion = Answer, SetClipboard = Copy };
             form.Show();
             if (hasFreePorts)
@@ -536,6 +539,125 @@ namespace Configurator.Bridge.Tests
             _addresses.Clear();
             using (var form = Create())
                 Assert.False(form.CopyAddressButton.Enabled);
+        });
+
+        /// <summary>Acceptance scenarios 1 and 2 of user story 3.</summary>
+        [WindowFact]
+        public void TheForwardingIsAskedForShownAndRemoved() => WindowThread.Run(async () =>
+        {
+            using (_router = new SimulatedInternetRouter())
+            using (var form = Create())
+            {
+                Assert.Equal((false, "", false), (form.ForwardChoice.Checked, form.PublicAddressField.Text, form.CopyPublicAddressButton.Enabled));
+                form.ForwardChoice.Checked = true;
+                Assert.False(form.ForwardChoice.Checked);
+                Assert.Matches("calls from the whole internet .* Allow$", _questions.Single());
+                _answer = DialogResult.OK;
+                form.ForwardChoice.Checked = true;
+                Assert.Equal((true, 2, 0), (form.ForwardChoice.Checked, _questions.Count, _router.Searches));
+
+                await Start(form);
+                Assert.False(form.ForwardChoice.Enabled);
+                await Wait(() => form.PublicAddressField.Text == "203.0.113.7:" + _port);
+                Assert.StartsWith("Over the internet the MCP server has to call the public address with its port.", form.HintText);
+                form.CopyPublicAddressButton.PerformClick();
+                Assert.Equal("203.0.113.7:" + _port, _copied.Single());
+                using (await Call(form))
+                    await Wait(() => form.StateText.StartsWith("Connected") && !form.HintText.Contains("internet"));
+                Assert.Equal("203.0.113.7:" + _port, form.PublicAddressField.Text);
+                await Stop(form);
+                Assert.Empty(_router.Entries);
+                Assert.Equal(("", false, true), (form.PublicAddressField.Text, form.CopyPublicAddressButton.Enabled, form.ForwardChoice.Enabled));
+                form.Close();
+            }
+
+            // It was allowed already.
+            using (var form = Create())
+            {
+                Assert.True(form.ForwardChoice.Checked);
+                form.ForwardChoice.Checked = false;
+                form.Close();
+                Assert.Equal(2, _questions.Count);
+            }
+
+            Assert.False(BridgeSettings.Load(SettingsPath).IsForwardingWanted);
+        });
+
+        /// <summary>Acceptance scenarios 3 and 4 of user story 3.</summary>
+        [WindowFact]
+        public void AFailedForwardingIsToldWithAdvice() => WindowThread.Run(async () =>
+        {
+            _answer = DialogResult.OK;
+            var byHand = $" For calls from the internet, forward TCP port {_port} to this computer by hand in the settings of the internet router.";
+            using (var router = new SimulatedInternetRouter())
+            using (var form = Create())
+            {
+                form.ForwardChoice.Checked = true;
+                await Expect("No internet router answers by UPnP. Perhaps UPnP is switched off in its settings." + byHand);
+                _router = router;
+                router.Refuse = (action, port) => action == "AddPortMapping" ? 606 : 0;
+                await Expect("The internet router does not allow the port forwarding." + byHand);
+                router.Refuse = (action, port) => action == "AddPortMapping" ? 718 : 0;
+                await Expect($"The internet router forwards port {_port} and the next ones to others already." + byHand);
+                router.Refuse = (action, port) => action == "AddPortMapping" ? 501 : 0;
+                await Expect("The internet router reports error 501." + byHand);
+                router.Refuse = (action, port) => action == "AddPortMapping" ? 0 : 1000;
+                await Expect("The internet router reports error 1000." + byHand);
+                router.Refuse = (action, port) => 0;
+                router.PublicAddress = "100.64.1.2";
+                await Expect("The internet router itself has only the address 100.64.1.2, which is not public.");
+                router.PublicAddress = "";
+                router.AllowsOnlyUnlimited = true;
+                await Expect($"The internet router forwards port {_port}, but tells no public address. Perhaps it has none, and a call from the internet will not arrive. " +
+                             "The internet router allows only a port forwarding without an end.");
+
+                async Task Expect(string hint)
+                {
+                    await Start(form);
+                    await Wait(() => form.HintText.StartsWith(hint));
+                    Assert.Equal(("", $"Waiting for an MCP server on network port {_port}"), (form.PublicAddressField.Text, form.StateText));
+                    (await Call(form)).Dispose();
+                    await Stop(form);
+                }
+            }
+        });
+
+        /// <summary>Acceptance scenario 5 of user story 3: without "Start", and without the forwarding being wanted.</summary>
+        [WindowFact]
+        public void AForwardingLeftBehindIsRemovedAtTheStart() => WindowThread.Run(async () =>
+        {
+            using (_router = new SimulatedInternetRouter())
+            {
+                await LocalBridge.Run(() => _router.LeaveBehind(SettingsPath));
+                _router.IsSilent = true;
+                using (var form = Create())
+                {
+                    await Wait(() => form.HintText.Contains("A port forwarding without an end could not be removed. The next start tries it again; or remove “Configurator MCP bridge” by hand"));
+                    Assert.Single(_router.Entries);
+                    form.Close();
+                }
+
+                _router.IsSilent = false;
+                using (var form = Create())
+                {
+                    // Also if the user does not wait for it.
+                    await Start(form);
+                    await Stop(form);
+                    Assert.Contains("is gone from the internet router.", form.HintText);
+                    Assert.False(form.ForwardChoice.Checked);
+                    form.Close();
+                }
+
+                Assert.Empty(_router.Entries);
+                var searches = _router.Searches;
+                using (var form = Create())
+                {
+                    Assert.DoesNotContain("internet router", form.HintText);
+                    form.Close();
+                }
+
+                Assert.Equal(searches, _router.Searches);
+            }
         });
 
         [WindowFact]

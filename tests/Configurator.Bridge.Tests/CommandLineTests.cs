@@ -28,6 +28,9 @@ namespace Configurator.Bridge.Tests
         private readonly int _agentPort = TestRouter.GetFreePort();
         private int _created;
 
+        /// <summary>Null without any.</summary>
+        private SimulatedInternetRouter _router;
+
         public CommandLineTests() => AppText.SetLanguage("en");
 
         private string SettingsPath => Path.Combine(Folder, BridgeSettings.FileName);
@@ -46,7 +49,7 @@ namespace Configurator.Bridge.Tests
         private int Run(params string[] arguments) => new CommandLine(new LockedWriter(_output), new LockedWriter(_error), SettingsPath, settings =>
         {
             Interlocked.Increment(ref _created);
-            return LocalBridge.CreateHost(settings);
+            return LocalBridge.CreateHost(settings, TimeSpan.Zero, _router);
         }).Run(arguments, _end);
 
         private string[] Ports => new[] { "--port", _port.ToString(), "--agent-port", _agentPort.ToString() };
@@ -103,6 +106,21 @@ namespace Configurator.Bridge.Tests
             Assert.DoesNotContain("7K2M", Error);
             Assert.Equal(("", 0), (Output, _created));
             Assert.Empty(Directory.GetFileSystemEntries(Folder));
+        }
+
+        /// <summary>FR-009: also if no forwarding is wanted.</summary>
+        [Fact]
+        public async Task AForwardingLeftBehindIsRemovedAndTold()
+        {
+            using (_router = new SimulatedInternetRouter())
+            {
+                _router.LeaveBehind(SettingsPath);
+                var task = Start();
+                TestRouter.Wait(() => Error.Contains(" A port forwarding without an end that an earlier run had left is gone from the internet router."));
+                Assert.Empty(_router.Entries);
+                _end.Set();
+                Assert.Equal(CommandLine.Success, await task);
+            }
         }
 
         /// <summary>The whole way: an MCP server with the key that is shown, and an agent with the settings that are written out.</summary>

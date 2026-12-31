@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using System.Threading;
 using Configurator.Core.Communication;
 using Configurator.Core.Routing;
 
@@ -15,6 +16,9 @@ namespace Configurator.Core.Bridging
         public IClock Clock { get; set; } = SystemClock.Instance;
 
         public BridgeTimes Times { get; set; } = BridgeTimes.Default;
+
+        /// <summary>To the internet router; null without one.</summary>
+        public Func<WayToInternet> FindWay { get; set; } = WayToInternet.Find;
 
         /// <summary>The outer port is only for callers on this computer.</summary>
         public bool IsLocal { get; set; }
@@ -35,6 +39,7 @@ namespace Configurator.Core.Bridging
 
         private ServerReceiver _receiver;
         private AgentListener _listener;
+        private PortForwarding _forwarding;
         private bool _isRunning;
         private BridgeStatus _status = new BridgeStatus(BridgeState.Stopped);
 
@@ -122,6 +127,8 @@ namespace Configurator.Core.Bridging
                     _isRunning = true;
                     // Somebody may have called already.
                     Report(s => s.State == BridgeState.Stopped ? new BridgeStatus(BridgeState.Waiting) : s);
+                    // Only now that the port is open. Whatever comes of it, the bridge waits.
+                    _forwarding = PortForwarding.TryStart(_settings, _access, _receiver.Port, c => Report(s => s.With(c(s.Forwarding))));
                     return null;
                 }
 
@@ -131,7 +138,13 @@ namespace Configurator.Core.Bridging
             }
         }
 
-        /// <summary>Ends both connections and closes both ports before it returns. Not from <see cref="Changed"/>.</summary>
+        /// <summary>
+        /// Removes a forwarding without an end that an earlier run has left (FR-009), without opening anything. <see cref="Start"/> does it too.
+        /// Without such a one nothing is sent.
+        /// </summary>
+        public LeftForwarding RemoveLeftForwarding(CancellationToken cancelled) => PortForwarding.RemoveLeft(_settings, _access, cancelled);
+
+        /// <summary>Ends both connections, closes both ports and removes the forwarding before it returns. Not from <see cref="Changed"/>.</summary>
         public void Stop()
         {
             lock (_switching)
@@ -175,10 +188,13 @@ namespace Configurator.Core.Bridging
 
         private void Close()
         {
+            // It takes its time while the connections end.
+            _forwarding?.BeginStop();
             // First the MCP server: a request that comes now is told that there is none.
             _receiver?.Dispose();
             _listener?.Dispose();
-            (_receiver, _listener) = (null, null);
+            _forwarding?.Dispose();
+            (_receiver, _listener, _forwarding) = (null, null, null);
         }
 
         private void Show(ServerConnection server, bool isConnected) =>

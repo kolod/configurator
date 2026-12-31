@@ -43,6 +43,24 @@ namespace Configurator.Core.Bridging
         /// <summary>An agent counts as connected for this time after its last connection, because agents close connections between requests.</summary>
         public TimeSpan AgentPresence { get; set; } = TimeSpan.FromSeconds(30);
 
+        /// <summary>For the answers to a search for the internet router.</summary>
+        public TimeSpan ForwardingSearch { get; set; } = TimeSpan.FromSeconds(4);
+
+        /// <summary>For one whole answer of the internet router.</summary>
+        public TimeSpan ForwardingAnswer { get; set; } = TimeSpan.FromSeconds(5);
+
+        /// <summary>For the removal at the end, all together (SC-008).</summary>
+        public TimeSpan ForwardingRemoval { get; set; } = TimeSpan.FromSeconds(3);
+
+        /// <summary>The time until the end of a forwarding allows two more attempts.</summary>
+        public TimeSpan ForwardingRenewal { get; set; } = TimeSpan.FromMinutes(20);
+
+        /// <summary>After a failure.</summary>
+        public TimeSpan ForwardingRetry { get; set; } = TimeSpan.FromMinutes(5);
+
+        /// <summary>How often the own address is looked at; nothing is sent for that.</summary>
+        public TimeSpan ForwardingCheck { get; set; } = TimeSpan.FromSeconds(30);
+
         /// <summary>How long a connection stays after the last message, so that it still arrives.</summary>
         public TimeSpan Farewell { get; set; } = TimeSpan.FromMilliseconds(500);
     }

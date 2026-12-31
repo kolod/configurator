@@ -76,12 +76,17 @@ After a loss the MCP server does not know former sessions; it answers 404 as MCP
 
 **Decision**: UPnP by our own code: search by SSDP on the network card that has the way to the internet, then SOAP by `HttpWebRequest`, for `WANIPConnection` and `WANPPPConnection`. `AddPortMapping` for TCP with a duration of 3,600 s, renewed every 20 minutes and after a change of address; `DeletePortMapping` at the end.
 
-- Error 718 (taken): the next ports are tried, up to 5; the one that was given is shown. Before that `GetSpecificPortMappingEntry` tells whether an entry is our own.
-- Error 725 (only unlimited): told to the user; duration 0; public port and address are noted in the settings, and the next start removes the entry if its description and target are still ours.
+- The search goes to the multicast address and, because of firewalls, also to the standard gateway itself, twice within 4 s. Of several connections of a router the one that is connected is used.
+- Error 718 (taken): 5 ports are tried, beginning with the outer port; the one that was given is shown. Before each `AddPortMapping` a `GetSpecificPortMappingEntry` (714: free) tells whether an entry is our own by description, client and port. This is necessary: an entry of another program on the same computer is replaced without an error.
+- Error 606: not allowed. 724 (both ports have to be the same) for another port counts as taken. Everything else is shown with its number.
+- Error 725 (only unlimited): told to the user; duration 0. Router, port and target are noted in the settings before the entry is made, and without a note it is not made. The next start of the program or of the bridge removes the entry if its description and target are still ours. There is one note: if the computer was moved to a second such router before the first entry could be removed, only the second one is remembered.
+- A failed renewal is tried again every 5 minutes and is told only when the time of the entry is over, because until then nothing has changed.
 - `GetExternalIPAddress` gives the public address. Private addresses and 100.64.0.0/10 mean that a call from the internet will not arrive.
 - Untrusted: only answers from the address of the standard gateway count; the addresses in them must have the same host; no redirection, no proxy, at most 256 KB, 5 s, XML without DTD. The answers are only used for display and for the forwarding itself.
 
-**Rationale**: the COM interface of Windows (`NATUPnP`) knows no duration and depends on a service that is often switched off. The error codes are from the UPnP specification as remembered, and were not tried; the first step of story 3 is a check with a real internet router.
+**Rationale**: the COM interface of Windows (`NATUPnP`) knows no duration and depends on a service that is often switched off. The error codes are those of the UPnP specifications WANIPConnection:1 and :2 (606 only in :2; 724 and 725 also have to be understood with :2).
+
+**Trial** (2026-12-31, with a small program, on a router with MiniUPnPd 2.1, Xiaomi MI-R3G V2 with firmware for RT-N56U): it answers a search in 0.05 s, by multicast and directly, and gives a port other than 1900 for its description and a relative address for the control. An entry for 120 s was made, read back, renewed by a second `AddPortMapping`, and removed. A missing entry gives status 500 with error 714; removing a missing entry is answered as a success. The errors 606, 718, 724 and 725 did not occur there; they are only simulated in the tests.
 
 **Alternatives considered**: NAT-PMP and PCP (not asked for; can follow if many routers need them); a public server that tells the address (a connection that the user did not choose).
 

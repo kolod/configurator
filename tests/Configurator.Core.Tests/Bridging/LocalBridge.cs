@@ -29,11 +29,12 @@ namespace Configurator.Core.Tests.Bridging
 
         /// <param name="hasServerNetwork">Between the MCP server and the bridge stands <see cref="ServerNetwork"/>.</param>
         /// <param name="hasAgentNetwork">Between agents and the bridge stands <see cref="AgentNetwork"/>.</param>
-        public LocalBridge(BridgeTimes times = null, IClock clock = null, bool hasServerNetwork = false, bool hasAgentNetwork = false, BridgeSettings settings = null)
+        public LocalBridge(BridgeTimes times = null, IClock clock = null, bool hasServerNetwork = false, bool hasAgentNetwork = false, BridgeSettings settings = null,
+            Func<WayToInternet> findWay = null)
         {
             Settings = settings ?? CreateSettings();
             Times = times ?? CreateTimes();
-            Host = new BridgeHost(Settings, new BridgeAccess { Times = Times, Clock = clock ?? SystemClock.Instance, IsLocal = true });
+            Host = new BridgeHost(Settings, new BridgeAccess { Times = Times, Clock = clock ?? SystemClock.Instance, IsLocal = true, FindWay = findWay ?? NoWay });
             Assert.Null(Host.Start());
             ServerNetwork = hasServerNetwork ? new SimulatedNetwork(Host.OuterPort) : null;
             AgentNetwork = hasAgentNetwork ? new SimulatedNetwork(Host.AgentPort) : null;
@@ -66,12 +67,16 @@ namespace Configurator.Core.Tests.Bridging
         public static BridgeHost CreateHost(BridgeSettings settings) => CreateHost(settings, new BridgeTimes().AgentPresence);
 
         /// <param name="agentPresence">How long an agent counts as connected after its last connection.</param>
-        public static BridgeHost CreateHost(BridgeSettings settings, TimeSpan agentPresence)
+        /// <param name="router">Null without any. The real one is never asked.</param>
+        public static BridgeHost CreateHost(BridgeSettings settings, TimeSpan agentPresence, SimulatedInternetRouter router = null)
         {
             var times = CreateTimes();
             times.AgentPresence = agentPresence;
-            return new BridgeHost(settings, new BridgeAccess { Times = times, IsLocal = true });
+            return new BridgeHost(settings, new BridgeAccess { Times = times, IsLocal = true, FindWay = router == null ? NoWay : (Func<WayToInternet>)router.GetWay });
         }
+
+        /// <summary>No test may ask the real internet router.</summary>
+        private static WayToInternet NoWay() => null;
 
         public void WaitForLoss(TimeSpan? limit = null) => Wait(() => Host.Status.State == BridgeState.Waiting, limit);
 

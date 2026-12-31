@@ -307,6 +307,60 @@ Wird dieses Programm in einen anderen Ordner verschoben, übernehmen Sie den zwe
   <data name="Save_Failed" xml:space="preserve">
     <value>Die Datei kann nicht geschrieben werden: {0}</value>
   </data>
+  <data name="Window_Forward" xml:space="preserve">
+    <value>Aus dem Internet erreichbar (UPnP)</value>
+  </data>
+  <data name="Window_PublicAddress" xml:space="preserve">
+    <value>Öffentliche Adresse:</value>
+  </data>
+  <data name="Button_Forward" xml:space="preserve">
+    <value>Erlauben</value>
+  </data>
+  <data name="Forward_Question" xml:space="preserve">
+    <value>Solange die Brücke läuft, soll der Internetrouter Aufrufe aus dem ganzen Internet an den Port für den MCP-Server weiterleiten. Wer aufruft, braucht trotzdem den Schlüssel. Der Port für den Agenten wird so nie geöffnet.</value>
+  </data>
+  <data name="Forward_Searching" xml:space="preserve">
+    <value>Der Internetrouter wird um die Portweiterleitung gebeten …</value>
+  </data>
+  <data name="Forward_Reach" xml:space="preserve">
+    <value>Über das Internet muss der MCP-Server die öffentliche Adresse mit ihrem Port aufrufen.</value>
+  </data>
+  <data name="Forward_Unlimited" xml:space="preserve">
+    <value>Der Internetrouter erlaubt nur eine unbefristete Portweiterleitung. Sie wird entfernt, wenn die Brücke anhält, oder beim nächsten Start des Programms.</value>
+  </data>
+  <data name="Forward_NotPublic" xml:space="preserve">
+    <value>Der Internetrouter selbst hat nur die Adresse {0}, die nicht öffentlich ist. Ein Aufruf aus dem Internet kommt nicht an; bitten Sie den Internetanbieter um eine öffentliche Adresse.</value>
+  </data>
+  <data name="Forward_NoAddress" xml:space="preserve">
+    <value>Der Internetrouter leitet Port {0} weiter, nennt aber keine öffentliche Adresse. Vielleicht hat er keine, und ein Aufruf aus dem Internet kommt nicht an.</value>
+  </data>
+  <data name="Forward_NotFound" xml:space="preserve">
+    <value>Kein Internetrouter antwortet über UPnP. Vielleicht ist UPnP in seinen Einstellungen ausgeschaltet.</value>
+  </data>
+  <data name="Forward_Refused" xml:space="preserve">
+    <value>Der Internetrouter erlaubt die Portweiterleitung nicht.</value>
+  </data>
+  <data name="Forward_Taken" xml:space="preserve">
+    <value>Der Internetrouter leitet Port {0} und die folgenden schon an andere weiter.</value>
+  </data>
+  <data name="Forward_CannotBeNoted" xml:space="preserve">
+    <value>Der Internetrouter erlaubt nur eine unbefristete Portweiterleitung. Sie wurde nicht angelegt, weil sich das Programm hier nicht merken kann, dass es sie entfernen muss.</value>
+  </data>
+  <data name="Forward_Unusable" xml:space="preserve">
+    <value>Die Antworten des Internetrouters sind nicht brauchbar.</value>
+  </data>
+  <data name="Forward_Other" xml:space="preserve">
+    <value>Der Internetrouter meldet Fehler {0}.</value>
+  </data>
+  <data name="Forward_ByHand" xml:space="preserve">
+    <value>Leiten Sie für Aufrufe aus dem Internet TCP-Port {0} in den Einstellungen des Internetrouters von Hand an diesen Computer weiter.</value>
+  </data>
+  <data name="Forward_LeftRemoved" xml:space="preserve">
+    <value>Eine unbefristete Portweiterleitung aus einem früheren Lauf ist aus dem Internetrouter entfernt.</value>
+  </data>
+  <data name="Forward_LeftRemaining" xml:space="preserve">
+    <value>Eine unbefristete Portweiterleitung konnte nicht entfernt werden. Der nächste Start versucht es wieder; oder entfernen Sie „{0}“ von Hand in den Einstellungen des Internetrouters.</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Verwendung:
   {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]

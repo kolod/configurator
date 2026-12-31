@@ -16,9 +16,9 @@ namespace Configurator.Core.Bridging
     {
         internal BridgeStatus(BridgeState state) => State = state;
 
-        private BridgeStatus(BridgeStatus other) => (State, ServerName, ServerVersion, ServerAddress, Since, Agents, AgentUsedAt, Requests, Answers, Failures, LastRequest, Failure, Refusal, Refusals) =
+        private BridgeStatus(BridgeStatus other) => (State, ServerName, ServerVersion, ServerAddress, Since, Agents, AgentUsedAt, Requests, Answers, Failures, LastRequest, Failure, Refusal, Refusals, Forwarding) =
             (other.State, other.ServerName, other.ServerVersion, other.ServerAddress, other.Since, other.Agents, other.AgentUsedAt, other.Requests, other.Answers, other.Failures, other.LastRequest,
-                other.Failure, other.Refusal, other.Refusals);
+                other.Failure, other.Refusal, other.Refusals, other.Forwarding);
 
         public BridgeState State { get; private set; }
 
@@ -59,6 +59,10 @@ namespace Configurator.Core.Bridging
         /// <summary>How many callers were not let in since the start, or since the last one that was.</summary>
         public long Refusals { get; private set; }
 
+        /// <summary>By the internet router; never null.</summary>
+        public BridgeForwarding Forwarding { get; private set; } = BridgeForwarding.Off;
+
+        internal BridgeStatus With(BridgeForwarding forwarding) => new BridgeStatus(this) { Forwarding = forwarding };
         internal BridgeStatus With(BridgeFailure failure) => new BridgeStatus(this) { Failure = failure };
         internal BridgeStatus With(BridgeRefusal refusal) => new BridgeStatus(this) { Refusal = refusal, Refusals = Refusals + 1 };
 

@@ -43,8 +43,10 @@ A call is passed on once. Up to 4 MB of an answer wait for a slow agent or for t
 ## State of the forwarding
 
 ```text
-Off | Searching → Active ⇄ Renewing → Removed
-          └→ Failed: not found, refused, taken, no public address, other
+Off | Searching → Active → Off
+          └→ Failed: not found, refused, taken, cannot be noted, unusable answers, other
 ```
 
-A failure never ends the waiting. After "not found" and a failed renewal the bridge tries again every 5 minutes.
+A failure never ends the waiting. After every failure and a failed renewal the bridge tries again every 5 minutes. A renewal is not shown; "Active" becomes "Failed" only when the time of the forwarding is over. A missing or private public address is no failure, but is told as a warning beside "Active".
+
+What has become of an unlimited forwarding of an earlier run is told separately: none, removed, remaining.

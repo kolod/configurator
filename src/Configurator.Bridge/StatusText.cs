@@ -52,6 +52,50 @@ namespace Configurator.Bridge
             }
         }
 
+        /// <summary>Address and port for whoever calls from the internet, or "" if there is none.</summary>
+        public static string DescribePublicAddress(BridgeForwarding forwarding) => forwarding?.State == ForwardingState.Active && forwarding.IsReachable
+            ? forwarding.PublicAddress + ":" + ToText(forwarding.PublicPort) : "";
+
+        /// <summary>What there is to know about the forwarding, and what can be done; null if there is nothing.</summary>
+        /// <param name="port">The outer port.</param>
+        public static string Describe(BridgeForwarding forwarding, int port)
+        {
+            switch (forwarding.State)
+            {
+                case ForwardingState.Searching: return AppText.Get("Forward_Searching");
+                case ForwardingState.Active:
+                    var text = forwarding.IsReachable ? AppText.Get("Forward_Reach")
+                        : forwarding.PublicAddress == null ? AppText.Format("Forward_NoAddress", ToText(forwarding.PublicPort)) : AppText.Format("Forward_NotPublic", forwarding.PublicAddress);
+                    return forwarding.IsUnlimited ? text + " " + AppText.Get("Forward_Unlimited") : text;
+                case ForwardingState.Failed: return Describe(forwarding.Failure, port) + " " + AppText.Format("Forward_ByHand", ToText(port));
+                default: return null;
+            }
+        }
+
+        private static string Describe(ForwardingFailure failure, int port)
+        {
+            switch (failure.Kind)
+            {
+                case ForwardingFailureKind.NotFound: return AppText.Get("Forward_NotFound");
+                case ForwardingFailureKind.Refused: return AppText.Get("Forward_Refused");
+                case ForwardingFailureKind.Taken: return AppText.Format("Forward_Taken", ToText(port));
+                case ForwardingFailureKind.CannotBeNoted: return AppText.Get("Forward_CannotBeNoted");
+                case ForwardingFailureKind.Unusable: return AppText.Get("Forward_Unusable");
+                default: return AppText.Format("Forward_Other", ToText(failure.Code));
+            }
+        }
+
+        /// <summary>Null if nothing was left.</summary>
+        public static string Describe(LeftForwarding left)
+        {
+            switch (left)
+            {
+                case LeftForwarding.Removed: return AppText.Get("Forward_LeftRemoved");
+                case LeftForwarding.Remaining: return AppText.Format("Forward_LeftRemaining", BridgeForwarding.Description);
+                default: return null;
+            }
+        }
+
         public static string ToTime(DateTimeOffset? time) => time?.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture) ?? "–";
 
         public static string ToText(int number) => number.ToString(CultureInfo.InvariantCulture);

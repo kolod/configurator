@@ -127,12 +127,12 @@ description: "Task list for the MCP bridge"
 
 **Independent Test**: simulated internet router with all its answers; then a real one
 
-- [ ] T038 [US3] Check research R-6 **with the user** at a real internet router by a small trial program outside the repository: search, public address, and, only after consent, one forwarding of short duration, its error codes and its removal. Compare the error codes with the UPnP specification and correct `specs/007-mcp-bridge/research.md`
-- [ ] T039 [P] [US3] Create the simulated internet router `Tests/Bridging/SimulatedInternetRouter.cs`: search and SOAP on the local computer, with every answer named in the scenario of [quickstart.md](quickstart.md) (depends on T038)
-- [ ] T040 [US3] Tests in `Tests/Bridging/PortForwardingTests.cs`: all these answers, renewal, change of address, removal at the end and at the next start, foreign entries untouched, only the outer port, no connection to another host, nothing sent if not chosen, except to remove an unlimited entry left behind, which is told, the waiting goes on (FR-007 to FR-012, SC-008, SC-009) (depends on T039)
-- [ ] T041 [US3] Implement `Core/Bridging/InternetRouter.cs`: search, description and SOAP, with the limits for untrusted answers (FR-012) (depends on T040)
-- [ ] T042 [US3] Implement `Core/Bridging/PortForwarding.cs` per [data-model.md](data-model.md) `Forwarding.public address`, `Forwarding.public port`, `Forwarding.end`, `Forwarding.limited or not`, `Forwarding.state` and `Forwarding.failure`, and connect it with `Core/Bridging/BridgeHost.cs` (depends on T034, T041)
-- [ ] T043 [US3] Add choice, question, public address and failures with advice to `Bridge/BridgeForm.cs` and `Bridge/StatusText.cs`, with tests in `BridgeTests/BridgeFormTests.cs` and `BridgeTests/LayoutTests.cs` (US3 scenarios 1 to 5) (depends on T037, T042)
+- [X] T038 [US3] Check research R-6 **with the user** at a real internet router by a small trial program outside the repository: search, public address, and, only after consent, one forwarding of short duration, its error codes and its removal. Compare the error codes with the UPnP specification and correct `specs/007-mcp-bridge/research.md`
+- [X] T039 [P] [US3] Create the simulated internet router `Tests/Bridging/SimulatedInternetRouter.cs`: search and SOAP on the local computer, with every answer named in the scenario of [quickstart.md](quickstart.md) (depends on T038)
+- [X] T040 [US3] Tests in `Tests/Bridging/PortForwardingTests.cs`: all these answers, renewal, change of address, removal at the end and at the next start, foreign entries untouched, only the outer port, no connection to another host, nothing sent if not chosen, except to remove an unlimited entry left behind, which is told, the waiting goes on (FR-007 to FR-012, SC-008, SC-009) (depends on T039)
+- [X] T041 [US3] Implement `Core/Bridging/InternetRouter.cs`: search, description and SOAP, with the limits for untrusted answers (FR-012) (depends on T040)
+- [X] T042 [US3] Implement `Core/Bridging/PortForwarding.cs` per [data-model.md](data-model.md) `Forwarding.public address`, `Forwarding.public port`, `Forwarding.end`, `Forwarding.limited or not`, `Forwarding.state` and `Forwarding.failure`, and connect it with `Core/Bridging/BridgeHost.cs` (depends on T034, T041)
+- [X] T043 [US3] Add choice, question, public address and failures with advice to `Bridge/BridgeForm.cs` and `Bridge/StatusText.cs`, with tests in `BridgeTests/BridgeFormTests.cs` and `BridgeTests/LayoutTests.cs` (US3 scenarios 1 to 5) (depends on T037, T042)
 
 **Checkpoint**: a call over the internet needs no setting by hand where the internet router allows it.
 

@@ -28,7 +28,7 @@
 - "Reachable from the internet" asks once when it is ticked: the port can then be reached from the whole internet. Another agent address than this computer asks in the same way.
 - "Settings for the agent" shows the kinds "Claude Code" and "General", with the token hidden until "Show" is pressed, and "Copy" and "Save…" for each part. Copying works also while it is hidden. If a file to be saved exists already, a question says that all of its content would be replaced.
 - "Stop" acts at once, without a question. Closing the window and new keys ask if somebody is connected; "Cancel" is preselected. When Windows is shut down, there is no question.
-- Failures of the forwarding say what can be done, with the port to forward by hand. Firewall: as in the router program.
+- Failures of the forwarding say what can be done, with the port to forward by hand. The public address stays empty if a call from the internet cannot arrive; the hint tells why. Firewall: as in the router program.
 - A refused caller is shown with address and reason; of many of them only the number and the last one. An MCP server that has gone is shown with the time.
 - After a new key or token a hint says who needs it. Without a connection they are replaced without a question.
 
@@ -55,6 +55,7 @@ ConfiguratorBridge --show-key | --new-key | --new-token | --help [--language cod
 | `--language code` | en, uk, de, fr, es, ja; default: that of Windows |
 | `--help` | the arguments; also after a mistake |
 
+- An unlimited forwarding left behind is removed by `--start` and by the start of the window, and this is told, also if it was not possible.
 - `--start` writes the addresses under which the outer port can be reached, and the public one when it is known or changes. If there was no key yet, the new one is written out once.
 - With `--forward` or another `--agent-address` the warning of the window is written at each start and stands in `--help`; giving the argument counts as the consent.
 - Keys and tokens as arguments are refused, and the message does not repeat them.
