@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator MCP ブリッジ</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>コピー(&amp;C)</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>クリップボードは他のプログラムが使用中です。もう一度お試しください。</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>予期しないエラー</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>予期しないエラーが発生しました。プログラムが開いたままであれば、作業を続けられます。このテキストをコピーして作者に送ってください。</value>
+  </data>
+  <data name="Argument_Secret" xml:space="preserve">
+    <value>引数は他のプログラムから見えるため、キーやトークンは指定できません。</value>
+  </data>
+  <data name="Argument_SamePort" xml:space="preserve">
+    <value>{0} と {1} には別のポートを指定してください。</value>
+  </data>
+  <data name="Argument_Kind" xml:space="preserve">
+    <value>「{0}」は種類（{1}）ではありません。</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>不明な引数: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} が 2 回指定されています。</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>{0} の後に値がありません。</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>「{0}」はネットワークポートではありません。1～65535 の数値です。</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} は単独か、{1} と一緒にだけ使用できます。</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} と {1} は同時に指定できません。</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>{0} または {1} が必要です。</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>「{0}」は使用できる言語（{1}）ではありません。</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>新しいキー: {0}</value>
+  </data>
+  <data name="Settings_NotKept" xml:space="preserve">
+    <value>このフォルダーに書き込めないため、キー、トークン、証明書を保存できません: {0}。エージェントの設定に必要です。プログラムを別のフォルダーにコピーしてください。</value>
+  </data>
+  <data name="Lost_Unreadable" xml:space="preserve">
+    <value>トークンと証明書を読み取れませんでした（別の Windows ユーザーのものである場合など）。新しく作成したので、エージェントの設定をもう一度取り込んでください。</value>
+  </data>
+  <data name="Lost_OtherAddress" xml:space="preserve">
+    <value>証明書は現在のアドレス用ではありません。新しく作成したので、エージェントの設定をもう一度取り込んでください。</value>
+  </data>
+  <data name="Lost_Moved" xml:space="preserve">
+    <value>プログラムが別のフォルダーに移動されました。エージェントの設定をもう一度取り込んでください。</value>
+  </data>
+  <data name="Reach_Server" xml:space="preserve">
+    <value>MCP サーバーは次のいずれかのアドレスのポート {1} を呼び出します: {0}</value>
+  </data>
+  <data name="Reach_None" xml:space="preserve">
+    <value>このコンピューターにはネットワークのアドレスがないため、このコンピューター上の MCP サーバーだけが呼び出せます。</value>
+  </data>
+  <data name="Reach_Agent" xml:space="preserve">
+    <value>このコンピューターのエージェントは {0} を使用します。「{1}」で設定を出力します。</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C で終了します。</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>ネットワークポート {0} で MCP サーバーを待っています</value>
+  </data>
+  <data name="State_Refused" xml:space="preserve">
+    <value>{0} を拒否しました: {1}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>{0} と接続しました</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>停止しました</value>
+  </data>
+  <data name="Failure_OuterPortInUse" xml:space="preserve">
+    <value>MCP サーバー用のポートは他のプログラムが使用中です。両側で別のポートを選んでください。</value>
+  </data>
+  <data name="Failure_AgentPortInUse" xml:space="preserve">
+    <value>エージェント用のポートは他のプログラムが使用中です。別のポートを選び、エージェントの設定をもう一度取り込んでください。</value>
+  </data>
+  <data name="Failure_NotAllowed" xml:space="preserve">
+    <value>Windows がポートの使用を許可していません。別のポートを選んでください。</value>
+  </data>
+  <data name="Failure_AddressMissing" xml:space="preserve">
+    <value>このコンピューターには、エージェント用のアドレスがもうありません。別のアドレスを選んでください。</value>
+  </data>
+  <data name="Failure_WrongKey" xml:space="preserve">
+    <value>キーが異なります。</value>
+  </data>
+  <data name="Failure_WrongVersion" xml:space="preserve">
+    <value>通信のバージョンが異なります。同じバージョンのプログラムを使用してください。</value>
+  </data>
+  <data name="Failure_InUse" xml:space="preserve">
+    <value>別の MCP サーバーが接続しています。</value>
+  </data>
+  <data name="Failure_NotAServer" xml:space="preserve">
+    <value>このブリッジ用の MCP サーバーではないか、時間内に応答しませんでした。</value>
+  </data>
+  <data name="Failure_Other" xml:space="preserve">
+    <value>Windows がエラー {0} を報告しました。</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>使い方:
+  {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
+  {0} --agent-settings claude-code|general [--agent-port 47504] [--language CODE]
+  {0} --help [--language CODE]
+
+  --start           両方のポートを開き、Ctrl+C までエージェントの要求を MCP サーバーに渡す
+  --agent-settings  エージェントの設定をトークン付きで出力。同じポートを指定
+  --port            MCP サーバーが呼び出すネットワークポート
+  --agent-port      このコンピューターのエージェント用のネットワークポート
+  --name            このコンピューターの名前の代わりに MCP サーバーに表示
+  --language        Windows の言語の代わりに en、uk、de、fr、es、ja のいずれか
+  --help            この説明を表示
+
+キー、トークン、証明書は {1} とその隣のファイルに保存されます。</value>
+  </data>
+</root>

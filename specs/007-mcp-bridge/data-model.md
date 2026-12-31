@@ -4,10 +4,10 @@
 
 | Entity | Fields | Rules |
 |--------|--------|-------|
-| BridgeSettings | name, outer port, agent address, agent port, forwarding wanted, key, token, identity, forwarding left behind, language, window | `ConfiguratorBridge.ini`; every field optional; an unusable value counts as missing. The two ports differ. Key, token and identity are encrypted for the user (R-2) |
+| BridgeSettings | name, outer port, agent address, agent port, forwarding wanted, key, token, identity, forwarding left behind, language, window, certificate path | `ConfiguratorBridge.ini`; every field optional; an unusable value counts as missing. The two ports differ. Key, token and identity are encrypted for the user (R-2). The certificate path is where the public certificate was written last; if it is another one now, the program was moved and the user is told (FR-028) |
 | Key | as `RouterKey` | for the MCP server only |
 | AgentToken | 32 random bytes | written as base64url, 43 characters; independent of the key |
-| BridgeIdentity | certificate, private key, addresses in it | made at the first start; replaced when the agent address changes to one that is not in it. Public part in `ConfiguratorBridge.pem` |
+| BridgeIdentity | certificate, private key, addresses in it | made at the first start for 127.0.0.1 and the agent address; replaced when the agent address changes to one that is not in it. Public part in `ConfiguratorBridge.pem` |
 | AgentAddress | IPv4 address | 127.0.0.1 by default; otherwise one of this computer in 10/8, 172.16/12, 192.168/16 or 169.254/16; anything else is refused (FR-021) |
 | ServerConnection | name, version, address, since, state | at most one. Name and version are told by the other side: at most 100 characters, control characters replaced |
 | Call | number, method, fields, body, state | belongs to one HTTP request of an agent; numbers are not used again within a connection |

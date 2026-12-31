@@ -19,7 +19,7 @@ the program; Claude Code gets the path in `NODE_EXTRA_CA_CERTS`, in the field `e
 | own authority and a certificate signed by it | connects | refused |
 | any, without `NODE_EXTRA_CA_CERTS` | refuses | – |
 
-The variable worked both from the environment and from `settings.json` in the configuration folder of the user. Other places for settings were not tried.
+The variable worked both from the environment and from `settings.json` in the configuration folder of the user. In the settings of a project (`.claude/settings.json`) it had no effect on `claude mcp list`, also when the folder was marked as trusted; so the second part belongs into the settings of the user.
 
 Only one file can be named there. If the user already has one, the content of both files has to be joined; the bridge says so.
 
@@ -29,7 +29,7 @@ HTTP without encryption within the computer (FR-014, FR-017).
 ## R-2 Identity and secrets over restarts
 
 **Decision**: the private key of the certificate, the token and the key for the MCP server are in `ConfiguratorBridge.ini`, encrypted by Windows for the present user (`ProtectedData`). At the start the private key goes into a temporary key container as in 004, R-3. If they cannot be decrypted, for
-example on another computer, new ones are made and the user is told that the settings of the agent have to be taken over again. The certificate is valid for 10 years and is replaced when the address of the agent port changes to one that it does not contain.
+example on another computer, new ones are made and the user is told that the settings of the agent have to be taken over again. The certificate is valid for 20 years and is replaced when the address of the agent port changes to one that it does not contain.
 
 **Rationale**: FR-028. Trial: Claude Code connects with a key that was encrypted, decrypted and imported again, and no container is left at the end. Unlike the router the bridge runs at the desk of its user, so nobody needs its file on another computer.
 
@@ -37,7 +37,7 @@ example on another computer, new ones are made and the user is told that the set
 
 ## R-3 HTTP server
 
-**Decision**: a small HTTP/1.1 server of our own over `SslStream`: requests with `Content-Length` or in chunks, several requests in one connection one after the other, answers with `Content-Length` or in chunks. Everything else is refused. Limits: head 32 KB, body 4 MB, 10 s for the head, 64 connections. At most 16 of them may be without a request whose token was right; a further one takes the place of one of these as in R-7. A connection without a request is closed after 60 s.
+**Decision**: a small HTTP/1.1 server of our own over `SslStream`: requests with `Content-Length` or in chunks, several requests in one connection one after the other, answers with `Content-Length` or in chunks. Everything else is refused. Limits: head 32 KB, body 4 MB, 10 s for the head, 64 connections: 48 that have shown the right token, and 16 others, of which one has to make room for a further one as in R-7. A connection without a request is closed after 60 s.
 
 **Rationale**: `HttpListener` needs administrator rights for HTTPS, because the certificate is bound to the port for the whole system. Without ALPN clients use HTTP/1.1. Trial: about 40 lines were enough for Claude Code.
 
@@ -68,7 +68,7 @@ GET stream. If the bridge knew the messages, it would need both, and a change fo
 The `id` is read from the body only in the third case, by the JSON reader of the class library (`JsonReaderWriterFactory`). The bridge repeats nothing. If the agent ends its connection, the MCP server gets "cancel"; what this means depends on the version of MCP, so the MCP server decides.
 After a loss the MCP server does not know former sessions; it answers 404 as MCP demands, and the agent begins a new session.
 
-**Rationale**: trial: with 503 Claude Code records the text of the error word for word. Whether it shows the text of 502 and of the event during the use of a tool needs a model and is checked by hand (quickstart).
+**Rationale**: trial: with 503 Claude Code records the text of the error word for word. With 401 it writes that the server rejected the configured `Authorization` header, and tries no login of its own. During the use of a tool the model gets the texts of 502, of 503 and of the last event, and tells that the result is unknown ([quickstart.md](quickstart.md), results).
 
 **Alternatives considered**: holding requests until an MCP server calls (the agent would seem to hang, and a write could happen long after it was wanted).
 
@@ -93,7 +93,7 @@ IPv6 needs no forwarding but often a rule in the internet router; this is only t
 
 **Rationale**: the outer port can be open to the whole internet, so before the proof it shows nothing but TLS. There are no foreign converters to be recognised here.
 
-At most 32 callers without a proof, 4 of one address, 10 s each. If all places are taken, the oldest that is older than 3 s has to go, and if there is none, one chosen at random. So a new caller always gets a place, and nobody can keep all of them; the right caller needs well under 1 s and calls again if it was unlucky. A wrong key is answered after 1 s. With 95 random bits guessing is hopeless anyway; the limits protect the computer.
+At most 32 callers without a proof, 4 of one address, 10 s each. If all places are taken, the oldest that is older than 3 s has to go, and if there is none, one chosen at random; the same among the callers of one address if these have all their places. Addresses of IPv6 with the same first 64 bits count as one. So a new caller always gets a place, and nobody can keep all of them; the right caller needs well under 1 s and calls again if it was unlucky. A wrong key is answered after 1 s. With 95 random bits guessing is hopeless anyway; the limits protect the computer.
 
 **Alternatives considered**: a lock after wrong keys (a stranger could lock the right one out).
 

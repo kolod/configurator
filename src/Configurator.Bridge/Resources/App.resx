@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Configurator MCP bridge</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Copy</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>The clipboard is used by another program. Try again.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Unexpected error</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>An unexpected error has occurred. If the program is still open, you can go on. Please copy this text and send it to the author.</value>
+  </data>
+  <data name="Argument_Secret" xml:space="preserve">
+    <value>A key or a token cannot be an argument, because other programs can see it.</value>
+  </data>
+  <data name="Argument_SamePort" xml:space="preserve">
+    <value>{0} and {1} must be different ports.</value>
+  </data>
+  <data name="Argument_Kind" xml:space="preserve">
+    <value>“{0}” is not one of the kinds {1}.</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Unknown argument: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} is given twice.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>A value is missing after {0}.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>“{0}” is not a network port. It is a number from 1 to 65535.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} can be used only alone or together with {1}.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} and {1} exclude each other.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>Either {0} or {1} is needed.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>“{0}” is not one of the languages {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>New key: {0}</value>
+  </data>
+  <data name="Settings_NotKept" xml:space="preserve">
+    <value>Key, token and certificate cannot be kept, because this folder cannot be written to: {0}. The settings for an agent need them; copy the program to another folder.</value>
+  </data>
+  <data name="Lost_Unreadable" xml:space="preserve">
+    <value>The token and the certificate could not be read, for example because they belong to another user of Windows. There are new ones; take the settings for the agent over again.</value>
+  </data>
+  <data name="Lost_OtherAddress" xml:space="preserve">
+    <value>The certificate was not made for the present address. There is a new one; take the settings for the agent over again.</value>
+  </data>
+  <data name="Lost_Moved" xml:space="preserve">
+    <value>The program was moved to another folder. Take the settings for the agent over again.</value>
+  </data>
+  <data name="Reach_Server" xml:space="preserve">
+    <value>The MCP server calls port {1} at one of these addresses: {0}</value>
+  </data>
+  <data name="Reach_None" xml:space="preserve">
+    <value>This computer has no address in a network, so only an MCP server on this computer can call.</value>
+  </data>
+  <data name="Reach_Agent" xml:space="preserve">
+    <value>Agents on this computer use {0}. “{1}” writes their settings.</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C ends the program.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>Waiting for an MCP server on network port {0}</value>
+  </data>
+  <data name="State_Refused" xml:space="preserve">
+    <value>{0} was refused: {1}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>Connected with {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="Failure_OuterPortInUse" xml:space="preserve">
+    <value>The port for the MCP server is used by another program. Choose another one on both sides.</value>
+  </data>
+  <data name="Failure_AgentPortInUse" xml:space="preserve">
+    <value>The port for the agent is used by another program. Choose another one and take the settings for the agent over again.</value>
+  </data>
+  <data name="Failure_NotAllowed" xml:space="preserve">
+    <value>Windows does not allow the use of a port. Choose another one.</value>
+  </data>
+  <data name="Failure_AddressMissing" xml:space="preserve">
+    <value>This computer does not have the address for the agent any more. Choose another one.</value>
+  </data>
+  <data name="Failure_WrongKey" xml:space="preserve">
+    <value>The key is different.</value>
+  </data>
+  <data name="Failure_WrongVersion" xml:space="preserve">
+    <value>It speaks another version of the exchange. Use programs of the same version.</value>
+  </data>
+  <data name="Failure_InUse" xml:space="preserve">
+    <value>Another MCP server is connected.</value>
+  </data>
+  <data name="Failure_NotAServer" xml:space="preserve">
+    <value>It is no MCP server for this bridge, or did not answer in time.</value>
+  </data>
+  <data name="Failure_Other" xml:space="preserve">
+    <value>Windows reports error {0}.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Usage:
+  {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
+  {0} --agent-settings claude-code|general [--agent-port 47504] [--language CODE]
+  {0} --help [--language CODE]
+
+  --start           open both ports and pass on what agents ask the MCP server, until Ctrl+C
+  --agent-settings  write out the settings for an agent, with the token; with the same port
+  --port            the network port that the MCP server calls
+  --agent-port      the network port for agents on this computer
+  --name            shown at the MCP server, instead of the name of this computer
+  --language        en, uk, de, fr, es or ja, instead of the language of Windows
+  --help            show this text
+
+Key, token and certificate are kept in {1} and in a file beside it.</value>
+  </data>
+</root>

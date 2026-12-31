@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using Configurator.Core.Communication;
+using Configurator.Core.Routing;
+
+namespace Configurator.Core.Bridging
+{
+    /// <summary>What a bridge needs from the computer; tests give something else.</summary>
+    internal sealed class BridgeAccess
+    {
+        /// <summary>It must not stand still while the computer sleeps.</summary>
+        public IClock Clock { get; set; } = SystemClock.Instance;
+
+        public BridgeTimes Times { get; set; } = BridgeTimes.Default;
+
+        /// <summary>The outer port is only for callers on this computer.</summary>
+        public bool IsLocal { get; set; }
+    }
+
+    /// <summary>
+    /// The bridge: waits for one MCP server that knows the key, and passes the requests of agents that have the token on to it. It does not
+    /// understand what it passes on, and has no member that gives any of it (FR-029, FR-030).
+    /// </summary>
+    public sealed class BridgeHost : IDisposable
+    {
+        private readonly BridgeSettings _settings;
+        private readonly BridgeAccess _access;
+        private readonly object _lock = new object();
+
+        /// <summary>Only one start or stop at a time.</summary>
+        private readonly object _switching = new object();
+
+        private ServerReceiver _receiver;
+        private AgentListener _listener;
+        private bool _isRunning;
+        private BridgeStatus _status = new BridgeStatus(BridgeState.Stopped);
+
+        /// <param name="settings">After <see cref="BridgeSettings.Prepare"/>.</param>
+        /// <exception cref="ArgumentException">Something is missing or not possible.</exception>
+        public BridgeHost(BridgeSettings settings) : this(settings, new BridgeAccess())
+        {
+        }
+
+        internal BridgeHost(BridgeSettings settings, BridgeAccess access)
+        {
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _access = access;
+            if (settings.Key == null || settings.Token == null || settings.Identity == null)
+                throw new ArgumentException("The key, the token and the identity are needed.", nameof(settings));
+            if (!AgentAccess.IsAllowed(settings.AgentAddress))
+                throw new ArgumentException("Not an address for the agent port.", nameof(settings));
+            // 0 lets Windows choose, for tests.
+            if (settings.OuterPort == settings.AgentPort && settings.OuterPort != 0)
+                throw new ArgumentException("Both ports are the same.", nameof(settings));
+        }
+
+        /// <summary>On any thread, after every change of <see cref="Status"/>.</summary>
+        public event EventHandler Changed;
+
+        public BridgeStatus Status
+        {
+            get
+            {
+                lock (_lock)
+                    return _status;
+            }
+        }
+
+        /// <summary>The addresses under which an MCP server can call this computer, the most likely one first.</summary>
+        public static IReadOnlyList<string> GetReachableAddresses() => ReachableAddresses.Get();
+
+        // The ports that are open, or 0.
+        internal int OuterPort => _receiver?.Port ?? 0;
+        internal int AgentPort => _listener?.Port ?? 0;
+
+        /// <summary>Opens both ports, or none.</summary>
+        /// <returns>Null, or why it is not possible.</returns>
+        public BridgeFailure Start()
+        {
+            lock (_switching)
+            {
+                if (_isRunning)
+                    throw new InvalidOperationException("The bridge is running.");
+                var isAgentPort = false;
+                BridgeFailure failure = null;
+                try
+                {
+                    _receiver = new ServerReceiver(_settings, _access, Show, r => Report(s => s.With(r)));
+                    isAgentPort = true;
+                    _listener = new AgentListener(_settings, _access, () => _receiver.Present, Report);
+                }
+                catch (SocketException e)
+                {
+                    failure = BridgeFailure.From(e, isAgentPort);
+                }
+                catch (CryptographicException e)
+                {
+                    failure = new BridgeFailure(BridgeFailureKind.Other, e.HResult);
+                }
+
+                if (failure == null)
+                {
+                    _isRunning = true;
+                    // Somebody may have called already.
+                    Report(s => s.State == BridgeState.Stopped ? new BridgeStatus(BridgeState.Waiting) : s);
+                    return null;
+                }
+
+                Close();
+                Report(s => new BridgeStatus(BridgeState.Stopped).With(failure));
+                return failure;
+            }
+        }
+
+        /// <summary>Ends both connections and closes both ports before it returns. Not from <see cref="Changed"/>.</summary>
+        public void Stop()
+        {
+            lock (_switching)
+            {
+                if (!_isRunning)
+                    return;
+                _isRunning = false;
+                Close();
+                Report(s => new BridgeStatus(BridgeState.Stopped));
+            }
+        }
+
+        public void Dispose() => Stop();
+
+        private void Close()
+        {
+            // First the MCP server: a request that comes now is told that there is none.
+            _receiver?.Dispose();
+            _listener?.Dispose();
+            (_receiver, _listener) = (null, null);
+        }
+
+        private void Show(ServerConnection server, bool isConnected) =>
+            Report(s => isConnected ? s.WithServer(server.Name, server.Version, server.Address, server.Since) : s.WithoutServer());
+
+        private void Report(Func<BridgeStatus, BridgeStatus> change)
+        {
+            lock (_lock)
+            {
+                var status = change(_status);
+                if (status == _status)
+                    return;
+                _status = status;
+            }
+
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+}

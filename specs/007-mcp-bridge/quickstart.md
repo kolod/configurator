@@ -53,4 +53,19 @@ With the simulated MCP server of the tests, which offers one harmless tool, and 
 - Windows 7 SP1 on the side of the bridge, with an agent on another computer; firewall with and without administrator rights.
 - SC-001 with a person who does not know the program.
 
-Record the results here. **Nothing of it is done yet**; only the trial of [research.md](research.md), R-1 to R-5, was made.
+## Results
+
+2026-12-31, Windows 11, Claude Code 2.1.175 (steps 1, 5 and 6 with `claude mcp list` in a configuration folder of its own; steps 2 to 4 with the model Haiku in one session of `claude -p`); bridge and MCP server from `Configurator.Bridge.Tests.exe` (`run <folder> <arguments>`, `mcp-server <port> <key file>`):
+
+| Step | Result |
+|------|--------|
+| 1 | `claude mcp list` shows "Connected" with nothing but the written settings; asked were `initialize`, `notifications/initialized`, the GET stream and `tools/list`. Without an MCP server: "Failed to connect" |
+| 5 | not connected; the variable has to be in the settings of the user |
+| 6 | "Server rejected the configured Authorization header (HTTP 401) … OAuth fallback is disabled"; no login is tried |
+| 2 | the tool was used, and its text came back |
+| 3 | the agent got "The connection to the MCP server was lost. The result of the request is unknown.", both as the last event of a stream and with 502, and said that the result is unknown. The program did not send the call again; the model had been told not to repeat it. Without an MCP server it got the text of 503 |
+| 4 | goes on by itself with the next use of the tool, without `/mcp`: after 404 for the old session Claude Code begins a new one and sends the same call again |
+
+Not tried: a session that began while no MCP server was connected, and the interactive window of Claude Code.
+
+Of "before a release" **nothing is done yet**.

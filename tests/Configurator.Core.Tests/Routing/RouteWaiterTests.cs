@@ -399,6 +399,27 @@ namespace Configurator.Core.Tests.Routing
             Assert.Empty(others);
         }
 
+        /// <summary>For the agent port of the bridge: other addresses of the computer stay closed, and the port belongs to one program.</summary>
+        [Fact]
+        public void CanWaitAtOneAddressOnly()
+        {
+            var port = GetFreePort();
+            var callers = 0;
+            using (new RouteWaiter(port, IPAddress.Parse("127.0.0.2"), c => { Interlocked.Increment(ref callers); c.Close(); }))
+            {
+                var listener = Assert.Single(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners(), l => l.Port == port);
+                Assert.Equal("127.0.0.2", listener.Address.ToString());
+                Assert.Throws<SocketException>(() => new RouteWaiter(port, IPAddress.Parse("127.0.0.2"), c => c.Close()));
+                using (var client = new TcpClient(AddressFamily.InterNetwork))
+                    client.Connect("127.0.0.2", port);
+                TestRouter.Wait(() => Volatile.Read(ref callers) == 1);
+            }
+
+            Assert.True(IsFree(port));
+            // Not an address of this computer.
+            Assert.Throws<SocketException>(() => new RouteWaiter(port, IPAddress.Parse("192.0.2.1"), c => c.Close()));
+        }
+
         /// <summary>A main program of a later version asks for something that this router does not know.</summary>
         [Fact]
         public void AnotherVersionIsTold()

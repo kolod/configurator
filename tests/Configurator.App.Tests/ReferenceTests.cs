@@ -39,6 +39,8 @@ namespace Configurator.App.Tests
         /// </summary>
         private static readonly string[] RouteTypes =
         {
+            // Only the end of sending, so that the last message still arrives.
+            "System.Net.Sockets.SocketShutdown",
             "System.Net.Dns", "System.Net.EndPoint", "System.Net.IPAddress", "System.Net.IPEndPoint",
             // Only to show the addresses of this computer.
             "System.Net.NetworkInformation.GatewayIPAddressInformation",

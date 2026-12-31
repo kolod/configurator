@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
     <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <InternalsVisibleTo Include="Configurator.Core.Tests" />
   </ItemGroup>

@@ -1,11 +1,13 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Configurator.App/Configurator.App.csproj" />
+    <Project Path="src/Configurator.Bridge/Configurator.Bridge.csproj" />
     <Project Path="src/Configurator.Core/Configurator.Core.csproj" />
     <Project Path="src/Configurator.Router/Configurator.Router.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Configurator.App.Tests/Configurator.App.Tests.csproj" />
+    <Project Path="tests/Configurator.Bridge.Tests/Configurator.Bridge.Tests.csproj" />
     <Project Path="tests/Configurator.Core.Tests/Configurator.Core.Tests.csproj" />
     <Project Path="tests/Configurator.Router.Tests/Configurator.Router.Tests.csproj" />
   </Folder>

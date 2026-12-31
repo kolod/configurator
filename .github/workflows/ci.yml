@@ -25,6 +25,7 @@ jobs:
           - { name: library, project: Configurator.Core.Tests }
           - { name: windows, project: Configurator.App.Tests }
           - { name: router, project: Configurator.Router.Tests }
+          - { name: bridge, project: Configurator.Bridge.Tests }
     runs-on: windows-2025
     timeout-minutes: 15
     steps:

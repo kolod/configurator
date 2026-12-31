@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>MCP-міст Configurator</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Копіювати</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Буфер обміну зайнятий іншою програмою. Спробуйте ще раз.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Неочікувана помилка</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Сталася неочікувана помилка. Якщо програма ще відкрита, можна продовжувати роботу. Скопіюйте цей текст і надішліть його автору.</value>
+  </data>
+  <data name="Argument_Secret" xml:space="preserve">
+    <value>Ключ або токен не можна передавати аргументом, бо його бачать інші програми.</value>
+  </data>
+  <data name="Argument_SamePort" xml:space="preserve">
+    <value>{0} і {1} мають бути різними портами.</value>
+  </data>
+  <data name="Argument_Kind" xml:space="preserve">
+    <value>«{0}» – не один із видів {1}.</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Невідомий аргумент: {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} вказано двічі.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>Після {0} немає значення.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>«{0}» – не мережевий порт. Це число від 1 до 65535.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} можна вживати лише окремо або разом із {1}.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} і {1} не можна вказувати разом.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>Потрібно вказати {0} або {1}.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>«{0}» – не одна з мов {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Новий ключ: {0}</value>
+  </data>
+  <data name="Settings_NotKept" xml:space="preserve">
+    <value>Ключ, токен і сертифікат не можна зберегти, бо в цю теку не вдається записати: {0}. Вони потрібні для налаштувань агента; скопіюйте програму в іншу теку.</value>
+  </data>
+  <data name="Lost_Unreadable" xml:space="preserve">
+    <value>Токен і сертифікат не вдалося прочитати, наприклад, бо вони належать іншому користувачеві Windows. Створено нові; перенесіть налаштування агента ще раз.</value>
+  </data>
+  <data name="Lost_OtherAddress" xml:space="preserve">
+    <value>Сертифікат створено не для теперішньої адреси. Є новий; перенесіть налаштування агента ще раз.</value>
+  </data>
+  <data name="Lost_Moved" xml:space="preserve">
+    <value>Програму переміщено в іншу теку. Перенесіть налаштування агента ще раз.</value>
+  </data>
+  <data name="Reach_Server" xml:space="preserve">
+    <value>MCP-сервер викликає порт {1} за однією з цих адрес: {0}</value>
+  </data>
+  <data name="Reach_None" xml:space="preserve">
+    <value>Цей комп’ютер не має адреси в мережі, тому викликати може лише MCP-сервер на цьому комп’ютері.</value>
+  </data>
+  <data name="Reach_Agent" xml:space="preserve">
+    <value>Агенти на цьому комп’ютері використовують {0}. «{1}» виводить їхні налаштування.</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C завершує програму.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>Очікування MCP-сервера на мережевому порту {0}</value>
+  </data>
+  <data name="State_Refused" xml:space="preserve">
+    <value>{0} відхилено: {1}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>З’єднано з {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Зупинено</value>
+  </data>
+  <data name="Failure_OuterPortInUse" xml:space="preserve">
+    <value>Порт для MCP-сервера використовує інша програма. Виберіть інший з обох боків.</value>
+  </data>
+  <data name="Failure_AgentPortInUse" xml:space="preserve">
+    <value>Порт для агента використовує інша програма. Виберіть інший і перенесіть налаштування агента ще раз.</value>
+  </data>
+  <data name="Failure_NotAllowed" xml:space="preserve">
+    <value>Windows не дозволяє використовувати порт. Виберіть інший.</value>
+  </data>
+  <data name="Failure_AddressMissing" xml:space="preserve">
+    <value>Цей комп’ютер більше не має адреси для агента. Виберіть іншу.</value>
+  </data>
+  <data name="Failure_WrongKey" xml:space="preserve">
+    <value>Ключ інший.</value>
+  </data>
+  <data name="Failure_WrongVersion" xml:space="preserve">
+    <value>Інша версія обміну. Використовуйте програми однакової версії.</value>
+  </data>
+  <data name="Failure_InUse" xml:space="preserve">
+    <value>Під’єднано інший MCP-сервер.</value>
+  </data>
+  <data name="Failure_NotAServer" xml:space="preserve">
+    <value>Це не MCP-сервер для цього моста, або він не відповів вчасно.</value>
+  </data>
+  <data name="Failure_Other" xml:space="preserve">
+    <value>Windows повідомляє про помилку {0}.</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Використання:
+  {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
+  {0} --agent-settings claude-code|general [--agent-port 47504] [--language CODE]
+  {0} --help [--language CODE]
+
+  --start           відкрити обидва порти й передавати запити агентів MCP-серверу до Ctrl+C
+  --agent-settings  вивести налаштування для агента разом із токеном; з тим самим портом
+  --port            мережевий порт, який викликає MCP-сервер
+  --agent-port      мережевий порт для агентів на цьому комп’ютері
+  --name            показується в MCP-сервері замість назви цього комп’ютера
+  --language        en, uk, de, fr, es або ja замість мови Windows
+  --help            показати цей текст
+
+Ключ, токен і сертифікат зберігаються в {1} та у файлі поруч.</value>
+  </data>
+</root>

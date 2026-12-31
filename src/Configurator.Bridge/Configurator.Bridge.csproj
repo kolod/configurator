@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The program beside the agent (specs/007-mcp-bridge). It uses only public members of the library. -->
+  <PropertyGroup>
+    <!-- A console program, so that shells wait for it and get its exit code (specs/004-modbus-router/research.md, R-13). -->
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Configurator.Bridge</RootNamespace>
+    <AssemblyName>ConfiguratorBridge</AssemblyName>
+    <Version>0.1.0</Version>
+    <Authors>Oleksandr Kolodkin</Authors>
+    <Copyright>Copyright © 2026 Oleksandr Kolodkin</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Everything has to work without a second file, so a ConfiguratorBridge.exe.config is not made. -->
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <!-- Texts are embedded in the main assembly. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <ProjectReference Include="..\Configurator.Core\Configurator.Core.csproj" />
+    <InternalsVisibleTo Include="Configurator.Bridge.Tests" />
+  </ItemGroup>
+
+  <!-- Common to the programs; the texts come from the tables of this project (004, research R-16). -->
+  <ItemGroup>
+    <Compile Include="..\Configurator.App\EmbeddedLibraries.cs" Link="Common\EmbeddedLibraries.cs" />
+    <Compile Include="..\Configurator.App\Localization\*.cs" Link="Common\%(Filename)%(Extension)" />
+    <Compile Include="..\Configurator.App\Forms\LocalizedForm.cs;..\Configurator.App\Forms\TextDialog.cs;..\Configurator.App\Forms\ErrorDialog.cs;..\Configurator.App\Forms\QuestionDialog.cs" Link="Common\%(Filename)%(Extension)" />
+    <Compile Include="..\Configurator.Router\ConsoleEnd.cs;..\Configurator.Router\NativeMethods.cs;..\Configurator.Router\QuestionForm.cs" Link="Common\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="Configurator.THIRD-PARTY-NOTICES.md" />
+    <EmbeddedResource Update="Resources\App.resx" WithCulture="false" LogicalName="Configurator.App.en.resources" />
+    <EmbeddedResource Update="Resources\App.uk.resx" WithCulture="false" LogicalName="Configurator.App.uk.resources" />
+    <EmbeddedResource Update="Resources\App.de.resx" WithCulture="false" LogicalName="Configurator.App.de.resources" />
+    <EmbeddedResource Update="Resources\App.fr.resx" WithCulture="false" LogicalName="Configurator.App.fr.resources" />
+    <EmbeddedResource Update="Resources\App.es.resx" WithCulture="false" LogicalName="Configurator.App.es.resources" />
+    <EmbeddedResource Update="Resources\App.ja.resx" WithCulture="false" LogicalName="Configurator.App.ja.resources" />
+  </ItemGroup>
+
+  <!-- The libraries go into the executable (EmbeddedLibraries.cs) and not next to it. -->
+  <Target Name="EmbedLibraries" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <EmbeddedLibrary Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll'" />
+      <EmbeddedResource Include="@(EmbeddedLibrary)" LogicalName="Configurator.Libraries.%(Filename)%(Extension)" WithCulture="false" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

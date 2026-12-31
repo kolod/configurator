@@ -12,6 +12,7 @@ namespace Configurator.Core.Routing
     /// </summary>
     internal static class Scram
     {
+        /// <summary>Between the main program and a router; another exchange has another name.</summary>
         public const string User = "configurator";
         public const string Header = "p=tls-server-end-point,,";
         public const int Iterations = 4096;
@@ -82,7 +83,7 @@ namespace Configurator.Core.Routing
         private readonly string _nonce;
         private byte[] _expected;
 
-        public ScramClient(RouterKey key, byte[] binding) : this(Scram.User, key.Password, Scram.Header, binding, Scram.CreateNonce())
+        public ScramClient(RouterKey key, byte[] binding, string user = Scram.User) : this(user, key.Password, Scram.Header, binding, Scram.CreateNonce())
         {
         }
 
@@ -159,7 +160,7 @@ namespace Configurator.Core.Routing
         private string _firstMessages;
         private string _nonce;
 
-        public ScramServer(ScramSecret secret, byte[] binding) : this(Scram.User, secret, Scram.Header, binding, Scram.CreateNonce())
+        public ScramServer(ScramSecret secret, byte[] binding, string user = Scram.User) : this(user, secret, Scram.Header, binding, Scram.CreateNonce())
         {
         }
 

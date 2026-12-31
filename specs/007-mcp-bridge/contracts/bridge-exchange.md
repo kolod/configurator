@@ -44,11 +44,11 @@ All this has to be done within 10 s. Before step 4 a message has at most 2,048 b
 ## Calls
 
 - One call is one HTTP request at the [agent port](agent-port.md): `10`, any number of `11`, `12`. The answer: `13`, any number of `11`, `12`. Calls run at the same time, and their messages may be mixed; those of one call keep their order.
-- The content follows the MCP specification for HTTP ("Streamable HTTP"). The MCP server chooses the versions it supports. Each part of an event stream is sent at once.
+- The content follows the MCP specification for HTTP ("Streamable HTTP"). The MCP server chooses the versions it supports. Each event of a stream is sent at once; the bridge passes it on when it is complete, however it is divided into messages.
 - Fields to the server: `Accept`, `Content-Type`, `Last-Event-ID` and those that begin with `Mcp-`. From the server: `Content-Type`, `Cache-Control`, `Allow`, `Retry-After` and `Mcp-`; others are left out. Names do not depend on letter case. The bridge refuses line breaks and other control characters in fields.
 - After `14` both sides send nothing more for the call and ignore what still arrives. Whether a request already begun is stopped is decided by the MCP server; a write that has begun is finished and reported in its own record.
 - The bridge sends each call once. After a loss, running calls are unknown to the agent; they are **not** sent again after a new connection.
-- A session of MCP belongs to the connection. After a new call the server answers requests with an unknown session number with 404.
+- A session of MCP belongs to the connection. After a new call the server answers requests with an unknown session number with 404 and **must not carry them out**: Claude Code then begins a new session and sends the same request again.
 - At most 32 calls are open at a time. A body from the agent has at most 4 MB.
 
 ## Signs of life

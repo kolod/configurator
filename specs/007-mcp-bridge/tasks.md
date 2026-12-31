@@ -27,8 +27,8 @@ description: "Task list for the MCP bridge"
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `Bridge/Configurator.Bridge.csproj` (console program `ConfiguratorBridge.exe`, `net48`, embedded libraries and linked files as in `Router/Configurator.Router.csproj`, also `ConsoleEnd.cs`, `NativeMethods.cs` and `QuestionForm.cs` of the router), `Bridge/app.manifest` like that of the router, `Bridge/Program.cs` that only writes the help, and `Bridge/Resources/App*.resx`; add it to `Configurator.slnx` (FR-031)
-- [ ] T002 Create `BridgeTests/Configurator.Bridge.Tests.csproj` like `tests/Configurator.Router.Tests/Configurator.Router.Tests.csproj`, with the needed `InternalsVisibleTo`; add it to `Configurator.slnx` and as a fourth entry of the matrix to `.github/workflows/ci.yml`; first tests in `BridgeTests/SingleFileTests.cs`: one file under 5 MB, no path of the build folder in it (depends on T001)
+- [X] T001 Create `Bridge/Configurator.Bridge.csproj` (console program `ConfiguratorBridge.exe`, `net48`, embedded libraries and linked files as in `Router/Configurator.Router.csproj`, also `ConsoleEnd.cs`, `NativeMethods.cs` and `QuestionForm.cs` of the router), `Bridge/app.manifest` like that of the router, `Bridge/Program.cs` that only writes the help, and `Bridge/Resources/App*.resx`; add it to `Configurator.slnx` (FR-031)
+- [X] T002 Create `BridgeTests/Configurator.Bridge.Tests.csproj` like `tests/Configurator.Router.Tests/Configurator.Router.Tests.csproj`, with the needed `InternalsVisibleTo`; add it to `Configurator.slnx` and as a fourth entry of the matrix to `.github/workflows/ci.yml`; first tests in `BridgeTests/SingleFileTests.cs`: one file under 5 MB, no path of the build folder in it (depends on T001)
 
 **Checkpoint**: the solution builds without warnings; three programs, each a single file.
 
@@ -40,17 +40,17 @@ description: "Task list for the MCP bridge"
 
 ### Common parts
 
-- [ ] T003 Take the key container out of `Core/Routing/RouterCertificate.cs` into `Core/Routing/KeyContainer.cs`, with the prefix as a parameter, so that programs remove only their own leftovers; all tests of `Tests/Routing/` stay unchanged and pass (research R-2, R-11)
-- [ ] T004 Take the time limit and the check of the strength out of `Core/Routing/ProtectedStream.cs` into `Core/Routing/Protection.cs`, make the user name in `Core/Routing/Scram.cs` a parameter, and let `Core/Routing/RouteWaiter.cs` listen on one given address too; existing tests unchanged, a new test for the address in `Tests/Routing/RouteWaiterTests.cs` (research R-7, R-10, R-11)
+- [X] T003 Take the key container out of `Core/Routing/RouterCertificate.cs` into `Core/Routing/KeyContainer.cs`, with the prefix as a parameter, so that programs remove only their own leftovers; all tests of `Tests/Routing/` stay unchanged and pass (research R-2, R-11)
+- [X] T004 Take the time limit and the check of the strength out of `Core/Routing/ProtectedStream.cs` into `Core/Routing/Protection.cs`, make the user name in `Core/Routing/Scram.cs` a parameter, and let `Core/Routing/RouteWaiter.cs` listen on one given address too; existing tests unchanged, a new test for the address in `Tests/Routing/RouteWaiterTests.cs` (research R-7, R-10, R-11)
 
 ### Outer port
 
-- [ ] T005 [P] Tests of the messages in `Tests/Bridging/BridgeMessageTests.cs`: every kind of [contracts/bridge-exchange.md](contracts/bridge-exchange.md) byte by byte, longest and wrong lengths, unknown kinds below and from `80`, control characters in fields, random bytes (FR-005, FR-018)
-- [ ] T006 [P] Create the simulated MCP server `Tests/Bridging/SimulatedServer.cs`, written from the contract alone: its own message code, calls and signs of life, with settings to be slow, silent, wrong or of another version (FR-006, FR-036)
-- [ ] T007 [P] Tests of the protection in `Tests/Bridging/BridgeProtectionTests.cs`: wrong key, other version, somebody in between with another certificate, a router key exchange tried at the outer port, time limit, nothing but TLS before the proof, two bridges in one process, no key container left (FR-005, FR-013, FR-017)
-- [ ] T008 [P] Implement `Core/Bridging/BridgeFailure.cs` and `Core/Bridging/BridgeStatus.cs` with the states of [data-model.md](data-model.md), and `Core/Bridging/BridgeTimes.cs` for the times given from outside
-- [ ] T009 Implement `Core/Bridging/BridgeMessage.cs` (depends on T005)
-- [ ] T010 Implement `Core/Bridging/BridgeStream.cs`: TLS 1.2 at once, hello, proof, who I am, accepted or refused; `ServerConnection.name` and `ServerConnection.version` as in [data-model.md](data-model.md) (depends on T003, T004, T006, T007, T009)
+- [X] T005 [P] Tests of the messages in `Tests/Bridging/BridgeMessageTests.cs`: every kind of [contracts/bridge-exchange.md](contracts/bridge-exchange.md) byte by byte, longest and wrong lengths, unknown kinds below and from `80`, control characters in fields, random bytes (FR-005, FR-018)
+- [X] T006 [P] Create the simulated MCP server `Tests/Bridging/SimulatedServer.cs`, written from the contract alone: its own message code, calls and signs of life, with settings to be slow, silent, wrong or of another version (FR-006, FR-036)
+- [X] T007 [P] Tests of the protection in `Tests/Bridging/BridgeProtectionTests.cs`: wrong key, other version, somebody in between with another certificate, a router key exchange tried at the outer port, time limit, nothing but TLS before the proof, two bridges in one process, no key container left (FR-005, FR-013, FR-017)
+- [X] T008 [P] Implement `Core/Bridging/BridgeFailure.cs` and `Core/Bridging/BridgeStatus.cs` with the states of [data-model.md](data-model.md), and `Core/Bridging/BridgeTimes.cs` for the times given from outside
+- [X] T009 Implement `Core/Bridging/BridgeMessage.cs` (depends on T005)
+- [X] T010 Implement `Core/Bridging/BridgeStream.cs`: TLS 1.2 at once, hello, proof, who I am, accepted or refused; `ServerConnection.name` and `ServerConnection.version` as in [data-model.md](data-model.md) (depends on T003, T004, T006, T007, T009)
 
 **Checkpoint**: the router works as before; a simulated MCP server can prove the key at the bridge.
 
@@ -64,23 +64,23 @@ description: "Task list for the MCP bridge"
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Create the simulated agent `Tests/Bridging/SimulatedAgent.cs` and the assembly `Tests/Bridging/LocalBridge.cs` of server, bridge and agent, with `Tests/Routing/SimulatedNetwork.cs` between them on either side (FR-036)
-- [ ] T012 [P] [US1] Tests of HTTP in `Tests/Bridging/HttpTests.cs`: length and chunks, several requests in one connection, `Expect: 100-continue`, contradictory lengths, double fields, line breaks in fields, limits of head, body and time (research R-3)
-- [ ] T013 [P] [US1] Tests of the checks in `Tests/Bridging/AgentPortTests.cs`: every line and the order of the first table of [contracts/agent-port.md](contracts/agent-port.md), nothing at the MCP server, the token never passed on, TLS older than 1.2 refused, refusal of addresses that are not local, places taken by connections without a token, idle connections (FR-014, FR-018, FR-019, FR-021)
-- [ ] T014 [P] [US1] Tests of passing on in `Tests/Bridging/PassingOnTests.cs`: with and without sessions, event streams part by part, the standing GET stream, several agents of which one is slow, agent gone, 33rd call, the comparison with a direct connection, and the time added by the bridge (FR-022, FR-023, SC-002, SC-003)
-- [ ] T015 [P] [US1] Tests of the certificate in `Tests/Bridging/BridgeCertificateTests.cs`: no authority, no key usage, only the wanted addresses, the same after encrypting and reading again, new for another address, no container left (FR-028, research R-1, R-2)
-- [ ] T016 [P] [US1] Tests of the outer port in `Tests/Bridging/ServerReceiverTests.cs`: second server while the first lives and while it is silent, 40 silent callers, a steady stream of new ones, limit for one address, random and long data, the waiting goes on (FR-001, FR-004, FR-018, SC-006)
-- [ ] T017 [P] [US1] Tests of a cut connection in `Tests/Bridging/CutBridgeTests.cs`: either side cut before and after every message, silence at rest and during a call, a jump of the clock, a new call afterwards; no call twice, the failures of [contracts/agent-port.md](contracts/agent-port.md) with the right `id` (FR-024, FR-025, SC-004, SC-005)
+- [X] T011 [P] [US1] Create the simulated agent `Tests/Bridging/SimulatedAgent.cs` and the assembly `Tests/Bridging/LocalBridge.cs` of server, bridge and agent, with `Tests/Routing/SimulatedNetwork.cs` between them on either side (FR-036)
+- [X] T012 [P] [US1] Tests of HTTP in `Tests/Bridging/HttpTests.cs`: length and chunks, several requests in one connection, `Expect: 100-continue`, contradictory lengths, double fields, line breaks in fields, limits of head, body and time (research R-3)
+- [X] T013 [P] [US1] Tests of the checks in `Tests/Bridging/AgentPortTests.cs`: every line and the order of the first table of [contracts/agent-port.md](contracts/agent-port.md), nothing at the MCP server, the token never passed on, TLS older than 1.2 refused, refusal of addresses that are not local, places taken by connections without a token, idle connections (FR-014, FR-018, FR-019, FR-021)
+- [X] T014 [P] [US1] Tests of passing on in `Tests/Bridging/PassingOnTests.cs`: with and without sessions, event streams part by part, the standing GET stream, several agents of which one is slow, agent gone, 33rd call, the comparison with a direct connection, and the time added by the bridge (FR-022, FR-023, SC-002, SC-003)
+- [X] T015 [P] [US1] Tests of the certificate in `Tests/Bridging/BridgeCertificateTests.cs`: no authority, no key usage, only the wanted addresses, the same after encrypting and reading again, new for another address, no container left (FR-028, research R-1, R-2)
+- [X] T016 [P] [US1] Tests of the outer port in `Tests/Bridging/ServerReceiverTests.cs`: second server while the first lives and while it is silent, 40 silent callers, a steady stream of new ones, limit for one address, random and long data, the waiting goes on (FR-001, FR-004, FR-018, SC-006)
+- [X] T017 [P] [US1] Tests of a cut connection in `Tests/Bridging/CutBridgeTests.cs`: either side cut before and after every message, silence at rest and during a call, a jump of the clock, a new call afterwards; no call twice, the failures of [contracts/agent-port.md](contracts/agent-port.md) with the right `id` (FR-024, FR-025, SC-004, SC-005)
 
 ### Implementation for User Story 1
 
-- [ ] T018 [P] [US1] Implement `Core/Bridging/HttpReader.cs` and `Core/Bridging/HttpWriter.cs` (depends on T012)
-- [ ] T019 [P] [US1] Implement `Core/Bridging/BridgeCertificate.cs` per [data-model.md](data-model.md) `BridgeIdentity.certificate`, `BridgeIdentity.private key` and `BridgeIdentity.addresses in it`, and `Core/Bridging/AgentToken.cs` per `AgentToken.32 random bytes`, with comparison in constant time (depends on T003, T015)
-- [ ] T020 [P] [US1] Implement `Core/Bridging/ServerReceiver.cs` and `Core/Bridging/ServerConnection.cs` with calls per [data-model.md](data-model.md) `Call.number`, `Call.method`, `Call.fields`, `Call.body`, `Call.state` and the section "State of a call", signs of life and farewell (depends on T010, T016)
-- [ ] T021 [US1] Implement `Core/Bridging/AgentAccess.cs` (the checks in their order, `AgentAddress.IPv4 address` of [data-model.md](data-model.md)) and `Core/Bridging/AgentListener.cs` (depends on T004, T013, T018, T019)
-- [ ] T022 [US1] Implement `Core/Bridging/BridgeHost.cs`, which opens both ports or none, joins calls and requests, counts, and answers 503 without a server (FR-002, FR-024, FR-029, FR-030) (depends on T008, T011, T014, T020, T021)
-- [ ] T023 [US1] Handle the loss of either side in `Core/Bridging/BridgeHost.cs` and `Core/Bridging/ServerConnection.cs`: signs of life, waiting again, unknown results, answers held back until complete, the last event of a begun stream with the `id` of the request (FR-024, FR-025, research R-5) (depends on T022, T017)
-- [ ] T024 [US1] Test in `Tests/Bridging/BridgeSecrecyTests.cs` that recorded traffic of both sides, state and exceptions contain neither key, token nor content (FR-020, FR-030, SC-007) (depends on T023)
+- [X] T018 [P] [US1] Implement `Core/Bridging/HttpReader.cs` and `Core/Bridging/HttpWriter.cs` (depends on T012)
+- [X] T019 [P] [US1] Implement `Core/Bridging/BridgeCertificate.cs` per [data-model.md](data-model.md) `BridgeIdentity.certificate`, `BridgeIdentity.private key` and `BridgeIdentity.addresses in it`, and `Core/Bridging/AgentToken.cs` per `AgentToken.32 random bytes`, with comparison in constant time (depends on T003, T015)
+- [X] T020 [P] [US1] Implement `Core/Bridging/ServerReceiver.cs` and `Core/Bridging/ServerConnection.cs` with calls per [data-model.md](data-model.md) `Call.number`, `Call.method`, `Call.fields`, `Call.body`, `Call.state` and the section "State of a call", signs of life and farewell (depends on T010, T016)
+- [X] T021 [US1] Implement `Core/Bridging/AgentAccess.cs` (the checks in their order, `AgentAddress.IPv4 address` of [data-model.md](data-model.md)) and `Core/Bridging/AgentListener.cs` (depends on T004, T013, T018, T019)
+- [X] T022 [US1] Implement `Core/Bridging/BridgeHost.cs`, which opens both ports or none, joins calls and requests, counts, and answers 503 without a server (FR-002, FR-024, FR-029, FR-030) (depends on T008, T011, T014, T020, T021)
+- [X] T023 [US1] Handle the loss of either side in `Core/Bridging/BridgeHost.cs` and `Core/Bridging/ServerConnection.cs`: signs of life, waiting again, unknown results, answers held back until complete, the last event of a begun stream with the `id` of the request (FR-024, FR-025, research R-5) (depends on T022, T017)
+- [X] T024 [US1] Test in `Tests/Bridging/BridgeSecrecyTests.cs` that recorded traffic of both sides, state and exceptions contain neither key, token nor content (FR-020, FR-030, SC-007) (depends on T023)
 
 **Checkpoint**: MVP in the tests. An agent uses a simulated MCP server.
 
@@ -92,13 +92,13 @@ description: "Task list for the MCP bridge"
 
 **Independent Test**: a test and the real Claude Code connect with nothing but the generated settings
 
-- [ ] T025 [P] [US2] Tests of the settings file in `Tests/Bridging/BridgeSettingsTests.cs`: unusable values, secrets only encrypted, file of another user or damaged, not writable, equal ports, the public certificate file (FR-020, FR-028, FR-031)
-- [ ] T026 [P] [US2] Tests of the generated settings in `Tests/Bridging/AgentSettingsTests.cs`: a client that reads only them connects; escaped paths; not valid after a new token; still valid after a restart (FR-026 to FR-028)
-- [ ] T027 [P] [US2] Tests of `--start` and `--agent-settings` in `Tests/Bridging/BridgeCommandLineTests.cs` (FR-033)
-- [ ] T028 [US2] Implement `Core/Bridging/BridgeSettings.cs` per [data-model.md](data-model.md) `BridgeSettings.name`, `BridgeSettings.outer port`, `BridgeSettings.agent address`, `BridgeSettings.agent port`, `BridgeSettings.forwarding wanted`, `BridgeSettings.key`, `BridgeSettings.token`, `BridgeSettings.identity`, `BridgeSettings.forwarding left behind`, `BridgeSettings.language` and `BridgeSettings.window`, with `ConfiguratorBridge.pem` (depends on T019, T025)
-- [ ] T029 [US2] Implement `Core/Bridging/AgentSettings.cs` for Claude Code and in general form as in [contracts/agent-port.md](contracts/agent-port.md) (depends on T026, T028)
-- [ ] T030 [US2] Implement a first command line with `--start` and `--agent-settings` in `Core/Bridging/BridgeCommandLine.cs`, `Bridge/CommandLine.cs` and `Bridge/Program.cs` (depends on T023, T027, T029)
-- [ ] T031 [US2] Create `BridgeTests/TestProgram.cs`, which starts the simulated MCP server with one harmless, also slow, tool, and carry out "By hand, as soon as the agent port works" of [quickstart.md](quickstart.md) with Claude Code. The connection is checked with a configuration folder of its own; steps that use a model or an account need the consent of the **user**. Record the results there and correct research R-1 and R-5 and [contracts/agent-port.md](contracts/agent-port.md) if necessary (depends on T030)
+- [X] T025 [P] [US2] Tests of the settings file in `Tests/Bridging/BridgeSettingsTests.cs`: unusable values, secrets only encrypted, file of another user or damaged, not writable, equal ports, the public certificate file (FR-020, FR-028, FR-031)
+- [X] T026 [P] [US2] Tests of the generated settings in `Tests/Bridging/AgentSettingsTests.cs`: a client that reads only them connects; escaped paths; not valid after a new token; still valid after a restart (FR-026 to FR-028)
+- [X] T027 [P] [US2] Tests of `--start` and `--agent-settings` in `Tests/Bridging/BridgeCommandLineTests.cs` (FR-033)
+- [X] T028 [US2] Implement `Core/Bridging/BridgeSettings.cs` per [data-model.md](data-model.md) `BridgeSettings.name`, `BridgeSettings.outer port`, `BridgeSettings.agent address`, `BridgeSettings.agent port`, `BridgeSettings.forwarding wanted`, `BridgeSettings.key`, `BridgeSettings.token`, `BridgeSettings.identity`, `BridgeSettings.forwarding left behind`, `BridgeSettings.language` and `BridgeSettings.window`, with `ConfiguratorBridge.pem` (depends on T019, T025)
+- [X] T029 [US2] Implement `Core/Bridging/AgentSettings.cs` for Claude Code and in general form as in [contracts/agent-port.md](contracts/agent-port.md) (depends on T026, T028)
+- [X] T030 [US2] Implement a first command line with `--start` and `--agent-settings` in `Core/Bridging/BridgeCommandLine.cs`, `Bridge/CommandLine.cs` and `Bridge/Program.cs` (depends on T023, T027, T029)
+- [X] T031 [US2] Create `BridgeTests/TestProgram.cs`, which starts the simulated MCP server with one harmless, also slow, tool, and carry out "By hand, as soon as the agent port works" of [quickstart.md](quickstart.md) with Claude Code. The connection is checked with a configuration folder of its own; steps that use a model or an account need the consent of the **user**. Record the results there and correct research R-1 and R-5 and [contracts/agent-port.md](contracts/agent-port.md) if necessary (depends on T030)
 
 **Checkpoint**: a real agent works through the bridge. Window and UPnP are only built after this.
 

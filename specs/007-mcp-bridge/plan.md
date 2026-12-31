@@ -65,12 +65,15 @@ src/Configurator.Core/
 ├── Bridging/                            # new
 │   ├── BridgeHost.cs                    # joins both sides; state and numbers
 │   ├── BridgeMessage.cs, BridgeStream.cs  # messages; TLS and proof on the outer port
-│   ├── ServerReceiver.cs, ServerConnection.cs  # callers without a proof; the one MCP server and its calls
+│   ├── CallerPlaces.cs                  # who has to make room at either port
+│   ├── ServerReceiver.cs, ServerConnection.cs, ServerCall.cs  # callers without a proof; the one MCP server; one call and its answer
 │   ├── AgentListener.cs, HttpReader.cs, HttpWriter.cs, AgentAccess.cs  # HTTPS; checks before anything is passed on
+│   ├── AgentExchange.cs, EventParts.cs  # one request and its answer or failure; only whole events of a stream
 │   ├── BridgeCertificate.cs, AgentToken.cs, AgentSettings.cs           # identity, token, generated settings
 │   ├── PortForwarding.cs, InternetRouter.cs                            # when to forward; UPnP itself
 │   └── BridgeSettings.cs, BridgeStatus.cs, BridgeFailure.cs, BridgeTimes.cs, BridgeCommandLine.cs
 └── Routing/
+    ├── KeyContainer.cs, Protection.cs   # new: what router and bridge have in common
     ├── RouterCertificate.cs             # key container moved to KeyContainer.cs, prefix as a parameter
     ├── ProtectedStream.cs               # time limit and strength check moved to Protection.cs
     └── RouteWaiter.cs                   # listens also on one given address

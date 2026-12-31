@@ -10,21 +10,31 @@ namespace Configurator.Core.Routing
     {
         private readonly List<TcpListener> _listeners = new List<TcpListener>();
         private readonly Action<TcpClient> _onCaller;
+        private readonly int _port;
         private volatile bool _isDisposed;
 
         /// <param name="port">0 lets Windows choose, for tests.</param>
         /// <param name="isLocal">Only for callers on this computer; then no firewall has to be asked.</param>
         /// <param name="onCaller">Called on any thread for each connection, which belongs to the receiver; must not block.</param>
         /// <exception cref="SocketException">The port cannot be used.</exception>
-        public RouteWaiter(int port, bool isLocal, Action<TcpClient> onCaller)
+        public RouteWaiter(int port, bool isLocal, Action<TcpClient> onCaller) : this(port, GetAddresses(isLocal), onCaller)
         {
+        }
+
+        /// <summary>Only at one address of this computer.</summary>
+        /// <exception cref="SocketException">The port cannot be used there.</exception>
+        public RouteWaiter(int port, IPAddress address, Action<TcpClient> onCaller) : this(port, new[] { address }, onCaller)
+        {
+        }
+
+        private RouteWaiter(int port, IEnumerable<IPAddress> addresses, Action<TcpClient> onCaller)
+        {
+            _port = port;
             _onCaller = onCaller;
             try
             {
-                if (Socket.OSSupportsIPv4)
-                    Open(isLocal ? IPAddress.Loopback : IPAddress.Any, port);
-                if (Socket.OSSupportsIPv6)
-                    Open(isLocal ? IPAddress.IPv6Loopback : IPAddress.IPv6Any, Port);
+                foreach (var address in addresses)
+                    Open(address);
             }
             catch
             {
@@ -33,13 +43,22 @@ namespace Configurator.Core.Routing
             }
 
             _listeners.ForEach(Wait);
+        }
 
-            void Open(IPAddress address, int number)
-            {
-                var listener = new TcpListener(address, _listeners.Count == 0 ? port : number) { ExclusiveAddressUse = true };
-                listener.Start();
-                _listeners.Add(listener);
-            }
+        private static IEnumerable<IPAddress> GetAddresses(bool isLocal)
+        {
+            if (Socket.OSSupportsIPv4)
+                yield return isLocal ? IPAddress.Loopback : IPAddress.Any;
+            if (Socket.OSSupportsIPv6)
+                yield return isLocal ? IPAddress.IPv6Loopback : IPAddress.IPv6Any;
+        }
+
+        /// <summary>All addresses get the same port.</summary>
+        private void Open(IPAddress address)
+        {
+            var listener = new TcpListener(address, _listeners.Count == 0 ? _port : Port) { ExclusiveAddressUse = true };
+            listener.Start();
+            _listeners.Add(listener);
         }
 
         public int Port => _listeners.Count == 0 ? 0 : ((IPEndPoint)_listeners[0].LocalEndpoint).Port;
