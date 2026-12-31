@@ -58,6 +58,9 @@ ConfiguratorBridge --show-key | --new-key | --new-token | --help [--language cod
 - An unlimited forwarding left behind is removed by `--start` and by the start of the window, and this is told, also if it was not possible.
 - `--start` writes the addresses under which the outer port can be reached, and the public one when it is known or changes. If there was no key yet, the new one is written out once.
 - With `--forward` or another `--agent-address` the warning of the window is written at each start and stands in `--help`; giving the argument counts as the consent.
+- `--show-key`, `--new-key`, `--new-token` and `--help` stand alone or with `--language`. A new key or token that cannot be kept is not written out, and the command fails. A bridge that is running keeps the former one until its next start; its window writes its own ones back when it closes, so make new ones there while it is open.
+- `--key-file` does not change the key of the settings.
+- Warnings go to the error output. A failure of the forwarding that lasts is written once.
 - Keys and tokens as arguments are refused, and the message does not repeat them.
 - Missing options are taken from their defaults, not from the settings of the window; key, token and identity come from the settings file. With `--agent-settings` the options for the agent must be the same as with `--start`.
 - Output, encoding, Ctrl+C and exit codes 0, 1 and 2 as in the [router program](../../004-modbus-router/contracts/router-program.md#command-line). The first Ctrl+C closes both ports and removes the forwarding, for at most 5 s.

@@ -34,7 +34,7 @@
     <value>Se ha producido un error inesperado. Si el programa sigue abierto, puede continuar. Copie este texto y envíelo al autor.</value>
   </data>
   <data name="Argument_Secret" xml:space="preserve">
-    <value>Una clave o un token no puede ser un argumento, porque otros programas lo ven.</value>
+    <value>Una clave o un token no puede ser un argumento, porque otros programas lo ven. Escriba una clave en un archivo y use {0}.</value>
   </data>
   <data name="Argument_SamePort" xml:space="preserve">
     <value>{0} y {1} deben ser puertos distintos.</value>
@@ -361,17 +361,44 @@ Si este programa se mueve a otra carpeta, vuelva a tomar la segunda parte.</valu
   <data name="Forward_LeftRemaining" xml:space="preserve">
     <value>No se pudo eliminar una redirección de puerto sin límite de tiempo. El próximo inicio lo intentará de nuevo; o elimine «{0}» a mano en la configuración del router de Internet.</value>
   </data>
+  <data name="Argument_Address" xml:space="preserve">
+    <value>«{0}» no es la dirección de un ordenador de una red local, como 127.0.0.1 o 192.168.1.35.</value>
+  </data>
+  <data name="Key_None" xml:space="preserve">
+    <value>Todavía no hay clave. {0} crea una.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>No se puede leer el archivo con la clave: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>La primera línea del archivo no es una clave válida: {0}</value>
+  </data>
+  <data name="Reach_AgentNetwork" xml:space="preserve">
+    <value>Los agentes de este ordenador y de la red local usan {0}. «{1}» muestra sus ajustes.</value>
+  </data>
+  <data name="Reach_Public" xml:space="preserve">
+    <value>Por Internet, el servidor MCP llama a {0}</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Uso:
-  {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
-  {0} --agent-settings claude-code|general [--agent-port 47504] [--language CODE]
-  {0} --help [--language CODE]
+  {0} --start [--port 47503] [--agent-port 47504] [--agent-address ADDRESS] [--forward] [--key-file FILE]
+      [--name TEXT] [--language CODE]
+  {0} --agent-settings claude-code|general [--agent-port 47504] [--agent-address ADDRESS] [--language CODE]
+  {0} --show-key | --new-key | --new-token | --help [--language CODE]
 
   --start           abrir ambos puertos y pasar las peticiones de los agentes al servidor MCP, hasta Ctrl+C
-  --agent-settings  mostrar los ajustes de un agente, con el token; con el mismo puerto
   --port            el puerto de red al que llama el servidor MCP
-  --agent-port      el puerto de red para los agentes de este ordenador
+  --agent-port      el puerto de red para los agentes
+  --agent-address   la dirección para los agentes en vez de 127.0.0.1; con otra, todo ordenador de la red local
+                    llega al puerto de los agentes, y quien tenga el token puede usar el servidor MCP
+  --forward         pedir por UPnP al router de Internet que redirija el puerto del servidor MCP; entonces es
+                    accesible desde todo Internet
+  --key-file        la primera línea de este archivo es la clave; sin él se usa la de {1}
   --name            se muestra en el servidor MCP en vez del nombre de este ordenador
+  --agent-settings  mostrar los ajustes de un agente, con el token; con la misma dirección y el mismo puerto
+  --show-key        mostrar la clave para el servidor MCP
+  --new-key         crear una clave, guardarla en {1} y mostrarla; un puente en marcha conserva la anterior
+  --new-token       lo mismo con el token de los agentes
   --language        en, uk, de, fr, es o ja en vez del idioma de Windows
   --help            mostrar este texto
 

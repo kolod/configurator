@@ -3,11 +3,15 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Net;
 using System.Reflection;
+using System.Security;
+using System.Security.Cryptography;
 using System.Threading;
 using Configurator.App.Localization;
 using Configurator.Core.Bridging;
 using Configurator.Core.Resources;
+using Configurator.Core.Routing;
 
 namespace Configurator.Bridge
 {
@@ -35,6 +39,9 @@ namespace Configurator.Bridge
 
         /// <summary>The last one that was told; whoever tries again and again shall not fill the output.</summary>
         private BridgeRefusal _refusal;
+
+        /// <summary>The last text about the forwarding; a failure is found again every few minutes.</summary>
+        private string _forwarding;
 
         /// <param name="settingsPath">The file of the window, of which only key, token and identity are used.</param>
         public CommandLine(TextWriter output, TextWriter error, string settingsPath, Func<BridgeSettings, BridgeHost> create) =>
@@ -66,8 +73,17 @@ namespace Configurator.Bridge
                     return Success;
                 case BridgeCommand.AgentSettings:
                     return WriteAgentSettings(settings, commandLine.AgentKind);
+                case BridgeCommand.ShowKey:
+                    var key = BridgeSettings.Load(_settingsPath).Key;
+                    return key == null ? Fail(AppText.Format("Key_None", BridgeCommandLine.NewKey)) : WriteSecret(key.Text);
+                case BridgeCommand.NewKey:
+                    var newKey = RouterKey.Create();
+                    return Keep(() => BridgeSettings.SaveKey(_settingsPath, newKey), newKey.Text);
+                case BridgeCommand.NewToken:
+                    var newToken = AgentToken.Create();
+                    return Keep(() => BridgeSettings.SaveToken(_settingsPath, newToken), newToken.Text);
                 default:
-                    return Start(settings, end);
+                    return Start(settings, commandLine.KeyFile, end);
             }
         }
 
@@ -79,7 +95,7 @@ namespace Configurator.Bridge
         {
             switch (mistake.Kind)
             {
-                case BridgeMistakeKind.VisibleSecret: return AppText.Get("Argument_Secret");
+                case BridgeMistakeKind.VisibleSecret: return AppText.Format("Argument_Secret", BridgeCommandLine.KeyFileName);
                 case BridgeMistakeKind.Twice: return AppText.Format("Argument_Twice", mistake.Text);
                 case BridgeMistakeKind.NoValue: return AppText.Format("Argument_NoValue", mistake.Text);
                 case BridgeMistakeKind.NotAlone: return AppText.Format("Argument_Alone", mistake.Text, BridgeCommandLine.Language);
@@ -87,10 +103,30 @@ namespace Configurator.Bridge
                 case BridgeMistakeKind.NoCommand: return AppText.Format("Argument_Way", BridgeCommandLine.Start, BridgeCommandLine.Agent);
                 case BridgeMistakeKind.WrongPort: return AppText.Format("Argument_Port", mistake.Text);
                 case BridgeMistakeKind.SamePort: return AppText.Format("Argument_SamePort", BridgeCommandLine.Port, BridgeCommandLine.AgentPort);
+                case BridgeMistakeKind.WrongAddress: return AppText.Format("Argument_Address", mistake.Text);
                 case BridgeMistakeKind.WrongKind: return AppText.Format("Argument_Kind", mistake.Text, string.Join(", ", BridgeCommandLine.Kinds));
                 case BridgeMistakeKind.WrongLanguage: return AppText.Format("Argument_Language", mistake.Text, string.Join(", ", TextTables.Languages));
                 default: return AppText.Format("Argument_Unknown", mistake.Text);
             }
+        }
+
+        /// <summary>Writes nothing but a new key or token, and only one that is kept.</summary>
+        private int Keep(Func<bool> save, string secret)
+        {
+            try
+            {
+                return save() ? WriteSecret(secret) : Fail(AppText.Format("Settings_NotKept", Path.GetDirectoryName(_settingsPath)));
+            }
+            catch (CryptographicException e)
+            {
+                return Fail(AppText.Format("Failure_Other", StatusText.ToText(e.HResult)));
+            }
+        }
+
+        private int WriteSecret(string secret)
+        {
+            _output.WriteLine(secret);
+            return Success;
         }
 
         /// <summary>Writes nothing but the settings, so that the output can be used as a file.</summary>
@@ -107,9 +143,19 @@ namespace Configurator.Bridge
             return Success;
         }
 
-        private int Start(BridgeSettings settings, WaitHandle end)
+        private int Start(BridgeSettings settings, string keyFile, WaitHandle end)
         {
-            var isKept = settings.Prepare(_settingsPath, true);
+            RouterKey key = null;
+            if (keyFile != null)
+            {
+                if (!TryReadLine(keyFile, out var line))
+                    return Fail(AppText.Format("Key_Unreadable", keyFile));
+                if (!RouterKey.TryParse(line, out key))
+                    return Fail(AppText.Format("Key_Wrong", keyFile));
+            }
+
+            var isKept = settings.Prepare(_settingsPath, key == null);
+            settings.Key = key ?? settings.Key;
             _output.WriteLine(GetName());
             if (settings.IsKeyNew)
                 _output.WriteLine(AppText.Format("Key_New", settings.Key.Text));
@@ -120,10 +166,21 @@ namespace Configurator.Bridge
 
             var addresses = BridgeHost.GetReachableAddresses();
             _output.WriteLine(addresses.Count == 0 ? AppText.Get("Reach_None") : AppText.Format("Reach_Server", string.Join(", ", addresses), StatusText.ToText(settings.OuterPort)));
+            // Giving the arguments counts as the consent.
+            var isLocal = IPAddress.IsLoopback(settings.AgentAddress);
+            if (settings.IsForwardingWanted)
+                _error.WriteLine(AppText.Get("Forward_Question"));
+            if (!isLocal)
+                _error.WriteLine(AppText.Format("AgentAddress_Question", settings.AgentAddress));
             var command = ProgramName + " " + BridgeCommandLine.Agent + " " + BridgeCommandLine.Kinds[0];
             if (settings.AgentPort != BridgeSettings.DefaultAgentPort)
                 command += " " + BridgeCommandLine.AgentPort + " " + StatusText.ToText(settings.AgentPort);
-            _output.WriteLine(AppText.Format("Reach_Agent", AgentSettings.GetAddress(settings), command));
+            // Otherwise both ports would be the same.
+            if (settings.AgentPort == BridgeSettings.DefaultOuterPort)
+                command += " " + BridgeCommandLine.Port + " " + StatusText.ToText(settings.OuterPort);
+            if (!isLocal)
+                command += " " + BridgeCommandLine.AgentAddress + " " + settings.AgentAddress;
+            _output.WriteLine(AppText.Format(isLocal ? "Reach_Agent" : "Reach_AgentNetwork", AgentSettings.GetAddress(settings), command));
             _output.WriteLine(AppText.Get("End_Hint"));
 
             var writing = new Thread(WriteLines) { IsBackground = true };
@@ -160,6 +217,21 @@ namespace Configurator.Bridge
             return Failure;
         }
 
+        private static bool TryReadLine(string path, out string line)
+        {
+            line = null;
+            try
+            {
+                using (var reader = new StreamReader(path))
+                    line = reader.ReadLine();
+                return true;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException || e is SecurityException)
+            {
+                return false;
+            }
+        }
+
         /// <summary>Tells what has changed since the last time.</summary>
         private void Show(BridgeHost host, int port)
         {
@@ -179,11 +251,23 @@ namespace Configurator.Bridge
                 var left = StatusText.Describe(status.Forwarding.Left);
                 if (left != null && status.Forwarding.Left != before.Forwarding.Left)
                     Write(_error, left);
+                ShowForwarding(status.Forwarding, port);
                 if (status.Refusal == null || status.Refusal == before.Refusal || _refusal?.Address == status.Refusal.Address && _refusal.Failure.Kind == status.Refusal.Failure.Kind)
                     return;
                 _refusal = status.Refusal;
                 Write(_error, StatusText.Describe(_refusal));
             }
+        }
+
+        private void ShowForwarding(BridgeForwarding forwarding, int port)
+        {
+            var address = StatusText.DescribePublicAddress(forwarding);
+            var text = address.Length == 0 ? StatusText.Describe(forwarding, port)
+                : AppText.Format("Reach_Public", address) + (forwarding.IsUnlimited ? ". " + AppText.Get("Forward_Unlimited") : "");
+            if (text == null || text == _forwarding)
+                return;
+            _forwarding = text;
+            Write(address.Length > 0 || forwarding.State == ForwardingState.Searching ? _output : _error, text);
         }
 
         private void Write(TextWriter writer, string text) =>

@@ -6,6 +6,7 @@ using System.Net;
 using System.Security;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using Configurator.Core.Resources;
 using Configurator.Core.Routing;
 using Configurator.Core.Text;
@@ -44,7 +45,7 @@ namespace Configurator.Core.Bridging
         private SettingsFile _file;
 
         /// <summary>That of <see cref="Prepare(string, bool)"/>; a forwarding is noted there too.</summary>
-        private SettingsFile _secretsFile;
+        private string _secretsPath;
 
         /// <summary>The forwarding is noted on another thread than everything else.</summary>
         private readonly object _saving = new object();
@@ -97,7 +98,8 @@ namespace Configurator.Core.Bridging
         /// <summary>Never throws because of the file.</summary>
         public static BridgeSettings Load(string path)
         {
-            var file = SettingsFile.Load(path);
+            SettingsFile file = null;
+            Try(() => (file = SettingsFile.Load(path)).IsRead);
             var language = file.Get("language");
             var (outerPort, agentPort) = (ReadPort(file, "port", DefaultOuterPort), ReadPort(file, "agent-port", DefaultAgentPort));
             if (outerPort == agentPort)
@@ -150,10 +152,44 @@ namespace Configurator.Core.Bridging
         {
             var stored = Load(path);
             (Key, Token, Identity, Lost, CertificatePath) = (stored.Key, stored.Token, stored.Identity, stored.Lost, stored.CertificatePath);
-            (_secretsFile, ForwardingLeftBehind) = (stored._file, stored.ForwardingLeftBehind);
+            (_secretsPath, ForwardingLeftBehind) = (path, stored.ForwardingLeftBehind);
             MakeMissing(needsKey);
             lock (_saving)
                 return SaveSecrets(stored._file);
+        }
+
+        /// <summary>Keeps another key and leaves everything else in the file as it is. A bridge that is running keeps the former one.</summary>
+        /// <returns>False without access to the file.</returns>
+        /// <exception cref="CryptographicException">Windows cannot encrypt it.</exception>
+        public static bool SaveKey(string path, RouterKey key) => SaveSecret(path, "key", key.Text);
+
+        /// <summary>The same for the token.</summary>
+        /// <inheritdoc cref="SaveKey"/>
+        public static bool SaveToken(string path, AgentToken token) => SaveSecret(path, "token", token.Text);
+
+        private static bool SaveSecret(string path, string name, string text) => Change(path, f => Seal(f, name, Encoding.UTF8.GetBytes(text)));
+
+        /// <summary>Changes only one value of a file that others write too.</summary>
+        private static bool Change(string path, Action<SettingsFile> change) => Try(() =>
+        {
+            var file = SettingsFile.Load(path);
+            if (!file.IsRead)
+                return false;
+            change(file);
+            return file.Save();
+        });
+
+        /// <summary>Another program, for example one that looks for viruses, can hold the file for a moment.</summary>
+        private static bool Try(Func<bool> save)
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                if (save())
+                    return true;
+                Thread.Sleep(50);
+            }
+
+            return false;
         }
 
         /// <summary>The user is taking the settings for the agent over again.</summary>
@@ -193,11 +229,12 @@ namespace Configurator.Core.Bridging
             lock (_saving)
             {
                 ForwardingLeftBehind = note;
-                var file = _file ?? _secretsFile;
-                if (file == null)
+                if (_file == null && _secretsPath == null)
                     return false;
-                file.Set("forwarding-left", note);
-                return file.Save();
+                if (_file == null)
+                    return Change(_secretsPath, f => f.Set("forwarding-left", note));
+                _file.Set("forwarding-left", note);
+                return Try(_file.Save);
             }
         }
 
@@ -218,6 +255,9 @@ namespace Configurator.Core.Bridging
         /// <summary>Only what the settings of an agent and of the MCP server depend on.</summary>
         private bool SaveSecrets(SettingsFile file)
         {
+            // Otherwise the new secrets would take the place of those that could not be read.
+            if (!file.IsRead)
+                return false;
             try
             {
                 Seal(file, "key", Key == null ? null : Encoding.UTF8.GetBytes(Key.Text));

@@ -9,48 +9,17 @@ using Configurator.Core.Bridging;
 using Configurator.Core.Resources;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Bridging;
-using Configurator.Core.Tests.Routing;
-using Configurator.Router;
 using Xunit;
+using static Configurator.Bridge.Tests.ConsoleTests;
 
 namespace Configurator.Bridge.Tests
 {
-    /// <summary>The program as one file, and its command line in processes with consoles of their own (FR-031, FR-033).</summary>
+    /// <summary>The program as one file, and what it writes without opening anything (FR-031, FR-033).</summary>
     // Not beside tests with network ports: a process started here inherits them and keeps them open.
     [Collection(nameof(AppText))]
     public class SingleFileTests : TemporaryFolder
     {
-        private const int Limit = 30000;
         private static readonly string BuiltProgram = new Uri(typeof(Program).Assembly.CodeBase).LocalPath;
-        private static readonly string TestProgramPath = new Uri(typeof(TestProgram).Assembly.CodeBase).LocalPath;
-
-        private static Process Start(string program, string arguments) => Process.Start(new ProcessStartInfo(program, arguments)
-        {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8, RedirectStandardError = true,
-            StandardErrorEncoding = Encoding.UTF8
-        });
-
-        private static async Task<(int Code, string Output, string Error)> Run(string program, string arguments)
-        {
-            using (var process = Start(program, arguments))
-                return await Finish(process);
-        }
-
-        private static async Task<(int Code, string Output, string Error)> Finish(Process process)
-        {
-            try
-            {
-                var output = process.StandardOutput.ReadToEndAsync();
-                var error = process.StandardError.ReadToEndAsync();
-                Assert.True(await Task.Run(() => process.WaitForExit(Limit)));
-                return (process.ExitCode, await output, await error);
-            }
-            finally
-            {
-                if (!process.HasExited)
-                    process.Kill();
-            }
-        }
 
         /// <summary>The program needs no other file, and writes only its settings and the certificate beside it.</summary>
         [Fact]
@@ -112,28 +81,6 @@ namespace Configurator.Bridge.Tests
                 Directory.GetFileSystemEntries(home).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal));
             Assert.NotNull(BridgeSettings.Load(Path.Combine(home, BridgeSettings.FileName)).Key);
         }
-
-        [Theory]
-        [InlineData(NativeMethods.ControlC)]
-        [InlineData(NativeMethods.ControlBreak)]
-        public async Task EndsByTheKeyboard(uint reason)
-        {
-            var (port, agentPort) = (TestRouter.GetFreePort(), TestRouter.GetFreePort());
-            using (var process = Start(TestProgramPath, $"run \"{Folder}\" --start --port {port} --agent-port {agentPort} --language uk"))
-            {
-                var end = Finish(process);
-                Assert.True(System.Threading.SpinWait.SpinUntil(() => process.HasExited || IsOpen(agentPort), Limit));
-                Assert.True(IsOpen(port));
-                Assert.Equal(0, (await Run(TestProgramPath, $"{TestProgram.Send} {process.Id} {reason}")).Code);
-                var result = await end;
-                Assert.Equal((0, ""), (result.Code, result.Error));
-                Assert.EndsWith(" " + AppText.GetTable("uk")["State_Stopped"], result.Output.TrimEnd());
-            }
-
-            Assert.False(IsOpen(port) || IsOpen(agentPort));
-        }
-
-        private static bool IsOpen(int port) => System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(l => l.Port == port);
 
         [Fact]
         public void IsSmall() => Assert.InRange(new FileInfo(BuiltProgram).Length, 1, 5 * 1024 * 1024);

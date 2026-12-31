@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Configurator.Core.Tests.Bridging
 {
-    /// <summary>The arguments in "Command line" of contracts/bridge-program.md, as far as they exist (FR-033).</summary>
+    /// <summary>The arguments in "Command line" of contracts/bridge-program.md (FR-007, FR-020, FR-021, FR-033).</summary>
     public class BridgeCommandLineTests
     {
         private static BridgeCommandLine Parse(string arguments) => BridgeCommandLine.Parse(arguments.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
@@ -14,9 +14,11 @@ namespace Configurator.Core.Tests.Bridging
         [Fact]
         public void TakesEveryArgument()
         {
-            var line = BridgeCommandLine.Parse(new[] { "--name", " Hall\t3 ", "--language", "UK", "--agent-port", "50124", "--start", "--port", "50123" });
+            var line = BridgeCommandLine.Parse(new[] { "--name", " Hall\t3 ", "--language", "UK", "--agent-port", "50124", "--start", "--port", "50123", "--forward",
+                "--agent-address", "192.168.1.35", "--key-file", @"C:\my keys\a.txt" });
             Assert.Null(line.Mistake);
             Assert.Equal((BridgeCommand.Start, "Hall 3", "uk", 50123, 50124), (line.Command, line.Settings.Name, line.Settings.Language, line.Settings.OuterPort, line.Settings.AgentPort));
+            Assert.Equal((true, "192.168.1.35", @"C:\my keys\a.txt"), (line.Settings.IsForwardingWanted, line.Settings.AgentAddress.ToString(), line.KeyFile));
         }
 
         [Fact]
@@ -27,6 +29,7 @@ namespace Configurator.Core.Tests.Bridging
             var settings = line.Settings;
             Assert.Equal((47503, 47504, IPAddress.Loopback, false), (settings.OuterPort, settings.AgentPort, settings.AgentAddress, settings.IsForwardingWanted));
             Assert.Equal((Environment.MachineName, null, null, null), (settings.Name, settings.Language, settings.Key, settings.Token));
+            Assert.Null(line.KeyFile);
         }
 
         /// <summary>The options for the agent are the same as with "--start", so those of a start can simply stay.</summary>
@@ -35,18 +38,27 @@ namespace Configurator.Core.Tests.Bridging
         [InlineData("general", AgentKind.General)]
         public void TakesTheKindOfTheAgent(string kind, AgentKind expected)
         {
-            var line = Parse("--agent-settings " + kind + " --port 50123 --agent-port 50124 --name x --language de");
+            var line = Parse("--agent-settings " + kind + " --port 50123 --agent-port 50124 --name x --language de --forward --key-file x --agent-address 10.1.2.3");
             Assert.Null(line.Mistake);
-            Assert.Equal((BridgeCommand.AgentSettings, expected, 50124), (line.Command, line.AgentKind, line.Settings.AgentPort));
+            Assert.Equal((BridgeCommand.AgentSettings, expected, 50124, "10.1.2.3"), (line.Command, line.AgentKind, line.Settings.AgentPort, line.Settings.AgentAddress.ToString()));
         }
 
-        [Fact]
-        public void TheHelpStandsAlone()
+        [Theory]
+        [InlineData("--help", BridgeCommand.Help)]
+        [InlineData("--show-key", BridgeCommand.ShowKey)]
+        [InlineData("--new-key", BridgeCommand.NewKey)]
+        [InlineData("--new-token", BridgeCommand.NewToken)]
+        public void SomeCommandsStandAlone(string command, BridgeCommand expected)
         {
-            Assert.Equal((BridgeCommand.Help, null), (Parse("--help").Command, Parse("--help").Mistake));
-            Assert.Null(Parse("--language de --help").Mistake);
-            foreach (var other in new[] { "--start", "--agent-settings general", "--port 5", "--name x" })
-                Assert.Equal(BridgeMistakeKind.NotAlone, Parse("--help " + other).Mistake.Kind);
+            Assert.Equal((expected, null), (Parse(command).Command, Parse(command).Mistake));
+            Assert.Null(Parse("--language de " + command).Mistake);
+            foreach (var other in new[] { "--start", "--agent-settings general", "--port 5", "--name x", "--forward", "--key-file x" })
+            {
+                var mistake = Parse(command + " " + other).Mistake;
+                Assert.Equal((BridgeMistakeKind.NotAlone, command), (mistake.Kind, mistake.Text));
+            }
+
+            Assert.Equal(BridgeMistakeKind.NotAlone, Parse("--help --new-key").Mistake.Kind);
         }
 
         [Theory]
@@ -67,6 +79,16 @@ namespace Configurator.Core.Tests.Bridging
         [InlineData("--start --port +5", BridgeMistakeKind.WrongPort, "+5")]
         [InlineData("--start --port 50123 --agent-port 50123", BridgeMistakeKind.SamePort, null)]
         [InlineData("--start --port 47504", BridgeMistakeKind.SamePort, null)]
+        [InlineData("--start --agent-address", BridgeMistakeKind.NoValue, "--agent-address")]
+        [InlineData("--start --key-file --forward", BridgeMistakeKind.NoValue, "--key-file")]
+        [InlineData("--start --forward yes", BridgeMistakeKind.Unknown, "yes")]
+        [InlineData("--start --forward --forward", BridgeMistakeKind.Twice, "--forward")]
+        [InlineData("--forward", BridgeMistakeKind.NoCommand, null)]
+        [InlineData("--start --agent-address 203.0.113.7", BridgeMistakeKind.WrongAddress, "203.0.113.7")]
+        [InlineData("--start --agent-address 0.0.0.0", BridgeMistakeKind.WrongAddress, "0.0.0.0")]
+        [InlineData("--start --agent-address 192.168.1", BridgeMistakeKind.WrongAddress, "192.168.1")]
+        [InlineData("--start --agent-address localhost", BridgeMistakeKind.WrongAddress, "localhost")]
+        [InlineData("--start --agent-address ::1", BridgeMistakeKind.WrongAddress, "::1")]
         [InlineData("--start --language it", BridgeMistakeKind.WrongLanguage, "it")]
         public void FindsTheMistake(string arguments, BridgeMistakeKind kind, string text)
         {
@@ -90,7 +112,8 @@ namespace Configurator.Core.Tests.Bridging
             foreach (var arguments in new[]
             {
                 new[] { "--start", "--key", key }, new[] { "--start", "--key=" + key }, new[] { "--start", "--token", token }, new[] { "--token=" + token }, new[] { key }, new[] { token },
-                new[] { "--start", "--port", token }, new[] { "--start", "--language", key.ToLowerInvariant() }, new[] { "--wrong", "--agent-settings", token }
+                new[] { "--start", "--port", token }, new[] { "--start", "--language", key.ToLowerInvariant() }, new[] { "--wrong", "--agent-settings", token },
+                new[] { "--start", "--key-file", key }, new[] { "--start", "--agent-address", token }, new[] { "--new-key", key }
             })
             {
                 var mistake = BridgeCommandLine.Parse(arguments).Mistake;

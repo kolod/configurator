@@ -34,7 +34,7 @@
     <value>Ein unerwarteter Fehler ist aufgetreten. Wenn das Programm noch geöffnet ist, können Sie weiterarbeiten. Bitte kopieren Sie diesen Text und senden Sie ihn an den Autor.</value>
   </data>
   <data name="Argument_Secret" xml:space="preserve">
-    <value>Ein Schlüssel oder Token kann kein Argument sein, weil andere Programme es sehen.</value>
+    <value>Ein Schlüssel oder Token kann kein Argument sein, weil andere Programme es sehen. Schreiben Sie einen Schlüssel in eine Datei und benutzen Sie {0}.</value>
   </data>
   <data name="Argument_SamePort" xml:space="preserve">
     <value>{0} und {1} müssen verschiedene Ports sein.</value>
@@ -361,17 +361,44 @@ Wird dieses Programm in einen anderen Ordner verschoben, übernehmen Sie den zwe
   <data name="Forward_LeftRemaining" xml:space="preserve">
     <value>Eine unbefristete Portweiterleitung konnte nicht entfernt werden. Der nächste Start versucht es wieder; oder entfernen Sie „{0}“ von Hand in den Einstellungen des Internetrouters.</value>
   </data>
+  <data name="Argument_Address" xml:space="preserve">
+    <value>„{0}“ ist keine Adresse eines Computers in einem lokalen Netzwerk, wie 127.0.0.1 oder 192.168.1.35.</value>
+  </data>
+  <data name="Key_None" xml:space="preserve">
+    <value>Es gibt noch keinen Schlüssel. {0} erzeugt einen.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>Die Datei mit dem Schlüssel kann nicht gelesen werden: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>Die erste Zeile der Datei ist kein gültiger Schlüssel: {0}</value>
+  </data>
+  <data name="Reach_AgentNetwork" xml:space="preserve">
+    <value>Agenten auf diesem Computer und im lokalen Netzwerk benutzen {0}. „{1}“ gibt ihre Einstellungen aus.</value>
+  </data>
+  <data name="Reach_Public" xml:space="preserve">
+    <value>Über das Internet ruft der MCP-Server {0} an</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Verwendung:
-  {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
-  {0} --agent-settings claude-code|general [--agent-port 47504] [--language CODE]
-  {0} --help [--language CODE]
+  {0} --start [--port 47503] [--agent-port 47504] [--agent-address ADDRESS] [--forward] [--key-file FILE]
+      [--name TEXT] [--language CODE]
+  {0} --agent-settings claude-code|general [--agent-port 47504] [--agent-address ADDRESS] [--language CODE]
+  {0} --show-key | --new-key | --new-token | --help [--language CODE]
 
   --start           beide Ports öffnen und Anfragen von Agenten an den MCP-Server weitergeben, bis Strg+C
-  --agent-settings  die Einstellungen für einen Agenten ausgeben, mit dem Token; mit demselben Port
   --port            der Netzwerkport, den der MCP-Server anruft
-  --agent-port      der Netzwerkport für Agenten auf diesem Computer
+  --agent-port      der Netzwerkport für Agenten
+  --agent-address   die Adresse für Agenten statt 127.0.0.1; mit einer anderen erreicht jeder Computer im
+                    lokalen Netzwerk den Port für Agenten, und wer das Token hat, kann den MCP-Server benutzen
+  --forward         den Internetrouter über UPnP bitten, den Port für den MCP-Server weiterzuleiten; er ist dann
+                    aus dem ganzen Internet erreichbar
+  --key-file        die erste Zeile dieser Datei ist der Schlüssel; sonst gilt der in {1}
   --name            wird am MCP-Server statt des Computernamens angezeigt
+  --agent-settings  die Einstellungen für einen Agenten ausgeben, mit dem Token; mit derselben Adresse und Port
+  --show-key        den Schlüssel für den MCP-Server ausgeben
+  --new-key         einen Schlüssel erzeugen, in {1} aufbewahren und ausgeben; laufende Brücken behalten ihren
+  --new-token       dasselbe mit dem Token für die Agenten
   --language        en, uk, de, fr, es oder ja statt der Sprache von Windows
   --help            diesen Text anzeigen
 

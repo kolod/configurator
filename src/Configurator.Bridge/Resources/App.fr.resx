@@ -34,7 +34,7 @@
     <value>Une erreur inattendue s’est produite. Si le programme est encore ouvert, vous pouvez continuer. Copiez ce texte et envoyez-le à l’auteur.</value>
   </data>
   <data name="Argument_Secret" xml:space="preserve">
-    <value>Une clé ou un jeton ne peut pas être un argument, car d’autres programmes le voient.</value>
+    <value>Une clé ou un jeton ne peut pas être un argument, car d’autres programmes le voient. Écrivez une clé dans un fichier et utilisez {0}.</value>
   </data>
   <data name="Argument_SamePort" xml:space="preserve">
     <value>{0} et {1} doivent être des ports différents.</value>
@@ -361,17 +361,44 @@ Si ce programme est déplacé dans un autre dossier, reprenez la seconde partie.
   <data name="Forward_LeftRemaining" xml:space="preserve">
     <value>Une redirection de port sans fin n’a pas pu être supprimée. Le prochain démarrage réessaiera ; ou supprimez « {0} » à la main dans les réglages du routeur Internet.</value>
   </data>
+  <data name="Argument_Address" xml:space="preserve">
+    <value>« {0} » n’est pas l’adresse d’un ordinateur d’un réseau local, comme 127.0.0.1 ou 192.168.1.35.</value>
+  </data>
+  <data name="Key_None" xml:space="preserve">
+    <value>Il n’y a pas encore de clé. {0} en crée une.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>Impossible de lire le fichier contenant la clé : {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>La première ligne du fichier n’est pas une clé valide : {0}</value>
+  </data>
+  <data name="Reach_AgentNetwork" xml:space="preserve">
+    <value>Les agents de cet ordinateur et du réseau local utilisent {0}. « {1} » affiche leurs réglages.</value>
+  </data>
+  <data name="Reach_Public" xml:space="preserve">
+    <value>Par Internet, le serveur MCP appelle {0}</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Utilisation :
-  {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
-  {0} --agent-settings claude-code|general [--agent-port 47504] [--language CODE]
-  {0} --help [--language CODE]
+  {0} --start [--port 47503] [--agent-port 47504] [--agent-address ADDRESS] [--forward] [--key-file FILE]
+      [--name TEXT] [--language CODE]
+  {0} --agent-settings claude-code|general [--agent-port 47504] [--agent-address ADDRESS] [--language CODE]
+  {0} --show-key | --new-key | --new-token | --help [--language CODE]
 
   --start           ouvrir les deux ports et transmettre les demandes des agents au serveur MCP, jusqu’à Ctrl+C
-  --agent-settings  afficher les réglages d’un agent, avec le jeton ; avec le même port
   --port            le port réseau que le serveur MCP appelle
-  --agent-port      le port réseau pour les agents sur cet ordinateur
+  --agent-port      le port réseau pour les agents
+  --agent-address   l’adresse pour les agents au lieu de 127.0.0.1 ; avec une autre, tout ordinateur du réseau
+                    local atteint le port des agents, et quiconque a le jeton peut utiliser le serveur MCP
+  --forward         demander par UPnP au routeur Internet de rediriger le port du serveur MCP ; il est alors
+                    accessible depuis tout Internet
+  --key-file        la première ligne de ce fichier est la clé ; sinon, celle de {1} est utilisée
   --name            affiché sur le serveur MCP au lieu du nom de cet ordinateur
+  --agent-settings  afficher les réglages d’un agent, avec le jeton ; avec les mêmes adresse et port
+  --show-key        afficher la clé pour le serveur MCP
+  --new-key         créer une clé, la conserver dans {1} et l’afficher ; un pont en marche garde l’ancienne
+  --new-token       de même avec le jeton des agents
   --language        en, uk, de, fr, es ou ja au lieu de la langue de Windows
   --help            afficher ce texte
 

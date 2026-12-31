@@ -34,7 +34,7 @@
     <value>Сталася неочікувана помилка. Якщо програма ще відкрита, можна продовжувати роботу. Скопіюйте цей текст і надішліть його автору.</value>
   </data>
   <data name="Argument_Secret" xml:space="preserve">
-    <value>Ключ або токен не можна передавати аргументом, бо його бачать інші програми.</value>
+    <value>Ключ або токен не можна передавати аргументом, бо його бачать інші програми. Запишіть ключ у файл і вкажіть {0}.</value>
   </data>
   <data name="Argument_SamePort" xml:space="preserve">
     <value>{0} і {1} мають бути різними портами.</value>
@@ -361,17 +361,44 @@
   <data name="Forward_LeftRemaining" xml:space="preserve">
     <value>Не вдалося прибрати безстрокове переспрямування порту. Наступний запуск спробує знову; або приберіть «{0}» вручну в налаштуваннях інтернет-роутера.</value>
   </data>
+  <data name="Argument_Address" xml:space="preserve">
+    <value>«{0}» не є адресою комп’ютера в локальній мережі, як-от 127.0.0.1 чи 192.168.1.35.</value>
+  </data>
+  <data name="Key_None" xml:space="preserve">
+    <value>Ключа ще немає. {0} створить його.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>Не вдається прочитати файл із ключем: {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>Перший рядок файлу не є дійсним ключем: {0}</value>
+  </data>
+  <data name="Reach_AgentNetwork" xml:space="preserve">
+    <value>Агенти на цьому комп’ютері та в локальній мережі використовують {0}. «{1}» виводить їхні налаштування.</value>
+  </data>
+  <data name="Reach_Public" xml:space="preserve">
+    <value>Через інтернет MCP-сервер викликає {0}</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Використання:
-  {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
-  {0} --agent-settings claude-code|general [--agent-port 47504] [--language CODE]
-  {0} --help [--language CODE]
+  {0} --start [--port 47503] [--agent-port 47504] [--agent-address ADDRESS] [--forward] [--key-file FILE]
+      [--name TEXT] [--language CODE]
+  {0} --agent-settings claude-code|general [--agent-port 47504] [--agent-address ADDRESS] [--language CODE]
+  {0} --show-key | --new-key | --new-token | --help [--language CODE]
 
   --start           відкрити обидва порти й передавати запити агентів MCP-серверу до Ctrl+C
-  --agent-settings  вивести налаштування для агента разом із токеном; з тим самим портом
   --port            мережевий порт, який викликає MCP-сервер
-  --agent-port      мережевий порт для агентів на цьому комп’ютері
+  --agent-port      мережевий порт для агентів
+  --agent-address   адреса для агентів замість 127.0.0.1; з іншою порт для агентів доступний кожному
+                    комп’ютеру локальної мережі, і кожен, хто має токен, може користуватися MCP-сервером
+  --forward         попросити інтернет-роутер через UPnP переспрямувати порт для MCP-сервера; тоді він
+                    доступний з усього інтернету
+  --key-file        ключ – перший рядок цього файлу; без нього ключ береться з {1} або створюється там
   --name            показується в MCP-сервері замість назви цього комп’ютера
+  --agent-settings  вивести налаштування для агента разом із токеном; з тими самими адресою й портом
+  --show-key        вивести ключ для MCP-сервера
+  --new-key         створити новий ключ, зберегти його в {1} і вивести; запущений міст лишає попередній
+  --new-token       те саме з токеном для агентів
   --language        en, uk, de, fr, es або ja замість мови Windows
   --help            показати цей текст
 

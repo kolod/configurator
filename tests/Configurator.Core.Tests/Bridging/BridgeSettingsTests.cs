@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Configurator.Core.Bridging;
 using Configurator.Core.Routing;
 using Configurator.Core.Tests.Archives;
@@ -188,6 +190,48 @@ namespace Configurator.Core.Tests.Bridging
             using (var host = new BridgeHost(settings, new BridgeAccess { IsLocal = true }))
                 Assert.NotNull(host);
             Assert.False(new BridgeSettings().Prepare());
+        }
+
+        /// <summary>Another program holds the file: nothing in it may be lost.</summary>
+        [Fact]
+        public void AFileThatCannotBeReadIsNotReplaced()
+        {
+            Fill();
+            var content = File.ReadAllText(SettingsPath);
+            using (new FileStream(SettingsPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                Assert.False(BridgeSettings.SaveKey(SettingsPath, RouterKey.Create()));
+                Assert.False(BridgeSettings.SaveToken(SettingsPath, AgentToken.Create()));
+            }
+
+            BridgeSettings window, run = new BridgeSettings();
+            using (new FileStream(SettingsPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                window = BridgeSettings.Load(SettingsPath);
+                Assert.False(run.Prepare(SettingsPath, true));
+            }
+
+            // It is free again, but its secrets are not known here.
+            Assert.False(window.Prepare());
+            Assert.Equal(content, File.ReadAllText(SettingsPath));
+        }
+
+        [Fact]
+        public async Task AFileThatIsHeldForAMomentIsChanged()
+        {
+            Fill();
+            var key = RouterKey.Create();
+            Task<bool> saving;
+            using (new FileStream(SettingsPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                saving = Task.Run(() => BridgeSettings.SaveKey(SettingsPath, key));
+                Thread.Sleep(70);
+            }
+
+            Assert.True(await saving);
+            var settings = BridgeSettings.Load(SettingsPath);
+            Assert.Equal(key.Text, settings.Key.Text);
+            Assert.NotNull(settings.Token);
         }
 
         [Fact]

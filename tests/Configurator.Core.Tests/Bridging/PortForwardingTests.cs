@@ -334,6 +334,7 @@ namespace Configurator.Core.Tests.Bridging
                 var first = WaitFor(bridge, ForwardingState.Active);
                 Assert.Equal(1, _router.Count("AddPortMapping"));
                 _router.PublicAddress = "203.0.113.8";
+                _router.WaitForRest();
                 clock.Wait(TimeSpan.FromMinutes(20));
                 Wait(() => bridge.Host.Status.Forwarding.PublicAddress == "203.0.113.8");
                 Assert.Equal((first.PublicPort, first.End + TimeSpan.FromMinutes(20)), (bridge.Host.Status.Forwarding.PublicPort, bridge.Host.Status.Forwarding.End));
@@ -350,18 +351,23 @@ namespace Configurator.Core.Tests.Bridging
             {
                 var first = WaitFor(bridge, ForwardingState.Active);
                 _router.Refuse = (action, port) => action == "AddPortMapping" ? 501 : 0;
+                _router.WaitForRest();
                 clock.Wait(TimeSpan.FromMinutes(20));
                 Wait(() => _router.Count("AddPortMapping") == 2);
+                _router.WaitForRest();
                 clock.Wait(TimeSpan.FromMinutes(5));
                 Wait(() => _router.Count("AddPortMapping") >= 3);
                 Assert.Same(first, bridge.Host.Status.Forwarding);
+                _router.WaitForRest();
                 clock.Wait(TimeSpan.FromMinutes(40));
                 Assert.Equal(501, WaitForFailure(bridge, ForwardingFailureKind.Other).Code);
                 _router.Refuse = (action, port) => 0;
+                _router.WaitForRest();
                 clock.Wait(TimeSpan.FromMinutes(5));
                 Assert.Equal(first.PublicPort, WaitFor(bridge, ForwardingState.Active).PublicPort);
                 _router.Refuse = (action, port) => action == "AddPortMapping" ? 501 : 0;
                 var adds = _router.Count("AddPortMapping");
+                _router.WaitForRest();
                 clock.Wait(TimeSpan.FromMinutes(20));
                 Wait(() => _router.Count("AddPortMapping") > adds);
             }

@@ -88,7 +88,7 @@ namespace Configurator.Bridge.Tests
         /// <summary>One for each kind; the others are in BridgeCommandLineTests.</summary>
         [Theory]
         [InlineData("--start --ports", "Unknown argument: --ports")]
-        [InlineData("--start --key 7K2M", "A key or a token cannot be an argument, because other programs can see it.")]
+        [InlineData("--start --key 7K2M", "A key or a token cannot be an argument, because other programs can see it. Write a key into a file and use --key-file.")]
         [InlineData("--start --port 5 --port 5", "--port is given twice.")]
         [InlineData("--start --port", "A value is missing after --port.")]
         [InlineData("--port 5", "Either --start or --agent-settings is needed.")]
@@ -96,6 +96,8 @@ namespace Configurator.Bridge.Tests
         [InlineData("--help --start", "--help can be used only alone or together with --language.")]
         [InlineData("--start --port 0", "“0” is not a network port.")]
         [InlineData("--start --port 5 --agent-port 5", "--port and --agent-port must be different ports.")]
+        [InlineData("--start --agent-address 8.8.8.8", "“8.8.8.8” is not an address of a computer in a local network,")]
+        [InlineData("--new-key --show-key", "--new-key can be used only alone or together with --language.")]
         [InlineData("--agent-settings x", "“x” is not one of the kinds claude-code, general.")]
         [InlineData("--start --language it", "“it” is not one of the languages en, uk, de, fr, es, ja.")]
         public void WrongArgumentsOpenNothing(string arguments, string expected)
@@ -120,6 +122,146 @@ namespace Configurator.Bridge.Tests
                 Assert.Empty(_router.Entries);
                 _end.Set();
                 Assert.Equal(CommandLine.Success, await task);
+            }
+        }
+
+        /// <summary>FR-003, FR-007 and FR-011: the warning at each start, and every change once.</summary>
+        [Fact]
+        public async Task TheForwardingIsTold()
+        {
+            using (_router = new SimulatedInternetRouter())
+            {
+                var warning = "While the bridge runs, the internet router will let calls from the whole internet reach the port for the MCP server.";
+                Assert.StartsWith(warning, AppText.Get("Forward_Question"));
+                var task = Start("--forward");
+                Assert.StartsWith(warning, Error);
+                TestRouter.Wait(() => States.Length == 3);
+                Assert.Equal(new[]
+                {
+                    "Waiting for an MCP server on network port " + _port, "The internet router is being asked for the port forwarding …",
+                    "Over the internet the MCP server calls 203.0.113.7:" + _port
+                }, States);
+                await End(task);
+                Assert.Empty(_router.Entries);
+
+                _router.AllowsOnlyUnlimited = true;
+                task = Start("--forward");
+                TestRouter.Wait(() => States.Length == 3);
+                Assert.EndsWith(". The internet router allows only a port forwarding without an end. It is removed when the bridge stops, or at the next start of the program.", States[2]);
+                await End(task);
+
+                _router.Refuse = (action, port) => action == "AddPortMapping" ? 606 : 0;
+                task = Start("--forward");
+                TestRouter.Wait(() => Error.Contains($" The internet router does not allow the port forwarding. For calls from the internet, forward TCP port {_port} to this computer by hand"));
+                Assert.False(task.IsCompleted);
+                await End(task);
+
+                // Not wanted, no warning, nothing sent.
+                var searches = _router.Searches;
+                await End(Start());
+                Assert.Equal(("", searches), (Error, _router.Searches));
+            }
+
+            async Task End(Task<int> task)
+            {
+                _end.Set();
+                Assert.Equal(CommandLine.Success, await task);
+                _end.Reset();
+                if (!Error.Contains("internet"))
+                    return;
+                _output.GetStringBuilder().Clear();
+                _error.GetStringBuilder().Clear();
+            }
+        }
+
+        /// <summary>FR-021. The address is not one of this computer, so nothing is opened to the network of whoever runs the tests.</summary>
+        [Fact]
+        public void AnotherAddressForAgentsIsWarnedOf()
+        {
+            Assert.Equal(CommandLine.Failure, Run("--start", "--port", "47504", "--agent-port", "47503", "--agent-address", "10.255.254.253"));
+            Assert.StartsWith("With the address 10.255.254.253 the agent port can be reached by every computer in the local network.", Error);
+            Assert.EndsWith("This computer does not have the address for the agent any more. Choose another one.\r\n", Error);
+            var command = Regex.Match(Output, "Agents on this computer and in the local network use https://10\\.255\\.254\\.253:47503/mcp\\. “ConfiguratorBridge (.*?)” writes their settings\\.").Groups[1].Value;
+            Assert.Equal("--agent-settings claude-code --agent-port 47503 --port 47504 --agent-address 10.255.254.253", command);
+            _output.GetStringBuilder().Clear();
+            Assert.Equal(CommandLine.Success, Run(command.Split(' ')));
+            Assert.Contains("https://10.255.254.253:47503/mcp", Output);
+        }
+
+        [Fact]
+        public void KeyAndTokenAreShownAndReplaced()
+        {
+            Assert.Equal(CommandLine.Failure, Run("--show-key"));
+            Assert.Equal(("", "There is no key yet. --new-key makes one.\r\n"), (Output, Error));
+            Assert.Empty(Directory.GetFileSystemEntries(Folder));
+            Run("--agent-settings", "general");
+            var before = BridgeSettings.Load(SettingsPath);
+            _output.GetStringBuilder().Clear();
+
+            Assert.Equal(CommandLine.Success, Run("--new-key"));
+            Assert.Equal(CommandLine.Success, Run("--show-key"));
+            var key = BridgeSettings.Load(SettingsPath).Key.Text;
+            Assert.Equal(key + "\r\n" + key + "\r\n", Output);
+            _output.GetStringBuilder().Clear();
+            Assert.Equal(CommandLine.Success, Run("--new-token"));
+            var after = BridgeSettings.Load(SettingsPath);
+            Assert.Equal((after.Token.Text + "\r\n", key), (Output, after.Key.Text));
+            Assert.NotEqual(before.Token.Text, after.Token.Text);
+            // The agent trusts the same certificate as before.
+            Assert.Equal(AgentSettings.CreateEnvironmentPart(before), AgentSettings.CreateEnvironmentPart(after));
+            Assert.Equal(0, _created);
+        }
+
+        /// <summary>A key that nobody keeps would be of no use.</summary>
+        [Fact]
+        public void ANewKeyThatCannotBeKeptIsNotShown()
+        {
+            Directory.CreateDirectory(SettingsPath);
+            foreach (var command in new[] { "--new-key", "--new-token" })
+                Assert.Equal(CommandLine.Failure, Run(command));
+            Assert.Equal("", Output);
+            Assert.StartsWith("Key, token and certificate cannot be kept", Error);
+        }
+
+        [Fact]
+        public async Task TheKeyCanComeFromAFile()
+        {
+            var (path, key) = (Path.Combine(Folder, "key.txt"), RouterKey.Create());
+            Assert.Equal(CommandLine.Failure, Run("--start", "--key-file", path));
+            Assert.Equal("The file with the key cannot be read: " + path + "\r\n", Error);
+            File.WriteAllText(path, "abc\r\n" + key.Text);
+            Assert.Equal(CommandLine.Failure, Run("--start", "--key-file", path));
+            Assert.EndsWith("The first line of the file is not a valid key: " + path + "\r\n", Error);
+            Assert.Equal(("", 0), (Output, _created));
+
+            Run("--new-key");
+            var kept = Output;
+            File.WriteAllText(path, key.Text + "\r\nof hall 3");
+            var task = Start("--key-file", path);
+            using (var server = new SimulatedServer(_port, key))
+                Assert.NotNull(server.BridgeName);
+            _end.Set();
+            Assert.Equal(CommandLine.Success, await task);
+            Assert.DoesNotContain(key.Text, Output);
+            // That of the settings stays.
+            Assert.Equal(kept, BridgeSettings.Load(SettingsPath).Key.Text + "\r\n");
+        }
+
+        /// <summary>The note about a forwarding does not bring the former key back.</summary>
+        [Fact]
+        public async Task AKeyMadeWhileTheBridgeRunsStays()
+        {
+            using (_router = new SimulatedInternetRouter { AllowsOnlyUnlimited = true })
+            {
+                var task = Start("--forward");
+                TestRouter.Wait(() => States.Length == 3);
+                Assert.Equal(CommandLine.Success, Run("--new-key"));
+                var key = BridgeSettings.Load(SettingsPath).Key.Text;
+                _end.Set();
+                Assert.Equal(CommandLine.Success, await task);
+                var settings = BridgeSettings.Load(SettingsPath);
+                Assert.Equal((key, null), (settings.Key.Text, settings.ForwardingLeftBehind));
+                Assert.Contains("\n" + key + "\r\n", Output);
             }
         }
 

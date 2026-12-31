@@ -30,6 +30,7 @@ namespace Configurator.Core.Tests.Bridging
         private readonly TcpListener _listener = new TcpListener(IPAddress.Loopback, 0);
         private readonly ConcurrentQueue<TcpClient> _clients = new ConcurrentQueue<TcpClient>();
         private int _searches;
+        private int _ways;
         private volatile bool _isClosed;
 
         public SimulatedInternetRouter()
@@ -72,7 +73,24 @@ namespace Configurator.Core.Tests.Bridging
         /// <summary>The own address of the computer that asks.</summary>
         public volatile IPAddress Own = IPAddress.Loopback;
 
-        public WayToInternet GetWay() => new WayToInternet { Own = Own, Gateway = IPAddress.Loopback, Targets = new[] { (IPEndPoint)_search.LocalEndPoint } };
+        /// <summary>For <see cref="LocalBridge.CreateHost(BridgeSettings, int)"/> in another process.</summary>
+        public int SearchPort => ((IPEndPoint)_search.LocalEndPoint).Port;
+
+        public WayToInternet GetWay()
+        {
+            Interlocked.Increment(ref _ways);
+            return new WayToInternet { Own = Own, Gateway = IPAddress.Loopback, Targets = new[] { (IPEndPoint)_search.LocalEndPoint } };
+        }
+
+        /// <summary>
+        /// Until the bridge, whose last call has been seen, waits for its next time: it looks at its own address again and again then. Time that
+        /// passes before would not count.
+        /// </summary>
+        public void WaitForRest()
+        {
+            var before = Volatile.Read(ref _ways);
+            LocalBridge.Wait(() => Volatile.Read(ref _ways) >= before + 2);
+        }
 
         public int Count(string action) => Calls.Count(c => c.StartsWith(action, StringComparison.Ordinal));
 

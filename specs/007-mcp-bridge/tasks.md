@@ -144,9 +144,9 @@ description: "Task list for the MCP bridge"
 
 **Independent Test**: a script starts the bridge, uses a tool, ends it, and checks output and exit code
 
-- [ ] T044 [P] [US5] Tests of the arguments in `Tests/Bridging/BridgeCommandLineTests.cs`: each one, mistakes, secrets as arguments refused and not repeated, the warnings for `--forward` and `--agent-address`, addresses and `--show-key` (FR-003, FR-007, FR-020, FR-021, FR-033)
-- [ ] T045 [P] [US5] Tests of the program in a process of its own in `BridgeTests/ConsoleTests.cs`: output, encoding, exit codes, nothing opened after a mistake, Ctrl+C with ports and forwarding released, end by force and new start (US5, SC-008)
-- [ ] T046 [US5] Complete `Core/Bridging/BridgeCommandLine.cs` and `Bridge/CommandLine.cs` as in [contracts/bridge-program.md](contracts/bridge-program.md), with the warnings (depends on T030, T042, T044, T045)
+- [X] T044 [P] [US5] Tests of the arguments in `Tests/Bridging/BridgeCommandLineTests.cs`: each one, mistakes, secrets as arguments refused and not repeated, the warnings for `--forward` and `--agent-address`, addresses and `--show-key` (FR-003, FR-007, FR-020, FR-021, FR-033)
+- [X] T045 [P] [US5] Tests of the program in a process of its own in `BridgeTests/ConsoleTests.cs`: output, encoding, exit codes, nothing opened after a mistake, Ctrl+C with ports and forwarding released, end by force and new start (US5, SC-008)
+- [X] T046 [US5] Complete `Core/Bridging/BridgeCommandLine.cs` and `Bridge/CommandLine.cs` as in [contracts/bridge-program.md](contracts/bridge-program.md), with the warnings (depends on T030, T042, T044, T045)
 
 ---
 

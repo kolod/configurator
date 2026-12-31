@@ -14,6 +14,9 @@ namespace Configurator.Core.Bridging
 
         /// <summary>Write out what an agent needs.</summary>
         AgentSettings,
+        ShowKey,
+        NewKey,
+        NewToken,
         Help
     }
 
@@ -29,7 +32,7 @@ namespace Configurator.Core.Bridging
         Twice,
         NoValue,
 
-        /// <summary>The help stands beside something else than the language.</summary>
+        /// <summary>A command that takes nothing but the language stands beside something else.</summary>
         NotAlone,
 
         /// <summary>Starting and writing settings at the same time.</summary>
@@ -39,6 +42,9 @@ namespace Configurator.Core.Bridging
 
         /// <summary>The MCP server and the agent need two ports.</summary>
         SamePort,
+
+        /// <summary>None for the agent port; one of the internet neither (FR-021).</summary>
+        WrongAddress,
         WrongKind,
         WrongLanguage
     }
@@ -61,7 +67,13 @@ namespace Configurator.Core.Bridging
         public const string Agent = "--agent-settings";
         public const string Port = "--port";
         public const string AgentPort = "--agent-port";
+        public const string AgentAddress = "--agent-address";
+        public const string Forward = "--forward";
+        public const string KeyFileName = "--key-file";
         public const string Name = "--name";
+        public const string ShowKey = "--show-key";
+        public const string NewKey = "--new-key";
+        public const string NewToken = "--new-token";
         public const string Language = "--language";
         public const string Help = "--help";
 
@@ -71,7 +83,13 @@ namespace Configurator.Core.Bridging
         /// <summary>Are not possible, only recognised.</summary>
         private static readonly string[] Secrets = { "--key", "--token" };
 
-        private static readonly string[] WithValue = { Agent, Port, AgentPort, Name, Language };
+        private static readonly string[] WithValue = { Agent, Port, AgentPort, AgentAddress, KeyFileName, Name, Language };
+
+        /// <summary>Those that stand alone.</summary>
+        private static readonly IReadOnlyDictionary<string, BridgeCommand> Commands = new Dictionary<string, BridgeCommand>
+        {
+            [ShowKey] = BridgeCommand.ShowKey, [NewKey] = BridgeCommand.NewKey, [NewToken] = BridgeCommand.NewToken, [Help] = BridgeCommand.Help
+        };
 
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>();
 
@@ -87,6 +105,9 @@ namespace Configurator.Core.Bridging
 
         /// <summary>Only for this run, and without key, token and identity. The language is also there after a mistake.</summary>
         public BridgeSettings Settings { get; } = new BridgeSettings();
+
+        /// <summary>The file whose first line is the key, or null for the key of the settings file.</summary>
+        public string KeyFile { get; private set; }
 
         public static BridgeCommandLine Parse(IReadOnlyList<string> arguments)
         {
@@ -113,7 +134,7 @@ namespace Configurator.Core.Bridging
             {
                 var name = arguments[i];
                 var needsValue = WithValue.Contains(name);
-                if (!needsValue && name != Start && name != Help)
+                if (!needsValue && name != Start && name != Forward && !Commands.ContainsKey(name))
                     return new BridgeMistake(BridgeMistakeKind.Unknown, name);
                 if (_values.ContainsKey(name))
                     return new BridgeMistake(BridgeMistakeKind.Twice, name);
@@ -130,10 +151,11 @@ namespace Configurator.Core.Bridging
         {
             if (_values.TryGetValue(Language, out var language) && (Settings.Language = GetLanguage(language)) == null)
                 return new BridgeMistake(BridgeMistakeKind.WrongLanguage, language);
-            if (_values.ContainsKey(Help))
+            var command = _values.Keys.FirstOrDefault(Commands.ContainsKey);
+            if (command != null)
             {
-                Command = BridgeCommand.Help;
-                return _values.Keys.Any(k => k != Help && k != Language) ? new BridgeMistake(BridgeMistakeKind.NotAlone, Help) : null;
+                Command = Commands[command];
+                return _values.Keys.Any(k => k != command && k != Language) ? new BridgeMistake(BridgeMistakeKind.NotAlone, command) : null;
             }
 
             var isAgent = _values.TryGetValue(Agent, out var kind);
@@ -155,6 +177,15 @@ namespace Configurator.Core.Bridging
                     return new BridgeMistake(BridgeMistakeKind.NoValue, Name);
             }
 
+            if (_values.TryGetValue(AgentAddress, out var text))
+            {
+                if (!BridgeSettings.TryParseAddress(text, out var address))
+                    return new BridgeMistake(BridgeMistakeKind.WrongAddress, text);
+                Settings.AgentAddress = address;
+            }
+
+            Settings.IsForwardingWanted = _values.ContainsKey(Forward);
+            KeyFile = _values.TryGetValue(KeyFileName, out var file) ? file : null;
             return TakePorts();
         }
 

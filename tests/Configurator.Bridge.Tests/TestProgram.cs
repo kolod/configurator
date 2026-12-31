@@ -22,6 +22,9 @@ namespace Configurator.Bridge.Tests
         /// <summary>Calls the bridge at a port, with the key in the first line of a file.</summary>
         public const string Serve = "mcp-server";
 
+        /// <summary>A variable with the port for the search of a simulated internet router; without it there is none.</summary>
+        public const string RouterVariable = "CONFIGURATOR_TEST_ROUTER";
+
         private static readonly ConsoleHandler Ignore = reason => true;
 
         private delegate bool ConsoleHandler(uint reason);
@@ -41,8 +44,12 @@ namespace Configurator.Bridge.Tests
 
             // Whoever runs the tests may have switched it off for all that it starts.
             SetConsoleCtrlHandler(null, false);
-            return Program.RunInConsole(arguments.Skip(2).ToArray(), Path.Combine(arguments[1], BridgeSettings.FileName), LocalBridge.CreateHost);
+            return Program.RunInConsole(arguments.Skip(2).ToArray(), Path.Combine(arguments[1], BridgeSettings.FileName), CreateHost);
         }
+
+        private static BridgeHost CreateHost(BridgeSettings settings) =>
+            int.TryParse(Environment.GetEnvironmentVariable(RouterVariable), NumberStyles.None, CultureInfo.InvariantCulture, out var port)
+                ? LocalBridge.CreateHost(settings, port) : LocalBridge.CreateHost(settings);
 
         private static int SendEvent(uint process, uint reason)
         {

@@ -75,6 +75,16 @@ namespace Configurator.Core.Tests.Bridging
             return new BridgeHost(settings, new BridgeAccess { Times = times, IsLocal = true, FindWay = router == null ? NoWay : (Func<WayToInternet>)router.GetWay });
         }
 
+        /// <param name="searchPort"><see cref="SimulatedInternetRouter.SearchPort"/> of another process.</param>
+        public static BridgeHost CreateHost(BridgeSettings settings, int searchPort)
+        {
+            var way = new WayToInternet { Own = IPAddress.Loopback, Gateway = IPAddress.Loopback, Targets = new[] { new IPEndPoint(IPAddress.Loopback, searchPort) } };
+            return new BridgeHost(settings, new BridgeAccess { Times = CreateTimes(), IsLocal = true, FindWay = () => way });
+        }
+
+        /// <summary>The containers of keys that a process has made for a bridge and not removed.</summary>
+        public static int CountKeys(int process) => KeyContainer.GetContainers(ServerReceiver.KeyPrefix + process + "-").Count;
+
         /// <summary>No test may ask the real internet router.</summary>
         private static WayToInternet NoWay() => null;
 
