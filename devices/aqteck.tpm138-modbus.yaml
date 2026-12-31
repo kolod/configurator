@@ -24,6 +24,8 @@
 # - The input registers of rEAd and rCAL (function 04) and the coils (function 01) are answered. All sensors were off or
 #   broken, so the codes 11 and 57 are confirmed, but the order of the words of a float is not.
 # - Code 57 comes from the logic units whose C.in is 0.
+# - rCAL is 0 with the code 0 (no error) at the logic units 1 to 5, although the lines of their sensors are broken (rEAd.Err is 11).
+#   So a 0 of rCAL is a measured value only if the sensor has no error either.
 # - The address 9 is not answered, so the device is found only once.
 #
 # Fault of the device of 2011: as the decimal point of HYSt it reports that of C.SP. Seen at logic unit 1:
@@ -32,6 +34,8 @@
 #   155              1.0              0, 155             0, 10
 #   155              9999             0, 155             0, 9999
 #   150.0            9999             1, 1500            1, 9999
+# Also with three decimals. Read with this program over both protocols, here the values are those of the OVEN protocol:
+#   1.550            1                3, 1550            3, 1
 # So C.SP is right, but the true decimal point of HYSt cannot be read over Modbus. Whether newer devices have the fault is not known.
 #
 # Why C.SP and HYSt are only read here. Written over Modbus with a test program and read back over the OVEN protocol, same device:
@@ -63,7 +67,7 @@ format: 1
 
 device:
   id: aqteck.tpm138-modbus
-  revision: 8
+  revision: 9
   name:
     en: "AQTECK TPM138 controller (Modbus: a part of the settings)"
     uk: "АКУТЕК ТРМ138, вимірювач-регулятор (Modbus: лише частина налаштувань)"
@@ -80,6 +84,7 @@ device:
     - { revision: 6, text: "The search tries only multiples of 8, and other addresses are refused" }
     - { revision: 7, text: "The setpoint and its decimal point are only read: writing the decimal point sets the setpoint to 0" }
     - { revision: 8, text: "New identifier; it was aqteck.tpm138" }
+    - { revision: 9, text: "A device of 2011 gives 0 without an error at the input of a logic unit whose sensor is broken" }
 
 interfaces:
   - id: rs485
@@ -311,6 +316,9 @@ parameters:
     sub: { set: sensors, addressStep: 5 }
   - id: "rCAL"
     name: { en: Value at the input of the logic unit, uk: Значення на вході ЛП }
+    description:
+      en: "Check the error of the sensor too: a device of 2011 gives 0 here without an error when the line of the sensor is broken."
+      uk: "Перевіряйте також код помилки датчика: пристрій 2011 року за обриву датчика повертає тут 0 без помилки."
     group: measured
     address: { modbus: { area: input, register: 0x0043 } }
     type: float32

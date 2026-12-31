@@ -169,6 +169,9 @@ code of their phase and must fail first.
 - [X] T053 [US1] Tests with frames of a real TPM138, all areas with the same numbers, late answers of another area, echo, and the whole description `devices/aqteck.tpm138-modbus.yaml`
 - [X] T054 Documents, and the addition to `checklists/safety.md`
 - [ ] T055 Read a real TPM138 over Modbus with the program: measured values with a connected sensor (order of the words), error codes, outputs
+  - Done on 2026-12-31 with a device of 2011 (software 0.05) at address 8, all sensors off or broken: functions 03, 04 and 01 are answered; error codes 11 (`rEAd.Err`) and 57 (`rCAL.Err` of logic units with `C.in` 0); `C.dr` and `DAC` are refused, so the version is marked incomplete; the numbers agree with a reading over the OVEN protocol two minutes later, except for the known fault of the decimal point of `HYSt`
+  - Seen: `rCAL` is 0 with the code 0 for logic units whose sensor is broken
+  - Open: the order of the words of a float (needs a connected sensor); an output that is on (all were off, and the device answers 0 for any coil, so this proves nothing)
 
 ---
 
