@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using Configurator.Core.Communication;
@@ -71,6 +72,22 @@ namespace Configurator.Core.Bridging
         /// <summary>The addresses under which an MCP server can call this computer, the most likely one first.</summary>
         public static IReadOnlyList<string> GetReachableAddresses() => ReachableAddresses.Get();
 
+        /// <summary>The addresses that <see cref="BridgeSettings.AgentAddress"/> can be, this computer alone first.</summary>
+        public static IReadOnlyList<IPAddress> GetAgentAddresses() => AgentAccess.GetPossible();
+
+        /// <summary>
+        /// A connection of an agent with the present token is open, or was a moment ago: agents close them between requests. It ends by itself,
+        /// without <see cref="Changed"/>.
+        /// </summary>
+        public bool IsAgentConnected
+        {
+            get
+            {
+                var status = Status;
+                return status.Agents > 0 || _access.Clock.Elapsed - status.AgentUsedAt < _access.Times.AgentPresence;
+            }
+        }
+
         // The ports that are open, or 0.
         internal int OuterPort => _receiver?.Port ?? 0;
         internal int AgentPort => _listener?.Port ?? 0;
@@ -124,6 +141,33 @@ namespace Configurator.Core.Bridging
                 _isRunning = false;
                 Close();
                 Report(s => new BridgeStatus(BridgeState.Stopped));
+            }
+        }
+
+        /// <summary>
+        /// Takes another key into the settings. An MCP server with the present one is told and has to go before this returns; nobody can come in
+        /// with it any more (FR-016). Not from <see cref="Changed"/>.
+        /// </summary>
+        public void ReplaceKey(RouterKey key)
+        {
+            lock (_switching)
+            {
+                _settings.Key = key ?? throw new ArgumentNullException(nameof(key));
+                _receiver?.ReplaceKey(key);
+            }
+        }
+
+        /// <summary>The same for the agents.</summary>
+        /// <inheritdoc cref="ReplaceKey"/>
+        public void ReplaceToken(AgentToken token)
+        {
+            lock (_switching)
+            {
+                _settings.Token = token ?? throw new ArgumentNullException(nameof(token));
+                if (_listener == null)
+                    return;
+                _listener.ReplaceToken(token);
+                Report(s => s.WithoutUse());
             }
         }
 

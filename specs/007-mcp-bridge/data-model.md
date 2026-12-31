@@ -12,7 +12,7 @@
 | ServerConnection | name, version, address, since, state | at most one. Name and version are told by the other side: at most 100 characters, control characters replaced |
 | Call | number, method, fields, body, state | belongs to one HTTP request of an agent; numbers are not used again within a connection |
 | Forwarding | public address, public port, end, limited or not, state, failure | only for the outer port (FR-008) |
-| BridgeStatus | states of both ports, server, agent sessions, forwarding, numbers of requests, answers and failures, time of the last request, last refusal, failure | for window and command line; never contents (FR-030) |
+| BridgeStatus | states of both ports, server, agent sessions, forwarding, numbers of requests, answers and failures, time of the last request, last refusal, number of refusals since the last MCP server, failure | for window and command line; never contents (FR-030) |
 
 An *agent session* is shown as "connected" while a connection of an agent with the right token is open or was used within the last 30 s, because agents close connections between requests. Only POST requests are counted; the standing GET stream is not.
 

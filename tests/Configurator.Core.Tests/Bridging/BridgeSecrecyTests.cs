@@ -92,7 +92,7 @@ namespace Configurator.Core.Tests.Bridging
             Assert.Contains(typeof(BridgeStatus), types);
             Assert.All(types.Where(t => t != typeof(BridgeSettings) && t != typeof(AgentToken)), t =>
                 Assert.DoesNotContain(t.GetMembers(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public), m => GetResult(m) == typeof(byte[]) || GetResult(m) == typeof(RouterKey) || GetResult(m) == typeof(AgentToken)));
-            Assert.Equal(new[] { "Agents", "Answers", "Failure", "Failures", "Refusal", "Requests", "ServerAddress", "ServerName", "ServerVersion", "Since", "State" },
+            Assert.Equal(new[] { "Agents", "Answers", "Failure", "Failures", "LastRequest", "Refusal", "Refusals", "Requests", "ServerAddress", "ServerName", "ServerVersion", "Since", "State" },
                 typeof(BridgeStatus).GetProperties().Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal));
         }
 

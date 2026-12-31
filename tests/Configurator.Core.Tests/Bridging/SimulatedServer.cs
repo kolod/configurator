@@ -114,6 +114,9 @@ namespace Configurator.Core.Tests.Bridging
         /// <summary>It does nothing any more, although the connection stays.</summary>
         public bool IsSilent { get; set; }
 
+        /// <summary>It does not even take what comes, so that the bridge cannot write any more.</summary>
+        public bool IsDeaf { get; set; }
+
         /// <summary>All calls, also those that were cancelled.</summary>
         public ConcurrentQueue<SimulatedCall> Calls { get; } = new ConcurrentQueue<SimulatedCall>();
 
@@ -240,8 +243,14 @@ namespace Configurator.Core.Tests.Bridging
             try
             {
                 for (var message = ReadMessage(); message != null; message = ReadMessage())
+                {
+                    if (Farewell != null)
+                        throw new InvalidDataException("Something came after the farewell.");
                     if (!IsSilent)
                         Receive(message.Value.Kind, message.Value.Number, message.Value.Data);
+                    while (IsDeaf)
+                        Thread.Sleep(10);
+                }
             }
             catch (Exception e)
             {
@@ -296,6 +305,12 @@ namespace Configurator.Core.Tests.Bridging
                     return;
                 case 0x22:
                     Farewell = data.Single();
+                    // A moment later than possible, to notice whatever still comes.
+                    ThreadPool.QueueUserWorkItem(state =>
+                    {
+                        Thread.Sleep(100);
+                        Dispose();
+                    });
                     return;
                 default:
                     if (kind < 0x80)

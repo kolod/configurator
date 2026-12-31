@@ -148,6 +148,9 @@ namespace Configurator.Core.Bridging
             return SaveSecrets(stored._file);
         }
 
+        /// <summary>The user is taking the settings for the agent over again.</summary>
+        public void ForgetLost() => Lost = LostValidity.None;
+
         private void MakeMissing(bool needsKey)
         {
             if (Key == null && needsKey)

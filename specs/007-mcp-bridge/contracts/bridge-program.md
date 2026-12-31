@@ -13,10 +13,10 @@
 │ Key             [7K2M-…                   ] [Copy] [New key] │
 │ ☐ Reachable from the internet (UPnP)                         │
 │ Public address  203.0.113.7:47503           [Copy]           │
-│ State           Connected with "Hall 3", 198.51.100.4, 14:02 │
+│ State   Connected with Hall 3 (198.51.100.4) since 14:02:31  │
 │ ─ Agent ──────────────────────────────────────────────────── │
 │ Address, port   [This computer only      ▾] [47504]          │
-│ [Settings for the agent…]                   [New token]      │
+│ [Settings for the agent …]                  [New token]      │
 │ State           Connected                                    │
 │ Requests: 124 · Answers: 123 · Failures: 1 · Last: 14:31:07  │
 │ What to do next, and what is wrong                           │
@@ -26,10 +26,11 @@
 
 - Starting the program opens nothing and sends nothing, except that an unlimited forwarding left behind is removed, which is told (R-6). "Start" opens both ports and becomes "Stop"; ports and address are disabled meanwhile, keys can be replaced.
 - "Reachable from the internet" asks once when it is ticked: the port can then be reached from the whole internet. Another agent address than this computer asks in the same way.
-- "Settings for the agent" shows the kinds "Claude Code" and "General", with the token hidden until "Show" is pressed, and "Copy" and "Save…" for each part. Copying works also while it is hidden.
+- "Settings for the agent" shows the kinds "Claude Code" and "General", with the token hidden until "Show" is pressed, and "Copy" and "Save…" for each part. Copying works also while it is hidden. If a file to be saved exists already, a question says that all of its content would be replaced.
 - "Stop" acts at once, without a question. Closing the window and new keys ask if somebody is connected; "Cancel" is preselected. When Windows is shut down, there is no question.
 - Failures of the forwarding say what can be done, with the port to forward by hand. Firewall: as in the router program.
-- A refused caller is shown with address and reason; many of them only as a number.
+- A refused caller is shown with address and reason; of many of them only the number and the last one. An MCP server that has gone is shown with the time.
+- After a new key or token a hint says who needs it. Without a connection they are replaced without a question.
 
 ## Command line
 

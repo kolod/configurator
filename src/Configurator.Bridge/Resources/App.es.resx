@@ -132,6 +132,181 @@
   <data name="Failure_Other" xml:space="preserve">
     <value>Windows informa del error {0}.</value>
   </data>
+  <data name="Group_Server" xml:space="preserve">
+    <value>Servidor MCP</value>
+  </data>
+  <data name="Group_Agent" xml:space="preserve">
+    <value>Agente</value>
+  </data>
+  <data name="Window_Language" xml:space="preserve">
+    <value>Idioma:</value>
+  </data>
+  <data name="Window_Port" xml:space="preserve">
+    <value>Puerto:</value>
+  </data>
+  <data name="Window_Addresses" xml:space="preserve">
+    <value>Direcciones:</value>
+  </data>
+  <data name="Window_Key" xml:space="preserve">
+    <value>Clave:</value>
+  </data>
+  <data name="Window_State" xml:space="preserve">
+    <value>Estado:</value>
+  </data>
+  <data name="Window_AgentAddress" xml:space="preserve">
+    <value>Dirección, puerto:</value>
+  </data>
+  <data name="Window_Counts" xml:space="preserve">
+    <value>Peticiones: {0} · Respuestas: {1} · Fallos: {2} · Última: {3}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>No iniciado</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Iniciando…</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Deteniendo…</value>
+  </data>
+  <data name="State_ConnectedSince" xml:space="preserve">
+    <value>Conectado con {0} desde {1}</value>
+  </data>
+  <data name="State_RefusedMany" xml:space="preserve">
+    <value>Se rechazaron {0} llamadas. La última: {1}</value>
+  </data>
+  <data name="Agent_ThisComputer" xml:space="preserve">
+    <value>Solo este ordenador</value>
+  </data>
+  <data name="Agent_Connected" xml:space="preserve">
+    <value>Conectado</value>
+  </data>
+  <data name="Agent_None" xml:space="preserve">
+    <value>No conectado</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Clave nueva</value>
+  </data>
+  <data name="Button_NewToken" xml:space="preserve">
+    <value>Token nuevo</value>
+  </data>
+  <data name="Button_AgentSettings" xml:space="preserve">
+    <value>Ajustes del agente…</value>
+  </data>
+  <data name="Button_UseAddress" xml:space="preserve">
+    <value>Usar la dirección</value>
+  </data>
+  <data name="Button_Show" xml:space="preserve">
+    <value>Mostrar el token</value>
+  </data>
+  <data name="Button_Hide" xml:space="preserve">
+    <value>Ocultar el token</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>Guardar…</value>
+  </data>
+  <data name="Button_Replace" xml:space="preserve">
+    <value>Reemplazar</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>Un puerto es un número de {0} a {1}.</value>
+  </data>
+  <data name="Hint_SamePort" xml:space="preserve">
+    <value>El servidor MCP y el agente necesitan puertos distintos.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Todavía no hay nada abierto. «{0}» abre los dos puertos; el servidor MCP necesita la dirección, el puerto y la clave.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>El servidor MCP debe llamar a una de las direcciones de arriba, con este puerto y esta clave.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Si el cortafuegos de Windows pregunta, permita el acceso; puede hacer falta un administrador. Si no, nadie podrá llamar desde otro ordenador.</value>
+  </data>
+  <data name="Hint_Agent" xml:space="preserve">
+    <value>El agente necesita sus ajustes, si aún no los tiene: «{0}».</value>
+  </data>
+  <data name="Hint_ServerGone" xml:space="preserve">
+    <value>{0} se desconectó a las {1}.</value>
+  </data>
+  <data name="Hint_KeyReplaced" xml:space="preserve">
+    <value>Hay una clave nueva. El servidor MCP la necesita para volver a llamar.</value>
+  </data>
+  <data name="Hint_TokenReplaced" xml:space="preserve">
+    <value>Hay un token nuevo. Vuelva a tomar los ajustes del agente.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>El servidor MCP {0} está conectado. Con una clave nueva termina su conexión, y no podrá volver a llamar hasta que se escriba en él la nueva.</value>
+  </data>
+  <data name="NewToken_Question" xml:space="preserve">
+    <value>Hay un agente conectado. Con un token nuevo termina su conexión, y se le rechazará hasta que tenga los ajustes nuevos.</value>
+  </data>
+  <data name="Close_Question" xml:space="preserve">
+    <value>El puente está en uso. Si se cierra la ventana, terminan todas las conexiones y no se sabrán los resultados de las peticiones en curso.</value>
+  </data>
+  <data name="AgentAddress_Question" xml:space="preserve">
+    <value>Con la dirección {0}, todos los ordenadores de la red local pueden llegar al puerto del agente. Quien tenga el token podrá usar entonces el servidor MCP.</value>
+  </data>
+  <data name="Agent_Title" xml:space="preserve">
+    <value>Ajustes del agente</value>
+  </data>
+  <data name="Agent_Secret" xml:space="preserve">
+    <value>Estos ajustes son secretos: quien tenga el token puede usar el servidor MCP a través de este puente.</value>
+  </data>
+  <data name="Kind_ClaudeCode" xml:space="preserve">
+    <value>Claude Code</value>
+  </data>
+  <data name="Kind_General" xml:space="preserve">
+    <value>Otro agente</value>
+  </data>
+  <data name="Agent_ServerPart" xml:space="preserve">
+    <value>1. Para {0} de un proyecto, con el token:</value>
+  </data>
+  <data name="Agent_EnvironmentPart" xml:space="preserve">
+    <value>2. Para {0} en la carpeta .claude del usuario:</value>
+  </data>
+  <data name="Agent_Notes" xml:space="preserve">
+    <value>Una las dos partes con lo que ya contienen estos archivos. No ponga la primera en un repositorio.
+La segunda parte no tiene efecto en los ajustes de un proyecto.
+Si NODE_EXTRA_CA_CERTS ya está definido, añada el contenido de {0} al archivo indicado allí.
+Reinicie después Claude Code. Si el servidor MCP no estaba conectado entonces, vuelva a conectar con /mcp.
+Si este programa se mueve a otra carpeta, vuelva a tomar la segunda parte.</value>
+  </data>
+  <data name="Agent_NotesGeneral" xml:space="preserve">
+    <value>El agente habla MCP sobre HTTP («Streamable HTTP») y debe enviar el campo de cabecera con cada petición. Debe confiar exactamente en este certificado; no desactive la comprobación, use mejor otro agente.</value>
+  </data>
+  <data name="General_Address" xml:space="preserve">
+    <value>Dirección:</value>
+  </data>
+  <data name="General_HeaderField" xml:space="preserve">
+    <value>Campo de cabecera:</value>
+  </data>
+  <data name="General_HeaderValue" xml:space="preserve">
+    <value>Valor del campo:</value>
+  </data>
+  <data name="General_Token" xml:space="preserve">
+    <value>Token:</value>
+  </data>
+  <data name="General_Certificate" xml:space="preserve">
+    <value>Archivo del certificado:</value>
+  </data>
+  <data name="General_Fingerprint" xml:space="preserve">
+    <value>SHA-256 del certificado:</value>
+  </data>
+  <data name="Save_Question" xml:space="preserve">
+    <value>{0} ya existe. Se reemplazaría todo su contenido. Si contiene otros ajustes, cancele y añada la parte nueva a mano.</value>
+  </data>
+  <data name="Save_Done" xml:space="preserve">
+    <value>Guardado: {0}</value>
+  </data>
+  <data name="Save_Failed" xml:space="preserve">
+    <value>No se puede escribir el archivo: {0}</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Uso:
   {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
@@ -146,6 +321,7 @@
   --language        en, uk, de, fr, es o ja en vez del idioma de Windows
   --help            mostrar este texto
 
-La clave, el token y el certificado se guardan en {1} y en un archivo junto a él.</value>
+La clave, el token y el certificado se guardan en {1} y en un archivo junto a él.
+Sin argumentos se abre la ventana.</value>
   </data>
 </root>

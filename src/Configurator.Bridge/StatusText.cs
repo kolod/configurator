@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using Configurator.App.Localization;
 using Configurator.Core.Bridging;
@@ -26,6 +27,17 @@ namespace Configurator.Bridge
             }
         }
 
+        public static string DescribeState(BridgeStatus status, int port) => status.State == BridgeState.Connected
+            ? AppText.Format("State_ConnectedSince", DescribeServer(status), ToTime(status.Since)) : AppText.Format("State_Waiting", ToText(port));
+
+        /// <summary>Only numbers and a time; there is nothing else about requests (FR-030).</summary>
+        public static string DescribeRequests(BridgeStatus status) =>
+            AppText.Format("Window_Counts", status?.Requests ?? 0, status?.Answers ?? 0, status?.Failures ?? 0, ToTime(status?.LastRequest));
+
+        /// <summary>Of many callers only the number and the last one; null if nobody was refused.</summary>
+        public static string DescribeRefusals(BridgeStatus status) => status.Refusal == null ? null
+            : status.Refusals < 2 ? Describe(status.Refusal) : AppText.Format("State_RefusedMany", status.Refusals, Describe(status.Refusal));
+
         public static string Describe(BridgeRefusal refusal) => AppText.Format("State_Refused", refusal.Address, Describe(refusal.Failure));
 
         /// <summary>Null if the settings that an agent has got are still valid.</summary>
@@ -39,6 +51,8 @@ namespace Configurator.Bridge
                 default: return null;
             }
         }
+
+        public static string ToTime(DateTimeOffset? time) => time?.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture) ?? "–";
 
         public static string ToText(int number) => number.ToString(CultureInfo.InvariantCulture);
     }

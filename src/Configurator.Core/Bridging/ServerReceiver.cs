@@ -27,7 +27,6 @@ namespace Configurator.Core.Bridging
         private readonly Action<ServerConnection, bool> _onChanged;
         private readonly Action<BridgeRefusal> _onRefused;
         private readonly RouterCertificate _certificate;
-        private readonly ScramSecret _secret;
         private readonly CallerPlaces _callers;
         private readonly RouteWaiter _waiter;
 
@@ -35,6 +34,7 @@ namespace Configurator.Core.Bridging
         private readonly object _admission = new object();
 
         private readonly object _lock = new object();
+        private ScramSecret _secret;
         private int _threads;
         private ServerConnection _present;
         private bool _isOver;
@@ -71,6 +71,23 @@ namespace Configurator.Core.Bridging
                 lock (_lock)
                     return _isOver ? null : _present;
             }
+        }
+
+        /// <summary>Ends the connection with the present key, and those that are still proving it (FR-016).</summary>
+        public void ReplaceKey(RouterKey key)
+        {
+            var secret = new ScramSecret(key);
+            ServerConnection present;
+            lock (_lock)
+                (_secret, present) = (secret, _present);
+            _callers.CloseAll();
+            if (present == null)
+                return;
+            present.Stop(BridgeMessage.KeyReplaced);
+            // Until the state is right too.
+            lock (_lock)
+                while (_present == present)
+                    Monitor.Wait(_lock);
         }
 
         /// <summary>Closes the port and all connections.</summary>
@@ -125,11 +142,14 @@ namespace Configurator.Core.Bridging
 
         private void Serve(TcpClient caller, IPAddress address)
         {
+            ScramSecret secret;
+            lock (_lock)
+                secret = _secret;
             try
             {
-                var stream = BridgeStream.Accept(caller, address.ToString(), _certificate, _secret, _access.Times);
+                var stream = BridgeStream.Accept(caller, address.ToString(), _certificate, secret, _access.Times);
                 _callers.Remove(caller);
-                Work(stream);
+                Work(stream, secret);
             }
             catch (RouteException e)
             {
@@ -153,7 +173,8 @@ namespace Configurator.Core.Bridging
             }
         }
 
-        private void Work(BridgeStream stream)
+        /// <param name="secret">With which it has proved the key.</param>
+        private void Work(BridgeStream stream, ScramSecret secret)
         {
             ServerConnection connection;
             lock (_admission)
@@ -173,7 +194,7 @@ namespace Configurator.Core.Bridging
                 {
                     while (_present != null && !_isOver)
                         Monitor.Wait(_lock);
-                    if (_isOver)
+                    if (_isOver || _secret != secret)
                     {
                         stream.Dispose();
                         return;
@@ -184,7 +205,7 @@ namespace Configurator.Core.Bridging
                 connection = new ServerConnection(stream, _access.Times, _access.Clock);
                 lock (_lock)
                 {
-                    if (_isOver)
+                    if (_isOver || _secret != secret)
                     {
                         stream.Dispose();
                         return;

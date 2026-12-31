@@ -37,6 +37,12 @@ namespace Configurator.Core.Bridging
         /// <summary>How long an agent may take nothing of its answer.</summary>
         public TimeSpan Taking { get; set; } = TimeSpan.FromSeconds(60);
 
+        /// <summary>In which the MCP server has to take the last message; otherwise it is not told why the connection ends.</summary>
+        public TimeSpan LastMessage { get; set; } = TimeSpan.FromSeconds(1);
+
+        /// <summary>An agent counts as connected for this time after its last connection, because agents close connections between requests.</summary>
+        public TimeSpan AgentPresence { get; set; } = TimeSpan.FromSeconds(30);
+
         /// <summary>How long a connection stays after the last message, so that it still arrives.</summary>
         public TimeSpan Farewell { get; set; } = TimeSpan.FromMilliseconds(500);
     }

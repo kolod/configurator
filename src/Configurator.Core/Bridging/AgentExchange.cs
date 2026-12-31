@@ -32,15 +32,16 @@ namespace Configurator.Core.Bridging
         private bool IsCounted => _request.Method == "POST";
 
         /// <param name="server">Null if none is connected.</param>
+        /// <param name="time">When the request came.</param>
         /// <returns>False if the agent has gone.</returns>
         /// <exception cref="IOException">The agent has gone.</exception>
-        public bool Run(ServerConnection server)
+        public bool Run(ServerConnection server, DateTimeOffset time)
         {
             var refusal = CallRefusal.NoServer;
             var call = server?.Begin(_request.Method, _request.Fields.Where(f => ServerCall.IsForServer(f.Key)).ToList(), _body, out refusal);
             if (call == null)
             {
-                Count(s => s.WithFailedRequest());
+                Count(s => s.WithRefusedRequest(time));
                 if (refusal == CallRefusal.TooLong)
                     Fail(431, "The header fields of the request are too long.");
                 else
@@ -48,7 +49,7 @@ namespace Configurator.Core.Bridging
                 return true;
             }
 
-            Count(s => s.WithRequest());
+            Count(s => s.WithRequest(time));
             _reader.Watch(() => call.Cancel(CallEnd.Abandoned));
             try
             {

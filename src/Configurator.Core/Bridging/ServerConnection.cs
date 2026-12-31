@@ -34,6 +34,9 @@ namespace Configurator.Core.Bridging
         private TimeSpan _sentAt;
         private bool _isOver;
 
+        /// <summary>Nothing more is read.</summary>
+        private bool _isRead;
+
         public ServerConnection(BridgeStream stream, BridgeTimes times, IClock clock)
         {
             (_stream, _times, _clock) = (stream, times, clock);
@@ -77,6 +80,8 @@ namespace Configurator.Core.Bridging
                 {
                 }
 
+                lock (_lock)
+                    _isRead = true;
                 End();
             }
 
@@ -112,7 +117,7 @@ namespace Configurator.Core.Bridging
             catch (Exception e) when (IsEnd(e))
             {
                 // The reading thread notices it and ends the call.
-                _stream.Dispose();
+                Break();
             }
 
             return call;
@@ -149,19 +154,37 @@ namespace Configurator.Core.Bridging
 
             try
             {
-                _stream.Write(BridgeMessage.SayFarewell(reason));
-                _stream.Finish(_times);
+                // Somebody may just be writing to a server that takes nothing.
+                using (new Timer(state => _stream.Dispose(), null, _times.LastMessage, Timeout.InfiniteTimeSpan))
+                    _stream.Write(BridgeMessage.SayFarewell(reason), true);
             }
             catch (Exception e) when (IsEnd(e))
             {
                 _stream.Dispose();
+                return;
             }
+
+            // Closing while something unread is there would lose the farewell. The reading thread takes it until the other side has closed.
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            lock (_lock)
+                for (var rest = _times.Farewell; !_isRead && rest > TimeSpan.Zero; rest = _times.Farewell - watch.Elapsed)
+                    Monitor.Wait(_lock, rest);
+            _stream.Dispose();
         }
 
         /// <summary>Without a word, because the other side does not answer any more.</summary>
         public void Close() => _stream.Dispose();
 
         private static bool IsEnd(Exception e) => e is IOException || e is ObjectDisposedException || e is FormatException || e is InvalidOperationException;
+
+        /// <summary>After a failed write. While the farewell is under way, whoever says it closes the connection.</summary>
+        private void Break()
+        {
+            lock (_lock)
+                if (_isOver)
+                    return;
+            _stream.Dispose();
+        }
 
         private void Receive(BridgeMessage message)
         {
@@ -272,7 +295,7 @@ namespace Configurator.Core.Bridging
             }
             catch (Exception e) when (IsEnd(e))
             {
-                _stream.Dispose();
+                Break();
             }
         }
     }

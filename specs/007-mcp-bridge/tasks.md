@@ -110,12 +110,12 @@ description: "Task list for the MCP bridge"
 
 **Independent Test**: connect, disconnect and cut both sides and compare the window with what happened
 
-- [ ] T032 [P] [US4] Tests of stopping in `Tests/Bridging/StopTests.cs`: ports free, farewell, nothing passed on afterwards; a new key or token ends the connections with the old one (FR-002, FR-016, SC-008)
-- [ ] T033 [P] [US4] Tests of the window in `BridgeTests/BridgeFormTests.cs`: nothing open at the start, settings disabled while running, states, numbers without contents, hidden token, copying, questions with "Cancel" preselected, "Stop" without a question (FR-003, FR-032, FR-034, US1 scenario 1, US2 scenario 2)
-- [ ] T034 [US4] Complete `Core/Bridging/BridgeHost.cs` and `Core/Bridging/ServerConnection.cs` for stopping, replaced secrets and `BridgeStatus.agent sessions`, `BridgeStatus.time of the last request` and `BridgeStatus.last refusal` of [data-model.md](data-model.md) (depends on T023, T032)
-- [ ] T035 [US4] Implement `Bridge/BridgeForm.cs` and `Bridge/StatusText.cs` as in [contracts/bridge-program.md](contracts/bridge-program.md), without the parts for UPnP, and show it from `Bridge/Program.cs` without arguments (depends on T028, T033, T034)
-- [ ] T036 [US4] Implement `Bridge/AgentSettingsForm.cs` with both kinds, "Show", "Copy" and "Save…" (depends on T029, T033, T035)
-- [ ] T037 [US4] Tests of the layout in `BridgeTests/LayoutTests.cs` and of the texts in `BridgeTests/BridgeTextTests.cs`: six languages, normal and double font size, no text outside the tables (FR-035) (depends on T036)
+- [X] T032 [P] [US4] Tests of stopping in `Tests/Bridging/StopTests.cs`: ports free, farewell, nothing passed on afterwards; a new key or token ends the connections with the old one (FR-002, FR-016, SC-008)
+- [X] T033 [P] [US4] Tests of the window in `BridgeTests/BridgeFormTests.cs`: nothing open at the start, settings disabled while running, states, numbers without contents, hidden token, copying, questions with "Cancel" preselected, "Stop" without a question (FR-003, FR-032, FR-034, US1 scenario 1, US2 scenario 2)
+- [X] T034 [US4] Complete `Core/Bridging/BridgeHost.cs` and `Core/Bridging/ServerConnection.cs` for stopping, replaced secrets and `BridgeStatus.agent sessions`, `BridgeStatus.time of the last request` and `BridgeStatus.last refusal` of [data-model.md](data-model.md) (depends on T023, T032)
+- [X] T035 [US4] Implement `Bridge/BridgeForm.cs` and `Bridge/StatusText.cs` as in [contracts/bridge-program.md](contracts/bridge-program.md), without the parts for UPnP, and show it from `Bridge/Program.cs` without arguments (depends on T028, T033, T034)
+- [X] T036 [US4] Implement `Bridge/AgentSettingsForm.cs` with both kinds, "Show", "Copy" and "Save…" (depends on T029, T033, T035)
+- [X] T037 [US4] Tests of the layout in `BridgeTests/LayoutTests.cs` and of the texts in `BridgeTests/BridgeTextTests.cs`: six languages, normal and double font size, no text outside the tables (FR-035) (depends on T036)
 
 **Checkpoint**: the bridge can be used by others in a local network or with a port forwarded by hand.
 

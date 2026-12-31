@@ -39,7 +39,7 @@ All this has to be done within 10 s. Before step 4 a message has at most 2,048 b
 | `14` cancel | both | from the bridge: the agent has gone; from the server: the answer cannot be finished |
 | `20` alive | both | – |
 | `21` alive too | both | – |
-| `22` farewell | both | reason (1): `01` stopped by the user, `02` the key was replaced |
+| `22` farewell | both | reason (1): `01` stopped by the user, `02` the key was replaced; nothing comes after it. Whoever receives it closes the connection at once; whoever has sent it reads and ignores the rest until then, for at most 500 ms |
 
 ## Calls
 

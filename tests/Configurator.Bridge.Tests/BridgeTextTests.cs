@@ -4,7 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Configurator.App.Localization;
+using Configurator.Core.Bridging;
 using Configurator.Core.Resources;
+using Configurator.Core.Tests.Bridging;
 using Configurator.Core.Tests.Descriptions;
 using Xunit;
 
@@ -54,7 +56,18 @@ namespace Configurator.Bridge.Tests
             var keys = AppText.GetTable("en").Keys;
             var literals = ReadSources().SelectMany(s => Regex.Matches(s, "\"((?:[^\"\\\\]|\\\\.)*)\"").Cast<Match>()).Select(m => m.Groups[1].Value).ToList();
             Assert.True(literals.Count > 30);
-            Assert.DoesNotContain(literals, l => l.Any(char.IsLetter) && !keys.Contains(l) && !l.StartsWith("--", StringComparison.Ordinal) && l != "yyyy-MM-dd HH:mm:ss " && l != "kernel32.dll");
+            Assert.DoesNotContain(literals, l => l.Any(char.IsLetter) && !keys.Contains(l) && !l.StartsWith("--", StringComparison.Ordinal) && !new[] { "yyyy-MM-dd HH:mm:ss ", "HH:mm:ss", "kernel32.dll" }.Contains(l));
+        }
+
+        /// <summary>The window names the values for another agent in its language, the command line in English.</summary>
+        [Fact]
+        public void EveryGeneralValueHasItsName()
+        {
+            var settings = LocalBridge.CreateSettings();
+            var names = AgentSettings.GetGeneral(settings).Select(v => v.Key).ToList();
+            var texts = AppText.GetTable("en").Where(t => t.Key.StartsWith("General_", StringComparison.Ordinal)).ToDictionary(t => t.Key.Substring(8), t => t.Value.TrimEnd(':'));
+            Assert.Equal(new[] { "Address", "HeaderField", "HeaderValue", "Token", "Certificate", "Fingerprint" }.Select(k => texts[k]), names);
+            Assert.Equal(names.Count, texts.Count);
         }
 
         /// <summary>A console of Windows has 120 columns without being changed.</summary>

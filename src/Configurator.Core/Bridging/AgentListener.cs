@@ -24,7 +24,6 @@ namespace Configurator.Core.Bridging
         /// <summary>Connections that have shown the token.</summary>
         internal const int MaxAgents = 48;
 
-        private readonly BridgeSettings _settings;
         private readonly BridgeAccess _access;
         private readonly Func<ServerConnection> _getServer;
         private readonly Action<Func<BridgeStatus, BridgeStatus>> _report;
@@ -34,6 +33,7 @@ namespace Configurator.Core.Bridging
         private readonly object _lock = new object();
         private readonly RouteWaiter _waiter;
         private readonly IPEndPoint _port;
+        private AgentToken _token;
         private int _threads;
         private bool _isOver;
 
@@ -42,7 +42,7 @@ namespace Configurator.Core.Bridging
         /// <exception cref="CryptographicException">Windows does not take the key.</exception>
         public AgentListener(BridgeSettings settings, BridgeAccess access, Func<ServerConnection> getServer, Action<Func<BridgeStatus, BridgeStatus>> report)
         {
-            (_settings, _access, _getServer, _report) = (settings, access, getServer, report);
+            (_access, _getServer, _report, _token) = (access, getServer, report, settings.Token);
             _strangers = new CallerPlaces(MaxStrangers, MaxStrangers, access.Times.SafePlace, access.Clock);
             _certificate = new BridgeCertificate(settings.Identity);
             try
@@ -62,6 +62,17 @@ namespace Configurator.Core.Bridging
         }
 
         public int Port => _port.Port;
+
+        /// <summary>Ends all connections that have shown the present token (FR-016).</summary>
+        public void ReplaceToken(AgentToken token)
+        {
+            lock (_lock)
+            {
+                _token = token;
+                foreach (var agent in _agents)
+                    agent.Close();
+            }
+        }
 
         /// <summary>Closes the port and all connections.</summary>
         public void Dispose()
@@ -106,6 +117,7 @@ namespace Configurator.Core.Bridging
 
         private void Serve(TcpClient caller)
         {
+            AgentToken token = null;
             try
             {
                 caller.NoDelay = true;
@@ -118,7 +130,7 @@ namespace Configurator.Core.Bridging
                     Protection.Check(protection);
                     return protection;
                 });
-                if (!Serve(caller, new HttpReader(stream), new HttpWriter(stream)))
+                if (!Serve(caller, new HttpReader(stream), new HttpWriter(stream), ref token))
                     BridgeStream.LetArrive(caller, network, _access.Times);
             }
             catch (Exception e) when (e is RouteException || e is IOException || e is SocketException || e is ObjectDisposedException || e is InvalidOperationException ||
@@ -134,7 +146,7 @@ namespace Configurator.Core.Bridging
                 lock (_lock)
                     wasAgent = _agents.Remove(caller);
                 if (wasAgent)
-                    _report(s => s.WithAgents(-1));
+                    _report(s => s.WithAgents(-1, IsValid(token) ? _access.Clock.Elapsed : (TimeSpan?)null));
                 lock (_lock)
                 {
                     _threads--;
@@ -143,8 +155,15 @@ namespace Configurator.Core.Bridging
             }
         }
 
+        private bool IsValid(AgentToken token)
+        {
+            lock (_lock)
+                return token == _token;
+        }
+
+        /// <param name="token">The one that the last request had to show.</param>
         /// <returns>False if the bridge ends the connection, whose last answer still has to arrive.</returns>
-        private bool Serve(TcpClient caller, HttpReader reader, HttpWriter writer)
+        private bool Serve(TcpClient caller, HttpReader reader, HttpWriter writer, ref AgentToken token)
         {
             var isAgent = false;
             try
@@ -156,7 +175,9 @@ namespace Configurator.Core.Bridging
                     var request = reader.ReadHead(_access.Times.Head);
                     if (request == null)
                         return true;
-                    var status = AgentAccess.Check(request, _port, _settings.Token);
+                    lock (_lock)
+                        token = _token;
+                    var status = AgentAccess.Check(request, _port, token);
                     if (status == 401)
                         Thread.Sleep(_access.Times.WrongSecret);
                     if (status != 0)
@@ -167,17 +188,20 @@ namespace Configurator.Core.Bridging
 
                     if (!isAgent)
                     {
-                        isAgent = Admit(caller, out var isFull);
+                        isAgent = Admit(caller, token, out var isFull);
                         if (isFull)
                             Refuse(writer, 503, true);
                         if (!isAgent)
                             return false;
                     }
+                    else
+                        _report(s => s.WithAgents(0, _access.Clock.Elapsed));
 
                     if (request.IsAwaitingContinue && request.Length <= HttpReader.MaxBody)
                         writer.Continue();
                     var body = reader.ReadBody(request, _access.Times.Body);
-                    if (!new AgentExchange(request, body, reader, writer, _report).Run(_getServer()))
+                    // It may have been replaced while the request was coming.
+                    if (!IsValid(token) || !new AgentExchange(request, body, reader, writer, _report).Run(_getServer(), _access.Clock.Now))
                         return true;
                     if (request.IsLast)
                         return false;
@@ -191,14 +215,14 @@ namespace Configurator.Core.Bridging
         }
 
         /// <summary>The connection has shown the token and does not belong to the strangers any more.</summary>
-        private bool Admit(TcpClient caller, out bool isFull)
+        private bool Admit(TcpClient caller, AgentToken token, out bool isFull)
         {
             isFull = false;
             if (!_strangers.Remove(caller))
                 return false;
             lock (_lock)
             {
-                if (_isOver)
+                if (_isOver || token != _token)
                     return false;
                 isFull = _agents.Count >= MaxAgents;
                 if (isFull)
@@ -206,7 +230,7 @@ namespace Configurator.Core.Bridging
                 _agents.Add(caller);
             }
 
-            _report(s => s.WithAgents(1));
+            _report(s => s.WithAgents(1, _access.Clock.Elapsed));
             return true;
         }
 

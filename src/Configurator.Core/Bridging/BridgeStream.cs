@@ -17,6 +17,7 @@ namespace Configurator.Core.Bridging
         private readonly TcpClient _client;
         private readonly SslStream _stream;
         private readonly object _writing = new object();
+        private bool _isLastWritten;
 
         private BridgeStream(TcpClient client, SslStream stream, string name, string version, string address) =>
             (_client, _stream, Name, Version, Address) = (client, stream, name, version, address);
@@ -76,14 +77,23 @@ namespace Configurator.Core.Bridging
         /// <exception cref="IOException">The connection has ended.</exception>
         public BridgeMessage Read() => BridgeMessage.Read(_stream, BridgeMessage.MaxLength);
 
+        /// <param name="isLast">Whatever another thread still wants to write afterwards is not sent.</param>
         /// <exception cref="IOException">The connection has ended.</exception>
-        public void Write(BridgeMessage message)
+        public void Write(BridgeMessage message, bool isLast = false)
         {
             lock (_writing)
+            {
+                if (_isLastWritten)
+                    throw new IOException("The connection is ending.");
+                _isLastWritten = isLast;
                 Write(_stream, message);
+            }
         }
 
-        /// <summary>Ends the connection after the last message has had time to arrive.</summary>
+        /// <summary>
+        /// Ends the connection after the last message has had time to arrive. Not while another thread reads: in .NET Framework its read can fail
+        /// then, and the message is lost.
+        /// </summary>
         public void Finish(BridgeTimes times)
         {
             LetArrive(_client, _client.GetStream(), times);

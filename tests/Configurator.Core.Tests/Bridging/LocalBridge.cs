@@ -63,7 +63,15 @@ namespace Configurator.Core.Tests.Bridging
         }
 
         /// <summary>For the program: a bridge that only this computer can reach.</summary>
-        public static BridgeHost CreateHost(BridgeSettings settings) => new BridgeHost(settings, new BridgeAccess { IsLocal = true });
+        public static BridgeHost CreateHost(BridgeSettings settings) => CreateHost(settings, new BridgeTimes().AgentPresence);
+
+        /// <param name="agentPresence">How long an agent counts as connected after its last connection.</param>
+        public static BridgeHost CreateHost(BridgeSettings settings, TimeSpan agentPresence)
+        {
+            var times = CreateTimes();
+            times.AgentPresence = agentPresence;
+            return new BridgeHost(settings, new BridgeAccess { Times = times, IsLocal = true });
+        }
 
         public void WaitForLoss(TimeSpan? limit = null) => Wait(() => Host.Status.State == BridgeState.Waiting, limit);
 

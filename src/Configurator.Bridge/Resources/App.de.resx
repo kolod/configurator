@@ -132,6 +132,181 @@
   <data name="Failure_Other" xml:space="preserve">
     <value>Windows meldet den Fehler {0}.</value>
   </data>
+  <data name="Group_Server" xml:space="preserve">
+    <value>MCP-Server</value>
+  </data>
+  <data name="Group_Agent" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="Window_Language" xml:space="preserve">
+    <value>Sprache:</value>
+  </data>
+  <data name="Window_Port" xml:space="preserve">
+    <value>Port:</value>
+  </data>
+  <data name="Window_Addresses" xml:space="preserve">
+    <value>Adressen:</value>
+  </data>
+  <data name="Window_Key" xml:space="preserve">
+    <value>Schlüssel:</value>
+  </data>
+  <data name="Window_State" xml:space="preserve">
+    <value>Zustand:</value>
+  </data>
+  <data name="Window_AgentAddress" xml:space="preserve">
+    <value>Adresse, Port:</value>
+  </data>
+  <data name="Window_Counts" xml:space="preserve">
+    <value>Anfragen: {0} · Antworten: {1} · Fehler: {2} · Letzte: {3}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>Nicht gestartet</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Wird gestartet …</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Wird angehalten …</value>
+  </data>
+  <data name="State_ConnectedSince" xml:space="preserve">
+    <value>Verbunden mit {0} seit {1}</value>
+  </data>
+  <data name="State_RefusedMany" xml:space="preserve">
+    <value>{0} Anrufer wurden abgewiesen. Der letzte: {1}</value>
+  </data>
+  <data name="Agent_ThisComputer" xml:space="preserve">
+    <value>Nur dieser Computer</value>
+  </data>
+  <data name="Agent_Connected" xml:space="preserve">
+    <value>Verbunden</value>
+  </data>
+  <data name="Agent_None" xml:space="preserve">
+    <value>Nicht verbunden</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Anhalten</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Neuer Schlüssel</value>
+  </data>
+  <data name="Button_NewToken" xml:space="preserve">
+    <value>Neues Token</value>
+  </data>
+  <data name="Button_AgentSettings" xml:space="preserve">
+    <value>Einstellungen für den Agenten …</value>
+  </data>
+  <data name="Button_UseAddress" xml:space="preserve">
+    <value>Adresse verwenden</value>
+  </data>
+  <data name="Button_Show" xml:space="preserve">
+    <value>Token anzeigen</value>
+  </data>
+  <data name="Button_Hide" xml:space="preserve">
+    <value>Token verbergen</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>Speichern …</value>
+  </data>
+  <data name="Button_Replace" xml:space="preserve">
+    <value>Ersetzen</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>Ein Port ist eine Zahl von {0} bis {1}.</value>
+  </data>
+  <data name="Hint_SamePort" xml:space="preserve">
+    <value>Der MCP-Server und der Agent brauchen verschiedene Ports.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Noch ist nichts geöffnet. „{0}“ öffnet beide Ports; der MCP-Server braucht Adresse, Port und Schlüssel.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>Der MCP-Server muss eine der oben gezeigten Adressen anrufen, mit diesem Port und Schlüssel.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Falls die Windows-Firewall fragt, erlauben Sie den Zugriff; dafür kann ein Administrator nötig sein. Sonst kann niemand von einem anderen Computer anrufen.</value>
+  </data>
+  <data name="Hint_Agent" xml:space="preserve">
+    <value>Der Agent braucht seine Einstellungen, falls er sie noch nicht hat: „{0}“.</value>
+  </data>
+  <data name="Hint_ServerGone" xml:space="preserve">
+    <value>{0} wurde um {1} getrennt.</value>
+  </data>
+  <data name="Hint_KeyReplaced" xml:space="preserve">
+    <value>Es gibt einen neuen Schlüssel. Der MCP-Server braucht ihn, um wieder anzurufen.</value>
+  </data>
+  <data name="Hint_TokenReplaced" xml:space="preserve">
+    <value>Es gibt ein neues Token. Übernehmen Sie die Einstellungen für den Agenten noch einmal.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>Der MCP-Server {0} ist verbunden. Mit einem neuen Schlüssel endet seine Verbindung, und er kann erst wieder anrufen, wenn dort der neue eingegeben ist.</value>
+  </data>
+  <data name="NewToken_Question" xml:space="preserve">
+    <value>Ein Agent ist verbunden. Mit einem neuen Token endet seine Verbindung, und er wird abgewiesen, bis er die neuen Einstellungen hat.</value>
+  </data>
+  <data name="Close_Question" xml:space="preserve">
+    <value>Die Brücke wird benutzt. Wenn das Fenster geschlossen wird, enden alle Verbindungen, und die Ergebnisse laufender Anfragen bleiben unbekannt.</value>
+  </data>
+  <data name="AgentAddress_Question" xml:space="preserve">
+    <value>Mit der Adresse {0} kann jeder Computer im lokalen Netzwerk den Port für den Agenten erreichen. Wer das Token hat, kann dann den MCP-Server benutzen.</value>
+  </data>
+  <data name="Agent_Title" xml:space="preserve">
+    <value>Einstellungen für den Agenten</value>
+  </data>
+  <data name="Agent_Secret" xml:space="preserve">
+    <value>Diese Einstellungen sind geheim: Wer das Token hat, kann den MCP-Server über diese Brücke benutzen.</value>
+  </data>
+  <data name="Kind_ClaudeCode" xml:space="preserve">
+    <value>Claude Code</value>
+  </data>
+  <data name="Kind_General" xml:space="preserve">
+    <value>Anderer Agent</value>
+  </data>
+  <data name="Agent_ServerPart" xml:space="preserve">
+    <value>1. Für {0} eines Projekts, mit dem Token:</value>
+  </data>
+  <data name="Agent_EnvironmentPart" xml:space="preserve">
+    <value>2. Für {0} im Ordner .claude des Benutzers:</value>
+  </data>
+  <data name="Agent_Notes" xml:space="preserve">
+    <value>Fügen Sie beide Teile zu dem hinzu, was diese Dateien schon enthalten. Der erste gehört nicht in ein Repository.
+Der zweite Teil wirkt nicht in den Einstellungen eines Projekts.
+Ist NODE_EXTRA_CA_CERTS schon gesetzt, fügen Sie stattdessen den Inhalt von {0} zu der dort genannten Datei hinzu.
+Starten Sie Claude Code danach neu. War der MCP-Server dabei nicht verbunden, verbinden Sie sich erneut mit /mcp.
+Wird dieses Programm in einen anderen Ordner verschoben, übernehmen Sie den zweiten Teil noch einmal.</value>
+  </data>
+  <data name="Agent_NotesGeneral" xml:space="preserve">
+    <value>Der Agent spricht MCP über HTTP („Streamable HTTP“) und muss das Kopffeld mit jeder Anfrage senden. Er muss genau diesem Zertifikat vertrauen; schalten Sie die Prüfung nicht ab, nehmen Sie lieber einen anderen Agenten.</value>
+  </data>
+  <data name="General_Address" xml:space="preserve">
+    <value>Adresse:</value>
+  </data>
+  <data name="General_HeaderField" xml:space="preserve">
+    <value>Kopffeld:</value>
+  </data>
+  <data name="General_HeaderValue" xml:space="preserve">
+    <value>Wert des Kopffelds:</value>
+  </data>
+  <data name="General_Token" xml:space="preserve">
+    <value>Token:</value>
+  </data>
+  <data name="General_Certificate" xml:space="preserve">
+    <value>Zertifikatsdatei:</value>
+  </data>
+  <data name="General_Fingerprint" xml:space="preserve">
+    <value>SHA-256 des Zertifikats:</value>
+  </data>
+  <data name="Save_Question" xml:space="preserve">
+    <value>{0} gibt es schon. Der ganze Inhalt würde ersetzt. Enthält die Datei andere Einstellungen, brechen Sie ab und fügen Sie den neuen Teil von Hand hinzu.</value>
+  </data>
+  <data name="Save_Done" xml:space="preserve">
+    <value>Gespeichert: {0}</value>
+  </data>
+  <data name="Save_Failed" xml:space="preserve">
+    <value>Die Datei kann nicht geschrieben werden: {0}</value>
+  </data>
   <data name="Usage" xml:space="preserve">
     <value>Verwendung:
   {0} --start [--port 47503] [--agent-port 47504] [--name TEXT] [--language CODE]
@@ -146,6 +321,7 @@
   --language        en, uk, de, fr, es oder ja statt der Sprache von Windows
   --help            diesen Text anzeigen
 
-Schlüssel, Token und Zertifikat werden in {1} und in einer Datei daneben aufbewahrt.</value>
+Schlüssel, Token und Zertifikat werden in {1} und in einer Datei daneben aufbewahrt.
+Ohne Argumente wird das Fenster geöffnet.</value>
   </data>
 </root>
