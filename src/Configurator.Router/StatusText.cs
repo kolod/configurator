@@ -15,7 +15,7 @@ namespace Configurator.Router
             ? AppText.Format("State_Calling", settings.Host, ToText(settings.NetworkPort))
             : AppText.Format("State_Waiting", ToText(settings.NetworkPort));
 
-        public static string DescribeSpeed(ModbusRtuConnection settings) => ToText(settings.BaudRate) + " " + settings.Frame;
+        public static string DescribeSpeed(SerialConnection settings) => ToText(settings.BaudRate) + " " + settings.Frame;
 
         /// <summary>The common texts are written for the main program; at a router that calls some would point to the wrong side.</summary>
         public static string Describe(RouteFailure failure, bool isCalling) =>

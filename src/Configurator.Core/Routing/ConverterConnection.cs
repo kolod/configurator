@@ -66,7 +66,7 @@ namespace Configurator.Core.Routing
 
         private bool CanCall => Route.Direction == RouteDirection.Calls;
 
-        public ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings, bool isSearch, CancellationToken token)
+        public ILine OpenLine(AdapterInfo adapter, SerialConnection settings, bool isSearch, CancellationToken token)
         {
             var kind = adapter.Route?.Kind;
             if (kind != RouteKind.Translating && kind != RouteKind.Transparent)

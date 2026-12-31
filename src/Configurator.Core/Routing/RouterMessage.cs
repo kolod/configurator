@@ -200,11 +200,11 @@ namespace Configurator.Core.Routing
             return (name, version, lines);
         }
 
-        public static RouterMessage OpenLine(int transaction, int line, ModbusRtuConnection settings) => new RouterMessage(transaction, Opening,
+        public static RouterMessage OpenLine(int transaction, int line, SerialConnection settings) => new RouterMessage(transaction, Opening,
             new Writer().Byte(line).Number((uint)settings.BaudRate).Byte(settings.Frame.Parity).Byte(settings.Frame.StopBits).ToArray());
 
         /// <summary>The settings have the address 1, which means nothing.</summary>
-        public (int Line, ModbusRtuConnection Settings) ReadOpenLine()
+        public (int Line, SerialConnection Settings) ReadOpenLine()
         {
             var reader = new Reader(Data);
             var line = reader.Byte();

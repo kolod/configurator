@@ -573,9 +573,10 @@ namespace Configurator.Core.Workspaces
                 .Where(v => v?.Connection != null).Select(v => new PreviousSession(v.Connection, v.Device)).ToList();
             if (_lastDescription?.HasSameBytes(description) == true)
                 sessions.Add(_last);
-            var definition = description.Description.Interfaces.FirstOrDefault(i => i.Settings is ModbusRtuSettings);
-            if (definition != null && settings?.Connection != null && settings.Device?.DescriptionId == description.Description.Device.Id)
-                sessions.Add(new PreviousSession(new ConnectionData(definition, settings.Connection, settings.Route?.IsConverter == true ? null : new AdapterIdentity(null, null, null, settings.Port), settings.Route),
+            var remembered = settings?.Connection;
+            var definition = description.Description.Interfaces.FirstOrDefault(i => i.Accepts(remembered));
+            if (definition != null && settings.Device?.DescriptionId == description.Description.Device.Id)
+                sessions.Add(new PreviousSession(new ConnectionData(definition, remembered, settings.Route?.IsConverter == true ? null : new AdapterIdentity(null, null, null, settings.Port), settings.Route),
                     new DeviceIdentity(settings.Device.Model, null, settings.Device.Serial)));
             var proposal = new ConnectionProposal(description, sessions, _optionsDescription?.HasSameBytes(description) == true ? _options : null,
                 route => route?.IsConverter == true ? null : FindKey(route) ?? settings?.Key, settings?.Key != null);

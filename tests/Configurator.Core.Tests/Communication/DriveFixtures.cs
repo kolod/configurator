@@ -17,15 +17,15 @@ namespace Configurator.Core.Tests.Communication
     {
         public static readonly DeviceDescription Drive = DescriptionFixtures.Device("drive.yaml");
         public static readonly AdapterInfo Adapter = new AdapterInfo("COM7", null, "1A86", "7523");
-        public static readonly ModbusRtuConnection Settings = new ModbusRtuConnection(38400, new SerialFrame('N', 1), 1);
+        public static readonly SerialConnection Settings = new ModbusRtuConnection(38400, new SerialFrame('N', 1), 1);
 
         public static IReadOnlyList<Item> Kept => Drive.Items.Where(i => !i.Flags.HasFlag(ItemFlags.Volatile)).ToList();
 
-        public static ConnectionAttempt Attempt(DeviceDescription device = null, ModbusRtuConnection settings = null) =>
+        public static ConnectionAttempt Attempt(DeviceDescription device = null, SerialConnection settings = null) =>
             ConnectionAttempt.Manual((device ?? Drive).Interfaces[0], settings ?? Settings, Adapter);
 
         /// <summary>Every readable register has a value that depends on its number and lies within the limits.</summary>
-        public static SimulatedDevice Create(ModbusRtuConnection settings = null, VirtualClock clock = null)
+        public static SimulatedDevice Create(SerialConnection settings = null, VirtualClock clock = null)
         {
             var device = new SimulatedDevice(settings ?? Settings, clock);
             foreach (var item in Drive.Items.Where(i => i.Access != Access.Write))

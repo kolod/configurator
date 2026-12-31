@@ -28,7 +28,7 @@ namespace Configurator.Core.Routing
         /// <param name="token">Ends the waiting for a converter that has to call again.</param>
         /// <exception cref="PortException">The line cannot be used, or the connection has ended.</exception>
         /// <exception cref="OperationCanceledException"/>
-        ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings, bool isSearch, CancellationToken token);
+        ILine OpenLine(AdapterInfo adapter, SerialConnection settings, bool isSearch, CancellationToken token);
 
         /// <summary>A device has answered on this line, so that the kind of a converter is known.</summary>
         void Confirm(AdapterInfo adapter);

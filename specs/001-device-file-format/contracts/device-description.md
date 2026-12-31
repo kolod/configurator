@@ -42,15 +42,20 @@ Common: `id` (req.; must not equal an address family name), `type` (req.), `name
 
 | Type | Address family | Fields |
 |------|----------------|--------|
-| `modbus-rtu` | `modbus` | `baudRates` (req.), `frames` (req.; `8N1`, `8E1`, `8O1`, `8N2`…), `addresses: { min, max }` (default 1–247), `factory: { baudRate, frame, address }` (req.), `timeoutMs` (500), `pauseMs` (0), `maxRegisters` (125), `errorAnswer` (see below) |
+| `modbus-rtu` | `modbus` | `baudRates` (req.), `frames` (req.; `8N1`, `8E1`, `8O1`, `8N2`…), `addresses: { min, max, step }` (default 1–247), `factory: { baudRate, frame, address }` (req.), `timeoutMs` (500), `pauseMs` (0), `maxRegisters` (125), `errorAnswer` (see below) |
+| `oven` | `oven` | those of `modbus-rtu` without `maxRegisters` and `errorAnswer`; addresses 0–255 |
 | `modbus-tcp` | `modbus` | `port` (502), `unitId` (1), `timeoutMs` (1000), `maxRegisters` (125) |
 
 An unknown type gives a warning; its fields and addresses are not checked.
 
-**Search**: only on `modbus-rtu`. After the settings of the previous session the `factory` settings are tried on every
+**`addresses.step`** (default 1): how many addresses one device occupies, beginning with the one at which it is connected. A device
+can begin only at `min`, `min + step` and so on; the search tries only these, and every other address is refused, also when the user enters
+it. The last device needs all its addresses, so `max` is at most 247 (`oven`: 255) − `step` + 1. `factory.address` must be possible.
+
+**Search**: only on serial interfaces. After the settings of the previous session the `factory` settings are tried on every
 port; then the `baudRates` from the highest to the lowest, for each of them the `frames` in the order listed, and for each
-of these all `addresses`. After the first answer on a port only its other addresses follow. An attempt reads one item with
-function 03: the `probe`, otherwise the first suitable item of `match`, otherwise the first suitable parameter of the file;
+of these all `addresses`. After the first answer on a port only its other addresses follow. An attempt reads one item
+(with Modbus by function 03): the `probe`, otherwise the first suitable item of `match`, otherwise the first suitable parameter of the file;
 a secret one is never read. A device that answers is also asked for `model`, `firmware`, `serial` and the items of `match`.
 
 **`errorAnswer`** describes a device that reports a refused request not by a Modbus exception, but by an answer with
@@ -67,6 +72,16 @@ unlocking or commit step, at the same register is a `field-conflict` error.
 | `bit` | for `bool` in a register | 0–15 |
 | `byte` | no | `low` (default) or `high`, for 8-bit types |
 
+For `oven`, for example `address: { oven: { name: "C.SP", index: 2 } }`:
+
+| Field | Req. | Meaning |
+|-------|------|---------|
+| `name` | yes | the name in the protocol: one to four characters of `A–Z`, `0–9`, `-`, `_`, `/` and space, each with or without a dot after it; upper and lower case are the same; not `n.Err` |
+| `index` | no | the channel, added to the address of the device: 0 (default) to `step` − 1 |
+
+`addressStep` of `sub` moves the index. The types are `bool`, `uint8`, `uint16` and `decimal`, and only with `access: read` also `float32`
+and `text` with a `length` of at most 15.
+
 ## Parameters
 
 | Field | Inherited | Req. | Meaning |
@@ -76,8 +91,9 @@ unlocking or commit step, at the same register is a `field-conflict` error.
 | `description` | yes | no | text |
 | `group` | no | no | group id |
 | `address` | yes | yes, for items | see above |
-| `type` | yes | yes, for items | `bool`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`, `bits8`, `bits16`, `bits32`, `text` |
+| `type` | yes | yes, for items | `bool`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`, `bits8`, `bits16`, `bits32`, `text`, `decimal` |
 | `length` | yes | for `text` | bytes, 1–250 |
+| `digits` | yes | no | only for `decimal`: how many digits the device can show, 1–6 (6); a minus sign takes the place of one |
 | `encoding` | yes | no | overrides the top-level default |
 | `access` | yes | yes, for items | `read`, `read-write`, `write` |
 | `writeIf` | yes | no | condition; must have a `text` |
@@ -111,6 +127,12 @@ that is not `volatile`, such as the rated power, is needed for a complete versio
 additionally divided by 10 to the power of `decimals`. Constants: absolute value up to 10⁹, and at least
 10⁻⁹ for multiplier and divisor; decimals 0–9. A constant scale smaller than one unit of the last decimal place is
 an error. `float32` accepts only `decimals`, which affects the display and not the stored value.
+
+**`decimal`**: a number that carries its own decimal point; only for `oven`. 155.0 and 155 are two values, because the device shows them
+differently, but limits, steps and conditions compare the number. The largest is 1048575 without its decimal point, with up to 7 decimal
+places. The entry of the user decides about the decimal places; a number that needs more than `digits` is refused and never rounded. With
+`display: { decimals: n }`, at most `digits` − 1, the device keeps exactly `n`, and entries get them. Other fields of `display`, a reference in
+`decimals`, `special`, `options` and `bits` are conflicts.
 
 **`sub`**, one of:
 

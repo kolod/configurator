@@ -45,7 +45,7 @@ namespace Configurator.Core.Tests.Communication
             Assert.Empty(plan.NeededDecisions);
             Assert.Equal((ChangeKind.Change, IdentityState.Match), (plan.Kind, plan.Identity.State));
             Assert.Equal(("22", "SN-0042"), (plan.Device.Model, plan.Device.Serial));
-            Assert.Equal(1, ((ModbusRtuConnection)plan.Attempt.Settings).Address);
+            Assert.Equal(1, ((SerialConnection)plan.Attempt.Settings).Address);
         }
 
         [Fact]

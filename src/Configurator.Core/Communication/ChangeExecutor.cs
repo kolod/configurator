@@ -345,7 +345,7 @@ namespace Configurator.Core.Communication
             private WriteState GetState(PlannedWrite write, ExchangeResult answer, ItemReading reading, RawValue held, bool isCommunication)
             {
                 // What a converter tells afterwards may come from its memory (FR-021e of feature 004).
-                if (answer.Kind == ExchangeKind.InvalidAnswer || answer.Kind == ExchangeKind.NoAnswer && _plan.Attempt.Adapter.IsConverter)
+                if (answer.Kind == ExchangeKind.InvalidAnswer && !_session.IsProvedByReading || answer.Kind == ExchangeKind.NoAnswer && _plan.Attempt.Adapter.IsConverter)
                     return WriteState.Unknown;
                 if (held != null)
                     return held.Equals(write.New) ? WriteState.Written : WriteState.Different;

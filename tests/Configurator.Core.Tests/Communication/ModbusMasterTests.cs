@@ -336,7 +336,7 @@ namespace Configurator.Core.Tests.Communication
                 return new LineResult(LineStatus.TooLate);
             }
 
-            public void Configure(ModbusRtuConnection settings)
+            public void Configure(SerialConnection settings)
             {
             }
 

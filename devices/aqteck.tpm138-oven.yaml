@@ -1,0 +1,657 @@
+# AQTECK (OVEN) TPM138 (TRM138), measuring controller with eight channels: all settings, over the OVEN protocol.
+#
+# Sources: the manual of AQTECK, version 1.3, table B.1 for names and ranges and A.1 to A.5 for their meaning; two captures of the
+# program of the manufacturer reading and writing a whole device of 2011 (software 0.05). The names were checked by their codes.
+#
+# The device occupies eight addresses, one for each channel, and accepts only multiples of 8. The factory address is 0. At the front
+# panel (level PL-4) Prot must be the OVEN protocol and A.Len 8 bits.
+#
+# Read from the device of 2011 with the program of the manufacturer, at address 0, 9600 8N1: everything but rEAd and dr.dG.
+#
+# Different from the manual:
+# - Table B.1 gives the code 72BE for Sbit; the device uses B72E, which is the code of this name.
+# - Table B.1 prints DP_ for the decimal point; the code DE4B beside it, which the device uses, is that of DP__.
+# - Table B.1 begins the range of HYSt and C.LbA with 1, tables A.3 with 0.001. The device holds 0.1, so the latter is right.
+#
+# Not confirmed on hardware:
+# - Writing by this program. The device damages the acknowledgement of every write that changes something, so the program relies on the
+#   value that it reads back.
+# - rEAd and dr.dG.
+# - The order of the codes 20 to 27 of C.in, which the manual gives as "from 27 to 20" for d1 to d8.
+#
+# Left out: CHAr (four characters whose form is not known), n.Err (the last error of the network, no setting), INIT and APLY
+# (commands). The network settings are only read: changing them ends the connection, and some of them take effect only with APLY.
+format: 1
+
+device:
+  id: aqteck.tpm138-oven
+  revision: 1
+  name:
+    en: "AQTECK TPM138 controller (OVEN protocol: all settings)"
+    uk: "АКУТЕК ТРМ138, вимірювач-регулятор (протокол ОВЕН: усі налаштування)"
+  manufacturer: AQTECK
+  category: Temperature controller
+  author: Oleksandr Kolodkin
+  source: "ТРМ138 Настанова щодо експлуатування АРАВ.421214.012-07 НЕ, version 1.3, 04.2026 (2-UK-1229-1.3)"
+  verified: false
+
+interfaces:
+  - id: rs485
+    type: oven
+    baudRates: [9600, 115200, 57600, 38400, 28800, 19200, 14400, 4800, 2400]
+    # 8E2 and 8O2 are forbidden by the manual.
+    frames: [8N1, 8N2, 8E1, 8O1]
+    addresses: { min: 0, max: 248, step: 8 }
+    factory: { baudRate: 9600, frame: 8N1, address: 0 }
+    timeoutMs: 300
+
+identification:
+  match:
+    - { parameter: dev, equals: "TRM138M" }
+  probe: dev
+  model: dev
+  firmware: ver
+
+groups:
+  - { id: device, name: { en: Device, uk: Пристрій } }
+  - { id: general, name: { en: General settings, uk: Загальні параметри } }
+  - { id: sensors, name: { en: Sensors, uk: Датчики } }
+  - { id: logic, name: { en: Logic units, uk: Логічні пристрої } }
+  - { id: network, name: { en: Network, uk: Обмін даними } }
+  - { id: measured, name: { en: Measured values, uk: Виміряні значення } }
+
+sets:
+  logicUnits:
+    - { id: "1", name: { en: Logic unit 1, uk: ЛП1 } }
+    - { id: "2", name: { en: Logic unit 2, uk: ЛП2 } }
+    - { id: "3", name: { en: Logic unit 3, uk: ЛП3 } }
+    - { id: "4", name: { en: Logic unit 4, uk: ЛП4 } }
+    - { id: "5", name: { en: Logic unit 5, uk: ЛП5 } }
+    - { id: "6", name: { en: Logic unit 6, uk: ЛП6 } }
+    - { id: "7", name: { en: Logic unit 7, uk: ЛП7 } }
+    - { id: "8", name: { en: Logic unit 8, uk: ЛП8 } }
+  sensors:
+    - { id: "1", name: { en: Sensor d1, uk: Датчик d1 } }
+    - { id: "2", name: { en: Sensor d2, uk: Датчик d2 } }
+    - { id: "3", name: { en: Sensor d3, uk: Датчик d3 } }
+    - { id: "4", name: { en: Sensor d4, uk: Датчик d4 } }
+    - { id: "5", name: { en: Sensor d5, uk: Датчик d5 } }
+    - { id: "6", name: { en: Sensor d6, uk: Датчик d6 } }
+    - { id: "7", name: { en: Sensor d7, uk: Датчик d7 } }
+    - { id: "8", name: { en: Sensor d8, uk: Датчик d8 } }
+  outputs:
+    - { id: "1", name: { en: Output 1, uk: ВП1 } }
+    - { id: "2", name: { en: Output 2, uk: ВП2 } }
+    - { id: "3", name: { en: Output 3, uk: ВП3 } }
+    - { id: "4", name: { en: Output 4, uk: ВП4 } }
+    - { id: "5", name: { en: Output 5, uk: ВП5 } }
+    - { id: "6", name: { en: Output 6, uk: ВП6 } }
+    - { id: "7", name: { en: Output 7, uk: ВП7 } }
+    - { id: "8", name: { en: Output 8, uk: ВП8 } }
+
+options:
+  onOff:
+    - { value: 0, name: { en: "Off", uk: Вимкнено } }
+    - { value: 1, name: { en: "On", uk: Увімкнено } }
+  decimalPoint:
+    - { value: 0, name: { en: "No decimals (0000)", uk: "Без десяткових знаків (0000)" } }
+    - { value: 1, name: { en: "One decimal (000.0)", uk: "Один знак (000.0)" } }
+    - { value: 2, name: { en: "Two decimals (00.00)", uk: "Два знаки (00.00)" } }
+    - { value: 3, name: { en: "Three decimals (0.000)", uk: "Три знаки (0.000)" } }
+  outputNumber:
+    - { value: 0, name: { en: "None (the output is free for manual control)", uk: "Немає (ВП вільний для ручного керування)" } }
+    - { value: 1, name: { en: Output 1, uk: ВП1 } }
+    - { value: 2, name: { en: Output 2, uk: ВП2 } }
+    - { value: 3, name: { en: Output 3, uk: ВП3 } }
+    - { value: 4, name: { en: Output 4, uk: ВП4 } }
+    - { value: 5, name: { en: Output 5, uk: ВП5 } }
+    - { value: 6, name: { en: Output 6, uk: ВП6 } }
+    - { value: 7, name: { en: Output 7, uk: ВП7 } }
+    - { value: 8, name: { en: Output 8, uk: ВП8 } }
+  inputSignal:
+    - { value: 0, name: { en: Input switched off, uk: Вхід вимкнено } }
+    - { value: 1, name: { en: Sensor d1, uk: Датчик d1 } }
+    - { value: 2, name: { en: Sensor d2, uk: Датчик d2 } }
+    - { value: 3, name: { en: Sensor d3, uk: Датчик d3 } }
+    - { value: 4, name: { en: Sensor d4, uk: Датчик d4 } }
+    - { value: 5, name: { en: Sensor d5, uk: Датчик d5 } }
+    - { value: 6, name: { en: Sensor d6, uk: Датчик d6 } }
+    - { value: 7, name: { en: Sensor d7, uk: Датчик d7 } }
+    - { value: 8, name: { en: Sensor d8, uk: Датчик d8 } }
+    - { value: 9, name: { en: Mean of d1 to d2, uk: Середнє арифметичне по d1–d2 } }
+    - { value: 10, name: { en: Mean of d1 to d3, uk: Середнє арифметичне по d1–d3 } }
+    - { value: 11, name: { en: Mean of d1 to d4, uk: Середнє арифметичне по d1–d4 } }
+    - { value: 12, name: { en: Mean of d1 to d5, uk: Середнє арифметичне по d1–d5 } }
+    - { value: 13, name: { en: Mean of d1 to d6, uk: Середнє арифметичне по d1–d6 } }
+    - { value: 14, name: { en: Mean of d1 to d7, uk: Середнє арифметичне по d1–d7 } }
+    - { value: 15, name: { en: Mean of d1 to d8, uk: Середнє арифметичне по d1–d8 } }
+    - { value: 16, name: { en: Difference between d1 and d2, uk: Різниця між d1 і d2 } }
+    - { value: 17, name: { en: Difference between d3 and d4, uk: Різниця між d3 і d4 } }
+    - { value: 18, name: { en: Difference between d5 and d6, uk: Різниця між d5 і d6 } }
+    - { value: 19, name: { en: Difference between d7 and d8, uk: Різниця між d7 і d8 } }
+    - { value: 20, name: { en: Rate of change of d8, uk: Швидкість зміни d8 } }
+    - { value: 21, name: { en: Rate of change of d7, uk: Швидкість зміни d7 } }
+    - { value: 22, name: { en: Rate of change of d6, uk: Швидкість зміни d6 } }
+    - { value: 23, name: { en: Rate of change of d5, uk: Швидкість зміни d5 } }
+    - { value: 24, name: { en: Rate of change of d4, uk: Швидкість зміни d4 } }
+    - { value: 25, name: { en: Rate of change of d3, uk: Швидкість зміни d3 } }
+    - { value: 26, name: { en: Rate of change of d2, uk: Швидкість зміни d2 } }
+    - { value: 27, name: { en: Rate of change of d1, uk: Швидкість зміни d1 } }
+  sensorType:
+    - { value: 0, name: { en: "Sensor switched off", uk: "Датчик вимкнено" } }
+    - { value: 1, name: { en: "Cu 100, W100 = 1.426 (tY00)", uk: "ТОМ 100М, W100 = 1,426 (tY00)" } }
+    - { value: 2, name: { en: "Cu 50, W100 = 1.426 (tY01)", uk: "ТОМ 50М, W100 = 1,426 (tY01)" } }
+    - { value: 3, name: { en: "Pt 100, W100 = 1.385 (tY02)", uk: "ТОП 100П, W100 = 1,385 (tY02)" } }
+    - { value: 4, name: { en: "100P, W100 = 1.391 (tY03)", uk: "ТОП 100П, W100 = 1,391 (tY03)" } }
+    - { value: 5, name: { en: "Thermocouple L (tY04)", uk: "ТХК (L) (tY04)" } }
+    - { value: 6, name: { en: "Thermocouple K (tY05)", uk: "ТХА (K) (tY05)" } }
+    - { value: 7, name: { en: "0 to 50 mV (tY06)", uk: "0…50 мВ (tY06)" } }
+    - { value: 8, name: { en: "Cu 50, W100 = 1.428 (tY07)", uk: "ТОМ 50М, W100 = 1,428 (tY07)" } }
+    - { value: 9, name: { en: "Pt 50, W100 = 1.385 (tY08)", uk: "ТОП 50П, W100 = 1,385 (tY08)" } }
+    - { value: 10, name: { en: "50P, W100 = 1.391 (tY09)", uk: "ТОП 50П, W100 = 1,391 (tY09)" } }
+    - { value: 11, name: { en: "4 to 20 mA (tY10)", uk: "4…20 мА (tY10)" } }
+    - { value: 12, name: { en: "0 to 20 mA (tY11)", uk: "0…20 мА (tY11)" } }
+    - { value: 13, name: { en: "0 to 5 mA (tY12)", uk: "0…5 мА (tY12)" } }
+    - { value: 14, name: { en: "0 to 1 V (tY13)", uk: "0…1 В (tY13)" } }
+    - { value: 15, name: { en: "Cu 100, W100 = 1.428 (tY14)", uk: "ТОМ 100М, W100 = 1,428 (tY14)" } }
+    - { value: 16, name: { en: "Cu 53, scale 23 (tY15)", uk: "ТОМ гр. 23 (tY15)" } }
+    - { value: 17, name: { en: "Thermocouple S (tY16)", uk: "ТПП (S) (tY16)" } }
+    - { value: 18, name: { en: "Thermocouple R (tY17)", uk: "ТПП (R) (tY17)" } }
+    - { value: 19, name: { en: "Thermocouple J (tY18)", uk: "ТЖК (J) (tY18)" } }
+    - { value: 20, name: { en: "Thermocouple N (tY19)", uk: "ТНН (N) (tY19)" } }
+    - { value: 21, name: { en: "Thermocouple A-1 (tY20)", uk: "ТВР (A-1) (tY20)" } }
+  characteristic:
+    - { value: 0, name: { en: "Measuring only", uk: "Вимірювач" } }
+    - { value: 1, name: { en: "Direct hysteresis (heater)", uk: "Прямий гістерезис (нагрівач)" } }
+    - { value: 2, name: { en: "Reverse hysteresis (cooler)", uk: "Зворотний гістерезис (холодильник)" } }
+    - { value: 3, name: { en: "On within the limits (P-shaped)", uk: "П-подібна характеристика" } }
+    - { value: 4, name: { en: "On outside the limits (U-shaped)", uk: "U-подібна характеристика" } }
+    - { value: 5, name: { en: "Recorder", uk: "Реєстратор" } }
+  speed:
+    - { value: 0, name: { en: "2400 bit/s", uk: "2400 біт/с" } }
+    - { value: 1, name: { en: "4800 bit/s", uk: "4800 біт/с" } }
+    - { value: 2, name: { en: "9600 bit/s", uk: "9600 біт/с" } }
+    - { value: 3, name: { en: "14400 bit/s", uk: "14400 біт/с" } }
+    - { value: 4, name: { en: "19200 bit/s", uk: "19200 біт/с" } }
+    - { value: 5, name: { en: "28800 bit/s", uk: "28800 біт/с" } }
+    - { value: 6, name: { en: "38400 bit/s", uk: "38400 біт/с" } }
+    - { value: 7, name: { en: "57600 bit/s", uk: "57600 біт/с" } }
+    - { value: 8, name: { en: "115200 bit/s", uk: "115200 біт/с" } }
+  dataBits:
+    - { value: 0, name: { en: "7", uk: "7" } }
+    - { value: 1, name: { en: "8", uk: "8" } }
+  parity:
+    - { value: 0, name: { en: "None", uk: "Немає" } }
+    - { value: 1, name: { en: "Even", uk: "Парність" } }
+    - { value: 2, name: { en: "Odd", uk: "Непарність" } }
+  stopBits:
+    - { value: 0, name: { en: "1", uk: "1" } }
+    - { value: 1, name: { en: "2", uk: "2" } }
+  addressLength:
+    - { value: 0, name: { en: "8 bits", uk: "8 біт" } }
+    - { value: 1, name: { en: "11 bits", uk: "11 біт" } }
+  protocol:
+    - { value: 0, name: { en: "OVEN", uk: "ОВЕН" } }
+    - { value: 1, name: { en: "Modbus RTU", uk: "Modbus RTU" } }
+    - { value: 2, name: { en: "Modbus ASCII", uk: "Modbus ASCII" } }
+  dataFormat:
+    - { value: 0, name: { en: "Decimal point in binary form (S.FL.b)", uk: "Число з десятковою точкою у двійковому вигляді (S.FL.b)" } }
+    - { value: 1, name: { en: "Decimal point in decimal form (S.FL.d)", uk: "Число з десятковою точкою у двійково-десятковому вигляді (S.FL.d)" } }
+    - { value: 2, name: { en: "Time in binary form (b.CLK)", uk: "Час у двійковому вигляді (b.CLK)" } }
+    - { value: 3, name: { en: "Time in decimal form (d.CLK)", uk: "Час у двійково-десятковому вигляді (d.CLK)" } }
+    - { value: 4, name: { en: "Integer in binary form (int)", uk: "Ціле у двійковому вигляді (int)" } }
+    - { value: 5, name: { en: "Integer in decimal form (d.int)", uk: "Ціле у двійково-десятковому вигляді (d.int)" } }
+    - { value: 6, name: { en: "Float (FLt)", uk: "Рухома кома (FLt)" } }
+    - { value: 7, name: { en: "Text (StrG)", uk: "Рядок (StrG)" } }
+
+parameters:
+  - id: "dev"
+    name: { en: "Model", uk: "Модель" }
+    group: device
+    address: { oven: { name: "dev" } }
+    type: text
+    length: 15
+    access: read
+  - id: "ver"
+    name: { en: "Software", uk: "Версія програми" }
+    group: device
+    address: { oven: { name: "ver" } }
+    type: text
+    length: 15
+    access: read
+  - id: "ind.t"
+    name: { en: "Time for each channel in the cyclic indication", uk: "Період зміни каналів при циклічній індикації" }
+    group: general
+    address: { oven: { name: "ind.t" } }
+    type: uint16
+    access: read-write
+    unit: { en: s, uk: с }
+    min: 1
+    max: 600
+  - id: "ind.r"
+    name: { en: "Time between updates of the indicator", uk: "Період оновлення інформації на індикаторі" }
+    group: general
+    address: { oven: { name: "ind.r" } }
+    type: uint16
+    access: read-write
+    unit: { en: s, uk: с }
+    min: 0
+    max: 60
+  - id: "ind.A"
+    name: { en: "Cyclic indication after a restart", uk: "Циклічна індикація після перезапуску" }
+    group: general
+    address: { oven: { name: "ind.A" } }
+    type: uint8
+    access: read-write
+    options: onOff
+  - id: "AL.dr"
+    name: { en: "Output for the alarm", uk: "Вихідний пристрій для сигналу «Аварія»" }
+    group: general
+    address: { oven: { name: "AL.dr" } }
+    type: uint8
+    access: read-write
+    options: outputNumber
+  - id: "AL.Hd"
+    name: { en: "Duration of the alarm output", uk: "Тривалість спрацювання виходу за сигналом «Аварія»" }
+    group: general
+    address: { oven: { name: "AL.Hd" } }
+    type: uint16
+    access: read-write
+    unit: { en: s, uk: с }
+    min: 1
+    max: 600
+  - id: "AL.St"
+    name: { en: "State of the alarm output during an alarm", uk: "Стан виходу після сигналу «Аварія»" }
+    group: general
+    address: { oven: { name: "AL.St" } }
+    type: uint8
+    access: read-write
+    options: onOff
+  - id: "Cj-.C"
+    name: { en: "Cold junction compensation", uk: "Компенсація температури холодного спаю" }
+    group: general
+    address: { oven: { name: "Cj-.C" } }
+    type: uint8
+    access: read-write
+    options: onOff
+  - id: "SYSt"
+    name: { en: "Show system errors", uk: "Показувати «системні помилки»" }
+    group: general
+    address: { oven: { name: "SYSt" } }
+    type: uint8
+    access: read-write
+    options: onOff
+  - id: "bL.Ar"
+    name: { en: "Lock manual control", uk: "Блокування ручного керування" }
+    group: general
+    address: { oven: { name: "bL.Ar" } }
+    type: uint8
+    access: read-write
+    options: onOff
+  - id: "in-t"
+    name: { en: "Type of the sensor", uk: "Тип датчика" }
+    group: sensors
+    address: { oven: { name: "in-t" } }
+    type: uint8
+    access: read-write
+    options: sensorType
+    sub: { set: sensors, addressStep: 1 }
+  - id: "in.Fd"
+    name: { en: "Time constant of the digital filter", uk: "Стала часу цифрового фільтра" }
+    description:
+      en: "0 switches it off."
+      uk: "0 – фільтр вимкнено."
+    group: sensors
+    address: { oven: { name: "in.Fd" } }
+    type: uint8
+    access: read-write
+    min: 0
+    max: 15
+    sub: { set: sensors, addressStep: 1 }
+  - id: "in.FG"
+    name: { en: "Band of the digital filter", uk: "Смуга цифрового фільтра" }
+    description:
+      en: "In units of the measured value; 0 switches it off."
+      uk: "В одиницях вимірюваної величини; 0 – фільтр вимкнено."
+    group: sensors
+    address: { oven: { name: "in.FG" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: 0
+    max: 100
+    sub: { set: sensors, addressStep: 1 }
+  - id: "Prt"
+    name: { en: "Priority of the sensor", uk: "Пріоритет датчика" }
+    group: sensors
+    address: { oven: { name: "Prt" } }
+    type: uint8
+    access: read-write
+    min: 1
+    max: 8
+    sub: { set: sensors, addressStep: 1 }
+  - id: "in.SH"
+    name: { en: "Shift correction", uk: "Корекція «зсув характеристики»" }
+    group: sensors
+    address: { oven: { name: "in.SH" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: -999
+    max: 9999
+    sub: { set: sensors, addressStep: 1 }
+  - id: "in.SL"
+    name: { en: "Slope correction", uk: "Корекція «нахил характеристики»" }
+    group: sensors
+    address: { oven: { name: "in.SL" } }
+    type: decimal
+    digits: 4
+    display: { decimals: 3 }
+    access: read-write
+    min: 0.9
+    max: 1.1
+    sub: { set: sensors, addressStep: 1 }
+  - id: "Ain.L"
+    name: { en: "Value at the lower limit of an active sensor", uk: "Нижня межа діапазону активного датчика" }
+    group: sensors
+    address: { oven: { name: "Ain.L" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: -999
+    max: 9999
+    sub: { set: sensors, addressStep: 1 }
+  - id: "Ain.H"
+    name: { en: "Value at the upper limit of an active sensor", uk: "Верхня межа діапазону активного датчика" }
+    group: sensors
+    address: { oven: { name: "Ain.H" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: -999
+    max: 9999
+    sub: { set: sensors, addressStep: 1 }
+  - id: "in.rd"
+    name: { en: "Filter for the rate of change", uk: "Стала часу фільтра для швидкості зміни" }
+    group: sensors
+    address: { oven: { name: "in.rd" } }
+    type: uint8
+    access: read-write
+    min: 0
+    max: 15
+    sub: { set: sensors, addressStep: 1 }
+  - id: "C.in"
+    name: { en: "Input signal", uk: "Вхідний сигнал" }
+    group: logic
+    address: { oven: { name: "C.in" } }
+    type: uint8
+    access: read-write
+    options: inputSignal
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "C.SP"
+    name: { en: "Setpoint", uk: "Уставка" }
+    group: logic
+    address: { oven: { name: "C.SP" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: -999
+    max: 9999
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "HYSt"
+    name: { en: "Hysteresis", uk: "Зона гістерезису" }
+    group: logic
+    address: { oven: { name: "HYSt" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: 0.001
+    max: 9999
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "C.SP.o"
+    name: { en: "Range of the operative change of the setpoint", uk: "Зона оперативної зміни уставки" }
+    group: logic
+    address: { oven: { name: "C.SP.o" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: 0
+    max: 9999
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "AL.t"
+    name: { en: "Output characteristic", uk: "Вихідна характеристика" }
+    group: logic
+    address: { oven: { name: "AL.t" } }
+    type: uint8
+    access: read-write
+    options: characteristic
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "C.dr"
+    name: { en: "Number of the output", uk: "Номер вихідного пристрою" }
+    group: logic
+    address: { oven: { name: "C.dr" } }
+    type: uint8
+    access: read-write
+    options: outputNumber
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "dL.on"
+    name: { en: "Delay of switching on", uk: "Затримка увімкнення виходу" }
+    group: logic
+    address: { oven: { name: "dL.on" } }
+    type: uint16
+    access: read-write
+    unit: { en: s, uk: с }
+    min: 0
+    max: 3600
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "dL.oF"
+    name: { en: "Delay of switching off", uk: "Затримка вимкнення виходу" }
+    group: logic
+    address: { oven: { name: "dL.oF" } }
+    type: uint16
+    access: read-write
+    unit: { en: s, uk: с }
+    min: 0
+    max: 3600
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "Ht.on"
+    name: { en: "Shortest time switched on", uk: "Мінімальний час в увімкненому стані" }
+    group: logic
+    address: { oven: { name: "Ht.on" } }
+    type: uint16
+    access: read-write
+    unit: { en: s, uk: с }
+    min: 0
+    max: 9000
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "Ht.oF"
+    name: { en: "Shortest time switched off", uk: "Мінімальний час у вимкненому стані" }
+    group: logic
+    address: { oven: { name: "Ht.oF" } }
+    type: uint16
+    access: read-write
+    unit: { en: s, uk: с }
+    min: 0
+    max: 9000
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "bL.St"
+    name: { en: "Block the output after the start", uk: "Блокування виходу на початку роботи" }
+    group: logic
+    address: { oven: { name: "bL.St" } }
+    type: uint8
+    access: read-write
+    options: onOff
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "Er.St"
+    name: { en: "State of the output during a fault", uk: "Стан виходу в разі аварії" }
+    group: logic
+    address: { oven: { name: "Er.St" } }
+    type: uint8
+    access: read-write
+    options: onOff
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "dP"
+    name: { en: "Decimal point of the measured value", uk: "Положення десяткової точки на індикаторі" }
+    group: logic
+    address: { oven: { name: "DP__" } }
+    type: uint8
+    access: read-write
+    options: decimalPoint
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "Ao.L"
+    name: { en: "Recorder: value at the lower limit", uk: "Нижня межа параметра при реєстрації" }
+    group: logic
+    address: { oven: { name: "Ao.L" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: -999
+    max: 9999
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "Ao.H"
+    name: { en: "Recorder: value at the upper limit", uk: "Верхня межа параметра при реєстрації" }
+    group: logic
+    address: { oven: { name: "Ao.H" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: -999
+    max: 9999
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "C.Lbt"
+    name: { en: "Time for the loop break alarm", uk: "Час для аварії LBA" }
+    description:
+      en: "0 switches the alarm off."
+      uk: "0 – аварію вимкнено."
+    group: logic
+    address: { oven: { name: "C.Lbt" } }
+    type: uint16
+    access: read-write
+    unit: { en: s, uk: с }
+    min: 0
+    max: 9000
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "C.LbA"
+    name: { en: "Smallest change for the loop break alarm", uk: "Мінімальна зміна вхідного параметра для аварії LBA" }
+    group: logic
+    address: { oven: { name: "C.LbA" } }
+    type: decimal
+    digits: 4
+    access: read-write
+    min: 0.001
+    max: 100
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "AL.oU"
+    name: { en: "Signal before switching on", uk: "Попереджувальна сигналізація про увімкнення виходу" }
+    group: logic
+    address: { oven: { name: "AL.oU" } }
+    type: uint8
+    access: read-write
+    options: onOff
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "bPS"
+    name: { en: "Speed", uk: "Швидкість обміну" }
+    group: network
+    address: { oven: { name: "bPS" } }
+    type: uint8
+    access: read
+    options: speed
+    flags: [communication]
+  - id: "LEn"
+    name: { en: "Data bits", uk: "Довжина слова даних" }
+    group: network
+    address: { oven: { name: "LEn" } }
+    type: uint8
+    access: read
+    options: dataBits
+    flags: [communication]
+  - id: "PrtY"
+    name: { en: "Parity", uk: "Контроль парності" }
+    group: network
+    address: { oven: { name: "PrtY" } }
+    type: uint8
+    access: read
+    options: parity
+    flags: [communication]
+  - id: "Sbit"
+    name: { en: "Stop bits", uk: "Стоп-біти" }
+    group: network
+    address: { oven: { name: "Sbit" } }
+    type: uint8
+    access: read
+    options: stopBits
+    flags: [communication]
+  - id: "A.Len"
+    name: { en: "Length of the address", uk: "Довжина мережевої адреси" }
+    group: network
+    address: { oven: { name: "A.Len" } }
+    type: uint8
+    access: read
+    options: addressLength
+    flags: [communication]
+  - id: "Addr"
+    name: { en: "Base address", uk: "Базова адреса" }
+    group: network
+    address: { oven: { name: "Addr" } }
+    type: uint16
+    access: read
+    flags: [communication]
+  - id: "Prot"
+    name: { en: "Protocol", uk: "Протокол обміну" }
+    group: network
+    address: { oven: { name: "Prot" } }
+    type: uint8
+    access: read
+    options: protocol
+    flags: [communication]
+  - id: "n.FLt"
+    name: { en: "Number of message filters", uk: "Кількість фільтрів повідомлень" }
+    group: network
+    address: { oven: { name: "n.FLt" } }
+    type: uint8
+    access: read
+    flags: [communication]
+  - id: "dAtA"
+    name: { en: "Format of the data in messages", uk: "Формат даних у повідомленнях" }
+    group: network
+    address: { oven: { name: "dAtA" } }
+    type: uint8
+    access: read
+    options: dataFormat
+    flags: [communication]
+  - id: "t.inC"
+    name: { en: "Time in messages", uk: "Модифікатор часу" }
+    group: network
+    address: { oven: { name: "t.inC" } }
+    type: uint8
+    access: read
+    options: onOff
+    flags: [communication]
+  - id: "SoUr"
+    name: { en: "Address for the message filter", uk: "Адреса вузла, на яку налаштовано фільтр" }
+    group: network
+    address: { oven: { name: "SoUr" } }
+    type: uint16
+    access: read
+    flags: [communication]
+  - id: "rEAd"
+    name: { en: "Measured value", uk: "Виміряне значення" }
+    description:
+      en: "Without a value the sensor is switched off or faulty."
+      uk: "Немає значення – датчик вимкнено або несправний."
+    group: measured
+    address: { oven: { name: "rEAd" } }
+    type: float32
+    access: read
+    display: { decimals: 1 }
+    flags: [volatile]
+    sub: { set: sensors, addressStep: 1 }
+  - id: "dr.dG"
+    name: { en: "State of the output", uk: "Стан вихідного пристрою" }
+    group: measured
+    address: { oven: { name: "dr.dG" } }
+    type: uint8
+    access: read
+    options: onOff
+    flags: [volatile]
+    sub: { set: outputs, addressStep: 1 }

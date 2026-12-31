@@ -46,7 +46,7 @@ namespace Configurator.Core.Tests.Routing
         /// <param name="openLine">The line behind the converter.</param>
         /// <param name="settings">Those of the converter.</param>
         /// <param name="direction">Seen from the main program; the converter does the opposite.</param>
-        public SimulatedConverter(RouteKind kind, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, AdapterInfo adapter = null, ModbusRtuConnection settings = null,
+        public SimulatedConverter(RouteKind kind, Func<AdapterInfo, SerialConnection, ILine> openLine, AdapterInfo adapter = null, SerialConnection settings = null,
             RouteDirection direction = RouteDirection.Calls)
         {
             _kind = kind;

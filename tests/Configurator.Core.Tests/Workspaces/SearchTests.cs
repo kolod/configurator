@@ -35,7 +35,7 @@ namespace Configurator.Core.Tests.Workspaces
 
         private static string Unruled => DriveYaml.Replace("\r\n", "\n").Replace(Rules, "  probe: \"F0.00\"\n");
 
-        private static ModbusRtuConnection At(int address) => new ModbusRtuConnection(38400, new SerialFrame('N', 1), address);
+        private static SerialConnection At(int address) => new ModbusRtuConnection(38400, new SerialFrame('N', 1), address);
 
         private ProgramSettings Settings => ProgramSettings.Load(Path.Combine(Folder, "x.ini"));
 
@@ -70,7 +70,7 @@ namespace Configurator.Core.Tests.Workspaces
         private string Kinds => string.Join(" ", _workspace.FoundDevices.Select(d => d.Identity.Serial + ":" + d.Kind));
 
         /// <summary>A file of the device with this serial number, with or without its connection.</summary>
-        private void WriteFile(string path, string yaml, ModbusRtuConnection settings, bool hasConnection = true)
+        private void WriteFile(string path, string yaml, SerialConnection settings, bool hasConnection = true)
         {
             var description = Describe(yaml).Description;
             using (var session = DeviceSession.Open(description, ConnectionAttempt.Manual(description.Interfaces[0], settings, _line.Adapter), null,
@@ -360,7 +360,7 @@ namespace Configurator.Core.Tests.Workspaces
             {
                 var proposal = _workspace.GetProposal(settings, entry);
                 Assert.Equal((port, At(address), serial, "22"),
-                    (proposal.Saved.Adapter.LastPort, (ModbusRtuConnection)proposal.Saved.Settings, proposal.SavedDevice.Serial, proposal.SavedDevice.Model));
+                    (proposal.Saved.Adapter.LastPort, (SerialConnection)proposal.Saved.Settings, proposal.SavedDevice.Serial, proposal.SavedDevice.Model));
                 Assert.Same(proposal.Interfaces[0], proposal.Interface);
             }
         }

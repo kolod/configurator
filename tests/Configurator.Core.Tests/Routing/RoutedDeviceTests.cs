@@ -31,7 +31,7 @@ namespace Configurator.Core.Tests.Routing
             public string Report { get; set; }
         }
 
-        private static DeviceSession Open(Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock, AdapterInfo adapter)
+        private static DeviceSession Open(Func<AdapterInfo, SerialConnection, ILine> openLine, IClock clock, AdapterInfo adapter)
         {
             var result = DeviceSession.Open(DriveFixtures.Drive, ConnectionAttempt.Manual(DriveFixtures.Drive.Interfaces[0], DriveFixtures.Settings, adapter), null,
                 CancellationToken.None, openLine, clock);
@@ -40,7 +40,7 @@ namespace Configurator.Core.Tests.Routing
         }
 
         /// <summary>Backup, change and restore.</summary>
-        internal static Outcome Work(SimulatedDevice device, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock, AdapterInfo adapter)
+        internal static Outcome Work(SimulatedDevice device, Func<AdapterInfo, SerialConnection, ILine> openLine, IClock clock, AdapterInfo adapter)
         {
             using (var session = Open(openLine, clock, adapter))
             {
@@ -142,7 +142,7 @@ namespace Configurator.Core.Tests.Routing
                 return result;
             }
 
-            string Search(SimulatedLines lines2, Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IClock clock, IReadOnlyList<AdapterInfo> adapters)
+            string Search(SimulatedLines lines2, Func<AdapterInfo, SerialConnection, ILine> openLine, IClock clock, IReadOnlyList<AdapterInfo> adapters)
             {
                 var workspace = OnlineFixtures.Create(lines2);
                 var proposal = workspace.GetProposal(null, OnlineFixtures.Describe(OnlineFixtures.DriveYaml));
@@ -242,7 +242,7 @@ namespace Configurator.Core.Tests.Routing
             private readonly ILine _line;
             private readonly double _byteMs;
 
-            public SlowLine(ILine line, ModbusRtuConnection settings) => (_line, _byteMs) = (line, SerialLine.GetByteMs(settings));
+            public SlowLine(ILine line, SerialConnection settings) => (_line, _byteMs) = (line, SerialLine.GetByteMs(settings));
 
             public LineResult Exchange(Core.Communication.LineRequest request, CancellationToken token)
             {
@@ -256,7 +256,7 @@ namespace Configurator.Core.Tests.Routing
                 return result;
             }
 
-            public void Configure(ModbusRtuConnection settings) => _line.Configure(settings);
+            public void Configure(SerialConnection settings) => _line.Configure(settings);
             public void Dispose() => _line.Dispose();
         }
 
@@ -277,7 +277,7 @@ namespace Configurator.Core.Tests.Routing
                 Assert.True(routed.Ticks <= direct.Ticks * 1.25, $"{direct} directly, {routed} through the router");
             }
 
-            (TimeSpan Time, int Count) Measure(Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, AdapterInfo adapter)
+            (TimeSpan Time, int Count) Measure(Func<AdapterInfo, SerialConnection, ILine> openLine, AdapterInfo adapter)
             {
                 var watch = Stopwatch.StartNew();
                 var opened = DeviceSession.Open(DriveFixtures.Drive, ConnectionAttempt.Manual(DriveFixtures.Drive.Interfaces[0], settings, adapter), null, CancellationToken.None,

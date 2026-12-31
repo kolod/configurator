@@ -7,7 +7,7 @@ namespace Configurator.Core.Descriptions
     {
         private static readonly string[] Inherited =
         {
-            "name", "description", "address", "type", "length", "encoding", "access", "writeIf", "visibleIf", "unit",
+            "name", "description", "address", "type", "length", "digits", "encoding", "access", "writeIf", "visibleIf", "unit",
             "options", "bits", "special", "display", "min", "max", "step", "default", "flags", "order", "pauseAfterMs"
         };
 
@@ -28,6 +28,7 @@ namespace Configurator.Core.Descriptions
                 Address = From("address").Address,
                 Type = From("type").Type,
                 Length = From("length").Length,
+                Digits = From("digits").Digits,
                 ByteOrder = From("encoding").ByteOrder,
                 WordOrder = From("encoding").WordOrder,
                 Access = From("access").Access,

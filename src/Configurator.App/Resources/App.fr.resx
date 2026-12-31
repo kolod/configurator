@@ -331,7 +331,7 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
     <value>Déconnectez d’abord l’appareil.</value>
   </data>
   <data name="Connect_NoInterface" xml:space="preserve">
-    <value>La description de cet appareil ne contient pas d’interface Modbus RTU ; le programme ne peut donc pas s’y connecter.</value>
+    <value>La description de cet appareil ne contient pas d’interface que le programme puisse utiliser ; il ne peut donc pas s’y connecter.</value>
   </data>
   <data name="RowResult_Equal" xml:space="preserve">
     <value>Les valeurs sont identiques.</value>
@@ -443,14 +443,23 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Connection_ModbusRtu" xml:space="preserve">
     <value>Modbus RTU</value>
   </data>
-  <data name="Connection_ModbusSettings" xml:space="preserve">
-    <value>Réglages Modbus</value>
+  <data name="Connection_Oven" xml:space="preserve">
+    <value>OVEN (AQTECK)</value>
+  </data>
+  <data name="Connection_Parameters" xml:space="preserve">
+    <value>Réglages de connexion</value>
   </data>
   <data name="Connection_Any" xml:space="preserve">
     <value>Tous</value>
   </data>
   <data name="Connection_WrongAddress" xml:space="preserve">
     <value>L’adresse doit être un nombre entier de {0} à {1}.</value>
+  </data>
+  <data name="Connection_WrongBaseAddress" xml:space="preserve">
+    <value>L’appareil occupe {0} adresses ; son adresse ne peut donc être que {1}, {2} … {3}.</value>
+  </data>
+  <data name="Connection_OnlyDirect" xml:space="preserve">
+    <value>Ce protocole ne fonctionne que par un port série de cet ordinateur, pas par un routeur ni un convertisseur. Choisissez la connexion directe ou un autre protocole.</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>Les réglages de la session précédente ({0}) et les réglages d’usine sont essayés d’abord sur chaque port.</value>

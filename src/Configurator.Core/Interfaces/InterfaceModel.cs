@@ -43,8 +43,18 @@ namespace Configurator.Core.Interfaces
         /// <summary>False for a type that this program does not know; it has no settings then.</summary>
         public bool IsSupported => Type != null;
 
+        /// <summary>The device can also be reached through a router or converter.</summary>
+        public bool CanUseRoute => IsSupported && Type.CanUseRoute;
+
         public InterfaceSettings Settings { get; }
         internal IInterfaceType Type { get; }
+
+        /// <summary>Whether settings can be used with this interface; they may lie outside the search ranges.</summary>
+        public bool Accepts(ConnectionSettings settings) => IsSupported && Type.Accepts(Settings, settings);
+
+        /// <summary>Whether the device can be reached through the adapter; null is a network connection.</summary>
+        public bool Accepts(AdapterInfo adapter) =>
+            IsSupported && Type.UsesAdapter == (adapter != null) && (adapter?.Route == null || Type.CanUseRoute);
     }
 
     /// <summary>Everything the core must know about one interface type. Adding a type means adding one class.</summary>
@@ -57,6 +67,9 @@ namespace Configurator.Core.Interfaces
 
         /// <summary>The device is reached through a serial adapter and not through the network.</summary>
         bool UsesAdapter { get; }
+
+        /// <summary>The frames can go through a router or a converter in the network.</summary>
+        bool CanUseRoute { get; }
 
         InterfaceSettings ReadSettings(NodeFields fields);
 
@@ -75,8 +88,12 @@ namespace Configurator.Core.Interfaces
 
         void WriteConnection(ConnectionSettings settings, JsonWriter json);
 
-        /// <summary>Whether settings entered by the user can be used with this type at all.</summary>
-        bool Accepts(ConnectionSettings settings);
+        /// <summary>Whether settings entered by the user can be used at all; they may lie outside the search ranges.</summary>
+        /// <param name="definition">The settings in the description.</param>
+        bool Accepts(InterfaceSettings definition, ConnectionSettings settings);
+
+        /// <summary>Checks that the address belongs to the device and not to its neighbour.</summary>
+        void CheckInDevice(InterfaceSettings settings, DeviceAddress address, Action<ProblemCode, object[]> report);
 
         /// <summary>The device uses the address for another purpose, so nothing may be written there.</summary>
         bool IsReserved(InterfaceSettings settings, DeviceAddress address);
@@ -85,7 +102,7 @@ namespace Configurator.Core.Interfaces
     internal static class InterfaceTypes
     {
         public static IReadOnlyDictionary<string, IInterfaceType> All { get; } =
-            new IInterfaceType[] { new ModbusRtuInterface(), new ModbusTcpInterface() }.ToDictionary(t => t.Name);
+            new IInterfaceType[] { new ModbusRtuInterface(), new ModbusTcpInterface(), new OvenInterface() }.ToDictionary(t => t.Name);
 
         public static bool IsFamily(string name) => All.Values.Any(t => t.AddressFamily == name);
     }

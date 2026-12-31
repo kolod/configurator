@@ -43,6 +43,7 @@ namespace Configurator.Core.Interfaces
         public string Name => "modbus-tcp";
         public string AddressFamily => ModbusAddress.Family;
         public bool UsesAdapter => false;
+        public bool CanUseRoute => false;
 
         public InterfaceSettings ReadSettings(NodeFields fields) => new ModbusTcpSettings
         {
@@ -77,9 +78,13 @@ namespace Configurator.Core.Interfaces
             json.Write("unitId", s.UnitId);
         }
 
-        public bool Accepts(ConnectionSettings settings) =>
+        public bool Accepts(InterfaceSettings definition, ConnectionSettings settings) =>
             settings is ModbusTcpConnection s && !string.IsNullOrWhiteSpace(s.Host) && s.Port >= 1 && s.Port <= 65535 &&
             s.UnitId >= 0 && s.UnitId <= 255;
+
+        public void CheckInDevice(InterfaceSettings settings, DeviceAddress address, Action<ProblemCode, object[]> report)
+        {
+        }
 
         public bool IsReserved(InterfaceSettings settings, DeviceAddress address) => false;
     }

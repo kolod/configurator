@@ -21,15 +21,17 @@ namespace Configurator.Core.Communication
     public sealed class ExchangeResult
     {
         private static readonly ushort[] NoRegisters = new ushort[0];
+        private static readonly byte[] NoData = new byte[0];
 
         internal static readonly ExchangeResult NoAnswer = new ExchangeResult(ExchangeKind.NoAnswer);
         internal static readonly ExchangeResult Cancelled = new ExchangeResult(ExchangeKind.Cancelled);
 
         private ExchangeResult(ExchangeKind kind, IReadOnlyList<ushort> registers = null, int? code = null,
-            bool isDescribedCode = false, IReadOnlyList<byte> answer = null, PortFailure portFailure = null)
+            bool isDescribedCode = false, IReadOnlyList<byte> answer = null, PortFailure portFailure = null, IReadOnlyList<byte> data = null)
         {
             Kind = kind;
             Registers = registers ?? NoRegisters;
+            Data = data ?? NoData;
             Code = code;
             IsDescribedCode = isDescribedCode;
             Answer = answer;
@@ -38,8 +40,11 @@ namespace Configurator.Core.Communication
 
         public ExchangeKind Kind { get; }
 
-        /// <summary>The registers that were read; empty unless a read succeeded.</summary>
+        /// <summary>The registers that were read; empty unless a read over Modbus succeeded.</summary>
         public IReadOnlyList<ushort> Registers { get; }
+
+        /// <summary>The bytes of the value that was read; empty unless a read over a protocol without registers succeeded.</summary>
+        internal IReadOnlyList<byte> Data { get; }
 
         /// <summary>The code of a refusal, otherwise null.</summary>
         public int? Code { get; }
@@ -57,6 +62,8 @@ namespace Configurator.Core.Communication
         internal bool IsAnswered => Kind == ExchangeKind.Success || Kind == ExchangeKind.Refused;
 
         internal static ExchangeResult Success(ushort[] registers) => new ExchangeResult(ExchangeKind.Success, registers);
+
+        internal static ExchangeResult SuccessWith(byte[] data) => new ExchangeResult(ExchangeKind.Success, data: data);
 
         internal static ExchangeResult Refused(int code, bool isDescribedCode) =>
             new ExchangeResult(ExchangeKind.Refused, code: code, isDescribedCode: isDescribedCode);

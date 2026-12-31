@@ -20,7 +20,7 @@ namespace Configurator.Core.Routing
         public int Read(byte[] buffer) => _connection.Read(buffer, Slice);
         public void DiscardInput() => _connection.Prepare();
 
-        public void Configure(ModbusRtuConnection settings)
+        public void Configure(SerialConnection settings)
         {
         }
 

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Configurator.Core.Values
 {
-    public enum RawValueKind { Integer, Boolean, Float, Text, Bytes }
+    public enum RawValueKind { Integer, Boolean, Float, Text, Bytes, Decimal }
 
     /// <summary>
     /// A value as the device holds it, before scaling. Immutable. Floats are kept as bits, because passing a
@@ -15,16 +15,23 @@ namespace Configurator.Core.Values
     {
         private static readonly Encoding StrictUtf8 = new UTF8Encoding(false, true);
 
+        /// <summary>The most digits and decimal places that a number with its own decimal point can have.</summary>
+        internal const long MaxMantissa = 0xFFFFF;
+
+        internal const int MaxDecimalPlaces = 7;
+
         private readonly long _number;
+        private readonly int _decimals;
         private readonly string _text;
         private readonly byte[] _bytes;
 
-        private RawValue(RawValueKind kind, long number, string text = null, byte[] bytes = null)
+        private RawValue(RawValueKind kind, long number, string text = null, byte[] bytes = null, int decimals = 0)
         {
             Kind = kind;
             _number = number;
             _text = text;
             _bytes = bytes;
+            _decimals = decimals;
         }
 
         public RawValueKind Kind { get; }
@@ -32,6 +39,14 @@ namespace Configurator.Core.Values
         public bool Boolean => Require(RawValueKind.Boolean)._number != 0;
         public uint FloatBits => (uint)Require(RawValueKind.Float)._number;
         public float Float => BitConverter.ToSingle(BitConverter.GetBytes(FloatBits), 0);
+
+        /// <summary>A number with its own decimal point: "155.0" is another value than "155".</summary>
+        public decimal Decimal => new decimal((int)Math.Abs(Mantissa), 0, 0, Mantissa < 0, (byte)_decimals);
+
+        /// <summary>All digits of <see cref="Decimal"/> without the point.</summary>
+        internal long Mantissa => Require(RawValueKind.Decimal)._number;
+
+        internal int DecimalPlaces => Require(RawValueKind.Decimal)._decimals;
         public string Text => Require(RawValueKind.Text)._text;
 
         public static RawValue FromInteger(long value) => new RawValue(RawValueKind.Integer, value);
@@ -40,6 +55,24 @@ namespace Configurator.Core.Values
 
         public static RawValue FromFloat(float value) =>
             FromFloatBits(BitConverter.ToUInt32(BitConverter.GetBytes(value), 0));
+
+        internal static RawValue FromDecimal(long mantissa, int decimals) =>
+            Math.Abs(mantissa) <= MaxMantissa && decimals >= 0 && decimals <= MaxDecimalPlaces
+                ? new RawValue(RawValueKind.Decimal, mantissa, decimals: decimals)
+                : throw new ArgumentOutOfRangeException(nameof(mantissa));
+
+        /// <summary>With the decimal places of the number; null if it has too many digits.</summary>
+        public static RawValue FromDecimal(decimal number)
+        {
+            var decimals = CountDecimals(number);
+            if (decimals > MaxDecimalPlaces || Math.Abs(number) > MaxMantissa)
+                return null;
+            var mantissa = (long)(number * NumberLine.PowerOfTen(decimals));
+            return Math.Abs(mantissa) > MaxMantissa ? null : FromDecimal(mantissa, decimals);
+        }
+
+        /// <summary>Those that were written, also zeros.</summary>
+        internal static int CountDecimals(decimal number) => decimal.GetBits(number)[3] >> 16 & 0xFF;
 
         public static RawValue FromText(string value) =>
             new RawValue(RawValueKind.Text, 0, value ?? throw new ArgumentNullException(nameof(value)));
@@ -61,6 +94,8 @@ namespace Configurator.Core.Values
                     return type == DataType.Bool;
                 case RawValueKind.Float:
                     return type == DataType.Float32;
+                case RawValueKind.Decimal:
+                    return type == DataType.Decimal;
                 case RawValueKind.Text:
                     return type == DataType.Text && _text.Length <= length && IsValidText && Encoding.UTF8.GetByteCount(_text) <= length;
                 default:
@@ -86,13 +121,13 @@ namespace Configurator.Core.Values
         }
 
         public bool Equals(RawValue other) =>
-            other != null && Kind == other.Kind && _number == other._number && _text == other._text &&
+            other != null && Kind == other.Kind && _number == other._number && _decimals == other._decimals && _text == other._text &&
             (_bytes == null || _bytes.SequenceEqual(other._bytes));
 
         public override bool Equals(object obj) => Equals(obj as RawValue);
 
         public override int GetHashCode() =>
-            ((int)Kind * 397) ^ _number.GetHashCode() ^ (_text?.GetHashCode() ?? 0) ^ (_bytes?.Length ?? 0);
+            ((int)Kind * 397) ^ _number.GetHashCode() ^ (_text?.GetHashCode() ?? 0) ^ (_bytes?.Length ?? 0) ^ _decimals;
 
         public override string ToString()
         {
@@ -104,6 +139,8 @@ namespace Configurator.Core.Values
                     return _number != 0 ? "true" : "false";
                 case RawValueKind.Float:
                     return Float.ToString("G9", CultureInfo.InvariantCulture);
+                case RawValueKind.Decimal:
+                    return Decimal.ToString(CultureInfo.InvariantCulture);
                 case RawValueKind.Text:
                     return _text;
                 default:

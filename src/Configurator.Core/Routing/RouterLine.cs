@@ -11,7 +11,7 @@ namespace Configurator.Core.Routing
     {
         private readonly RouteConnection _connection;
         private readonly int _number;
-        private ModbusRtuConnection _settings;
+        private SerialConnection _settings;
 
         /// <summary>An answer to an earlier request may still come, and the router waits for it.</summary>
         private bool _isAnswerMissing;
@@ -19,7 +19,7 @@ namespace Configurator.Core.Routing
         private bool _isDisposed;
 
         /// <exception cref="PortException">The port cannot be opened, does not accept the settings, or the connection has ended.</exception>
-        public RouterLine(RouteConnection connection, int number, ModbusRtuConnection settings)
+        public RouterLine(RouteConnection connection, int number, SerialConnection settings)
         {
             _connection = connection;
             _number = number;
@@ -35,7 +35,7 @@ namespace Configurator.Core.Routing
             return result;
         }
 
-        public void Configure(ModbusRtuConnection settings)
+        public void Configure(SerialConnection settings)
         {
             _connection.OpenLine(_number, settings);
             _settings = settings;

@@ -7,7 +7,7 @@ namespace Configurator.Core.Tests.Communication
     /// <summary>Changes of the settings that the connection itself uses (FR-025, research R-12).</summary>
     public class CommunicationSettingsTests
     {
-        private static readonly ModbusRtuConnection Other = new ModbusRtuConnection(9600, new SerialFrame('N', 1), 2);
+        private static readonly SerialConnection Other = new ModbusRtuConnection(9600, new SerialFrame('N', 1), 2);
 
         private readonly SimulatedDevice _device = DriveFixtures.Create();
 

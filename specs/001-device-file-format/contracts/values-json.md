@@ -38,6 +38,7 @@ The value as the device holds it, after byte and word order and before scaling.
 | integers, `bits*` | integer |
 | `bool` | `true` / `false` |
 | `float32` | number with up to 9 significant digits |
+| `decimal` | number whose decimal places count: `155.0` and `155` are different values |
 | `text` | string, without trailing zero bytes; half of a surrogate pair is not text |
 | anything these cannot represent exactly (NaN, infinity, negative zero, bytes that are not text) | `{ "hex": "7FC00000" }`, most significant byte first; for text in reading order |
 
@@ -70,6 +71,8 @@ For `modbus-rtu` behind a router or converter also:
 
 Then `adapter` belongs to the computer of the router. Without `route` the connection is a direct one. A route with a mistake gives the
 warning `invalid-route`, and the connection is not proposed. The key of a router is never written.
+
+`oven` has the same fields, with addresses 0–255, but never a `route`.
 
 For `modbus-tcp`: `interface`, `type`, `host`, `port`, `unitId`. `serial` is `null` when the adapter has none.
 

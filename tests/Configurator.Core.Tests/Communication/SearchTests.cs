@@ -27,7 +27,7 @@ namespace Configurator.Core.Tests.Communication
         private readonly List<FoundDevice> _found = new List<FoundDevice>();
         private Action<FoundDevice> _onFound = d => { };
 
-        private static ModbusRtuConnection Settings(int baudRate, char parity, int address) => new ModbusRtuConnection(baudRate, new SerialFrame(parity, 1), address);
+        private static SerialConnection Settings(int baudRate, char parity, int address) => new ModbusRtuConnection(baudRate, new SerialFrame(parity, 1), address);
 
         private static DescriptionEntry Drive(params (string Old, string New)[] replacements)
         {
@@ -41,7 +41,7 @@ namespace Configurator.Core.Tests.Communication
             return OnlineFixtures.Describe(text);
         }
 
-        private static ConnectionData Saved(ModbusRtuConnection settings, string port = "COM9") =>
+        private static ConnectionData Saved(SerialConnection settings, string port = "COM9") =>
             new ConnectionData(DriveFixtures.Drive.Interfaces[0], settings, new AdapterIdentity(null, null, null, port));
 
         private SearchRequest Request(DescriptionEntry description = null, ConnectionData saved = null, DeviceIdentity device = null,

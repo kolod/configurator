@@ -38,7 +38,7 @@ namespace Configurator.Core.Tests.Routing
 
         /// <param name="direction">Seen from the main program; the router does the opposite.</param>
         /// <param name="hasNetwork">Between them stands <see cref="Network"/>.</param>
-        public TestRouter(Func<AdapterInfo, ModbusRtuConnection, ILine> openLine, IReadOnlyList<AdapterInfo> adapters, IClock clock, RouteTimes times = null,
+        public TestRouter(Func<AdapterInfo, SerialConnection, ILine> openLine, IReadOnlyList<AdapterInfo> adapters, IClock clock, RouteTimes times = null,
             IReadOnlyList<string> ports = null, RouteDirection direction = RouteDirection.Calls, bool hasNetwork = false)
         {
             Times = times ?? CreateTimes();
@@ -205,7 +205,7 @@ namespace Configurator.Core.Tests.Routing
             return new LineResult(LineStatus.Done, Answer, TimeSpan.Zero, TimeSpan.Zero);
         }
 
-        public void Configure(ModbusRtuConnection settings)
+        public void Configure(SerialConnection settings)
         {
         }
 

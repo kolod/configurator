@@ -1,0 +1,338 @@
+# AQTECK (OVEN) TPM138 (TRM138), measuring controller with eight channels: the part that is reachable over Modbus RTU.
+#
+# Sources: the manual of AQTECK, version 1.3, tables B.1 and B.2 for registers and ranges, A.3 and A.6 for the meaning of
+# values. The older manual of OVEN (re_trm138.pdf) was used for comparison.
+#
+# NOT a complete backup of the device. Over Modbus the device gives only the setpoint, the hysteresis, the output number
+# of a logic unit, and present values. The sensor types, filters, corrections, delays, output characteristics, alarm and
+# network settings are reachable only with the OVEN (AKUTEK) protocol: see aqteck.tpm138-oven.yaml.
+#
+# Before the first connection, at the front panel (level PL-4):
+# - Addr: 8, 16, 24 ... 240. The device occupies eight addresses and accepts only multiples of 8. The factory value 0 is
+#   valid for the device, but it is the broadcast address of Modbus, which the program does not use.
+# - Prot, if the device has it: Modbus RTU. A device of 2011 answers over Modbus only after this choice. According to the
+#   newer manual the device detects the protocol itself.
+# - LEn: 8. Modbus RTU needs eight data bits.
+#
+# Read from a device of 2011 (software 0.05) over Modbus RTU at address 8, 9600 8N1:
+# - C.SP and its decimal point agree with the values written before over the OVEN protocol.
+# - r.Cin is the parameter C.in: the values 1, 2, 3, 4, 5, 0, 0, 0 agree with it.
+# - The device refuses the registers 65-72 (C.dr) and 81-88 (DAC). The older manual does not list them; there register 64
+#   holds bL.Ar. So a version read from such a device is always incomplete.
+#
+# - The input registers of rEAd and rCAL (function 04) and the coils (function 01) are answered. All sensors were off or
+#   broken, so the codes 11 and 57 are confirmed, but the order of the words of a float is not.
+# - Code 57 comes from the logic units whose C.in is 0.
+# - The address 9 is not answered, so the device is found only once.
+#
+# Fault of the device of 2011: as the decimal point of HYSt it reports that of C.SP. Seen at logic unit 1:
+#   indicator C.SP   indicator HYSt   registers 16, 17   registers 48, 49
+#   155              0.1              0, 155             0, 1
+#   155              1.0              0, 155             0, 10
+#   155              9999             0, 155             0, 9999
+#   150.0            9999             1, 1500            1, 9999
+# So C.SP is right, but the true decimal point of HYSt cannot be read over Modbus. HYSt is only read, because a written value
+# could be wrong by a factor of ten or more. Whether newer devices have the fault is not known.
+#
+# Not confirmed on hardware:
+# - Writing over Modbus, and the positions 2 and 3 of the decimal point. The position is the number of decimals, as in the
+#   OVEN protocol and in the parameter dP.
+# - The limits of C.SP hold for the four digits of the indicator, e.g. 999.9 with one decimal. The description cannot
+#   express that, so the program also accepts larger numbers with decimals, such as 3000.0.
+# - The order of the codes 20 to 27 of C.in, which both manuals give as "from 27 to 20" for d1 to d8.
+#
+# Left out: coil 0xFF00 (change to the OVEN protocol), because it ends the connection, and the integer form of the
+# measured values, because the same values are available as float.
+format: 1
+
+device:
+  id: aqteck.tpm138
+  revision: 6
+  name:
+    en: "AQTECK TPM138 controller (Modbus: a part of the settings)"
+    uk: "АКУТЕК ТРМ138, вимірювач-регулятор (Modbus: лише частина налаштувань)"
+  manufacturer: AQTECK
+  category: Temperature controller
+  author: Oleksandr Kolodkin
+  source: "ТРМ138 Настанова щодо експлуатування АРАВ.421214.012-07 НЕ, version 1.3, 04.2026 (2-UK-1229-1.3)"
+  verified: false
+  changes:
+    - { revision: 2, text: "After reading a device of 2011: addresses from 8, C.in as a setting, hysteresis only read" }
+    - { revision: 3, text: "Error code at the input of a logic unit; up to 48 registers in one request" }
+    - { revision: 4, text: "A device of 2011 does not report the decimal point of HYSt; the setpoint is only read until its decimal point is checked" }
+    - { revision: 5, text: "The decimal point of C.SP is confirmed, so the setpoint can be written; that of HYSt is the one of C.SP in a device of 2011" }
+    - { revision: 6, text: "The search tries only multiples of 8, and other addresses are refused" }
+
+interfaces:
+  - id: rs485
+    type: modbus-rtu
+    baudRates: [9600, 115200, 57600, 38400, 28800, 19200, 14400, 4800, 2400]
+    # 8E2 and 8O2 are forbidden by the manual.
+    frames: [8N1, 8N2, 8E1, 8O1]
+    addresses: { min: 8, max: 240, step: 8 }
+    # Speed and frame are the factory values; the address is the first possible one, see above.
+    factory: { baudRate: 9600, frame: 8N1, address: 8 }
+    maxRegisters: 48 # the largest number tried; a device of 2011 answers it
+
+# No register names the model, so the user confirms it.
+identification:
+  probe: "C.SP.dP[1]"
+
+groups:
+  - { id: logic, name: { en: Logic units, uk: Логічні пристрої } }
+  - { id: measured, name: { en: Measured values, uk: Виміряні значення } }
+  - { id: outputs, name: { en: State of the outputs, uk: Стан виходів } }
+
+sets:
+  logicUnits:
+    - { id: "1", name: { en: Logic unit 1, uk: ЛП1 } }
+    - { id: "2", name: { en: Logic unit 2, uk: ЛП2 } }
+    - { id: "3", name: { en: Logic unit 3, uk: ЛП3 } }
+    - { id: "4", name: { en: Logic unit 4, uk: ЛП4 } }
+    - { id: "5", name: { en: Logic unit 5, uk: ЛП5 } }
+    - { id: "6", name: { en: Logic unit 6, uk: ЛП6 } }
+    - { id: "7", name: { en: Logic unit 7, uk: ЛП7 } }
+    - { id: "8", name: { en: Logic unit 8, uk: ЛП8 } }
+  sensors:
+    - { id: "1", name: { en: Sensor d1, uk: Датчик d1 } }
+    - { id: "2", name: { en: Sensor d2, uk: Датчик d2 } }
+    - { id: "3", name: { en: Sensor d3, uk: Датчик d3 } }
+    - { id: "4", name: { en: Sensor d4, uk: Датчик d4 } }
+    - { id: "5", name: { en: Sensor d5, uk: Датчик d5 } }
+    - { id: "6", name: { en: Sensor d6, uk: Датчик d6 } }
+    - { id: "7", name: { en: Sensor d7, uk: Датчик d7 } }
+    - { id: "8", name: { en: Sensor d8, uk: Датчик d8 } }
+  outputs:
+    - { id: "1", name: { en: Output 1, uk: ВП1 } }
+    - { id: "2", name: { en: Output 2, uk: ВП2 } }
+    - { id: "3", name: { en: Output 3, uk: ВП3 } }
+    - { id: "4", name: { en: Output 4, uk: ВП4 } }
+    - { id: "5", name: { en: Output 5, uk: ВП5 } }
+    - { id: "6", name: { en: Output 6, uk: ВП6 } }
+    - { id: "7", name: { en: Output 7, uk: ВП7 } }
+    - { id: "8", name: { en: Output 8, uk: ВП8 } }
+
+options:
+  decimalPoint:
+    - { value: 0, name: { en: "No decimals (0000)", uk: "Без десяткових знаків (0000)" } }
+    - { value: 1, name: { en: "One decimal (000.0)", uk: "Один знак (000.0)" } }
+    - { value: 2, name: { en: "Two decimals (00.00)", uk: "Два знаки (00.00)" } }
+    - { value: 3, name: { en: "Three decimals (0.000)", uk: "Три знаки (0.000)" } }
+  outputNumber:
+    - { value: 0, name: { en: "None (the output is free for manual control)", uk: "Немає (ВП вільний для ручного керування)" } }
+    - { value: 1, name: { en: Output 1, uk: ВП1 } }
+    - { value: 2, name: { en: Output 2, uk: ВП2 } }
+    - { value: 3, name: { en: Output 3, uk: ВП3 } }
+    - { value: 4, name: { en: Output 4, uk: ВП4 } }
+    - { value: 5, name: { en: Output 5, uk: ВП5 } }
+    - { value: 6, name: { en: Output 6, uk: ВП6 } }
+    - { value: 7, name: { en: Output 7, uk: ВП7 } }
+    - { value: 8, name: { en: Output 8, uk: ВП8 } }
+  inputSignal:
+    - { value: 0, name: { en: Input switched off, uk: Вхід вимкнено } }
+    - { value: 1, name: { en: Sensor d1, uk: Датчик d1 } }
+    - { value: 2, name: { en: Sensor d2, uk: Датчик d2 } }
+    - { value: 3, name: { en: Sensor d3, uk: Датчик d3 } }
+    - { value: 4, name: { en: Sensor d4, uk: Датчик d4 } }
+    - { value: 5, name: { en: Sensor d5, uk: Датчик d5 } }
+    - { value: 6, name: { en: Sensor d6, uk: Датчик d6 } }
+    - { value: 7, name: { en: Sensor d7, uk: Датчик d7 } }
+    - { value: 8, name: { en: Sensor d8, uk: Датчик d8 } }
+    - { value: 9, name: { en: Mean of d1 to d2, uk: Середнє арифметичне по d1–d2 } }
+    - { value: 10, name: { en: Mean of d1 to d3, uk: Середнє арифметичне по d1–d3 } }
+    - { value: 11, name: { en: Mean of d1 to d4, uk: Середнє арифметичне по d1–d4 } }
+    - { value: 12, name: { en: Mean of d1 to d5, uk: Середнє арифметичне по d1–d5 } }
+    - { value: 13, name: { en: Mean of d1 to d6, uk: Середнє арифметичне по d1–d6 } }
+    - { value: 14, name: { en: Mean of d1 to d7, uk: Середнє арифметичне по d1–d7 } }
+    - { value: 15, name: { en: Mean of d1 to d8, uk: Середнє арифметичне по d1–d8 } }
+    - { value: 16, name: { en: Difference between d1 and d2, uk: Різниця між d1 і d2 } }
+    - { value: 17, name: { en: Difference between d3 and d4, uk: Різниця між d3 і d4 } }
+    - { value: 18, name: { en: Difference between d5 and d6, uk: Різниця між d5 і d6 } }
+    - { value: 19, name: { en: Difference between d7 and d8, uk: Різниця між d7 і d8 } }
+    - { value: 20, name: { en: Rate of change of d8, uk: Швидкість зміни d8 } }
+    - { value: 21, name: { en: Rate of change of d7, uk: Швидкість зміни d7 } }
+    - { value: 22, name: { en: Rate of change of d6, uk: Швидкість зміни d6 } }
+    - { value: 23, name: { en: Rate of change of d5, uk: Швидкість зміни d5 } }
+    - { value: 24, name: { en: Rate of change of d4, uk: Швидкість зміни d4 } }
+    - { value: 25, name: { en: Rate of change of d3, uk: Швидкість зміни d3 } }
+    - { value: 26, name: { en: Rate of change of d2, uk: Швидкість зміни d2 } }
+    - { value: 27, name: { en: Rate of change of d1, uk: Швидкість зміни d1 } }
+  onOff:
+    - { value: 0, name: { en: "Off", uk: Вимкнено } }
+    - { value: 1, name: { en: "On", uk: Увімкнено } }
+  sensorError:
+    - { value: 0, name: { en: No error, uk: Немає помилки } }
+    - { value: 1, name: { en: "LLLL: unified signal below the lower limit", uk: "LLLL: уніфікований сигнал нижче мінімальної межі" } }
+    - { value: 2, name: { en: "LBA: loop break alarm", uk: "LBA: спрацювала аварія LBA" } }
+    - { value: 3, name: { en: "ERBS: internal error", uk: "ERBS: внутрішня помилка пристрою" } }
+    - { value: 4, name: { en: "ERCL: cold junction compensation fault", uk: "ERCL: помилка компенсатора холодного спаю" } }
+    - { value: 5, name: { en: "HHHH: unified signal above the upper limit", uk: "HHHH: уніфікований сигнал вище максимальної межі" } }
+    - { value: 6, name: { en: "0.0.0.0.: resistance sensor below the lower limit", uk: "0.0.0.0.: термоопір нижче мінімальної межі" } }
+    - { value: 7, name: { en: "OtCL: cold junction compensation fault", uk: "OtCL: помилка компенсатора холодного спаю" } }
+    - { value: 8, name: { en: "LLLL: thermocouple below the lower limit", uk: "LLLL: термопара нижче нижньої межі вимірювання" } }
+    - { value: 9, name: { en: "HHHH: thermocouple above the upper limit", uk: "HHHH: термопара вище верхньої межі вимірювання" } }
+    - { value: 10, name: { en: "TYEr: internal fault of the processing order", uk: "TYEr: внутрішній збій обробки черговості" } }
+    - { value: 11, name: { en: "- - - -: broken sensor line", uk: "- - - -: обрив лінії датчика" } }
+    - { value: 12, name: { en: "InoF: incorrect settings", uk: "InoF: некоректне налаштування пристрою" } }
+    - { value: 13, name: { en: "LLLL: lower limit reached because of the shift correction", uk: "LLLL: нижня межа через корекцію зсуву" } }
+    - { value: 14, name: { en: "HHHH: upper limit reached because of the shift correction", uk: "HHHH: верхня межа через корекцію зсуву" } }
+    - { value: 15, name: { en: "AdER: critical fault of the device", uk: "AdER: критична помилка роботи пристрою" } }
+    - { value: 16, name: { en: "- - - -: resistance sensor above the upper limit", uk: "- - - -: термоопір вище максимальної межі" } }
+    - { value: 57, name: { en: Input switched off or incorrect settings, uk: Вхід вимкнено або некоректне налаштування } }
+
+parameters:
+  # The decimal point is written before the value, so that the value gets the right scale.
+  - id: "C.SP.dP"
+    name: { en: "Setpoint, decimal point", uk: "Уставка, положення десяткової точки" }
+    description:
+      en: Changing it moves the decimal point of the present setpoint, so check C.SP afterwards.
+      uk: Зміна зсуває десяткову точку чинної уставки, тому після неї перевірте C.SP.
+    group: logic
+    address: { modbus: { area: holding, register: 0x0010 } }
+    type: uint16
+    access: read-write
+    options: decimalPoint
+    sub: { set: logicUnits, addressStep: 4 }
+  - id: "C.SP"
+    name: { en: Setpoint, uk: Уставка }
+    group: logic
+    address: { modbus: { area: holding, register: 0x0011 } }
+    type: int16
+    access: read-write
+    display: { decimals: { parameter: "C.SP.dP[*]" }, scaleByDecimals: true }
+    min: -999
+    max: 9999
+    order: 1
+    sub: { set: logicUnits, addressStep: 4 }
+  - id: "HYSt.dP"
+    name: { en: "Hysteresis, decimal point", uk: "Зона гістерезису, положення десяткової точки" }
+    group: logic
+    address: { modbus: { area: holding, register: 0x0030 } }
+    type: uint16
+    access: read
+    options: decimalPoint
+    sub: { set: logicUnits, addressStep: 2 }
+  - id: "HYSt"
+    name: { en: Hysteresis of the comparator (decimal point may be wrong), uk: Зона гістерезису компаратора (десяткова точка може бути хибною) }
+    description:
+      en: "Compare it with the indicator: a device of 2011 reports the decimal point of the setpoint instead, e.g. 1 for 0.1."
+      uk: "Звірте з індикатором: пристрій 2011 року замість десяткової точки гістерезису повідомляє точку уставки, наприклад 1 замість 0,1."
+    group: logic
+    address: { modbus: { area: holding, register: 0x0031 } }
+    type: uint16
+    access: read
+    display: { decimals: { parameter: "HYSt.dP[*]" }, scaleByDecimals: true }
+    min: 0.001
+    max: 9999
+    sub: { set: logicUnits, addressStep: 2 }
+  - id: "C.in"
+    name: { en: Input signal of the logic unit, uk: Вхідний сигнал ЛП }
+    description:
+      en: The register is named r.Cin in the manual. Writing it is not confirmed, so it is only read.
+      uk: У настанові регістр названо r.Cin. Запис не перевірено, тому лише читання.
+    group: logic
+    address: { modbus: { area: holding, register: 0x0000 } }
+    type: uint16
+    access: read
+    options: inputSignal
+    sub: { set: logicUnits, addressStep: 1 }
+  - id: "C.dr"
+    name: { en: Number of the output, uk: Порядковий номер вихідного пристрою }
+    description:
+      en: The output that the logic unit controls. Older devices may not have this register.
+      uk: Вихідний пристрій, яким керує ЛП. Старіші пристрої можуть не мати цього регістра.
+    group: logic
+    address: { modbus: { area: holding, register: 0x0041 } }
+    type: uint16
+    access: read-write
+    options: outputNumber
+    order: 2
+    sub: { set: logicUnits, addressStep: 1 }
+
+  - id: "C.SP.S.dP"
+    name: { en: "Total operative setpoint, decimal point", uk: "Уставка оперативна сумарна, положення десяткової точки" }
+    group: measured
+    address: { modbus: { area: holding, register: 0x0012 } }
+    type: uint16
+    access: read
+    options: decimalPoint
+    flags: [volatile]
+    sub: { set: logicUnits, addressStep: 4 }
+  - id: "C.SP.S"
+    name: { en: Total operative setpoint, uk: Уставка оперативна сумарна }
+    description:
+      en: The setpoint together with its operative change (C.SP.o).
+      uk: Уставка разом з її оперативною зміною (C.SP.o).
+    group: measured
+    address: { modbus: { area: holding, register: 0x0013 } }
+    type: int16
+    access: read
+    display: { decimals: { parameter: "C.SP.S.dP[*]" }, scaleByDecimals: true }
+    flags: [volatile]
+    sub: { set: logicUnits, addressStep: 4 }
+
+  # Function 04. The program does not use it yet and shows these values as not supported.
+  - id: "rEAd"
+    name: { en: Measured value, uk: Виміряне значення }
+    group: measured
+    address: { modbus: { area: input, register: 0x0003 } }
+    type: float32
+    access: read
+    display: { decimals: 1 }
+    flags: [volatile]
+    sub: { set: sensors, addressStep: 5 }
+  - id: "rEAd.Err"
+    name: { en: Error of the measurement, uk: Код помилки вимірювання }
+    group: measured
+    address: { modbus: { area: input, register: 0x0002 } }
+    type: uint16
+    access: read
+    options: sensorError
+    flags: [volatile]
+    sub: { set: sensors, addressStep: 5 }
+  - id: "rCAL"
+    name: { en: Value at the input of the logic unit, uk: Значення на вході ЛП }
+    group: measured
+    address: { modbus: { area: input, register: 0x0043 } }
+    type: float32
+    access: read
+    display: { decimals: 1 }
+    flags: [volatile]
+    sub: { set: logicUnits, addressStep: 5 }
+  - id: "rCAL.Err"
+    name: { en: Error at the input of the logic unit, uk: Код помилки на вході ЛП }
+    description:
+      en: Listed only in the older manual, but a device of 2011 has it.
+      uk: Є лише в старішій настанові, але пристрій 2011 року його має.
+    group: measured
+    address: { modbus: { area: input, register: 0x0042 } }
+    type: uint16
+    access: read
+    options: sensorError
+    flags: [volatile]
+    sub: { set: logicUnits, addressStep: 5 }
+
+  # The device accepts writing here, but that controls the outputs directly, so the description allows only reading.
+  - id: "DAC"
+    name: { en: Analog output, uk: Значення ЦАП }
+    description:
+      en: "0 % is 4 mA or 0 V, 100 % is 20 mA or 10 V. Older devices may not have this register."
+      uk: "0 % – це 4 мА або 0 В, 100 % – 20 мА або 10 В. Старіші пристрої можуть не мати цього регістра."
+    group: outputs
+    address: { modbus: { area: holding, register: 0x0051 } }
+    type: uint16
+    access: read
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+    sub: { set: outputs, addressStep: 1 }
+  # Function 01. The program does not use it yet and shows these values as not supported.
+  - id: "dr.dG"
+    name: { en: State of the output, uk: Стан вихідного пристрою }
+    group: outputs
+    address: { modbus: { area: coil, register: 0x0000 } }
+    type: bool
+    access: read
+    options: onOff
+    flags: [volatile]
+    sub: { set: outputs, addressStep: 1 }

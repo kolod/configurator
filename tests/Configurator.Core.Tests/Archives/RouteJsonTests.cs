@@ -14,7 +14,7 @@ namespace Configurator.Core.Tests.Archives
     public class RouteJsonTests
     {
         private static readonly DeviceDescription Relay = DescriptionFixtures.Device("relay.yaml");
-        private static readonly ModbusRtuConnection Settings = new ModbusRtuConnection(19200, new SerialFrame('E', 1), 3);
+        private static readonly SerialConnection Settings = new ModbusRtuConnection(19200, new SerialFrame('E', 1), 3);
 
         private static ValueVersion Version(Route route) => new ValueVersion(Relay, ArchiveFixtures.Time, ValueOrigin.Device, "1", ArchiveFixtures.Values(),
             connection: new ConnectionData(Relay.Interfaces[0], Settings, new AdapterIdentity("A1", "0403", "6001", "COM5"), route));

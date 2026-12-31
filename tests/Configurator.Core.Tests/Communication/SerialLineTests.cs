@@ -248,7 +248,7 @@ namespace Configurator.Core.Tests.Communication
         {
             public void Write(byte[] data) => throw new PortException(PortFailure.FromUse(22));
             public int Read(byte[] buffer) => 0;
-            public void Configure(ModbusRtuConnection settings) { }
+            public void Configure(SerialConnection settings) { }
             public void DiscardInput() { }
             public void Dispose() { }
         }

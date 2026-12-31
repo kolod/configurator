@@ -1,0 +1,4034 @@
+# GMTCNT MICNO-00220H, 2.2 kW (3.7 kW), 3 x 380 V, 6.0/9.0 A, 0-300 Hz.
+# Sources: parameter table of the KE300 program of the manufacturer, USB captures of reading and writing one
+# drive (software version 3.31), and the KE300X/KE300B manual for the registers outside the parameter table.
+# Left out: the 31 parameters named "Reserved", which the program of the manufacturer never writes.
+# Not confirmed by the captures, because the values were 0: the decimal digits of P0-07, P0-27, P4-38, P4-39,
+# P5-22, P9-47 to P9-50, PA-25 and PC-17, and the scales of 0x1001 and 0x1003 to 0x1007.
+# An error answer to a write is not a Modbus exception: the drive sends function 06, address 0x8001 and a code.
+format: 1
+
+device:
+  id: gmtcnt.micno-00220h
+  revision: 1
+  name: GMTCNT MICNO-00220H 2.2 kW frequency inverter
+  manufacturer: GMTCNT
+  category: Frequency inverter
+  author: Oleksandr Kolodkin
+  source: "MICNO KE300X/KE300B Inverter user manual (micnodrive.com, file ke300x-ke300b-series-inverter-user-manual.pdf); parameter table of the KE300 program"
+  verified: false
+
+interfaces:
+  - id: rs485
+    type: modbus-rtu
+    baudRates: [9600, 38400, 19200, 4800, 2400, 1200, 600, 300]
+    frames: [8N2, 8N1, 8E1, 8O1]
+    addresses: { min: 1, max: 247 }
+    factory: { baudRate: 9600, frame: 8N2, address: 1 }
+    pauseMs: 50 # the pause seen in the captures
+    maxRegisters: 12
+
+# It is not known whether P7-10 tells the power sizes apart, so the user confirms the model.
+identification:
+  probe: "P7-11"
+  model: "P7-10"
+  firmware: "P7-11"
+
+state:
+  running: { parameter: "3000H", in: [1, 2] }
+
+conditions:
+  stopped:
+    not: running
+    text: Only while the drive is stopped
+
+groups:
+  - { id: P0, name: Basic functions }
+  - { id: P1, name: Motor }
+  - { id: P2, name: Vector control }
+  - { id: P3, name: V/F control }
+  - { id: P4, name: Input terminals }
+  - { id: P5, name: Output terminals }
+  - { id: P6, name: Start and stop }
+  - { id: P7, name: Keypad and display }
+  - { id: P8, name: Enhanced functions }
+  - { id: P9, name: Faults and protection }
+  - { id: PA, name: PID control }
+  - { id: Pb, name: "Wobble frequency, length and counting" }
+  - { id: PC, name: Multi-step command and simple PLC }
+  - { id: Pd, name: Communication }
+  - { id: monitoring, name: Monitoring }
+
+options:
+  frequencySource:
+    - { value: 0, name: "Keypad (P0-08, UP and DOWN Adjustable, non-recorded)" }
+    - { value: 1, name: "Keypad (P0-08, UP and DOWN Adjustable, recorded)" }
+    - { value: 2, name: AI1 }
+    - { value: 3, name: AI2 }
+    - { value: 4, name: Keypad potentiometer }
+    - { value: 5, name: High speed pulse (HDI) }
+    - { value: 6, name: Multi-step speed }
+    - { value: 7, name: Simple PLC }
+    - { value: 8, name: PID }
+    - { value: 9, name: Communication }
+  inputFunction:
+    - { value: 0, name: No function }
+    - { value: 1, name: Forward (FWD) }
+    - { value: 2, name: Reverse (REV) }
+    - { value: 3, name: Three-line running control }
+    - { value: 4, name: Forward Jog (FJOG) }
+    - { value: 5, name: Reverse Jog (RJOG) }
+    - { value: 6, name: Terminal UP }
+    - { value: 7, name: Terminal DOWN }
+    - { value: 8, name: Coast to stop }
+    - { value: 9, name: Fault reset (RESET) }
+    - { value: 10, name: Pause running }
+    - { value: 11, name: External fault (normal open) input }
+    - { value: 12, name: Multi-step speed terminal 1 }
+    - { value: 13, name: Multi-step speed terminal 2 }
+    - { value: 14, name: Multi-step speed terminal 3 }
+    - { value: 15, name: Multi-step speed terminal 4 }
+    - { value: 16, name: ACC/DEC selection terminal 1 }
+    - { value: 17, name: ACC/DEC selection terminal 2 }
+    - { value: 18, name: Main frequency source switching }
+    - { value: 19, name: UP and DOWN setting clear (terminal and keypad) }
+    - { value: 20, name: Running command switching terminal }
+    - { value: 21, name: ACC/DEC invalid }
+    - { value: 22, name: PID Pause }
+    - { value: 23, name: PLC status reset }
+    - { value: 24, name: Wobble frequency pause }
+    - { value: 25, name: Counter input }
+    - { value: 26, name: Counter reset }
+    - { value: 27, name: Length count input }
+    - { value: 28, name: Length reset }
+    - { value: 29, name: Torque control invalid }
+    - { value: 30, name: PULSE frequency input (only valid for HDI) }
+    - { value: 31, name: Reserved }
+    - { value: 32, name: DC braking command }
+    - { value: 33, name: External fault (normal closed) input }
+    - { value: 34, name: Frequency modification enabled }
+    - { value: 35, name: PID action direction reverse }
+    - { value: 36, name: External stop terminal 1 }
+    - { value: 37, name: Control command switching terminal 2 }
+    - { value: 38, name: PID integration stop }
+    - { value: 39, name: Switch frequency source A to preset frequency }
+    - { value: 40, name: Switch frequency source B to preset frequency }
+    - { value: 41, name: Reserved }
+    - { value: 42, name: Reserved }
+    - { value: 43, name: PID parameter switching }
+    - { value: 44, name: Customized fault 1 }
+    - { value: 45, name: Customized fault 2 }
+    - { value: 46, name: Speed control/torque control switching }
+    - { value: 47, name: Emergency stop }
+    - { value: 48, name: External stop terminal 2 }
+    - { value: 49, name: Deceleration DC braking }
+    - { value: 50, name: The running time reset }
+  outputFunction:
+    - { value: 0, name: No output }
+    - { value: 1, name: Inverter is running }
+    - { value: 2, name: Fault output (fault stop) }
+    - { value: 3, name: FDT1 output }
+    - { value: 4, name: Frequency arrival }
+    - { value: 5, name: Zero-speed running (no output when stop) }
+    - { value: 6, name: Motor overload pre-alarm }
+    - { value: 7, name: Inverter overload pre-alarm }
+    - { value: 8, name: Setting count value arrival }
+    - { value: 9, name: Designated count value arrival }
+    - { value: 10, name: Length arrival }
+    - { value: 11, name: PLC loop completed }
+    - { value: 12, name: Accumulated running time arrival }
+    - { value: 13, name: Frequency limiting }
+    - { value: 14, name: Torque limiting }
+    - { value: 15, name: Ready for running }
+    - { value: 16, name: "AI1>AI2" }
+    - { value: 17, name: Frequency upper limit arrival }
+    - { value: 18, name: Frequency lower limit arrival }
+    - { value: 19, name: Under voltage status output }
+    - { value: 20, name: Communication setting }
+    - { value: 21, name: Orientation finished (reserved) }
+    - { value: 22, name: Orientation approach (reserved) }
+    - { value: 23, name: Zero-speed running 2 (output when stop) }
+    - { value: 24, name: Accumulated power-on time arrival }
+    - { value: 25, name: FDT2 output }
+    - { value: 26, name: Frequency 1 arrival output }
+    - { value: 27, name: Frequency 2 arrival output }
+    - { value: 28, name: Current 1 arrival output }
+    - { value: 29, name: Current 2 arrival output }
+    - { value: 30, name: Timing arrival output }
+    - { value: 31, name: AI1 input over limit }
+    - { value: 32, name: Off load }
+    - { value: 33, name: Reverse running }
+    - { value: 34, name: Zero-current status }
+    - { value: 35, name: Module temperature arrival }
+    - { value: 36, name: Output current over limit }
+    - { value: 37, name: Lower limit frequency arrival (output when stop) }
+    - { value: 38, name: Warning output (keep running) }
+    - { value: 39, name: Motor over temperature pre-alarm }
+    - { value: 40, name: This running time arrival }
+    - { value: 41, name: Reserved }
+  analogOutputFunction:
+    - { value: 0, name: Running frequency }
+    - { value: 1, name: Setting frequency }
+    - { value: 2, name: Output current }
+    - { value: 3, name: Output torque }
+    - { value: 4, name: Output power }
+    - { value: 5, name: Output voltage }
+    - { value: 6, name: Pulse input }
+    - { value: 7, name: AI1 }
+    - { value: 8, name: AI2 }
+    - { value: 9, name: Reserved }
+    - { value: 10, name: Length }
+    - { value: 11, name: Count value }
+    - { value: 12, name: Communication }
+    - { value: 13, name: Motor speed }
+    - { value: 14, name: Output current (100.0% corresponds to 1000.0A) }
+    - { value: 15, name: Output voltage (100.0% corresponds to 1000.0V) }
+    - { value: 16, name: Reserved }
+  fault:
+    - { value: 0, name: No fault }
+    - { value: 1, name: Reserved }
+    - { value: 2, name: Acc over current }
+    - { value: 3, name: Dec over current }
+    - { value: 4, name: Over current in constant speed }
+    - { value: 5, name: Over voltage in Acc process }
+    - { value: 6, name: Over voltage in Dec process }
+    - { value: 7, name: Over voltage in constant speed }
+    - { value: 8, name: Reserved }
+    - { value: 9, name: Under voltage }
+    - { value: 10, name: Inverter overload }
+    - { value: 11, name: Motor overload }
+    - { value: 12, name: Input side phase failure }
+    - { value: 13, name: Output side phase failure }
+    - { value: 14, name: Module overheat }
+    - { value: 15, name: External fault }
+    - { value: 16, name: Communication fault }
+    - { value: 17, name: Contactor fault }
+    - { value: 18, name: Current detection fault }
+    - { value: 19, name: Motor autotuning fault }
+    - { value: 20, name: Reserved }
+    - { value: 21, name: Parameter R/W fault }
+    - { value: 22, name: Inverter hardware fault }
+    - { value: 23, name: Motor short circuit to ground fault }
+    - { value: 24, name: Reserved }
+    - { value: 25, name: Reserved }
+    - { value: 26, name: Running time arrival }
+    - { value: 27, name: Customized fault 1 }
+    - { value: 28, name: Customized fault 2 }
+    - { value: 29, name: Power-on time arrival }
+    - { value: 30, name: Off load }
+    - { value: 31, name: PID feedback lost when running }
+    - { value: 40, name: Fast current limiting over time }
+    - { value: 41, name: Reserved }
+    - { value: 42, name: Speed deviation oversize }
+    - { value: 43, name: Motor over speed }
+  accelerationGroup:
+    - { value: 0, name: ACC/DEC time 1 }
+    - { value: 1, name: ACC/DEC time 2 }
+    - { value: 2, name: ACC/DEC time 3 }
+    - { value: 3, name: ACC/DEC time 4 }
+
+parameters:
+  - id: "P0-00"
+    name: Inverter model
+    description: "The drive refuses writing: in the capture it answered with error 6 (parameter changing invalid) at address 0x8001."
+    group: P0
+    address: { modbus: { area: holding, register: 0xF000 } }
+    type: uint16
+    access: read
+    options:
+      - { value: 1, name: G model (constant torque load model) }
+      - { value: 2, name: P model (fan and pump load model) }
+  - id: "P0-01"
+    name: Control mode
+    group: P0
+    address: { modbus: { area: holding, register: 0xF001 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: V/F control }
+      - { value: 1, name: Sensorless vector control }
+    default: 0
+  - id: "P0-02"
+    name: Running command source
+    group: P0
+    address: { modbus: { area: holding, register: 0xF002 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: Keypad (LED OFF) }
+      - { value: 1, name: Terminal (LED ON) }
+      - { value: 2, name: Communication (LED flickers) }
+    default: 0
+  - id: "P0-03"
+    name: Main frequency source A selection
+    group: P0
+    address: { modbus: { area: holding, register: 0xF003 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: frequencySource
+    default: 1
+  - id: "P0-04"
+    name: Auxiliary frequency source B selection
+    group: P0
+    address: { modbus: { area: holding, register: 0xF004 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: frequencySource
+    default: 0
+  - id: "P0-05"
+    name: Reference of Frequency source B
+    group: P0
+    address: { modbus: { area: holding, register: 0xF005 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Relative to maximum frequency }
+      - { value: 1, name: Relative to frequency source A }
+    default: 0
+  - id: "P0-06"
+    name: Range of Auxiliary Frequency source B
+    group: P0
+    address: { modbus: { area: holding, register: 0xF006 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    min: 0
+    max: 150
+    default: 100
+  - id: "P0-07"
+    name: Frequency source selection
+    group: P0
+    address: { modbus: { area: holding, register: 0xF007 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: "Source: A only; result: A + B" }
+      - { value: 1, name: "Source: result of A and B; result: A + B" }
+      - { value: 2, name: "Source: switch between A and B; result: A + B" }
+      - { value: 3, name: "Source: switch between A and the result; result: A + B" }
+      - { value: 4, name: "Source: switch between B and the result; result: A + B" }
+      - { value: 10, name: "Source: A only; result: A - B" }
+      - { value: 11, name: "Source: result of A and B; result: A - B" }
+      - { value: 12, name: "Source: switch between A and B; result: A - B" }
+      - { value: 13, name: "Source: switch between A and the result; result: A - B" }
+      - { value: 14, name: "Source: switch between B and the result; result: A - B" }
+      - { value: 20, name: "Source: A only; result: max (A, B)" }
+      - { value: 21, name: "Source: result of A and B; result: max (A, B)" }
+      - { value: 22, name: "Source: switch between A and B; result: max (A, B)" }
+      - { value: 23, name: "Source: switch between A and the result; result: max (A, B)" }
+      - { value: 24, name: "Source: switch between B and the result; result: max (A, B)" }
+      - { value: 30, name: "Source: A only; result: min (A, B)" }
+      - { value: 31, name: "Source: result of A and B; result: min (A, B)" }
+      - { value: 32, name: "Source: switch between A and B; result: min (A, B)" }
+      - { value: 33, name: "Source: switch between A and the result; result: min (A, B)" }
+      - { value: 34, name: "Source: switch between B and the result; result: min (A, B)" }
+    default: 0
+  - id: "P0-08"
+    name: Keypad reference frequency
+    group: P0
+    address: { modbus: { area: holding, register: 0xF008 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 50
+  - id: "P0-09"
+    name: Running direction selection
+    group: P0
+    address: { modbus: { area: holding, register: 0xF009 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Forward }
+      - { value: 1, name: Reverse }
+    default: 0
+  - id: "P0-10"
+    name: Maximum frequency
+    group: P0
+    address: { modbus: { area: holding, register: 0xF00A } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 50
+    max: 300
+    default: 50
+    order: -10
+  - id: "P0-11"
+    name: Frequency source upper limit
+    group: P0
+    address: { modbus: { area: holding, register: 0xF00B } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: P0-12 }
+      - { value: 1, name: AI1 }
+      - { value: 2, name: AI2 }
+      - { value: 3, name: Keypad potentiometer }
+      - { value: 4, name: HDI }
+      - { value: 5, name: Communication }
+    default: 0
+  - id: "P0-12"
+    name: Frequency upper limit
+    group: P0
+    address: { modbus: { area: holding, register: 0xF00C } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: { parameter: "P0-14" }
+    max: { parameter: "P0-10" }
+    default: 50
+  - id: "P0-13"
+    name: Frequency upper limit offset
+    group: P0
+    address: { modbus: { area: holding, register: 0xF00D } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P0-14"
+    name: Frequency lower limit
+    group: P0
+    address: { modbus: { area: holding, register: 0xF00E } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-12" }
+    default: 0
+  - id: "P0-15"
+    name: Carrier frequency
+    group: P0
+    address: { modbus: { area: holding, register: 0xF00F } }
+    type: uint16
+    access: read-write
+    unit: kHz
+    display: { divisor: 10, decimals: 1 }
+    min: 1
+    max: 16
+  - id: "P0-16"
+    name: Carrier frequency adjusting according to temperature
+    group: P0
+    address: { modbus: { area: holding, register: 0xF010 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: "No" }
+      - { value: 1, name: "Yes" }
+    default: 1
+  - id: "P0-17"
+    name: Acceleration time 1
+    group: P0
+    address: { modbus: { area: holding, register: 0xF011 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { decimals: { parameter: "P0-19" }, scaleByDecimals: true }
+    min: 0.01
+    max: 36000
+  - id: "P0-18"
+    name: Deceleration time 1
+    group: P0
+    address: { modbus: { area: holding, register: 0xF012 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { decimals: { parameter: "P0-19" }, scaleByDecimals: true }
+    min: 0.01
+    max: 36000
+  - id: "P0-19"
+    name: ACC/DEC time unit
+    description: "Sets the decimal places of ACC/DEC times 1 to 4; the times change with it."
+    group: P0
+    address: { modbus: { area: holding, register: 0xF013 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: "1s" }
+      - { value: 1, name: "0.1s" }
+      - { value: 2, name: "0.01s" }
+    default: 1
+    order: -20
+  - id: "P0-21"
+    name: Auxiliary frequency source offset frequency when combination
+    group: P0
+    address: { modbus: { area: holding, register: 0xF015 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P0-22"
+    name: Frequency command resolution
+    description: "Sets the decimal places of all frequency parameters; the frequencies change with it."
+    group: P0
+    address: { modbus: { area: holding, register: 0xF016 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 1, name: "0.1HZ" }
+      - { value: 2, name: "0.01HZ" }
+    default: 2
+    order: -20
+  - id: "P0-23"
+    name: Digital setting frequency storage selection when stop
+    group: P0
+    address: { modbus: { area: holding, register: 0xF017 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Not store }
+      - { value: 1, name: store }
+    default: 1
+  - id: "P0-25"
+    name: ACC/DEC time reference frequency
+    group: P0
+    address: { modbus: { area: holding, register: 0xF019 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: P0-10 (max. frequency) }
+      - { value: 1, name: Setting frequency }
+      - { value: 2, name: "100HZ" }
+    default: 0
+  - id: "P0-26"
+    name: Base of running frequency command UP/DN
+    group: P0
+    address: { modbus: { area: holding, register: 0xF01A } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: Running frequency }
+      - { value: 1, name: Setting frequency }
+    default: 0
+  - id: "P0-27"
+    name: Command source combination with frequency source
+    description: "Three decimal digits, one per command source: units keypad, tens terminals, hundreds communication. Digit: 0 none, 1 keypad, 2 AI1, 3 AI2, 4 keypad potentiometer, 5 HDI, 6 multi-step, 7 simple PLC, 8 PID, 9 communication."
+    group: P0
+    address: { modbus: { area: holding, register: 0xF01B } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 999
+    default: 0
+  - id: "P1-00"
+    name: Motor type
+    group: P1
+    address: { modbus: { area: holding, register: 0xF100 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: Common asynchronous motor }
+      - { value: 1, name: Variable frequency asynchronous motor }
+    default: 0
+  - id: "P1-01"
+    name: Rated power
+    group: P1
+    address: { modbus: { area: holding, register: 0xF101 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: kW
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 1000
+  - id: "P1-02"
+    name: Rated voltage
+    group: P1
+    address: { modbus: { area: holding, register: 0xF102 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: V
+    min: 1
+    max: 2000
+  - id: "P1-03"
+    name: Rated current
+    group: P1
+    address: { modbus: { area: holding, register: 0xF103 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: A
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: 655.35
+  - id: "P1-04"
+    name: Rated frequency
+    group: P1
+    address: { modbus: { area: holding, register: 0xF104 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0.01
+    max: { parameter: "P0-10" }
+  - id: "P1-05"
+    name: Rated speed
+    group: P1
+    address: { modbus: { area: holding, register: 0xF105 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: rpm
+    min: 1
+    max: 36000
+  - id: "P1-06"
+    name: Stator resistance
+    group: P1
+    address: { modbus: { area: holding, register: 0xF106 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: Ohm
+    display: { divisor: 1000, decimals: 3 }
+    min: 0.001
+    max: 65.535
+  - id: "P1-07"
+    name: Rotor resistance
+    group: P1
+    address: { modbus: { area: holding, register: 0xF107 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: Ohm
+    display: { divisor: 1000, decimals: 3 }
+    min: 0.001
+    max: 65.535
+  - id: "P1-08"
+    name: Leakage inductance
+    group: P1
+    address: { modbus: { area: holding, register: 0xF108 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: mH
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: 655.35
+  - id: "P1-09"
+    name: Mutual inductance
+    group: P1
+    address: { modbus: { area: holding, register: 0xF109 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: mH
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 6553.5
+  - id: "P1-10"
+    name: No-load current
+    group: P1
+    address: { modbus: { area: holding, register: 0xF10A } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: A
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: { parameter: "P1-03" }
+  - id: "P1-11"
+    name: Parameters autotuning
+    description: "Shown only: the program of the manufacturer does not write it either. Start autotuning from the keypad."
+    group: P1
+    address: { modbus: { area: holding, register: 0xF10B } }
+    type: uint16
+    access: read
+    options:
+      - { value: 0, name: No action }
+      - { value: 1, name: Static auto tuning }
+      - { value: 2, name: Rotation auto tuning }
+  - id: "P2-00"
+    name: Speed loop proportional gain 1
+    group: P2
+    address: { modbus: { area: holding, register: 0xF200 } }
+    type: uint16
+    access: read-write
+    min: 1
+    max: 100
+    default: 30
+  - id: "P2-01"
+    name: Speed loop integration time 1
+    group: P2
+    address: { modbus: { area: holding, register: 0xF201 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: 10
+    default: 0.5
+  - id: "P2-02"
+    name: Low switching frequency
+    group: P2
+    address: { modbus: { area: holding, register: 0xF202 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P2-05" }
+    default: 5
+  - id: "P2-03"
+    name: Speed loop proportional gain 2
+    group: P2
+    address: { modbus: { area: holding, register: 0xF203 } }
+    type: uint16
+    access: read-write
+    min: 1
+    max: 100
+    default: 20
+  - id: "P2-04"
+    name: Speed loop integration time 2
+    group: P2
+    address: { modbus: { area: holding, register: 0xF204 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: 10
+    default: 1
+  - id: "P2-05"
+    name: High switching frequency
+    group: P2
+    address: { modbus: { area: holding, register: 0xF205 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: { parameter: "P2-02" }
+    max: { parameter: "P0-10" }
+    default: 10
+  - id: "P2-06"
+    name: Vector control slip compensation coefficient
+    group: P2
+    address: { modbus: { area: holding, register: 0xF206 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    min: 50
+    max: 200
+    default: 100
+  - id: "P2-07"
+    name: Speed loop filter time
+    group: P2
+    address: { modbus: { area: holding, register: 0xF207 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 1000, decimals: 3 }
+    min: 0
+    max: 0.1
+    default: 0
+  - id: "P2-08"
+    name: Vector control over excitation gain
+    group: P2
+    address: { modbus: { area: holding, register: 0xF208 } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 200
+    default: 64
+  - id: "P2-09"
+    name: Torque upper limit source selection in speed control mode
+    description: The full scale of sources 1 to 7 corresponds to P2-10.
+    group: P2
+    address: { modbus: { area: holding, register: 0xF209 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: P2-10 }
+      - { value: 1, name: AI1 }
+      - { value: 2, name: AI2 }
+      - { value: 3, name: Keypad potentiometer }
+      - { value: 4, name: High speed pulse HDI }
+      - { value: 5, name: Communication }
+      - { value: 6, name: "Min (AI1, AI2)" }
+      - { value: 7, name: "Max (AI1, AI2)" }
+    default: 0
+  - id: "P2-10"
+    name: Torque upper limit digital setting
+    group: P2
+    address: { modbus: { area: holding, register: 0xF20A } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 200
+    default: 150
+  - id: "P3-00"
+    name: V/F curve setting
+    group: P3
+    address: { modbus: { area: holding, register: 0xF300 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: Linear }
+      - { value: 1, name: Multiple-point }
+      - { value: 2, name: Square }
+      - { value: 3, name: "1.2 power" }
+      - { value: 4, name: "1.4 power" }
+      - { value: 6, name: "1.6 power" }
+      - { value: 8, name: "1.8 power" }
+    default: 0
+  - id: "P3-01"
+    name: Torque boost
+    group: P3
+    address: { modbus: { area: holding, register: 0xF301 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    special: [ { value: 0, name: Automatic torque boost } ]
+    min: 0.1
+    max: 30
+  - id: "P3-02"
+    name: Torque boost cutoff frequency
+    group: P3
+    address: { modbus: { area: holding, register: 0xF302 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 50
+  - id: "P3-03"
+    name: V/F frequency point 1
+    group: P3
+    address: { modbus: { area: holding, register: 0xF303 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P3-05" }
+    default: 0
+  - id: "P3-04"
+    name: V/F voltage point 1
+    group: P3
+    address: { modbus: { area: holding, register: 0xF304 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P3-05"
+    name: V/F frequency point 2
+    group: P3
+    address: { modbus: { area: holding, register: 0xF305 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: { parameter: "P3-03" }
+    max: { parameter: "P3-07" }
+    default: 0
+    order: -8
+  - id: "P3-06"
+    name: V/F voltage point 2
+    group: P3
+    address: { modbus: { area: holding, register: 0xF306 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P3-07"
+    name: V/F frequency point 3
+    group: P3
+    address: { modbus: { area: holding, register: 0xF307 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: { parameter: "P3-05" }
+    max: { parameter: "P1-04" }
+    default: 0
+    order: -9
+  - id: "P3-08"
+    name: V/F voltage point 3
+    group: P3
+    address: { modbus: { area: holding, register: 0xF308 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P3-09"
+    name: V/F slip compensation gain
+    group: P3
+    address: { modbus: { area: holding, register: 0xF309 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 200
+    default: 0
+  - id: "P3-10"
+    name: V/F over excitation gain
+    group: P3
+    address: { modbus: { area: holding, register: 0xF30A } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 200
+    default: 64
+  - id: "P3-11"
+    name: V/F oscillation suppression gain
+    group: P3
+    address: { modbus: { area: holding, register: 0xF30B } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 100
+  - id: "P4-00"
+    name: D1 terminal function
+    group: P4
+    address: { modbus: { area: holding, register: 0xF400 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: inputFunction
+    default: 1
+  - id: "P4-01"
+    name: D2 terminal function
+    group: P4
+    address: { modbus: { area: holding, register: 0xF401 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: inputFunction
+    default: 2
+  - id: "P4-02"
+    name: D3 terminal function
+    group: P4
+    address: { modbus: { area: holding, register: 0xF402 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: inputFunction
+    default: 0
+  - id: "P4-03"
+    name: D4 terminal function
+    group: P4
+    address: { modbus: { area: holding, register: 0xF403 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: inputFunction
+    default: 0
+  - id: "P4-04"
+    name: D5 terminal function
+    group: P4
+    address: { modbus: { area: holding, register: 0xF404 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: inputFunction
+    default: 0
+  - id: "P4-05"
+    name: D6 terminal function
+    group: P4
+    address: { modbus: { area: holding, register: 0xF405 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: inputFunction
+    default: 0
+  - id: "P4-06"
+    name: HDI terminal function
+    group: P4
+    address: { modbus: { area: holding, register: 0xF406 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options: inputFunction
+    default: 0
+  - id: "P4-10"
+    name: Terminal filter time
+    group: P4
+    address: { modbus: { area: holding, register: 0xF40A } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 1000, decimals: 3 }
+    min: 0
+    max: 1
+    default: 0.01
+  - id: "P4-11"
+    name: Terminal command mode
+    group: P4
+    address: { modbus: { area: holding, register: 0xF40B } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: Two-line mode 1 }
+      - { value: 1, name: Two-line mode 2 }
+      - { value: 2, name: Three-line mode 1 }
+      - { value: 3, name: Three-line mode 2 }
+    default: 0
+  - id: "P4-12"
+    name: UP/DN change rate
+    description: "Three decimal places when P0-22 is 0.01 Hz; the manual gives two when it is 0.1 Hz."
+    group: P4
+    address: { modbus: { area: holding, register: 0xF40C } }
+    type: uint16
+    access: read-write
+    unit: Hz/s
+    display: { divisor: 1000, decimals: 3 }
+    min: 0.001
+    max: 50
+    default: 1
+  - id: "P4-13"
+    name: AI curve 1 minimum input
+    group: P4
+    address: { modbus: { area: holding, register: 0xF40D } }
+    type: uint16
+    access: read-write
+    unit: V
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: { parameter: "P4-15" }
+    default: 0
+  - id: "P4-14"
+    name: AI curve 1 minimum input corresponding setting
+    group: P4
+    address: { modbus: { area: holding, register: 0xF40E } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "P4-15"
+    name: AI curve 1 maximum input
+    group: P4
+    address: { modbus: { area: holding, register: 0xF40F } }
+    type: uint16
+    access: read-write
+    unit: V
+    display: { divisor: 100, decimals: 2 }
+    min: { parameter: "P4-13" }
+    max: 10
+    default: 10
+    order: -7
+  - id: "P4-16"
+    name: AI curve 1 maximum input corresponding setting
+    group: P4
+    address: { modbus: { area: holding, register: 0xF410 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 100
+  - id: "P4-17"
+    name: AI curve 1 filter time
+    group: P4
+    address: { modbus: { area: holding, register: 0xF411 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 10
+    default: 0.1
+  - id: "P4-18"
+    name: AI curve 2 minimum input
+    group: P4
+    address: { modbus: { area: holding, register: 0xF412 } }
+    type: uint16
+    access: read-write
+    unit: V
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: { parameter: "P4-20" }
+    default: 0
+  - id: "P4-19"
+    name: AI curve 2 minimum input corresponding setting
+    group: P4
+    address: { modbus: { area: holding, register: 0xF413 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "P4-20"
+    name: AI curve 2 maximum input
+    group: P4
+    address: { modbus: { area: holding, register: 0xF414 } }
+    type: uint16
+    access: read-write
+    unit: V
+    display: { divisor: 100, decimals: 2 }
+    min: { parameter: "P4-18" }
+    max: 10
+    default: 10
+    order: -6
+  - id: "P4-21"
+    name: AI curve 2 maximum input corresponding setting
+    group: P4
+    address: { modbus: { area: holding, register: 0xF415 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 100
+  - id: "P4-22"
+    name: AI curve 2 input filter time
+    group: P4
+    address: { modbus: { area: holding, register: 0xF416 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 10
+    default: 0.1
+  - id: "P4-23"
+    name: AI curve 3 minimum input
+    group: P4
+    address: { modbus: { area: holding, register: 0xF417 } }
+    type: int16
+    access: read-write
+    unit: V
+    display: { divisor: 100, decimals: 2 }
+    min: -10
+    max: { parameter: "P4-25" }
+    default: -10
+  - id: "P4-24"
+    name: AI curve 3 minimum input corresponding setting
+    group: P4
+    address: { modbus: { area: holding, register: 0xF418 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "P4-25"
+    name: AI curve 3 maximum input
+    group: P4
+    address: { modbus: { area: holding, register: 0xF419 } }
+    type: int16
+    access: read-write
+    unit: V
+    display: { divisor: 100, decimals: 2 }
+    min: { parameter: "P4-23" }
+    max: 10
+    default: 10
+    order: -5
+  - id: "P4-26"
+    name: AI curve 3 maximum input corresponding setting
+    group: P4
+    address: { modbus: { area: holding, register: 0xF41A } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 100
+  - id: "P4-27"
+    name: AI curve 3 filter time
+    group: P4
+    address: { modbus: { area: holding, register: 0xF41B } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 10
+    default: 0.1
+  - id: "P4-28"
+    name: HDI minimum input
+    group: P4
+    address: { modbus: { area: holding, register: 0xF41C } }
+    type: uint16
+    access: read-write
+    unit: kHz
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: { parameter: "P4-30" }
+    default: 0
+  - id: "P4-29"
+    name: HDI minimum input corresponding setting
+    group: P4
+    address: { modbus: { area: holding, register: 0xF41D } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "P4-30"
+    name: HDI maximum input
+    group: P4
+    address: { modbus: { area: holding, register: 0xF41E } }
+    type: uint16
+    access: read-write
+    unit: kHz
+    display: { divisor: 100, decimals: 2 }
+    min: { parameter: "P4-28" }
+    max: 100
+    default: 50
+    order: -4
+  - id: "P4-31"
+    name: HDI maximum input corresponding setting
+    group: P4
+    address: { modbus: { area: holding, register: 0xF41F } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 100
+  - id: "P4-32"
+    name: HDI filter time
+    group: P4
+    address: { modbus: { area: holding, register: 0xF420 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 10
+    default: 0.1
+  - id: "P4-33"
+    name: AI curve selection
+    group: P4
+    address: { modbus: { area: holding, register: 0xF421 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0x111, name: "AI1: curve 1, AI2: curve 1, keypad potentiometer: curve 1" }
+      - { value: 0x112, name: "AI1: curve 2, AI2: curve 1, keypad potentiometer: curve 1" }
+      - { value: 0x113, name: "AI1: curve 3, AI2: curve 1, keypad potentiometer: curve 1" }
+      - { value: 0x121, name: "AI1: curve 1, AI2: curve 2, keypad potentiometer: curve 1" }
+      - { value: 0x122, name: "AI1: curve 2, AI2: curve 2, keypad potentiometer: curve 1" }
+      - { value: 0x123, name: "AI1: curve 3, AI2: curve 2, keypad potentiometer: curve 1" }
+      - { value: 0x131, name: "AI1: curve 1, AI2: curve 3, keypad potentiometer: curve 1" }
+      - { value: 0x132, name: "AI1: curve 2, AI2: curve 3, keypad potentiometer: curve 1" }
+      - { value: 0x133, name: "AI1: curve 3, AI2: curve 3, keypad potentiometer: curve 1" }
+      - { value: 0x211, name: "AI1: curve 1, AI2: curve 1, keypad potentiometer: curve 2" }
+      - { value: 0x212, name: "AI1: curve 2, AI2: curve 1, keypad potentiometer: curve 2" }
+      - { value: 0x213, name: "AI1: curve 3, AI2: curve 1, keypad potentiometer: curve 2" }
+      - { value: 0x221, name: "AI1: curve 1, AI2: curve 2, keypad potentiometer: curve 2" }
+      - { value: 0x222, name: "AI1: curve 2, AI2: curve 2, keypad potentiometer: curve 2" }
+      - { value: 0x223, name: "AI1: curve 3, AI2: curve 2, keypad potentiometer: curve 2" }
+      - { value: 0x231, name: "AI1: curve 1, AI2: curve 3, keypad potentiometer: curve 2" }
+      - { value: 0x232, name: "AI1: curve 2, AI2: curve 3, keypad potentiometer: curve 2" }
+      - { value: 0x233, name: "AI1: curve 3, AI2: curve 3, keypad potentiometer: curve 2" }
+      - { value: 0x311, name: "AI1: curve 1, AI2: curve 1, keypad potentiometer: curve 3" }
+      - { value: 0x312, name: "AI1: curve 2, AI2: curve 1, keypad potentiometer: curve 3" }
+      - { value: 0x313, name: "AI1: curve 3, AI2: curve 1, keypad potentiometer: curve 3" }
+      - { value: 0x321, name: "AI1: curve 1, AI2: curve 2, keypad potentiometer: curve 3" }
+      - { value: 0x322, name: "AI1: curve 2, AI2: curve 2, keypad potentiometer: curve 3" }
+      - { value: 0x323, name: "AI1: curve 3, AI2: curve 2, keypad potentiometer: curve 3" }
+      - { value: 0x331, name: "AI1: curve 1, AI2: curve 3, keypad potentiometer: curve 3" }
+      - { value: 0x332, name: "AI1: curve 2, AI2: curve 3, keypad potentiometer: curve 3" }
+      - { value: 0x333, name: "AI1: curve 3, AI2: curve 3, keypad potentiometer: curve 3" }
+    default: 0x321
+  - id: "P4-34"
+    name: AI below minimum input setting selection
+    group: P4
+    address: { modbus: { area: holding, register: 0xF422 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0x0, name: "Below minimum gives 0.0%: none" }
+      - { value: 0x1, name: "Below minimum gives 0.0%: AI1" }
+      - { value: 0x10, name: "Below minimum gives 0.0%: AI2" }
+      - { value: 0x11, name: "Below minimum gives 0.0%: AI1, AI2" }
+      - { value: 0x100, name: "Below minimum gives 0.0%: keypad potentiometer" }
+      - { value: 0x101, name: "Below minimum gives 0.0%: AI1, keypad potentiometer" }
+      - { value: 0x110, name: "Below minimum gives 0.0%: AI2, keypad potentiometer" }
+      - { value: 0x111, name: "Below minimum gives 0.0%: AI1, AI2, keypad potentiometer" }
+    default: 0
+  - id: "P4-35"
+    name: D1 delay time
+    group: P4
+    address: { modbus: { area: holding, register: 0xF423 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P4-36"
+    name: D2 delay time
+    group: P4
+    address: { modbus: { area: holding, register: 0xF424 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P4-37"
+    name: D3 delay time
+    group: P4
+    address: { modbus: { area: holding, register: 0xF425 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P4-38"
+    name: DI terminal valid mode selection 1
+    group: P4
+    address: { modbus: { area: holding, register: 0xF426 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: All active-high }
+      - { value: 1, name: "Active-low: D1" }
+      - { value: 10, name: "Active-low: D2" }
+      - { value: 11, name: "Active-low: D1, D2" }
+      - { value: 100, name: "Active-low: D3" }
+      - { value: 101, name: "Active-low: D1, D3" }
+      - { value: 110, name: "Active-low: D2, D3" }
+      - { value: 111, name: "Active-low: D1, D2, D3" }
+      - { value: 1000, name: "Active-low: D4" }
+      - { value: 1001, name: "Active-low: D1, D4" }
+      - { value: 1010, name: "Active-low: D2, D4" }
+      - { value: 1011, name: "Active-low: D1, D2, D4" }
+      - { value: 1100, name: "Active-low: D3, D4" }
+      - { value: 1101, name: "Active-low: D1, D3, D4" }
+      - { value: 1110, name: "Active-low: D2, D3, D4" }
+      - { value: 1111, name: "Active-low: D1, D2, D3, D4" }
+      - { value: 10000, name: "Active-low: D5" }
+      - { value: 10001, name: "Active-low: D1, D5" }
+      - { value: 10010, name: "Active-low: D2, D5" }
+      - { value: 10011, name: "Active-low: D1, D2, D5" }
+      - { value: 10100, name: "Active-low: D3, D5" }
+      - { value: 10101, name: "Active-low: D1, D3, D5" }
+      - { value: 10110, name: "Active-low: D2, D3, D5" }
+      - { value: 10111, name: "Active-low: D1, D2, D3, D5" }
+      - { value: 11000, name: "Active-low: D4, D5" }
+      - { value: 11001, name: "Active-low: D1, D4, D5" }
+      - { value: 11010, name: "Active-low: D2, D4, D5" }
+      - { value: 11011, name: "Active-low: D1, D2, D4, D5" }
+      - { value: 11100, name: "Active-low: D3, D4, D5" }
+      - { value: 11101, name: "Active-low: D1, D3, D4, D5" }
+      - { value: 11110, name: "Active-low: D2, D3, D4, D5" }
+      - { value: 11111, name: "Active-low: D1, D2, D3, D4, D5" }
+    default: 0
+  - id: "P4-39"
+    name: DI terminal valid mode selection 2
+    group: P4
+    address: { modbus: { area: holding, register: 0xF427 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: All active-high }
+      - { value: 1, name: "Active-low: D6" }
+      - { value: 10, name: "Active-low: HDI" }
+      - { value: 11, name: "Active-low: D6, HDI" }
+    default: 0
+  - id: "P5-00"
+    name: HDO terminal output mode selection
+    group: P5
+    address: { modbus: { area: holding, register: 0xF500 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: High speed pulse output }
+      - { value: 1, name: Open collector output }
+    default: 0
+  - id: "P5-01"
+    name: HDO open collector output selection
+    group: P5
+    address: { modbus: { area: holding, register: 0xF501 } }
+    type: uint16
+    access: read-write
+    options: outputFunction
+    default: 0
+  - id: "P5-02"
+    name: Relay T1 output selection
+    group: P5
+    address: { modbus: { area: holding, register: 0xF502 } }
+    type: uint16
+    access: read-write
+    options: outputFunction
+    default: 2
+  - id: "P5-03"
+    name: Relay T2 output selection
+    group: P5
+    address: { modbus: { area: holding, register: 0xF503 } }
+    type: uint16
+    access: read-write
+    options: outputFunction
+    default: 0
+  - id: "P5-06"
+    name: HDO function selection
+    group: P5
+    address: { modbus: { area: holding, register: 0xF506 } }
+    type: uint16
+    access: read-write
+    options: analogOutputFunction
+    default: 0
+  - id: "P5-07"
+    name: AO1 output function selection
+    group: P5
+    address: { modbus: { area: holding, register: 0xF507 } }
+    type: uint16
+    access: read-write
+    options: analogOutputFunction
+    default: 0
+  - id: "P5-08"
+    name: AO2 output function selection
+    group: P5
+    address: { modbus: { area: holding, register: 0xF508 } }
+    type: uint16
+    access: read-write
+    options: analogOutputFunction
+    default: 0
+  - id: "P5-09"
+    name: HDO output maximum frequency
+    group: P5
+    address: { modbus: { area: holding, register: 0xF509 } }
+    type: uint16
+    access: read-write
+    unit: kHz
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: 100
+    default: 50
+  - id: "P5-10"
+    name: AO1 offset coefficient
+    group: P5
+    address: { modbus: { area: holding, register: 0xF50A } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "P5-11"
+    name: AO1 gain
+    group: P5
+    address: { modbus: { area: holding, register: 0xF50B } }
+    type: int16
+    access: read-write
+    display: { divisor: 100, decimals: 2 }
+    min: -10
+    max: 10
+    default: 1
+  - id: "P5-12"
+    name: AO2 offset coefficient
+    group: P5
+    address: { modbus: { area: holding, register: 0xF50C } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "P5-13"
+    name: AO2 gain
+    group: P5
+    address: { modbus: { area: holding, register: 0xF50D } }
+    type: int16
+    access: read-write
+    display: { divisor: 100, decimals: 2 }
+    min: -10
+    max: 10
+    default: 1
+  - id: "P5-17"
+    name: HDO open collector output delay time
+    group: P5
+    address: { modbus: { area: holding, register: 0xF511 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P5-18"
+    name: Relay 1 output delay time
+    group: P5
+    address: { modbus: { area: holding, register: 0xF512 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P5-19"
+    name: Relay 2 output delay time
+    group: P5
+    address: { modbus: { area: holding, register: 0xF513 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P5-22"
+    name: Output terminal valid status selection
+    group: P5
+    address: { modbus: { area: holding, register: 0xF516 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: All positive logic }
+      - { value: 1, name: "Negative logic: HDO" }
+      - { value: 10, name: "Negative logic: Relay 1" }
+      - { value: 11, name: "Negative logic: HDO, Relay 1" }
+      - { value: 100, name: "Negative logic: Relay 2" }
+      - { value: 101, name: "Negative logic: HDO, Relay 2" }
+      - { value: 110, name: "Negative logic: Relay 1, Relay 2" }
+      - { value: 111, name: "Negative logic: HDO, Relay 1, Relay 2" }
+    default: 0
+  - id: "P6-00"
+    name: Start mode
+    group: P6
+    address: { modbus: { area: holding, register: 0xF600 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Direct start }
+      - { value: 1, name: Speed tracking and restart }
+      - { value: 2, name: Pre-excitation start }
+    default: 0
+  - id: "P6-01"
+    name: Speed tracking mode
+    group: P6
+    address: { modbus: { area: holding, register: 0xF601 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: Begin from stop frequency }
+      - { value: 1, name: Begin from zero speed }
+      - { value: 2, name: Begin from maximum frequency }
+    default: 0
+  - id: "P6-02"
+    name: Speed tracking speed
+    group: P6
+    address: { modbus: { area: holding, register: 0xF602 } }
+    type: uint16
+    access: read-write
+    min: 1
+    max: 100
+    default: 20
+  - id: "P6-03"
+    name: Start frequency
+    group: P6
+    address: { modbus: { area: holding, register: 0xF603 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: 10
+    default: 0
+  - id: "P6-04"
+    name: Start frequency holding time
+    group: P6
+    address: { modbus: { area: holding, register: 0xF604 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P6-05"
+    name: DC braking current before start / pre-excitation current
+    group: P6
+    address: { modbus: { area: holding, register: 0xF605 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: "%"
+    min: 0
+    max: 100
+    default: 0
+  - id: "P6-06"
+    name: DC braking time before start / pre-excitation time
+    group: P6
+    address: { modbus: { area: holding, register: 0xF606 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P6-07"
+    name: ACC/DEC mode
+    group: P6
+    address: { modbus: { area: holding, register: 0xF607 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: Linear ACC/DEC }
+      - { value: 1, name: S-curve ACC/DEC A }
+      - { value: 2, name: S-curve ACC/DEC B }
+    default: 0
+  - id: "P6-08"
+    name: Time of S curve's start part
+    description: Together with P6-09 at most 100.0 %.
+    group: P6
+    address: { modbus: { area: holding, register: 0xF608 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 30
+  - id: "P6-09"
+    name: Time of S curve's end part
+    description: Together with P6-08 at most 100.0 %.
+    group: P6
+    address: { modbus: { area: holding, register: 0xF609 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 30
+  - id: "P6-10"
+    name: Stop mode
+    group: P6
+    address: { modbus: { area: holding, register: 0xF60A } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Deceleration to stop }
+      - { value: 1, name: Coast to stop }
+    default: 0
+  - id: "P6-11"
+    name: DC braking start frequency after stop
+    group: P6
+    address: { modbus: { area: holding, register: 0xF60B } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P6-12"
+    name: DC braking delay time after stop
+    group: P6
+    address: { modbus: { area: holding, register: 0xF60C } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P6-13"
+    name: DC braking current after stop
+    group: P6
+    address: { modbus: { area: holding, register: 0xF60D } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    min: 0
+    max: 100
+    default: 0
+  - id: "P6-14"
+    name: DC braking time after stop
+    group: P6
+    address: { modbus: { area: holding, register: 0xF60E } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P6-15"
+    name: Braking usage ratio
+    group: P6
+    address: { modbus: { area: holding, register: 0xF60F } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    min: 0
+    max: 100
+    default: 100
+  - id: "P7-01"
+    name: QUICK/JOG function selection
+    group: P7
+    address: { modbus: { area: holding, register: 0xF701 } }
+    type: uint16
+    access: read-write
+    writeIf: stopped
+    options:
+      - { value: 0, name: Invalid }
+      - { value: 1, name: Switching between keypad command and remote command (terminal command and communication command) }
+      - { value: 2, name: FWD/REV Switching }
+      - { value: 3, name: Forward Jog }
+      - { value: 4, name: Reverse Jog }
+    default: 0
+  - id: "P7-02"
+    name: STOP/RST function selection
+    group: P7
+    address: { modbus: { area: holding, register: 0xF702 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Valid when keypad control }
+      - { value: 1, name: Always valid }
+    default: 1
+  - id: "P7-03"
+    name: Running status display 1
+    group: P7
+    address: { modbus: { area: holding, register: 0xF703 } }
+    type: bits16
+    access: read-write
+    bits:
+      0: Running frequency 1 (Hz)
+      1: Setting frequency (Hz)
+      2: Bus voltage (V)
+      3: Output voltage (V)
+      4: Output current (A)
+      5: Output power (kW)
+      6: Output torque (%)
+      7: DI status
+      8: DO status
+      9: AI1 voltage (V)
+      10: AI2 voltage (V)
+      11: Radiator temperature
+      12: Count value
+      13: Length value
+      14: Load speed display
+      15: PID setting
+    default: 0x081F
+  - id: "P7-04"
+    name: Running status display 2
+    group: P7
+    address: { modbus: { area: holding, register: 0xF704 } }
+    type: bits16
+    access: read-write
+    bits:
+      0: PID feedback
+      1: PLC step
+      2: HDI input pulse frequency (kHz)
+      3: Running frequency 2 (Hz)
+      4: Remain running time
+      5: AI1 voltage before calibration (V)
+      6: AI2 voltage before calibration (V)
+      7: Reserved
+      8: Linear speed
+      9: Current power-on time (Hour)
+      10: Current running time (Min)
+      11: HDI input pulse frequency (Hz)
+      12: Communication setting value
+      13: Reserved
+      14: Main frequency A display (Hz)
+      15: Auxiliary frequency B display (Hz)
+    default: 0x0001
+  - id: "P7-05"
+    name: Stop status display
+    group: P7
+    address: { modbus: { area: holding, register: 0xF705 } }
+    type: bits16
+    access: read-write
+    bits:
+      0: Setting frequency (Hz)
+      1: Bus voltage (V)
+      2: DI input status
+      3: DO output status
+      4: AI1 voltage(V)
+      5: AI2 voltage(V)
+      6: Radiator temperature
+      7: Count value
+      8: Length value
+      9: PLC step
+      10: Load speed
+      11: PID setting
+      12: HDI input pulse frequency (kHz)
+    default: 0x0073
+  - id: "P7-06"
+    name: Load speed display coefficient
+    group: P7
+    address: { modbus: { area: holding, register: 0xF706 } }
+    type: uint16
+    access: read-write
+    display: { divisor: 10000, decimals: 4 }
+    min: 0.0001
+    max: 6.5
+    default: 1
+  - id: "P7-07"
+    name: IGBT module temperature
+    group: P7
+    address: { modbus: { area: holding, register: 0xF707 } }
+    type: uint16
+    access: read
+    unit: "°C"
+    flags: [volatile]
+  - id: "P7-09"
+    name: Accumulated running time
+    group: P7
+    address: { modbus: { area: holding, register: 0xF709 } }
+    type: uint16
+    access: read
+    unit: h
+    flags: [volatile]
+  - id: "P7-10"
+    name: Model No.
+    group: P7
+    address: { modbus: { area: holding, register: 0xF70A } }
+    type: uint16
+    access: read
+    display: { divisor: 100, decimals: 2 }
+  - id: "P7-11"
+    name: Software version No.
+    group: P7
+    address: { modbus: { area: holding, register: 0xF70B } }
+    type: uint16
+    access: read
+    display: { divisor: 100, decimals: 2 }
+  - id: "P7-12"
+    name: Load speed display decimal place
+    group: P7
+    address: { modbus: { area: holding, register: 0xF70C } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: "0 decimal place" }
+      - { value: 1, name: "1 decimal place" }
+      - { value: 2, name: "2 decimal places" }
+      - { value: 3, name: "3 decimal places" }
+    default: 1
+  - id: "P7-13"
+    name: Accumulated Power-on time
+    group: P7
+    address: { modbus: { area: holding, register: 0xF70D } }
+    type: uint16
+    access: read
+    unit: h
+    flags: [volatile]
+  - id: "P7-14"
+    name: Accumulated power consumption
+    group: P7
+    address: { modbus: { area: holding, register: 0xF70E } }
+    type: uint16
+    access: read
+    unit: kWh
+    flags: [volatile]
+  - id: "P8-00"
+    name: Jog running frequency
+    group: P8
+    address: { modbus: { area: holding, register: 0xF800 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 2
+  - id: "P8-01"
+    name: Jog acceleration time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF801 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 3600
+    default: 20
+  - id: "P8-02"
+    name: Jog deceleration time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF802 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 3600
+    default: 20
+  - id: "P8-03"
+    name: Acceleration time 2
+    group: P8
+    address: { modbus: { area: holding, register: 0xF803 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { decimals: { parameter: "P0-19" }, scaleByDecimals: true }
+    min: 0.1
+    max: 3600
+  - id: "P8-04"
+    name: Deceleration time 2
+    group: P8
+    address: { modbus: { area: holding, register: 0xF804 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { decimals: { parameter: "P0-19" }, scaleByDecimals: true }
+    min: 0.1
+    max: 3600
+  - id: "P8-05"
+    name: Acceleration time 3
+    group: P8
+    address: { modbus: { area: holding, register: 0xF805 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { decimals: { parameter: "P0-19" }, scaleByDecimals: true }
+    min: 0.1
+    max: 3600
+  - id: "P8-06"
+    name: Deceleration time 3
+    group: P8
+    address: { modbus: { area: holding, register: 0xF806 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { decimals: { parameter: "P0-19" }, scaleByDecimals: true }
+    min: 0.1
+    max: 3600
+  - id: "P8-07"
+    name: Acceleration time 4
+    group: P8
+    address: { modbus: { area: holding, register: 0xF807 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { decimals: { parameter: "P0-19" }, scaleByDecimals: true }
+    min: 0.1
+    max: 3600
+  - id: "P8-08"
+    name: Deceleration time 4
+    group: P8
+    address: { modbus: { area: holding, register: 0xF808 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { decimals: { parameter: "P0-19" }, scaleByDecimals: true }
+    min: 0.1
+    max: 3600
+  - id: "P8-09"
+    name: Jump frequency 1
+    group: P8
+    address: { modbus: { area: holding, register: 0xF809 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P8-10"
+    name: Jump frequency 2
+    group: P8
+    address: { modbus: { area: holding, register: 0xF80A } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P8-11"
+    name: Jump frequency amplitude
+    group: P8
+    address: { modbus: { area: holding, register: 0xF80B } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P8-12"
+    name: FWD/REV dead time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF80C } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P8-13"
+    name: Reverse control
+    group: P8
+    address: { modbus: { area: holding, register: 0xF80D } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Enable }
+      - { value: 1, name: Disable }
+    default: 0
+  - id: "P8-14"
+    name: Action when setting frequency lower than frequency lower limit
+    group: P8
+    address: { modbus: { area: holding, register: 0xF80E } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Running at frequency lower limit }
+      - { value: 1, name: Stop }
+      - { value: 2, name: Zero-speed running }
+    default: 0
+  - id: "P8-15"
+    name: Droop control
+    group: P8
+    address: { modbus: { area: holding, register: 0xF80F } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: 10
+    default: 0
+  - id: "P8-16"
+    name: Accumulated power-on arrival time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF810 } }
+    type: uint16
+    access: read-write
+    unit: h
+    min: 0
+    max: 36000
+    default: 0
+  - id: "P8-17"
+    name: Accumulated running arrival time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF811 } }
+    type: uint16
+    access: read-write
+    unit: h
+    min: 0
+    max: 36000
+    default: 0
+  - id: "P8-18"
+    name: Power-on running command valid protection selection
+    group: P8
+    address: { modbus: { area: holding, register: 0xF812 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: No protection }
+      - { value: 1, name: Protection }
+    default: 0
+  - id: "P8-19"
+    name: Frequency detection value(FDT1)
+    group: P8
+    address: { modbus: { area: holding, register: 0xF813 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 50
+  - id: "P8-20"
+    name: Frequency detection lagging value (FDT1)
+    group: P8
+    address: { modbus: { area: holding, register: 0xF814 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 5
+  - id: "P8-21"
+    name: Frequency arrival detection amplitude
+    group: P8
+    address: { modbus: { area: holding, register: 0xF815 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P8-22"
+    name: Jump frequency control during ACC/DEC
+    group: P8
+    address: { modbus: { area: holding, register: 0xF816 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Invalid }
+      - { value: 1, name: Valid }
+    default: 0
+  - id: "P8-25"
+    name: Acceleration time 1 and acceleration time 2 switching frequency point
+    group: P8
+    address: { modbus: { area: holding, register: 0xF819 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P8-26"
+    name: Deceleration time 1 and deceleration time 2 switching frequency point
+    group: P8
+    address: { modbus: { area: holding, register: 0xF81A } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P8-27"
+    name: Terminal jog priority
+    group: P8
+    address: { modbus: { area: holding, register: 0xF81B } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Invalid }
+      - { value: 1, name: Valid }
+    default: 0
+  - id: "P8-28"
+    name: Frequency detection value (FDT2)
+    group: P8
+    address: { modbus: { area: holding, register: 0xF81C } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 50
+  - id: "P8-29"
+    name: Frequency detection lagging value (FDT2)
+    group: P8
+    address: { modbus: { area: holding, register: 0xF81D } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 5
+  - id: "P8-30"
+    name: Any arrival frequency detection value 1
+    group: P8
+    address: { modbus: { area: holding, register: 0xF81E } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 50
+  - id: "P8-31"
+    name: Any arrival frequency detection amplitude 1
+    group: P8
+    address: { modbus: { area: holding, register: 0xF81F } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P8-32"
+    name: Any arrival frequency detection value 2
+    group: P8
+    address: { modbus: { area: holding, register: 0xF820 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 50
+  - id: "P8-33"
+    name: Any arrival frequency detection amplitude 2
+    group: P8
+    address: { modbus: { area: holding, register: 0xF821 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "P8-34"
+    name: Zero-current detection level
+    group: P8
+    address: { modbus: { area: holding, register: 0xF822 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 300
+    default: 5
+  - id: "P8-35"
+    name: Zero-current detection delay time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF823 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: 360
+    default: 0.1
+  - id: "P8-36"
+    name: Output current over limit value
+    group: P8
+    address: { modbus: { area: holding, register: 0xF824 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    special: [ { value: 0, name: No detection } ]
+    min: 0.1
+    max: 300
+    default: 200
+  - id: "P8-37"
+    name: Output current over limit detection delay time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF825 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 360
+    default: 0
+  - id: "P8-38"
+    name: Any arrival current 1
+    group: P8
+    address: { modbus: { area: holding, register: 0xF826 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 300
+    default: 100
+  - id: "P8-39"
+    name: Any arrival current 1 amplitude
+    group: P8
+    address: { modbus: { area: holding, register: 0xF827 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 300
+    default: 0
+  - id: "P8-40"
+    name: Any arrival current 2
+    group: P8
+    address: { modbus: { area: holding, register: 0xF828 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 300
+    default: 100
+  - id: "P8-41"
+    name: Any arrival current 2 amplitude
+    group: P8
+    address: { modbus: { area: holding, register: 0xF829 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 300
+    default: 0
+  - id: "P8-42"
+    name: Timing function selection
+    group: P8
+    address: { modbus: { area: holding, register: 0xF82A } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Invalid }
+      - { value: 1, name: Valid }
+    default: 0
+  - id: "P8-43"
+    name: Timing running time selection
+    description: The full scale of the analog inputs corresponds to P8-44.
+    group: P8
+    address: { modbus: { area: holding, register: 0xF82B } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: P8-44 }
+      - { value: 1, name: AI1 }
+      - { value: 2, name: AI2 }
+      - { value: 3, name: Keypad potentiometer }
+    default: 0
+  - id: "P8-44"
+    name: Timing running time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF82C } }
+    type: uint16
+    access: read-write
+    unit: min
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P8-45"
+    name: AI1 input voltage protection lower limit
+    group: P8
+    address: { modbus: { area: holding, register: 0xF82D } }
+    type: uint16
+    access: read-write
+    unit: V
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: { parameter: "P8-46" }
+    default: 3.1
+  - id: "P8-46"
+    name: AI1 input voltage protection upper limit
+    group: P8
+    address: { modbus: { area: holding, register: 0xF82E } }
+    type: uint16
+    access: read-write
+    unit: V
+    display: { divisor: 100, decimals: 2 }
+    min: { parameter: "P8-45" }
+    max: 10
+    default: 6.8
+  - id: "P8-47"
+    name: Module temperature arrival
+    group: P8
+    address: { modbus: { area: holding, register: 0xF82F } }
+    type: uint16
+    access: read-write
+    unit: "°C"
+    min: 0
+    max: 100
+    default: 75
+  - id: "P8-48"
+    name: Cooling fan control
+    group: P8
+    address: { modbus: { area: holding, register: 0xF830 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Fan runs when inverter running }
+      - { value: 1, name: Fan always runs }
+    default: 0
+  - id: "P8-49"
+    name: Wake up frequency
+    group: P8
+    address: { modbus: { area: holding, register: 0xF831 } }
+    type: uint16
+    access: read-write
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: { parameter: "PA-04" }
+    default: 3
+  - id: "P8-50"
+    name: Wake up delay time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF832 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P8-51"
+    name: Dormancy frequency
+    group: P8
+    address: { modbus: { area: holding, register: 0xF833 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "P8-52"
+    name: Dormancy delay time
+    group: P8
+    address: { modbus: { area: holding, register: 0xF834 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P8-53"
+    name: Running arrival time setting
+    group: P8
+    address: { modbus: { area: holding, register: 0xF835 } }
+    type: uint16
+    access: read-write
+    unit: min
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 3600
+    default: 0
+  - id: "P9-00"
+    name: Motor overload protection selection
+    group: P9
+    address: { modbus: { area: holding, register: 0xF900 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Disable }
+      - { value: 1, name: Enable }
+    default: 1
+  - id: "P9-01"
+    name: Motor overload protection gain
+    group: P9
+    address: { modbus: { area: holding, register: 0xF901 } }
+    type: uint16
+    access: read-write
+    display: { divisor: 100, decimals: 2 }
+    min: 0.2
+    max: 10
+    default: 1
+  - id: "P9-02"
+    name: Motor overload pre-alarm coefficient
+    group: P9
+    address: { modbus: { area: holding, register: 0xF902 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    min: 50
+    max: 100
+    default: 80
+  - id: "P9-03"
+    name: Stall over-voltage gain
+    group: P9
+    address: { modbus: { area: holding, register: 0xF903 } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 100
+    default: 0
+  - id: "P9-04"
+    name: Stall over-voltage point/Braking threshold
+    group: P9
+    address: { modbus: { area: holding, register: 0xF904 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    min: 120
+    max: 150
+    default: 130
+  - id: "P9-05"
+    name: Stall over current gain
+    group: P9
+    address: { modbus: { area: holding, register: 0xF905 } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 100
+    default: 20
+  - id: "P9-06"
+    name: Stall over-current point
+    group: P9
+    address: { modbus: { area: holding, register: 0xF906 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    min: 100
+    max: 200
+    default: 160
+  - id: "P9-07"
+    name: Short-circuit to ground protection selection when power-on
+    group: P9
+    address: { modbus: { area: holding, register: 0xF907 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Invalid }
+      - { value: 1, name: Valid }
+    default: 1
+  - id: "P9-09"
+    name: Fault auto reset times
+    group: P9
+    address: { modbus: { area: holding, register: 0xF909 } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 5
+    default: 0
+  - id: "P9-10"
+    name: Fault HDO acts selection in fault auto reset
+    group: P9
+    address: { modbus: { area: holding, register: 0xF90A } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: No action }
+      - { value: 1, name: Action }
+    default: 0
+  - id: "P9-11"
+    name: Fault auto reset interval
+    group: P9
+    address: { modbus: { area: holding, register: 0xF90B } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 100
+    default: 1
+  - id: "P9-12"
+    name: Input phase failure protection selection
+    group: P9
+    address: { modbus: { area: holding, register: 0xF90C } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Disable }
+      - { value: 1, name: Enable }
+    default: 0
+  - id: "P9-13"
+    name: Output phase failure protection selection
+    group: P9
+    address: { modbus: { area: holding, register: 0xF90D } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Disable }
+      - { value: 1, name: Enable }
+    default: 1
+  - id: "P9-14"
+    name: The first fault type
+    group: P9
+    address: { modbus: { area: holding, register: 0xF90E } }
+    type: uint16
+    access: read
+    options: fault
+    flags: [volatile]
+  - id: "P9-15"
+    name: The second fault type
+    group: P9
+    address: { modbus: { area: holding, register: 0xF90F } }
+    type: uint16
+    access: read
+    options: fault
+    flags: [volatile]
+  - id: "P9-16"
+    name: The third (latest) fault type
+    group: P9
+    address: { modbus: { area: holding, register: 0xF910 } }
+    type: uint16
+    access: read
+    options: fault
+    flags: [volatile]
+  - id: "P9-17"
+    name: Frequency at the third (latest) fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF911 } }
+    type: uint16
+    access: read
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    flags: [volatile]
+  - id: "P9-18"
+    name: Current at the third (latest) fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF912 } }
+    type: uint16
+    access: read
+    unit: A
+    display: { divisor: 100, decimals: 2 }
+    flags: [volatile]
+  - id: "P9-19"
+    name: Bus voltage at the third (latest) fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF913 } }
+    type: uint16
+    access: read
+    unit: V
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-20"
+    name: Input terminal's status at the third (latest) fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF914 } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-21"
+    name: Output terminal's status at the third (latest) fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF915 } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-22"
+    name: Inverter status at the third (latest) fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF916 } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-23"
+    name: Power-on time at the third (latest) fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF917 } }
+    type: uint16
+    access: read
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-24"
+    name: Running time at the third (latest) fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF918 } }
+    type: uint16
+    access: read
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-27"
+    name: Frequency at the second fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF91B } }
+    type: uint16
+    access: read
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    flags: [volatile]
+  - id: "P9-28"
+    name: Current at the second fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF91C } }
+    type: uint16
+    access: read
+    unit: A
+    display: { divisor: 100, decimals: 2 }
+    flags: [volatile]
+  - id: "P9-29"
+    name: Bus voltage at the second fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF91D } }
+    type: uint16
+    access: read
+    unit: V
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-30"
+    name: Input terminal's status at the second fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF91E } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-31"
+    name: Output terminal's status at the second fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF91F } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-32"
+    name: Inverter status at the second fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF920 } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-33"
+    name: Power-on time at the second fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF921 } }
+    type: uint16
+    access: read
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-34"
+    name: Running time at the second fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF922 } }
+    type: uint16
+    access: read
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-37"
+    name: Frequency at the first fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF925 } }
+    type: uint16
+    access: read
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    flags: [volatile]
+  - id: "P9-38"
+    name: Current at the first fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF926 } }
+    type: uint16
+    access: read
+    unit: A
+    display: { divisor: 100, decimals: 2 }
+    flags: [volatile]
+  - id: "P9-39"
+    name: Bus voltage at the first fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF927 } }
+    type: uint16
+    access: read
+    unit: V
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-40"
+    name: Input terminal's status at the first fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF928 } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-41"
+    name: Output terminal's status at the first fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF929 } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-42"
+    name: Inverter status at the first fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF92A } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "P9-43"
+    name: Power-on time at the first fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF92B } }
+    type: uint16
+    access: read
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-44"
+    name: Running time at the first fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF92C } }
+    type: uint16
+    access: read
+    display: { divisor: 10, decimals: 1 }
+    flags: [volatile]
+  - id: "P9-47"
+    name: Fault protection action selection 1
+    description: "Decimal digits from the right: motor overload, input phase failure, output phase failure, external fault, communication fault. Digit: 0 coast to stop, 1 decelerate to stop, 2 keep running."
+    group: P9
+    address: { modbus: { area: holding, register: 0xF92F } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 22222
+    default: 0
+  - id: "P9-48"
+    name: Fault protection action selection 2
+    description: "Decimal digits from the right: encoder or PG card fault, parameter read/write fault, reserved, motor overheat, running time arrival. Digit: 0 coast to stop, 1 decelerate to stop."
+    group: P9
+    address: { modbus: { area: holding, register: 0xF930 } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 11111
+    default: 0
+  - id: "P9-49"
+    name: Fault protection action selection 3
+    description: "Decimal digits from the right: customized fault 1, customized fault 2, power-on time arrival, off load, PID feedback lost. Digit: 0 coast to stop, 1 decelerate to stop, 2 keep running; for off load 2 means decelerate to 7 % and continue."
+    group: P9
+    address: { modbus: { area: holding, register: 0xF931 } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 22222
+    default: 0
+  - id: "P9-50"
+    name: Fault protection action selection 4
+    description: "Decimal digits from the right: speed deviation, motor over speed, initial position fault. Digit: 0 coast to stop, 1 decelerate to stop, 2 keep running."
+    group: P9
+    address: { modbus: { area: holding, register: 0xF932 } }
+    type: uint16
+    access: read-write
+    min: 0
+    max: 222
+    default: 0
+  - id: "P9-54"
+    name: Running frequency selection when fault
+    group: P9
+    address: { modbus: { area: holding, register: 0xF936 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Run at current running frequency }
+      - { value: 1, name: Run at setting frequency }
+      - { value: 2, name: Run at upper limit frequency }
+      - { value: 3, name: Run at lower limit frequency }
+      - { value: 4, name: Run at abnormal backup frequency }
+    default: 0
+  - id: "P9-55"
+    name: Abnormal backup frequency
+    group: P9
+    address: { modbus: { area: holding, register: 0xF937 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 60
+    max: 100
+    default: 100
+  - id: "P9-59"
+    name: Instantaneous power-off action selection
+    group: P9
+    address: { modbus: { area: holding, register: 0xF93B } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Invalid }
+      - { value: 1, name: Deceleration }
+      - { value: 2, name: Dec-to-stop }
+    default: 0
+  - id: "P9-60"
+    name: Recover judgment voltage when instantaneous power-off
+    group: P9
+    address: { modbus: { area: holding, register: 0xF93C } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 80
+    max: 100
+    default: 90
+  - id: "P9-61"
+    name: Recover judgment time when instantaneous power-off
+    group: P9
+    address: { modbus: { area: holding, register: 0xF93D } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 100
+    default: 0.5
+  - id: "P9-62"
+    name: Action judgment voltage when instantaneous power-off
+    group: P9
+    address: { modbus: { area: holding, register: 0xF93E } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 60
+    max: 100
+    default: 80
+  - id: "P9-63"
+    name: Off-load protection selection
+    group: P9
+    address: { modbus: { area: holding, register: 0xF93F } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Invalid }
+      - { value: 1, name: Valid }
+    default: 0
+  - id: "P9-64"
+    name: Off-load detection level
+    group: P9
+    address: { modbus: { area: holding, register: 0xF940 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 10
+  - id: "P9-65"
+    name: Off-load detection time
+    group: P9
+    address: { modbus: { area: holding, register: 0xF941 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 60
+    default: 1
+  - id: "PA-00"
+    name: PID given source
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA00 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: PA-01 }
+      - { value: 1, name: AI1 }
+      - { value: 2, name: AI2 }
+      - { value: 3, name: Keypad potentiometer }
+      - { value: 4, name: High speed pulse HDI }
+      - { value: 5, name: Communication }
+      - { value: 6, name: Multi-step command }
+    default: 0
+  - id: "PA-01"
+    name: PID given through keypad
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA01 } }
+    type: uint16
+    access: read-write
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: { parameter: "PA-04" }
+    default: 0
+  - id: "PA-02"
+    name: PID feedback source
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA02 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: AI1 }
+      - { value: 1, name: AI2 }
+      - { value: 2, name: Keypad potentiometer }
+      - { value: 3, name: AI1-AI2 }
+      - { value: 4, name: High speed pulse HDI }
+      - { value: 5, name: Communication }
+      - { value: 6, name: AI1+AI2 }
+      - { value: 7, name: "MAX (|AI1|, |AI2|)" }
+      - { value: 8, name: "MIN (|AI1|, |AI2|)" }
+    default: 0
+  - id: "PA-03"
+    name: PID action direction
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA03 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Positive }
+      - { value: 1, name: Negative }
+    default: 0
+  - id: "PA-04"
+    name: PID given feedback range
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA04 } }
+    type: uint16
+    access: read-write
+    display: { divisor: 10, decimals: 1 }
+    min: { parameter: "PA-01" }
+    max: 1000
+    default: 100
+  - id: "PA-05"
+    name: Proportional gain Kp1
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA05 } }
+    type: uint16
+    access: read-write
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 20
+  - id: "PA-06"
+    name: Integration time Ti1
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA06 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: 10
+    default: 2
+  - id: "PA-07"
+    name: Differential time Td1
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA07 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 1000, decimals: 3 }
+    min: 0
+    max: 10
+    default: 0
+  - id: "PA-08"
+    name: Cut off frequency of PID reverse
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA08 } }
+    type: uint16
+    access: read-write
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    min: 0
+    max: { parameter: "P0-10" }
+    default: 0
+  - id: "PA-09"
+    name: PID deviation limit
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA09 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "PA-10"
+    name: PID differential amplitude
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA0A } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 100
+    default: 0.1
+  - id: "PA-11"
+    name: PID given filter time
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA0B } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 650
+    default: 0
+  - id: "PA-12"
+    name: PID feedback filter time
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA0C } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 60
+    default: 0
+  - id: "PA-13"
+    name: PID output filter time
+    description: "Two decimal places as in the manual; the program of the manufacturer shows one. Not checked, the value was 0."
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA0D } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 60
+    default: 0
+  - id: "PA-15"
+    name: Proportional gain Kp2
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA0F } }
+    type: uint16
+    access: read-write
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 20
+  - id: "PA-16"
+    name: Integration time Ti2
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA10 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0.01
+    max: 10
+    default: 2
+  - id: "PA-17"
+    name: Differential time Td2
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA11 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 1000, decimals: 3 }
+    min: 0
+    max: 10
+    default: 0
+  - id: "PA-18"
+    name: PID parameter switching condition
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA12 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: No switching }
+      - { value: 1, name: Switching via terminals }
+      - { value: 2, name: Automatic switching according to the deviation }
+    default: 0
+  - id: "PA-19"
+    name: PID parameter switching deviation 1
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA13 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: { parameter: "PA-20" }
+    default: 20
+  - id: "PA-20"
+    name: PID parameter switching deviation 2
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA14 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: { parameter: "PA-19" }
+    max: 100
+    default: 80
+  - id: "PA-21"
+    name: PID initial value
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA15 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "PA-22"
+    name: PID initial value holding time
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA16 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 360
+    default: 0
+  - id: "PA-23"
+    name: Forward maximum value between two output deviation
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA17 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 100
+    default: 1
+  - id: "PA-24"
+    name: Reverse maximum value between two output deviation
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA18 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 100, decimals: 2 }
+    min: 0
+    max: 100
+    default: 1
+  - id: "PA-25"
+    name: PID integration attribute
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA19 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: "No integral separation; keep integrating at the output limit" }
+      - { value: 1, name: "Integral separation; keep integrating at the output limit" }
+      - { value: 10, name: "No integral separation; stop integrating at the output limit" }
+      - { value: 11, name: "Integral separation; stop integrating at the output limit" }
+    default: 0
+  - id: "PA-26"
+    name: PID feedback lost detection value
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA1A } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    special: [ { value: 0, name: No detection } ]
+    min: 0.1
+    max: 100
+    default: { special: 0 }
+  - id: "PA-27"
+    name: PID feedback lost detection time
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA1B } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 20
+    default: 0
+  - id: "PA-28"
+    name: PID stop calculation
+    group: PA
+    address: { modbus: { area: holding, register: 0xFA1C } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: No calculation when stop }
+      - { value: 1, name: Calculation when stop }
+    default: 0
+  - id: "Pb-00"
+    name: Wobble frequency setting mode
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB00 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Relative to center frequency }
+      - { value: 1, name: Relative to maximum frequency }
+    default: 0
+  - id: "Pb-01"
+    name: Wobble frequency amplitude
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB01 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 100
+    default: 0
+  - id: "Pb-02"
+    name: Sudden Jump frequency amplitude
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB02 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 50
+    default: 0
+  - id: "Pb-03"
+    name: Wobble frequency cycle
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB03 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 3000
+    default: 10
+  - id: "Pb-04"
+    name: Triangular wave rise time of wobble frequency
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB04 } }
+    type: uint16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 100
+    default: 50
+  - id: "Pb-05"
+    name: Setting length
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB05 } }
+    type: uint16
+    access: read-write
+    unit: m
+    min: 0
+    max: 65535
+    default: 1000
+  - id: "Pb-06"
+    name: Actual length
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB06 } }
+    type: uint16
+    access: read-write
+    unit: m
+    min: 0
+    max: 65535
+    default: 0
+    flags: [volatile]
+  - id: "Pb-07"
+    name: Number of pulses per meter
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB07 } }
+    type: uint16
+    access: read-write
+    display: { divisor: 10, decimals: 1 }
+    min: 0.1
+    max: 6553.5
+    default: 100
+  - id: "Pb-08"
+    name: Setting count value
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB08 } }
+    type: uint16
+    access: read-write
+    min: 1
+    max: 65535
+    default: 1000
+  - id: "Pb-09"
+    name: Designated count value
+    group: Pb
+    address: { modbus: { area: holding, register: 0xFB09 } }
+    type: uint16
+    access: read-write
+    min: 1
+    max: 65535
+    default: 1000
+  - id: "PC-00"
+    name: Multi-step command 0
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC00 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-01"
+    name: Multi-step command 1
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC01 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-02"
+    name: Multi-step command 2
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC02 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-03"
+    name: Multi-step command 3
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC03 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-04"
+    name: Multi-step command 4
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC04 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-05"
+    name: Multi-step command 5
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC05 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-06"
+    name: Multi-step command 6
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC06 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-07"
+    name: Multi-step command 7
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC07 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-08"
+    name: Multi-step command 8
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC08 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-09"
+    name: Multi-step command 9
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC09 } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-10"
+    name: Multi-step command 10
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC0A } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-11"
+    name: Multi-step command 11
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC0B } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-12"
+    name: Multi-step command 12
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC0C } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-13"
+    name: Multi-step command 13
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC0D } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-14"
+    name: Multi-step command 14
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC0E } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-15"
+    name: Multi-step command 15
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC0F } }
+    type: int16
+    access: read-write
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    min: -100
+    max: 100
+    default: 0
+  - id: "PC-16"
+    name: Simple PLC running mode
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC10 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Stop after one cycle }
+      - { value: 1, name: Keep last frequency after one cycle }
+      - { value: 2, name: Circular running }
+    default: 0
+  - id: "PC-17"
+    name: Simple PLC storage selection when power-off
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC11 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Do not store }
+      - { value: 1, name: Store at power-off }
+      - { value: 10, name: Store at stop }
+      - { value: 11, name: Store at power-off and at stop }
+    default: 0
+  - id: "PC-18"
+    name: "0th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC12 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-19"
+    name: "0th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC13 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-20"
+    name: "1st phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC14 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-21"
+    name: "1st phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC15 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-22"
+    name: "2nd phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC16 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-23"
+    name: "2nd phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC17 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-24"
+    name: "3rd phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC18 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-25"
+    name: "3rd phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC19 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-26"
+    name: "4th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC1A } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-27"
+    name: "4th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC1B } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-28"
+    name: "5th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC1C } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-29"
+    name: "5th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC1D } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-30"
+    name: "6th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC1E } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-31"
+    name: "6th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC1F } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-32"
+    name: "7th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC20 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-33"
+    name: "7th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC21 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-34"
+    name: "8th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC22 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-35"
+    name: "8th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC23 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-36"
+    name: "9th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC24 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-37"
+    name: "9th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC25 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-38"
+    name: "10th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC26 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-39"
+    name: "10th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC27 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-40"
+    name: "11th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC28 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-41"
+    name: "11th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC29 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-42"
+    name: "12th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC2A } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-43"
+    name: "12th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC2B } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-44"
+    name: "13th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC2C } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-45"
+    name: "13th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC2D } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-46"
+    name: "14th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC2E } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-47"
+    name: "14th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC2F } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-48"
+    name: "15th phase running time"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC30 } }
+    type: uint16
+    access: read-write
+    unit: s or min (PC-50)
+    display: { divisor: 10, decimals: 1 }
+    min: 0
+    max: 6500
+    default: 0
+  - id: "PC-49"
+    name: "15th phase ACC/DEC time selection"
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC31 } }
+    type: uint16
+    access: read-write
+    options: accelerationGroup
+    default: 0
+  - id: "PC-50"
+    name: Timing unit (Simple PLC mode)
+    description: Unit of the running times of the simple PLC phases.
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC32 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: s (s) }
+      - { value: 1, name: m (minute) }
+    default: 0
+  - id: "PC-51"
+    name: Multi-step command 0 given mode
+    group: PC
+    address: { modbus: { area: holding, register: 0xFC33 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: PC-00 }
+      - { value: 1, name: AI1 }
+      - { value: 2, name: AI2 }
+      - { value: 3, name: Keypad potentiometer }
+      - { value: 4, name: High speed pulse HDI }
+      - { value: 5, name: PID control }
+      - { value: 6, name: "Keypad setting frequency (P0-08), can be modified via UP/DN" }
+    default: 0
+  - id: "Pd-00"
+    name: Baud rate
+    group: Pd
+    address: { modbus: { area: holding, register: 0xFD00 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: "300 bit/s" }
+      - { value: 1, name: "600 bit/s" }
+      - { value: 2, name: "1200 bit/s" }
+      - { value: 3, name: "2400 bit/s" }
+      - { value: 4, name: "4800 bit/s" }
+      - { value: 5, name: "9600 bit/s" }
+      - { value: 6, name: "19200 bit/s" }
+      - { value: 7, name: "38400 bit/s" }
+    default: 5
+    flags: [communication]
+  - id: "Pd-01"
+    name: Data format
+    group: Pd
+    address: { modbus: { area: holding, register: 0xFD01 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: "8N2" }
+      - { value: 1, name: "8E1" }
+      - { value: 2, name: "8O1" }
+      - { value: 3, name: "8N1" }
+    default: 0
+    flags: [communication]
+  - id: "Pd-02"
+    name: Local address
+    group: Pd
+    address: { modbus: { area: holding, register: 0xFD02 } }
+    type: uint16
+    access: read-write
+    min: 1
+    max: 247
+    default: 1
+    flags: [communication]
+  - id: "Pd-03"
+    name: Response delay
+    group: Pd
+    address: { modbus: { area: holding, register: 0xFD03 } }
+    type: uint16
+    access: read-write
+    unit: ms
+    min: 0
+    max: 20
+    default: 2
+  - id: "Pd-04"
+    name: Communication timeout time
+    group: Pd
+    address: { modbus: { area: holding, register: 0xFD04 } }
+    type: uint16
+    access: read-write
+    unit: s
+    display: { divisor: 10, decimals: 1 }
+    special: [ { value: 0, name: No supervision } ]
+    min: 0.1
+    max: 60
+    default: { special: 0 }
+  - id: "Pd-05"
+    name: Communication protocol selection
+    group: Pd
+    address: { modbus: { area: holding, register: 0xFD05 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: Non-standard MODBUS protocol }
+      - { value: 1, name: Standard MODBUS protocol }
+    default: 1
+    flags: [communication]
+  - id: "Pd-06"
+    name: Communication read current resolution
+    group: Pd
+    address: { modbus: { area: holding, register: 0xFD06 } }
+    type: uint16
+    access: read-write
+    options:
+      - { value: 0, name: "0.01A" }
+      - { value: 1, name: "0.1A" }
+    default: 0
+  - id: "1001H"
+    name: Running frequency
+    description: "Scale not confirmed: the value was 0 in the captures."
+    group: monitoring
+    address: { modbus: { area: holding, register: 0x1001 } }
+    type: uint16
+    unit: Hz
+    display: { decimals: { parameter: "P0-22" }, scaleByDecimals: true }
+    access: read
+    flags: [volatile]
+  - id: "1002H"
+    name: Bus voltage
+    group: monitoring
+    address: { modbus: { area: holding, register: 0x1002 } }
+    type: uint16
+    unit: V
+    display: { divisor: 10, decimals: 1 }
+    access: read
+    flags: [volatile]
+  - id: "1003H"
+    name: Output voltage
+    description: "Scale not confirmed: the value was 0 in the captures."
+    group: monitoring
+    address: { modbus: { area: holding, register: 0x1003 } }
+    type: uint16
+    unit: V
+    access: read
+    flags: [volatile]
+  - id: "1004H"
+    name: Output current
+    description: "Valid while Pd-06 is 0.01 A. Scale not confirmed: the value was 0 in the captures."
+    group: monitoring
+    address: { modbus: { area: holding, register: 0x1004 } }
+    type: uint16
+    unit: A
+    display: { divisor: 100, decimals: 2 }
+    access: read
+    flags: [volatile]
+  - id: "1006H"
+    name: Output torque
+    description: "Scale not confirmed: the value was 0 in the captures."
+    group: monitoring
+    address: { modbus: { area: holding, register: 0x1006 } }
+    type: int16
+    unit: "%"
+    display: { divisor: 10, decimals: 1 }
+    access: read
+    flags: [volatile]
+  - id: "1007H"
+    name: Running speed
+    description: "The manual gives no unit. Scale not confirmed: the value was 0 in the captures."
+    group: monitoring
+    address: { modbus: { area: holding, register: 0x1007 } }
+    type: uint16
+    access: read
+    flags: [volatile]
+  - id: "3000H"
+    name: Drive status
+    group: monitoring
+    address: { modbus: { area: holding, register: 0x3000 } }
+    type: uint16
+    options:
+      - { value: 1, name: Forward running }
+      - { value: 2, name: Reverse running }
+      - { value: 3, name: Stop }
+    access: read
+    flags: [volatile]
+  - id: "8000H"
+    name: Present fault
+    group: monitoring
+    address: { modbus: { area: holding, register: 0x8000 } }
+    type: uint16
+    options: fault
+    access: read
+    flags: [volatile]

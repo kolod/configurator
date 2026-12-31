@@ -52,8 +52,6 @@ namespace Configurator.App.Forms
 
         private const int MinBaudRate = 50;
         private const int MaxBaudRate = 4000000;
-        private const int MinAddress = 1;
-        private const int MaxAddress = 247;
 
         private readonly Workspace _workspace;
         private readonly ConnectionProposal _proposal;
@@ -219,7 +217,7 @@ namespace Configurator.App.Forms
         {
             get
             {
-                if (!TryGetSpeed(out var baudRate) || !TryGetNumber(_address, MinAddress, MaxAddress, out var address))
+                if (IsRouteImpossible || !TryGetSpeed(out var baudRate) || !TryGetAddress(out var address))
                     return null;
                 var adapters = _port.SelectedIndex > 0 ? new[] { _adapters[_port.SelectedIndex - 1] } : _adapters;
                 return new SearchRequest(_proposal, Interface, adapters, baudRate, !_isConverter && _frame.SelectedIndex > 0 ? SerialFrame.TryParse((string)_frame.SelectedItem) : null, address, Options);
@@ -252,8 +250,13 @@ namespace Configurator.App.Forms
 
         /// <summary>The ports to search are those of a router, and there is no connection to it.</summary>
         private bool IsRouterMissing => _route.IsRouter && _workspace.RouteState != RouteState.Open;
+
+        /// <summary>The protocol works only with a port of this computer, and a router or converter is chosen.</summary>
+        private bool IsRouteImpossible => _route.IsRouter && !Interface.CanUseRoute;
+
         private InterfaceDefinition Interface => _proposal.Interfaces[_protocol.SelectedIndex];
-        private int DefaultTimeout => Math.Max(SessionOptions.MinTimeoutMs, ((ModbusRtuSettings)Interface.Settings).TimeoutMs);
+        private int DefaultTimeout => Math.Max(SessionOptions.MinTimeoutMs, SerialSettings.TimeoutMs);
+        private SerialSettings SerialSettings => (SerialSettings)Interface.Settings;
 
         /// <summary>The time of the description is used by every kind of request unless the user wants another one.</summary>
         private SessionOptions Options => new SessionOptions((int)_timeout.Value == DefaultTimeout ? (int?)null : (int)_timeout.Value, (int)_repetitions.Value);
@@ -263,7 +266,7 @@ namespace Configurator.App.Forms
             Text = AppText.Get("Connection_Title");
             var device = _proposal.Description.Description.Device;
             _device.Text = device.Manufacturer + " " + device.Name.Get(AppText.Language);
-            _group.Text = AppText.Get("Connection_ModbusSettings");
+            _group.Text = AppText.Get("Connection_Parameters");
             foreach (var label in _labels)
             {
                 label.Key.Text = AppText.Get(label.Value);
@@ -290,14 +293,14 @@ namespace Configurator.App.Forms
             _list.ApplyTexts(Em(2.75));
             // Room for the longest text from the beginning, so that the window does not jump while devices are chosen.
             Reserve(_details, 25, new string('\n', 3), AppText.Get("Connection_NotIdentified"), AppText.Get("Connection_OtherType"));
-            Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_NothingFound"), DeviceText.Get(RouteFailureKind.NotReachable, AppText.Language),
+            Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_OnlyDirect"), AppText.Get("Connection_NothingFound"), DeviceText.Get(RouteFailureKind.NotReachable, AppText.Language),
                 AppText.Get("Converter_NothingFound"), DescribeWaiting("Route_Waiting", MaxPort, AppText.Get("Route_Firewall")), DescribeWaiting("Route_WaitingAgain", MaxPort, AppText.Format("Route_Refused", "192.168.100.100", DeviceText.Get(RouteFailureKind.WrongKey, AppText.Language))));
 
             _isFilling = true;
             var protocol = _protocol.SelectedIndex;
             _protocol.Items.Clear();
             _protocol.Items.AddRange(_proposal.Interfaces.Select(i =>
-                (object)(AppText.Get("Connection_ModbusRtu") + (_proposal.Interfaces.Count > 1 ? $" ({i.Id})" : ""))).ToArray());
+                (object)(AppText.Get(i.Settings is OvenSettings ? "Connection_Oven" : "Connection_ModbusRtu") + (_proposal.Interfaces.Count > 1 ? $" ({i.Id})" : ""))).ToArray());
             _protocol.SelectedIndex = protocol;
             _isFilling = false;
             ShowInterface();
@@ -415,14 +418,26 @@ namespace Configurator.App.Forms
             return _isConverter || TryGetNumber(_baudRate, MinBaudRate, MaxBaudRate, out baudRate);
         }
 
+        private bool TryGetAddress(out int? address) =>
+            TryGetNumber(_address, SerialSettings.LowestAddress, SerialSettings.HighestAddress, out address) && (address == null || SerialSettings.IsPossible(address.Value));
+
+        /// <summary>Which addresses are possible.</summary>
+        private string DescribeAddresses()
+        {
+            var (settings, step) = (SerialSettings, SerialSettings.AddressStep);
+            return step == 1
+                ? AppText.Format("Connection_WrongAddress", settings.LowestAddress, settings.HighestAddress)
+                : AppText.Format("Connection_WrongBaseAddress", step, settings.LowestAddress, settings.LowestAddress + step, settings.HighestAddress);
+        }
+
         /// <summary>The speeds, frames and addresses of the description; what was entered stays.</summary>
         private void ShowInterface()
         {
-            var settings = (ModbusRtuSettings)Interface.Settings;
+            var settings = SerialSettings;
             _isFilling = true;
             Fill(_baudRate, settings.BaudRates.OrderByDescending(b => b), _enteredSpeed);
             Fill(_frame, settings.Frames.Select(f => f.ToString()), _enteredFrame);
-            Fill(_address, Enumerable.Range(settings.AddressMin, settings.AddressMax - settings.AddressMin + 1), null);
+            Fill(_address, Enumerable.Range(settings.AddressMin, settings.AddressMax - settings.AddressMin + 1).Where(settings.IsPossible), null);
             _enteredSpeed = _isConverter ? _baudRate.Text : null;
             _enteredFrame = _isConverter ? _frame.Text : null;
             foreach (var list in new[] { _baudRate, _frame }.Where(l => _isConverter))
@@ -522,7 +537,7 @@ namespace Configurator.App.Forms
                 return;
             }
 
-            if (_route.FindMistake() != null)
+            if (IsRouteImpossible || _route.FindMistake() != null)
                 return;
             try
             {
@@ -612,15 +627,19 @@ namespace Configurator.App.Forms
             _protocolPanel.Enabled = _settings.Enabled = !isSearching;
             _route.ShowState(_workspace.RouteState, _workspace.Route, _workspace.RouteIdentity,
                 isSearching || _end != DialogResult.None || IsOpeningRoute && _workspace.CanDo(WorkspaceCommand.Cancel) != MissingStep.None);
+            // Disconnecting is always possible.
+            if (IsRouteImpossible && _workspace.RouteState != RouteState.Open && !IsOpeningRoute)
+                _route.OpenButton.Enabled = false;
             var chosen = _list.Chosen;
             _details.Text = chosen != null ? Describe(chosen) : _workspace.FoundDevices.Count > 0 ? AppText.Get("Connection_ChooseDevice") : "";
 
             var progress = isSearching ? _workspace.Progress : null;
             _status.Text = isSearching && _workspace.IsConverterAwaited ? DescribeWaiting("Route_WaitingAgain", _workspace.Route.Port, DescribeRefusal()) :
                 isSearching ? DescribeProgress(progress) :
+                IsRouteImpossible && !IsOpeningRoute ? AppText.Get("Connection_OnlyDirect") :
                 IsRouterMissing ? DescribeRoute() :
                 !TryGetSpeed(out _) ? AppText.Format("Connection_WrongSpeed", MinBaudRate, MaxBaudRate) :
-                !TryGetNumber(_address, MinAddress, MaxAddress, out _) ? AppText.Format("Connection_WrongAddress", MinAddress, MaxAddress) :
+                !TryGetAddress(out _) ? DescribeAddresses() :
                 _result != null ? Describe(_result) : GetHint();
             // Its place stays, so that nothing jumps.
             _progress.Maximum = progress?.Total ?? 1;
@@ -668,7 +687,7 @@ namespace Configurator.App.Forms
         /// <summary>What the search will do, told before it starts.</summary>
         private string GetSearchHint()
         {
-            var saved = _proposal.Saved?.InterfaceId == Interface.Id ? _proposal.Saved.Settings as ModbusRtuConnection : null;
+            var saved = _proposal.Saved?.InterfaceId == Interface.Id ? _proposal.Saved.Settings as SerialConnection : null;
             var first = saved == null
                 ? AppText.Get("Connection_FirstFactory")
                 : AppText.Format("Connection_FirstSaved", SourceNames.Describe(_proposal.Saved.Route, _proposal.Saved.Adapter?.LastPort ?? "?", saved));

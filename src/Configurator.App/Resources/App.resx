@@ -331,7 +331,7 @@ Free software under the MIT licence. Parts by others:</value>
     <value>Disconnect the device first.</value>
   </data>
   <data name="Connect_NoInterface" xml:space="preserve">
-    <value>The description of this device has no Modbus RTU interface, so the program cannot connect to it.</value>
+    <value>The description of this device has no interface that the program can use, so it cannot connect to the device.</value>
   </data>
   <data name="RowResult_Equal" xml:space="preserve">
     <value>The values are equal.</value>
@@ -443,14 +443,23 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Connection_ModbusRtu" xml:space="preserve">
     <value>Modbus RTU</value>
   </data>
-  <data name="Connection_ModbusSettings" xml:space="preserve">
-    <value>Modbus settings</value>
+  <data name="Connection_Oven" xml:space="preserve">
+    <value>OVEN (AQTECK)</value>
+  </data>
+  <data name="Connection_Parameters" xml:space="preserve">
+    <value>Connection settings</value>
   </data>
   <data name="Connection_Any" xml:space="preserve">
     <value>Any</value>
   </data>
   <data name="Connection_WrongAddress" xml:space="preserve">
     <value>The address must be a whole number from {0} to {1}.</value>
+  </data>
+  <data name="Connection_WrongBaseAddress" xml:space="preserve">
+    <value>The device occupies {0} addresses, so its address can only be {1}, {2} … {3}.</value>
+  </data>
+  <data name="Connection_OnlyDirect" xml:space="preserve">
+    <value>This protocol works only through a serial port of this computer, not through a router or converter. Choose the direct connection or another protocol.</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>The settings of the previous session ({0}) and the factory settings are tried first on every port.</value>

@@ -26,7 +26,7 @@ namespace Configurator.Core.Tests.Communication
     }
 
     /// <summary>One request as the device received it.</summary>
-    internal sealed class ReceivedRequest
+    internal class ReceivedRequest
     {
         public ReceivedRequest(byte[] frame, TimeSpan time)
         {
@@ -39,6 +39,7 @@ namespace Configurator.Core.Tests.Communication
         public int Function => Frame[1];
         public int Register => (Frame[2] << 8) | Frame[3];
         public int Value => (Frame[4] << 8) | Frame[5];
+        public virtual bool IsWrite => Function != ModbusFrame.ReadFunction;
         public override string ToString() => BitConverter.ToString(Frame).Replace('-', ' ');
     }
 
@@ -46,11 +47,11 @@ namespace Configurator.Core.Tests.Communication
     /// A Modbus device behind a serial adapter with registers and programmable faults (FR-037). It builds its answers
     /// itself, so that a mistake in the code under test cannot hide.
     /// </summary>
-    internal sealed class SimulatedDevice
+    internal class SimulatedDevice
     {
         private readonly List<KeyValuePair<TimeSpan, byte>> _line = new List<KeyValuePair<TimeSpan, byte>>();
 
-        public SimulatedDevice(ModbusRtuConnection connection, VirtualClock clock = null)
+        public SimulatedDevice(SerialConnection connection, VirtualClock clock = null)
         {
             Connection = connection;
             Clock = clock ?? new VirtualClock();
@@ -67,13 +68,13 @@ namespace Configurator.Core.Tests.Communication
         /// <summary>Called for every request on the line, also for other addresses and settings, with its number.</summary>
         public Action<int> OnRequest { get; set; } = number => { };
 
-        public ModbusRtuConnection Connection { get; set; }
+        public SerialConnection Connection { get; set; }
 
         /// <summary>A register that is not here is refused with exception 2.</summary>
         public Dictionary<int, ushort> Registers { get; } = new Dictionary<int, ushort>();
 
         public List<ReceivedRequest> Requests { get; } = new List<ReceivedRequest>();
-        public IEnumerable<ReceivedRequest> Writes => Requests.Where(r => r.Function != ModbusFrame.ReadFunction);
+        public IEnumerable<ReceivedRequest> Writes => Requests.Where(r => r.IsWrite);
 
         public double AnswerMs { get; set; } = 5;
         public bool HasEcho { get; set; }
@@ -104,9 +105,9 @@ namespace Configurator.Core.Tests.Communication
         public int OpenedPorts { get; private set; }
 
         /// <summary>For the parts that open a line by its adapter.</summary>
-        public ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings) => new SerialLine(Open(adapter.Port, settings), Clock, settings);
+        public ILine OpenLine(AdapterInfo adapter, SerialConnection settings) => new SerialLine(Open(adapter.Port, settings), Clock, settings);
 
-        public IByteChannel Open(string port, ModbusRtuConnection settings)
+        public IByteChannel Open(string port, SerialConnection settings)
         {
             if (OpenFailure != null)
                 throw new PortException(OpenFailure);
@@ -116,7 +117,7 @@ namespace Configurator.Core.Tests.Communication
             return new Channel(this, settings);
         }
 
-        private void CheckSettings(ModbusRtuConnection settings)
+        private void CheckSettings(SerialConnection settings)
         {
             if (settings.BaudRate == RefusedBaudRate)
                 throw new PortException(PortFailure.FromOpening(87));
@@ -124,17 +125,17 @@ namespace Configurator.Core.Tests.Communication
 
         private double ByteMs => (9 + (Connection.Frame.Parity == 'N' ? 0 : 1) + Connection.Frame.StopBits) * 1000.0 / Connection.BaudRate;
 
-        private void Receive(byte[] frame, ModbusRtuConnection settings)
+        private void Receive(byte[] frame, SerialConnection settings)
         {
             var end = Clock.Elapsed + Milliseconds.ToTime(frame.Length * ByteMs);
             if (HasEcho)
                 Send(frame, Clock.Elapsed);
-            var request = new ReceivedRequest(frame, Clock.Elapsed);
+            var request = Understand(frame, Clock.Elapsed);
             Requests.Add(request);
             OnRequest(Requests.Count);
             if (RemovedAfter <= Requests.Count)
                 return;
-            if (IsAbsent || settings.BaudRate != Connection.BaudRate || !settings.Frame.Equals(Connection.Frame) || frame[0] != Connection.Address)
+            if (IsAbsent || settings.BaudRate != Connection.BaudRate || !settings.Frame.Equals(Connection.Frame) || !IsAsked(request))
                 return;
             BeforeAnswer(Requests.Count);
             var fault = GetFault(Requests.Count, request) ?? new Fault();
@@ -144,7 +145,15 @@ namespace Configurator.Core.Tests.Communication
             Send(fault.Before.Concat(fault.Change(answer)).ToArray(), end + Milliseconds.ToTime(AnswerMs + fault.DelayMs));
         }
 
-        private byte[] Answer(ReceivedRequest request)
+        protected virtual ReceivedRequest Understand(byte[] frame, TimeSpan time) => new ReceivedRequest(frame, time);
+
+        /// <summary>The request has an address of this device.</summary>
+        protected virtual bool IsAsked(ReceivedRequest request) => request.Frame[0] == Connection.Address;
+
+        /// <summary>The device receives requests that are sent with these settings.</summary>
+        public virtual bool Has(SerialConnection settings) => Connection.Equals(settings);
+
+        protected virtual byte[] Answer(ReceivedRequest request)
         {
             var address = request.Frame[0];
             if (request.Function == 6)
@@ -201,10 +210,10 @@ namespace Configurator.Core.Tests.Communication
         private sealed class Channel : IByteChannel
         {
             private readonly SimulatedDevice _device;
-            private ModbusRtuConnection _settings;
+            private SerialConnection _settings;
             private bool _isClosed;
 
-            public Channel(SimulatedDevice device, ModbusRtuConnection settings)
+            public Channel(SimulatedDevice device, SerialConnection settings)
             {
                 _device = device;
                 _settings = settings;
@@ -230,7 +239,7 @@ namespace Configurator.Core.Tests.Communication
                 return count;
             }
 
-            public void Configure(ModbusRtuConnection settings)
+            public void Configure(SerialConnection settings)
             {
                 Check();
                 _device.CheckSettings(settings);

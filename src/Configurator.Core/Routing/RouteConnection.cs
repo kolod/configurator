@@ -98,7 +98,7 @@ namespace Configurator.Core.Routing
             }
         }
 
-        ILine IRouteConnection.OpenLine(AdapterInfo adapter, ModbusRtuConnection settings, bool isSearch, CancellationToken token) => OpenLine(adapter, settings);
+        ILine IRouteConnection.OpenLine(AdapterInfo adapter, SerialConnection settings, bool isSearch, CancellationToken token) => OpenLine(adapter, settings);
 
         void IRouteConnection.Confirm(AdapterInfo adapter)
         {
@@ -106,14 +106,14 @@ namespace Configurator.Core.Routing
 
         /// <summary>Opens a line of <see cref="Adapters"/>.</summary>
         /// <exception cref="PortException">The router cannot open the port, or the connection has ended.</exception>
-        public ILine OpenLine(AdapterInfo adapter, ModbusRtuConnection settings)
+        public ILine OpenLine(AdapterInfo adapter, SerialConnection settings)
         {
             var line = Lines.FirstOrDefault(l => l.Port == adapter.Port) ?? throw new PortException(new PortFailure(PortFailureKind.NotFound, 0));
             return new RouterLine(this, line.Number, settings);
         }
 
         /// <exception cref="PortException">The router cannot open the port, or the connection has ended.</exception>
-        internal void OpenLine(int number, ModbusRtuConnection settings)
+        internal void OpenLine(int number, SerialConnection settings)
         {
             var answer = Request(t => RouterMessage.OpenLine(t, number, settings), _times.Port, CancellationToken.None, out var failure);
             if (answer != null)

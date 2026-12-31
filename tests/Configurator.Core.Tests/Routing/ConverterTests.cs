@@ -63,7 +63,7 @@ namespace Configurator.Core.Tests.Routing
         }
 
         private static LineResult Exchange(ILine line, byte[] frame, int timeoutMs = 300) =>
-            line.Exchange(new Configurator.Core.Communication.LineRequest(frame, Core.Communication.Modbus.EchoMode.None, TimeSpan.FromMilliseconds(timeoutMs), TimeSpan.Zero,
+            line.Exchange(new Configurator.Core.Communication.LineRequest(frame, Core.Communication.EchoMode.None, TimeSpan.FromMilliseconds(timeoutMs), TimeSpan.Zero,
                 Core.Communication.Modbus.ModbusFrame.GetAnswerLength(frame)), CancellationToken.None);
 
         private static byte[] ReadOf(string key) => Core.Communication.Modbus.ModbusFrame.Read(1, ChangeFixtures.Register(key), 1);

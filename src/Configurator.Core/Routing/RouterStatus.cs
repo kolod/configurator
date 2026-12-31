@@ -32,7 +32,7 @@ namespace Configurator.Core.Routing
         public string Port { get; private set; }
 
         /// <summary>Speed and frame of the open port; the address in them means nothing.</summary>
-        public ModbusRtuConnection Settings { get; private set; }
+        public SerialConnection Settings { get; private set; }
 
         /// <summary>Sent on the lines since the main program connected.</summary>
         public long Requests { get; private set; }
@@ -50,7 +50,7 @@ namespace Configurator.Core.Routing
 
         internal RouterStatus With(RouteFailure failure) => new RouterStatus(this) { Failure = failure };
 
-        internal RouterStatus WithLine(string port, ModbusRtuConnection settings)
+        internal RouterStatus WithLine(string port, SerialConnection settings)
         {
             var status = new RouterStatus(this) { Port = port, Settings = settings };
             if (port != null && port == FailedPort)

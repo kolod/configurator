@@ -63,21 +63,6 @@ namespace Configurator.Core.Communication.Modbus
             return null;
         }
 
-        /// <summary>The position after the request that the adapter has returned, or -1.</summary>
-        public static int FindEcho(byte[] request, byte[] received, int count)
-        {
-            for (var start = 0; start + request.Length <= count; start++)
-            {
-                var length = 0;
-                while (length < request.Length && received[start + length] == request[length])
-                    length++;
-                if (length == request.Length)
-                    return start + length;
-            }
-
-            return -1;
-        }
-
         /// <summary>
         /// Whether a complete answer of the asked device begins here. For the line, which does not know what a request
         /// is about: other functions than those of this program, and answers that <see cref="FindAnswer"/> does not accept, count too.

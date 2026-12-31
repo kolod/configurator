@@ -13,6 +13,7 @@ using Configurator.App.Localization;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
+using Configurator.Core.Tests.Descriptions;
 using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Workspaces;
 using Xunit;
@@ -131,6 +132,51 @@ namespace Configurator.App.Tests
                 Assert.Equal((19200, (int?)null), (dialog.Settings.BaudRate, dialog.Settings.Address));
                 Assert.Same(Other, Assert.Single(dialog.Settings.Adapters));
                 AppText.SetLanguage("en");
+            }
+        });
+
+        /// <summary>The protocol of OVEN has base addresses, also 0, and works only directly (FR-014 and FR-016 of feature 005).</summary>
+        [WindowFact]
+        public void OvenHasItsOwnAddressesAndNoRoute() => WindowThread.Run(async () =>
+        {
+            var lines = new SimulatedLines();
+            var line = lines.Add(DriveFixtures.Adapter);
+            line.Devices.Add(OvenFixtures.Create(OvenFixtures.Connection(16), lines.Clock));
+            _workspace = OnlineFixtures.Create(lines, true, () => _adapters);
+            using (var dialog = Create(false, OnlineFixtures.Describe(DescriptionFixtures.FileText("aqteck.tpm138-oven.yaml"))))
+            {
+                Assert.Equal(new[] { "OVEN (AQTECK)" }, dialog.Protocol.Items.Cast<string>());
+                Assert.Equal(new[] { "Any", "0", "8", "16" }, dialog.Address.Items.Cast<string>().Take(4));
+                Assert.Equal((33, "248"), (dialog.Address.Items.Count, dialog.Address.Items.Cast<string>().Last()));
+                foreach (var text in new[] { "17", "1", "255", "256", "-8" })
+                {
+                    dialog.Address.Text = text;
+                    Assert.Null(dialog.Settings);
+                    Assert.False(dialog.Scan.Enabled);
+                    Assert.StartsWith("The device occupies 8 addresses, so its address can only be 0, 8 … 248.", dialog.StatusText);
+                }
+
+                dialog.Address.Text = "0";
+                Assert.Equal(0, dialog.Settings.Address);
+
+                foreach (var mode in new[] { 1, 2 })
+                {
+                    dialog.Route.Mode.SelectedIndex = mode;
+                    dialog.Route.HostField.Text = "192.168.1.20";
+                    Assert.StartsWith("This protocol works only through a serial port of this computer", dialog.StatusText);
+                    Assert.False(dialog.Scan.Enabled || dialog.Route.OpenButton.Enabled);
+                    Assert.Null(dialog.Settings);
+                    Assert.Null(dialog.Entry.Search);
+                }
+
+                Assert.Empty(lines.Requests);
+                dialog.Route.Mode.SelectedIndex = 0;
+                dialog.BaudRate.Text = "9600";
+                dialog.Address.Text = "16";
+                dialog.Scan.PerformClick();
+                await WaitForEnd();
+                Assert.Equal(new[] { "Found: COM7 · 16" }, Show(dialog));
+                Assert.Empty(lines.Writes);
             }
         });
 

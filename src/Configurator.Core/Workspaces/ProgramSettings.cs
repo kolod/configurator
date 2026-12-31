@@ -88,6 +88,8 @@ namespace Configurator.Core.Workspaces
         public const string FileName = "Configurator.ini";
         private static readonly byte[] KeyPurpose = Encoding.ASCII.GetBytes("Configurator router key");
 
+        private const string OvenProtocol = "oven";
+
         private readonly SettingsFile _file;
 
         private ProgramSettings(SettingsFile file) => _file = file;
@@ -126,18 +128,20 @@ namespace Configurator.Core.Workspaces
             set => Set("port", value);
         }
 
-        /// <summary>The settings of the last connection.</summary>
-        public ModbusRtuConnection Connection
+        /// <summary>The settings of the last connection; the protocol follows only if it is not Modbus.</summary>
+        public SerialConnection Connection
         {
             get
             {
                 var parts = Get("connection")?.Split(' ');
-                var frame = parts?.Length == 3 ? SerialFrame.TryParse(parts[1]) : null;
-                return frame != null && SettingsFile.TryNumber(parts[0], 1, int.MaxValue, out var baudRate) && SettingsFile.TryNumber(parts[2], 1, 247, out var address)
-                    ? new ModbusRtuConnection(baudRate, frame.Value, address)
-                    : null;
+                var isOven = parts?.Length == 4 && parts[3] == OvenProtocol;
+                var frame = parts?.Length == 3 || isOven ? SerialFrame.TryParse(parts[1]) : null;
+                if (frame == null || !SettingsFile.TryNumber(parts[0], 1, int.MaxValue, out var baudRate) ||
+                    !SettingsFile.TryNumber(parts[2], isOven ? 0 : 1, isOven ? 255 : 247, out var address))
+                    return null;
+                return isOven ? (SerialConnection)new OvenConnection(baudRate, frame.Value, address) : new ModbusRtuConnection(baudRate, frame.Value, address);
             }
-            set => Set("connection", value?.ToString());
+            set => Set("connection", value is OvenConnection ? value + " " + OvenProtocol : value?.ToString());
         }
 
         /// <summary>The device that <see cref="Port"/> and <see cref="Connection"/> belong to, or null.</summary>

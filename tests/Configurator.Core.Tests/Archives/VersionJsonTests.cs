@@ -145,7 +145,7 @@ namespace Configurator.Core.Tests.Archives
         [Fact]
         public void UnknownInterfaceTypeIsKeptWithAWarning()
         {
-            var read = ArchiveFixtures.Read(Json("", ", \"connection\": { \"interface\": \"x\", \"type\": \"oven\", \"speed\": 1 }"), Relay, out var problems);
+            var read = ArchiveFixtures.Read(Json("", ", \"connection\": { \"interface\": \"x\", \"type\": \"other\", \"speed\": 1 }"), Relay, out var problems);
             Assert.Equal("unknown-interface", ArchiveFixtures.Codes(problems));
             Assert.Null(read.Connection.Settings);
         }

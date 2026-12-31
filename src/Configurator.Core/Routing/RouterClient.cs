@@ -222,7 +222,7 @@ namespace Configurator.Core.Routing
         private AdapterInfo Find(IReadOnlyList<AdapterInfo> present, string port) => _adapters.Find(port, present) ?? new AdapterInfo(port, null, null, null);
 
         /// <summary>Opens the line, or changes the settings of the open one. Null after success.</summary>
-        private PortFailure Open(int number, ModbusRtuConnection settings)
+        private PortFailure Open(int number, SerialConnection settings)
         {
             var port = _settings.Ports[number - 1];
             try

@@ -55,7 +55,7 @@ namespace Configurator.Core.Workspaces
                 return result.Raw;
             }
 
-            var reason = ReadNumber(text.Trim(), out var number);
+            var reason = ReadNumber(text.Trim(), item.Representation.Type == DataType.Decimal, out var number);
             if (reason != ValueReason.None)
             {
                 result = InputResult.Invalid(reason);
@@ -80,7 +80,8 @@ namespace Configurator.Core.Workspaces
             return found.Count == 1 ? found[0] : null;
         }
 
-        private static ValueReason ReadNumber(string text, out decimal number)
+        /// <param name="keepsZeros">Zeros at the end are part of the value.</param>
+        private static ValueReason ReadNumber(string text, bool keepsZeros, out decimal number)
         {
             number = 0;
             var start = text.Length > 0 && (text[0] == '-' || text[0] == '+') ? 1 : 0;
@@ -91,13 +92,14 @@ namespace Configurator.Core.Workspaces
                 return ValueReason.MalformedNumber;
 
             digits = digits.TrimStart('0');
-            decimals = decimals.TrimEnd('0');
+            if (!keepsZeros || decimals.Length > RawValue.MaxDecimalPlaces)
+                decimals = decimals.TrimEnd('0');
             if (digits.Length > MaxDigits)
                 return ValueReason.OutsideDataType;
             // Reading it would round it.
             if (digits.Length + decimals.Length > MaxDigits)
                 return ValueReason.BetweenDeviceValues;
-            number = decimal.Parse("0" + digits + "." + decimals + "0", NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+            number = decimal.Parse("0" + digits + "." + decimals, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
             if (text[0] == '-')
                 number = -number;
             return ValueReason.None;

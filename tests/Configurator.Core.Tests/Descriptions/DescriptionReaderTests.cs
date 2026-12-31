@@ -136,8 +136,8 @@ namespace Configurator.Core.Tests.Descriptions
         public void UnknownInterfaceTypeLeavesTheDeviceUsable()
         {
             var yaml = DescriptionFixtures.DeviceText("relay.yaml")
-                .Replace("identification:", "  - { id: ow, type: oven, speed: 9600 }\nidentification:")
-                .Replace("address: { modbus: { area: holding, register: 0 } }", "address: { modbus: { area: holding, register: 0 }, oven: { name: \"t.on\", index: 0 } }");
+                .Replace("identification:", "  - { id: ow, type: other, speed: 9600 }\nidentification:")
+                .Replace("address: { modbus: { area: holding, register: 0 } }", "address: { modbus: { area: holding, register: 0 }, other: { name: \"t.on\", index: 0 } }");
             var result = DescriptionFixtures.ReadText(yaml);
             Assert.NotNull(result.Value);
             Assert.Equal(ProblemCode.UnknownInterface, Assert.Single(result.Problems).Code);
@@ -147,7 +147,7 @@ namespace Configurator.Core.Tests.Descriptions
         [Fact]
         public void OnlyUnknownInterfacesAreAnError()
         {
-            var yaml = DescriptionFixtures.DeviceText("relay.yaml").Replace("type: modbus-rtu", "type: oven");
+            var yaml = DescriptionFixtures.DeviceText("relay.yaml").Replace("type: modbus-rtu", "type: other");
             var result = DescriptionFixtures.ReadText(yaml);
             Assert.Null(result.Value);
             Assert.Equal(new[] { ProblemCode.UnknownInterface, ProblemCode.NoUsableInterface }, result.Problems.Select(p => p.Code));
@@ -157,7 +157,7 @@ namespace Configurator.Core.Tests.Descriptions
         public void ItemReachableOnlyThroughUnknownInterfaceIsAnError()
         {
             var yaml = DescriptionFixtures.DeviceText("relay.yaml")
-                .Replace("identification:", "  - { id: ow, type: oven }\nidentification:")
+                .Replace("identification:", "  - { id: ow, type: other }\nidentification:")
                 .Replace("address: { modbus: { area: input, register: 20 } }", "address: { ow: { name: \"sn\" } }");
             var problem = DescriptionFixtures.ReadText(yaml).Problems.Single(p => p.Severity == Severity.Error);
             Assert.Equal(ProblemCode.NoUsableInterface, problem.Code);
