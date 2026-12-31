@@ -21,6 +21,9 @@ namespace Configurator.Core.Agents
         public McpSession(string number, long index, string agentName, string agentVersion, string version) =>
             (Number, Index, AgentName, AgentVersion, Version) = (number, index, agentName, agentVersion, version);
 
+        /// <summary>Held while a line about its beginning or end is written, so that the beginning comes first.</summary>
+        public object Noting { get; } = new object();
+
         public string Number { get; }
         public long Index { get; }
 

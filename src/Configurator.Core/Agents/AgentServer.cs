@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Sockets;
@@ -26,6 +27,9 @@ namespace Configurator.Core.Agents
         /// <summary>How long a request waits while the person uses the program (research R-8).</summary>
         public TimeSpan Patience { get; set; } = TimeSpan.FromSeconds(10);
 
+        /// <summary>For each cause the log has at most one line about refused callers in this time.</summary>
+        public TimeSpan RefusedEvery { get; set; } = TimeSpan.FromMinutes(1);
+
         /// <summary>Beside those of the program.</summary>
         public IReadOnlyList<Tool> MoreTools { get; set; } = new Tool[0];
     }
@@ -39,6 +43,9 @@ namespace Configurator.Core.Agents
         /// <summary>How long work that was cancelled may take to end, before its lines in the log are given up.</summary>
         private static readonly TimeSpan Ending = TimeSpan.FromSeconds(10);
 
+        /// <summary>How long the end of the program waits for the end of the access. Work that needs the thread of the window cannot end meanwhile.</summary>
+        private static readonly TimeSpan Closing = TimeSpan.FromSeconds(1);
+
         private readonly Workspace _workspace;
         private readonly AgentAccessSettings _settings;
         private readonly string _program;
@@ -50,6 +57,9 @@ namespace Configurator.Core.Agents
 
         /// <summary>The present access, or null.</summary>
         private Access _access;
+
+        /// <summary>The one that was ended last, or null.</summary>
+        private Access _last;
 
         private AccessFailure _failure;
 
@@ -112,7 +122,7 @@ namespace Configurator.Core.Agents
             var port = new AgentPort
             {
                 Address = _settings.Address, Port = _settings.Port, Token = _settings.Token, Identity = _settings.Identity, Clock = _parts.Clock, Times = _parts.PortTimes,
-                Serve = access.Serve
+                Serve = access.Serve, OnRefused = access.Refused.Add
             };
             var ending = _ending;
             Tell();
@@ -124,6 +134,7 @@ namespace Configurator.Core.Agents
                 try
                 {
                     listener = new AgentListener(port);
+                    access.Tools.NoteOn();
                 }
                 catch (SocketException e)
                 {
@@ -143,13 +154,15 @@ namespace Configurator.Core.Agents
         /// Ends the access at once: no request of an agent goes on after the present one to the device, and the port is closed within moments. It
         /// does not wait for that (FR-007).
         /// </summary>
-        public void Stop()
+        public void Stop() => Stop("person");
+
+        private void Stop(string cause)
         {
             if (_access == null)
                 return;
             var access = _access;
             (_access, _failure) = (null, null);
-            End(access);
+            End(access, cause);
             Tell();
         }
 
@@ -173,14 +186,22 @@ namespace Configurator.Core.Agents
             {
                 _access.AddSecret(_settings.Token.Text);
                 _access.Listener?.ReplaceToken(_settings.Token);
-                _access.Endpoint.EndSessions(false);
+                foreach (var session in _access.Endpoint.EndSessions(false))
+                    _access.Endpoint.NoteEnd(session, "token");
             }
 
             Tell();
             return isKept;
         }
 
-        public void Dispose() => Stop();
+        /// <summary>The end of the program: also waits a moment, so that the log is complete.</summary>
+        public void Dispose()
+        {
+            Stop("program");
+            if (_last != null && !_ending.Wait(Closing))
+                _last.Finish();
+            _last = null;
+        }
 
         private void Finish(Access access, AgentListener listener, AgentToken token, AccessFailure failure)
         {
@@ -198,7 +219,7 @@ namespace Configurator.Core.Agents
             }
 
             _access = null;
-            End(access);
+            End(access, null);
             Fail(failure);
         }
 
@@ -209,15 +230,21 @@ namespace Configurator.Core.Agents
         }
 
         /// <summary>Whatever takes time is done on another thread: connections can wait for the window.</summary>
-        private void End(Access access)
+        /// <param name="cause">For the log; without meaning if the port was never open.</param>
+        private void End(Access access, string cause)
         {
-            access.Endpoint.EndSessions(true);
+            (_last, access.EndCause) = (access, cause);
+            var sessions = access.Endpoint.EndSessions(true);
             _ending = Task.WhenAll(_ending, Task.Run(async () =>
             {
                 // Also if it is still being opened: the next access needs the port.
-                (await access.Opening.ConfigureAwait(false))?.Dispose();
+                var listener = await access.Opening.ConfigureAwait(false);
+                foreach (var session in sessions)
+                    access.Endpoint.NoteEnd(session, "access");
+                access.Refused.End();
+                listener?.Dispose();
                 await Task.WhenAny(access.Tools.WhenIdle(), Task.Delay(Ending)).ConfigureAwait(false);
-                access.Log.Dispose();
+                access.Finish();
             }));
         }
 
@@ -258,12 +285,16 @@ namespace Configurator.Core.Agents
             /// <summary>Read by other threads; replaced as a whole.</summary>
             private volatile IReadOnlyList<string> _secrets;
 
+            private int _isFinished;
+
             public Access(AgentServer owner)
             {
                 // The former keys stay in the list: they could be in a request that is still running.
                 _secrets = new[] { owner._settings.Token.Text, owner._settings.BridgeKey?.Text };
                 Log = new AgentLog(owner._settings.LogFolder, "Configurator " + owner._program, () => owner._parts.Clock.Now, () => _secrets);
-                Tools = new ToolCatalog(owner.CreateTools(this), Log, owner._settings.Functions);
+                Tools = new ToolCatalog(owner.CreateTools(this), Log, owner._settings.Functions, "direct",
+                    owner._settings.AddressText + ":" + owner._settings.Port.ToString(CultureInfo.InvariantCulture));
+                Refused = new RefusedCallers(owner._parts.RefusedEvery, Tools.NoteRefusedCallers);
                 Endpoint = new McpEndpoint(Tools, owner._program, owner._parts.Clock, owner._parts.Times);
                 Log.Changed += (sender, e) => owner.Tell();
                 Tools.Changed += owner.Tell;
@@ -273,12 +304,26 @@ namespace Configurator.Core.Agents
             public AgentLog Log { get; }
             public ToolCatalog Tools { get; }
             public McpEndpoint Endpoint { get; }
+            public RefusedCallers Refused { get; }
+
+            /// <summary>Set before the end.</summary>
+            public string EndCause { get; set; }
 
             /// <summary>Ends with the open port, or null.</summary>
             public Task<AgentListener> Opening { get; set; }
 
             /// <summary>Null while the port is being opened.</summary>
             public AgentListener Listener { get; set; }
+
+            /// <summary>The last lines of the log. On any thread, only the first time.</summary>
+            public void Finish()
+            {
+                if (Interlocked.Exchange(ref _isFinished, 1) != 0)
+                    return;
+                Refused.End();
+                Tools.NoteOff(EndCause);
+                Log.Dispose();
+            }
 
             public void AddSecret(string secret) => _secrets = _secrets.Concat(new[] { secret }).ToList();
 

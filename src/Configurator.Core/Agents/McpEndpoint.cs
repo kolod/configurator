@@ -85,7 +85,8 @@ namespace Configurator.Core.Agents
         }
 
         /// <summary>All sessions end with what is running in them. Agents with the right key can begin new ones, unless this was the last end.</summary>
-        public void EndSessions(bool isLast)
+        /// <returns>Those whose end is not in the log yet.</returns>
+        public IReadOnlyList<McpSession> EndSessions(bool isLast)
         {
             List<McpSession> sessions;
             lock (_lock)
@@ -97,6 +98,14 @@ namespace Configurator.Core.Agents
 
             sessions.ForEach(s => s.End(CancelCause.Access));
             Changed?.Invoke();
+            return sessions;
+        }
+
+        /// <summary>For the log.</summary>
+        public void NoteEnd(McpSession session, string cause)
+        {
+            lock (session.Noting)
+                _tools.NoteSession(session, cause);
         }
 
         /// <param name="getField">The value of a field of the head, or null.</param>
@@ -191,6 +200,7 @@ namespace Configurator.Core.Agents
                 if (!_sessions.TryGetValue(number, out session) || !_sessions.Remove(number))
                     return false;
             session.End(CancelCause.Access);
+            NoteEnd(session, "agent");
             Changed?.Invoke();
             return true;
         }
@@ -218,11 +228,30 @@ namespace Configurator.Core.Agents
                     session = new McpSession(BitConverter.ToString(Scram.CreateRandom(32)).Replace("-", "").ToLowerInvariant(), ++_count, Clean(agent?["name"]), Clean(agent?["version"]),
                         Versions.Contains(asked.Text) ? asked.Text : Versions[0]) { LastUsed = (_clock.Elapsed, _clock.Now) };
                     session.TryUse(id.ToString());
+                    // Nobody else has it yet.
+                    Monitor.Enter(session.Noting);
                     _sessions.Add(session.Number, session);
                 }
             }
 
-            replaced?.End(CancelCause.Access);
+            if (session != null)
+            {
+                try
+                {
+                    _tools.NoteSession(session, null);
+                }
+                finally
+                {
+                    Monitor.Exit(session.Noting);
+                }
+            }
+
+            if (replaced != null)
+            {
+                replaced.End(CancelCause.Access);
+                NoteEnd(replaced, "too-many");
+            }
+
             if (session == null)
             {
                 answer.Write(503, new KeyValuePair<string, string>[0], new byte[0]);

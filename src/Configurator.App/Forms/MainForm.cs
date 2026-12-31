@@ -816,7 +816,7 @@ namespace Configurator.App.Forms
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
-            _agents.Stop();
+            _agents.Dispose();
             var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             _settings.Window = new WindowPlacement(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized);
             _settings.Columns = _grid.ColumnWidths;

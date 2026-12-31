@@ -99,13 +99,13 @@ description: "Task list for the MCP server in the main program"
 
 ### Tests for User Story 4
 
-- [ ] T030 [P] [US4] Tests of whole runs in `Tests/Agents/LoggedRunTests.cs`: exactly one `request` with the right decision for each of a known series, interrupted ones, refused callers counted once a minute, changes of functions, sessions, log not offered by any tool (FR-041, FR-043, FR-045, SC-006)
-- [ ] T031 [P] [US4] Tests in `AppTests/AgentLogTests.cs`: "Open log", warning in the bar when it cannot be written, another folder chosen (FR-043, FR-044)
+- [X] T030 [P] [US4] Tests of whole runs in `Tests/Agents/LoggedRunTests.cs`: exactly one `request` with the right decision for each of a known series, interrupted ones, refused callers counted once a minute, changes of functions, sessions, log not offered by any tool (FR-041, FR-043, FR-045, SC-006)
+- [X] T031 [P] [US4] Tests in `AppTests/AgentLogTests.cs`: "Open log", warning in the bar when it cannot be written, another folder chosen (FR-043, FR-044)
 
 ### Implementation for User Story 4
 
-- [ ] T032 [US4] Complete `Core/Agents/AgentServer.cs` and `Core/Agents/ToolCatalog.cs` with the lines `access`, `functions`, `session` and `refused`, of which `access` separates the numbers of one start from those of the next, and with the state "no log", in which reading goes on and changes are refused (depends on T030)
-- [ ] T033 [US4] Add "Open log", the choice of the folder and the warning to `App/Forms/MainForm.cs`, `App/Forms/AgentAccessDialog.cs` and `App/Controls/AgentBar.cs` (depends on T031, T032)
+- [X] T032 [US4] Complete `Core/Agents/AgentServer.cs` and `Core/Agents/ToolCatalog.cs` with the lines `access`, `functions`, `session` and `refused`, of which `access` separates the numbers of one start from those of the next, and with the state "no log", in which reading goes on and changes are refused (depends on T030)
+- [X] T033 [US4] Add "Open log", the choice of the folder and the warning to `App/Forms/MainForm.cs`, `App/Forms/AgentAccessDialog.cs` and `App/Controls/AgentBar.cs` (depends on T031, T032)
 
 **Checkpoint**: the log is complete for everything that exists so far.
 

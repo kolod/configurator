@@ -131,9 +131,9 @@ When a file with `agent: true` is opened, its description is compared in the sam
 **Decision**: one JSON object per line in `agent-log\agent-<date>-<number>.jsonl`. A request gives two lines with the same number: `request` before anything is done, with the decision, and `result` afterwards; the first one is flushed to the disk. A `request` without `result` was interrupted. A new file begins each day and at 10 MB; the oldest are deleted above 100 MB in all. A program that finds a file in use takes the next number.
 Details in [agent-log.md](contracts/agent-log.md).
 
-**Left out**: values of secret items and of numbers that no known description has, because they could be secret; the text of descriptions, of which length and SHA-256 are written; every occurrence of token and key. Answers over 64 KB are shortened with a mark. Refused callers are counted and written once a minute.
+**Left out**: values of secret items and of numbers that no known description has, because they could be secret; the text of descriptions, of which length and SHA-256 are written; every occurrence of token and key. Answers over 64 KB are shortened with a mark. Refused callers are counted and written once a minute for each cause, so that many of one kind do not hide another.
 
-**Without a log** (FR-043): if a line cannot be written, access goes on for reading with a warning in the window, and proposals are refused; a confirmed one is not written.
+**Without a log** (FR-043): if a line cannot be written, access goes on for reading with a warning in the window, and every tool that is not read-only is refused with `no-log`; a confirmed proposal is not written. The start already writes a line, so the warning comes before an agent does.
 
 **Alternatives considered**: a text in columns (answers have structure); the event log of Windows (outside the folder, needs rights).
 

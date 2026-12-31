@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 
 namespace Configurator.Core.Agents
@@ -25,14 +26,22 @@ namespace Configurator.Core.Agents
     {
         private readonly IReadOnlyList<Tool> _tools;
         private readonly AgentLog _log;
+        private readonly string _connection;
+        private readonly string _address;
         private readonly object _lock = new object();
         private readonly List<ToolCall> _running = new List<ToolCall>();
         private AgentFunctions _functions;
         private TaskCompletionSource<bool> _idle;
+        private bool _isOn;
 
-        public ToolCatalog(IEnumerable<Tool> tools, AgentLog log, AgentFunctions functions)
+        /// <summary>The line that has to come before the next one: "access", "functions" or null.</summary>
+        private string _missing = "access";
+
+        /// <param name="connection">"direct" or "bridge", for the log.</param>
+        public ToolCatalog(IEnumerable<Tool> tools, AgentLog log, AgentFunctions functions, string connection, string address)
         {
             (_tools, _log, _functions) = (tools.ToList(), log, functions);
+            (_connection, _address) = (connection, address);
             if (_tools.Select(t => t.Name).Distinct().Count() != _tools.Count)
                 throw new ArgumentException("Two tools have the same name.", nameof(tools));
         }
@@ -55,7 +64,14 @@ namespace Configurator.Core.Agents
                 List<ToolCall> running;
                 lock (_lock)
                 {
-                    _functions = value;
+                    if (_functions != value)
+                    {
+                        _functions = value;
+                        _missing = _missing ?? "functions";
+                        if (_isOn)
+                            WriteMissing();
+                    }
+
                     running = _running.Where(c => !c.Tool.IsPermitted(value)).ToList();
                 }
 
@@ -76,10 +92,80 @@ namespace Configurator.Core.Agents
         /// <summary>All tools, whatever is permitted (research R-10).</summary>
         public JsonTree CreateListing() => JsonTree.List(_tools.Select(t => t.CreateListing()));
 
+        /// <summary>
+        /// Agents can come from now on. The line comes before all others of this access, also if it cannot be written at once: the numbers of
+        /// requests and sessions begin again with it.
+        /// </summary>
+        public void NoteOn() => WriteMissing();
+
+        /// <summary>The access has ended, if agents could come at all.</summary>
+        public void NoteOff(string cause)
+        {
+            bool isOn;
+            lock (_lock)
+                (isOn, _isOn) = (_isOn, false);
+            if (isOn)
+                Write("access", new JsonTree { { "state", "off" }, { "cause", cause } });
+        }
+
+        /// <param name="cause">Null at the beginning.</param>
+        public void NoteSession(McpSession session, string cause)
+        {
+            var fields = new JsonTree { { "session", session.Index }, { "state", cause == null ? "begin" : "end" } };
+            if (cause != null)
+                fields.Add("cause", cause);
+            else
+            {
+                if (session.AgentName != null)
+                    fields.Add("agent", session.AgentName);
+                if (session.AgentVersion != null)
+                    fields.Add("version", session.AgentVersion);
+            }
+
+            Write("session", fields);
+        }
+
+        /// <param name="count">Callers with this cause since the last line.</param>
+        public void NoteRefusedCallers(string cause, IPAddress address, long count)
+        {
+            var fields = new JsonTree { { "cause", cause } };
+            // The caller can be gone before it was asked for.
+            if (!address.Equals(IPAddress.None))
+                fields.Add("address", address.ToString());
+            fields.Add("count", count);
+            Write("refused", fields);
+        }
+
+        private void Write(string kind, JsonTree fields)
+        {
+            WriteMissing();
+            _log.Write(kind, fields);
+        }
+
+        private void WriteMissing()
+        {
+            lock (_lock)
+            {
+                _isOn = true;
+                if (_missing == null)
+                    return;
+                var fields = _missing == "access" ? new JsonTree { { "state", "on" }, { "connection", _connection }, { "address", _address } } : new JsonTree();
+                fields.Add("functions", JsonTree.List(FunctionNames.Get(_functions)));
+                if (_log.Write(_missing, fields))
+                    _missing = null;
+            }
+        }
+
+        private long? BeginRequest(McpSession session, string tool, JsonTree arguments, string reason, int? length = null)
+        {
+            WriteMissing();
+            return _log.BeginRequest(session?.Index, tool, arguments, reason, length);
+        }
+
         /// <summary>A message that is not carried out (contracts/agent-log.md).</summary>
         public void NoteRefused(McpSession session, string tool, string reason, int length)
         {
-            if (_log.BeginRequest(session?.Index, tool, null, reason, length) is long number)
+            if (BeginRequest(session, tool, null, reason, length) is long number)
                 _log.EndRequest(number, false, null, TimeSpan.Zero);
         }
 
@@ -102,7 +188,7 @@ namespace Configurator.Core.Agents
 
             if (!isPermitted)
             {
-                var refused = _log.BeginRequest(session.Index, tool.Name, arguments, "not-permitted");
+                var refused = BeginRequest(session, tool.Name, arguments, "not-permitted");
                 var missing = tool.GetMissing(functions);
                 var error = CreateError(new ToolException("not-permitted", $"The person at the computer has to permit this function first: {missing}.", ("function", JsonTree.Of(missing))));
                 End(refused, error, watch);
@@ -129,7 +215,9 @@ namespace Configurator.Core.Agents
             {
                 call.Tool.Check(call.Arguments);
                 isPermitted = true;
-                number = _log.BeginRequest(call.Session.Index, call.Tool.Name, call.Arguments, null);
+                number = BeginRequest(call.Session, call.Tool.Name, call.Arguments, null);
+                if (number == null && !call.Tool.IsReadOnly)
+                    throw new ToolException("no-log", "The log cannot be written, so nothing can be changed. The person at the computer has to see to it.");
                 Changed?.Invoke();
                 call.Token.ThrowIfCancellationRequested();
                 result = new ToolResult(await call.Tool.Run(call).ConfigureAwait(false), false);
@@ -137,7 +225,7 @@ namespace Configurator.Core.Agents
             catch (ToolException e)
             {
                 if (!isPermitted)
-                    number = _log.BeginRequest(call.Session.Index, call.Tool.Name, call.Arguments, e.Code);
+                    number = BeginRequest(call.Session, call.Tool.Name, call.Arguments, e.Code);
                 result = CreateError(e);
             }
             catch (OperationCanceledException) when (call.Cause != CancelCause.None)

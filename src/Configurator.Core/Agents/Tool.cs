@@ -113,6 +113,7 @@ namespace Configurator.Core.Agents
         /// <summary>It uses the device or waits, so that its answer is a stream with signs of life.</summary>
         public bool IsLong { get; set; }
 
+        /// <summary>False if it leads to a change of a device or a file, which is not possible without the log (FR-043).</summary>
         public bool IsReadOnly { get; set; } = true;
 
         /// <summary>

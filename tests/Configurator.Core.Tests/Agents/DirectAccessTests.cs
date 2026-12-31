@@ -278,7 +278,8 @@ namespace Configurator.Core.Tests.Agents
             {
                 File.WriteAllText(access.LogFolder, "a file");
                 access.Start();
-                Assert.True(access.Status.IsLogWorking);
+                // The start itself has a line.
+                Assert.False(access.Status.IsLogWorking);
                 using (var agent = access.CreateAgent())
                 {
                     Assert.False(agent.Call("get_program_info").IsError);
