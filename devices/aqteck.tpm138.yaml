@@ -13,6 +13,7 @@
 # - Prot, if the device has it: Modbus RTU. A device of 2011 answers over Modbus only after this choice. According to the
 #   newer manual the device detects the protocol itself.
 # - LEn: 8. Modbus RTU needs eight data bits.
+# To return to the OVEN protocol use the front panel too: the device of 2011 refuses the coil 0xFF00 that the manuals give for it.
 #
 # Read from a device of 2011 (software 0.05) over Modbus RTU at address 8, 9600 8N1:
 # - C.SP and its decimal point agree with the values written before over the OVEN protocol.
@@ -31,23 +32,38 @@
 #   155              1.0              0, 155             0, 10
 #   155              9999             0, 155             0, 9999
 #   150.0            9999             1, 1500            1, 9999
-# So C.SP is right, but the true decimal point of HYSt cannot be read over Modbus. HYSt is only read, because a written value
-# could be wrong by a factor of ten or more. Whether newer devices have the fault is not known.
+# So C.SP is right, but the true decimal point of HYSt cannot be read over Modbus. Whether newer devices have the fault is not known.
+#
+# Why C.SP and HYSt are only read here. Written over Modbus with a test program and read back over the OVEN protocol, same device:
+#   written                                         held by the device
+#   C.SP.dP 1, then C.SP 1234 (3: likewise)         123.4 (1.234)
+#   C.SP.dP 1, then C.SP -55                        -5.5
+#   only C.SP.dP 2, before it 155                   0.00
+#   C.SP 1500, then C.SP.dP 1                       0.0
+#   HYSt.dP 3, then HYSt 1234, C.SP.dP is 0         1234
+#   HYSt.dP 1, then HYSt 25, C.SP.dP is 1           2.5
+# - Writing the decimal point sets the setpoint to 0. If the connection breaks before the number is written, or if the number is left out
+#   because it is equal (15.0 instead of 150), the device regulates to 0. The two cannot be written together: see functions below.
+# - A written decimal point of HYSt is acknowledged and ignored; the device uses that of C.SP.
+# - Numbers outside the limits (C.SP 10000 and -1000, HYSt 0, decimal point 4) are acknowledged, but not stored.
+# To change these settings use the OVEN protocol, where a number and its decimal point are one value.
+#
+# Functions and addresses that the device of 2011 does not have:
+# - Function 16 does not write: whatever is asked, it answers with the text " TRM138M", 0, "ver 0.05", 0.
+# - Functions 2, 7, 8, 11, 15, 17, 22, 23, 24, 43, 65 and 100 are refused with the code 01.
+# - Missing registers are refused with the code 02, also if only a part of a block is missing, and so is writing to C.SP.S.
+# - Function 01 answers 0 for every address, also for coils that do not exist, so a 0 proves nothing.
 #
 # Not confirmed on hardware:
-# - Writing over Modbus, and the positions 2 and 3 of the decimal point. The position is the number of decimals, as in the
-#   OVEN protocol and in the parameter dP.
-# - The limits of C.SP hold for the four digits of the indicator, e.g. 999.9 with one decimal. The description cannot
-#   express that, so the program also accepts larger numbers with decimals, such as 3000.0.
 # - The order of the codes 20 to 27 of C.in, which both manuals give as "from 27 to 20" for d1 to d8.
 #
-# Left out: coil 0xFF00 (change to the OVEN protocol), because it ends the connection, and the integer form of the
-# measured values, because the same values are available as float.
+# Left out: coil 0xFF00 (change to the OVEN protocol), see above, and the integer form of the measured values, because the same
+# values are available as float.
 format: 1
 
 device:
   id: aqteck.tpm138
-  revision: 6
+  revision: 7
   name:
     en: "AQTECK TPM138 controller (Modbus: a part of the settings)"
     uk: "АКУТЕК ТРМ138, вимірювач-регулятор (Modbus: лише частина налаштувань)"
@@ -62,6 +78,7 @@ device:
     - { revision: 4, text: "A device of 2011 does not report the decimal point of HYSt; the setpoint is only read until its decimal point is checked" }
     - { revision: 5, text: "The decimal point of C.SP is confirmed, so the setpoint can be written; that of HYSt is the one of C.SP in a device of 2011" }
     - { revision: 6, text: "The search tries only multiples of 8, and other addresses are refused" }
+    - { revision: 7, text: "The setpoint and its decimal point are only read: writing the decimal point sets the setpoint to 0" }
 
 interfaces:
   - id: rs485
@@ -181,28 +198,29 @@ options:
     - { value: 57, name: { en: Input switched off or incorrect settings, uk: Вхід вимкнено або некоректне налаштування } }
 
 parameters:
-  # The decimal point is written before the value, so that the value gets the right scale.
   - id: "C.SP.dP"
     name: { en: "Setpoint, decimal point", uk: "Уставка, положення десяткової точки" }
     description:
-      en: Changing it moves the decimal point of the present setpoint, so check C.SP afterwards.
-      uk: Зміна зсуває десяткову точку чинної уставки, тому після неї перевірте C.SP.
+      en: Only read, because writing it sets the setpoint to 0.
+      uk: Лише читання, бо запис обнуляє уставку.
     group: logic
     address: { modbus: { area: holding, register: 0x0010 } }
     type: uint16
-    access: read-write
+    access: read
     options: decimalPoint
     sub: { set: logicUnits, addressStep: 4 }
   - id: "C.SP"
     name: { en: Setpoint, uk: Уставка }
+    description:
+      en: Only read, because over Modbus it cannot be written together with its decimal point. Change it over the OVEN protocol or at the panel.
+      uk: Лише читання, бо через Modbus її не можна записати разом із десятковою точкою. Змінюйте її протоколом ОВЕН або на панелі.
     group: logic
     address: { modbus: { area: holding, register: 0x0011 } }
     type: int16
-    access: read-write
+    access: read
     display: { decimals: { parameter: "C.SP.dP[*]" }, scaleByDecimals: true }
     min: -999
     max: 9999
-    order: 1
     sub: { set: logicUnits, addressStep: 4 }
   - id: "HYSt.dP"
     name: { en: "Hysteresis, decimal point", uk: "Зона гістерезису, положення десяткової точки" }

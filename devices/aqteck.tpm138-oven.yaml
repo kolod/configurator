@@ -16,8 +16,16 @@
 # - Table B.1 begins the range of HYSt and C.LbA with 1, tables A.3 with 0.001. The device holds 0.1, so the latter is right.
 # - Addr is given as 0 to 2040. The device sends an eighth of it: 1 at the address 8, 0 at the address 0.
 #
+# Decimal points, tried at channel 8 with a test program: C.SP and HYSt keep every number of four digits with 0 to 3 decimals exactly as it was
+# written, from 0.001 to 9999, C.SP also 0 to 0.000 and -999 to -0.999. Nothing is rounded: other numbers are refused and the old value stays.
+# - The device seems to compare the digits without the point with the limits. So it refuses 9.99 and 99.9 for in.FG (limit 100), 9.999 for
+#   C.LbA (100), -1.234 for in.SH (-999), and for in.SL every number without exactly three decimals. The program sends in.SL always with three;
+#   for the others the refusal is reported.
+# - Of the number of decimals it takes only the lower two bits: 0.1234 became 1234 without a refusal. "digits: 4" keeps the program from
+#   sending such numbers.
+#
 # Not confirmed on hardware:
-# - Writing of other parameters than C.SP and HYSt of logic unit 1, which were written through a router and read back; nothing else changed.
+# - Writing of the parameters without a decimal point, and a restore. With this program only C.SP and HYSt of logic unit 1 were written.
 #   The device damages the acknowledgement of every write that changes something, so the program relies on the value that it reads back.
 # - rEAd: without connected sensors the device refused all eight with the code 0x0B. With a sensor it was not tried. dr.dG was 0 everywhere.
 # - The order of the codes 20 to 27 of C.in, which the manual gives as "from 27 to 20" for d1 to d8.
@@ -314,8 +322,8 @@ parameters:
   - id: "in.FG"
     name: { en: "Band of the digital filter", uk: "Смуга цифрового фільтра" }
     description:
-      en: "In units of the measured value; 0 switches it off."
-      uk: "В одиницях вимірюваної величини; 0 – фільтр вимкнено."
+      en: "In units of the measured value; 0 switches it off. A device of 2011 refuses numbers whose digits without the decimal point exceed 100, such as 9.99 and 99.9."
+      uk: "В одиницях вимірюваної величини; 0 – фільтр вимкнено. Пристрій 2011 року відхиляє числа, цифри яких без коми більші за 100, наприклад 9,99 і 99,9."
     group: sensors
     address: { oven: { name: "in.FG" } }
     type: decimal
@@ -335,6 +343,9 @@ parameters:
     sub: { set: sensors, addressStep: 1 }
   - id: "in.SH"
     name: { en: "Shift correction", uk: "Корекція «зсув характеристики»" }
+    description:
+      en: "A device of 2011 refuses negative numbers whose digits without the decimal point are below -999, such as -1.234."
+      uk: "Пристрій 2011 року відхиляє від'ємні числа, цифри яких без коми менші за -999, наприклад -1,234."
     group: sensors
     address: { oven: { name: "in.SH" } }
     type: decimal
@@ -345,6 +356,9 @@ parameters:
     sub: { set: sensors, addressStep: 1 }
   - id: "in.SL"
     name: { en: "Slope correction", uk: "Корекція «нахил характеристики»" }
+    description:
+      en: "Always with three decimals; the device refuses other forms."
+      uk: "Завжди три знаки після коми; іншу форму пристрій відхиляє."
     group: sensors
     address: { oven: { name: "in.SL" } }
     type: decimal
@@ -536,6 +550,9 @@ parameters:
     sub: { set: logicUnits, addressStep: 1 }
   - id: "C.LbA"
     name: { en: "Smallest change for the loop break alarm", uk: "Мінімальна зміна вхідного параметра для аварії LBA" }
+    description:
+      en: "A device of 2011 refuses numbers whose digits without the decimal point exceed 100, such as 9.999."
+      uk: "Пристрій 2011 року відхиляє числа, цифри яких без коми більші за 100, наприклад 9,999."
     group: logic
     address: { oven: { name: "C.LbA" } }
     type: decimal

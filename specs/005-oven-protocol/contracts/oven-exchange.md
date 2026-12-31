@@ -43,7 +43,8 @@ Channel *n* (from 0) of a device has the base address + *n*.
    not possible, because its acknowledgement equals the echo.
 2. Everything before a `#` is skipped. The first intact frame with the asked address and code and with bit 4 = 0 is the answer.
 3. An intact frame of the asked address with the code of `n.Err` (0x0233), if another one was asked: refused. The data is the code of the
-   refusal (1 byte) and the code of the refused parameter (2 bytes). Seen for `rEAd` with the code `0B`: `#GOGJGIJJGRONOKMIOL` CR.
+   refusal (1 byte) and the code of the refused parameter (2 bytes). Seen for `rEAd` with the code `0B`: `#GOGJGIJJGRONOKMIOL` CR,
+   and for writes of numbers that the device does not accept, with the codes `41` and `42`; the old value stays.
 4. An acknowledgement with other data than was sent, and everything else: invalid.
 
 ## Acknowledgement of a write
@@ -70,6 +71,10 @@ reported 0 decimal places over Modbus.
 
 Written by this program and read back (`HYSt`, `C.SP`): 0.100 as `30 64`, 0.10 as `20 0A` (read as `2A`), 0.1 as `10 01` (read as `11`), 155 as
 `00 9B`, 155.0 as `16 0E`. So the device keeps the point of every value by itself. It does not depend on the parameter `dP`, which stayed 1.
+
+Tried with a test program at channel 8: 37 numbers of `C.SP` and `HYSt` with 0 to 3 decimal places and up to four digits were kept exactly. More than four
+digits are refused (`42`). Of the number of decimal places the device takes only the lower two bits: 0.1234 (`44 D2`) became 1234 without a
+refusal. So a program must not send more than three; here `digits: 4` of the description prevents it.
 
 ## Times
 

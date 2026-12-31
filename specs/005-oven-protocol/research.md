@@ -51,3 +51,5 @@ its own safety review.
 
 **Decision**: `aqteck.tpm138-oven.yaml` beside the present `aqteck.tpm138.yaml`.
 **Rationale**: setpoint and hysteresis have another form over Modbus (two registers), so one item cannot serve both interfaces.
+**Consequence of a later test**: over Modbus the device sets the setpoint to 0 when its decimal point is written, and it has no function that writes
+both registers at once. So the Modbus description only reads setpoint and hysteresis; they are changed with the OVEN protocol.
