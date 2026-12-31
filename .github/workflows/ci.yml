@@ -41,7 +41,6 @@ jobs:
 
       # The runner has 1024 x 768, and Windows makes no window larger than the screen; the tests also use the double font size.
       - name: Set a usual screen size
-        if: matrix.name == 'windows'
         shell: powershell
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
