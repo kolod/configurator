@@ -1,0 +1,98 @@
+# Data Model: MCP Server in the Main Program
+
+## AgentAccessSettings
+
+In `Configurator.ini`, lines beginning with `agent`. A value that cannot be used counts as missing.
+
+| Field | Rule | Default |
+|-------|------|---------|
+| `Functions` | set of `interfaces`, `files`, `search`, `read`, `write`, `change-files` | empty |
+| `Kind` | `direct`, `bridge` | `direct` |
+| `Address` | 127.0.0.1 or a private IPv4 address of this computer | 127.0.0.1 |
+| `Port` | 1–65535 | 47505 |
+| `Token` | 32 random bytes, encrypted by Windows | made at the first need; a new one at the request of the person |
+| `Identity` | certificate and private key, encrypted by Windows; new if `Address` is not in it | made at the first need |
+| `BridgeHost`, `BridgePort` | as for a router; 1–65535 | empty, 47503 |
+| `BridgeKey` | form of the router key, encrypted by Windows; kept only if wanted | empty |
+| `Folder` | for new files and backups; not the folder of descriptions, none inside or above it | `agent` beside the program |
+| `LogFolder` | any folder | `agent-log` beside the program |
+| `IsNoticeAccepted` | the notice of FR-048 | false |
+
+That access is on is **not** saved (FR-001).
+
+## AccessState
+
+`Off` → `Starting` → `Waiting` (direct: port open; bridge: connected to it, or calling) → `Off`. With it: failure, agents with name and last request, present work, open proposal, whether the log works.
+
+Failures (FR-016): `PortInUse`, `AddressNotAvailable`, `BridgeNotReachable`, `WrongKey`, `BridgeBusy`, `VersionNotSupported`, `ConnectionLost`, `NotProtected`. Only the first two end the access; after the others it calls again.
+
+## AgentSession
+
+| Field | Rule |
+|-------|------|
+| `Number` | 32 random bytes; only answers to `initialize` create one |
+| `AgentName`, `AgentVersion` | at most 100 characters, one line, without control characters; told by the agent, so not proven |
+| `Version` | of MCP |
+| `UsedIds` | numbers of requests that came; the last 10,000 |
+| `Proposals` | of this session, with their results |
+
+At most 16; a further one replaces the one that has been silent longest and has no open proposal. It ends as told in the assumptions of the [spec](spec.md#assumptions); its running work and open proposal end with it.
+
+## Proposal
+
+| Field | Rule |
+|-------|------|
+| `Number` | counts up while the program runs |
+| `Kind` | `device-changes`, `file-values`, `file-description` |
+| `Changes` | 1–200; each item once |
+| `Reason` | 1–2,000 characters, shown as plain text |
+| `Arrived`, `Expires` | 10 minutes apart, also while the dialog is open; counts until the confirmation. When the list is shown again after it, at least 2 minutes are left |
+| `State` | below |
+| `Results` | for each change, with present value and cause: `written` (`WriteState.Written`), `not-written` (`NotAttempted`, `Refused`), `different` (`Different`: the device holds another value), `not-verified` (`NotVerified`: accepted, cannot be read back), `unknown` (`Unknown`) |
+| `Backup` | path and number of the version |
+
+```text
+open ──► shown ──► confirmed ──► done
+  │        │  ▲        │
+  │        │  └────────┤ present values differ, or the copy is incomplete: shown again
+  │        │           └──► failed (nothing written; cause)
+  └────────┴──► refused | withdrawn | expired | cancelled (device, file, permission or session changed)
+```
+
+If the dialog is closed without a decision, `shown` becomes `open` again. `done` means that writing began; only `Results` tells how it ended. Nothing leads back from an end. One proposal in the whole program is `open`, `shown` or `confirmed`.
+
+**Refused before the person is asked**: function missing; log not writable; another one open; unknown, read-only, secret or measured item; value invalid or not determinable; condition not met; present value unknown; nothing to change; other model; reading failed.
+
+## FileChangePlan
+
+| Field | Rule |
+|-------|------|
+| `Kind` | `values`, `description` |
+| `Path` | the open file |
+| `Hash` | SHA-256 of the file as shown; another content on the disk at saving is refused |
+| `BaseVersion` | an existing version; only for `values` |
+| `Values` | 1–200 changed raw values, valid, none of a secret item; only for `values` |
+| `Description` | valid text, same device id, `verified: false`, `agent: true`; only for `description` |
+| `Differences` | not empty |
+| `Losses` | protections taken away: item or part, kind, before, after; empty for `values` |
+| `NeededDecisions` | one for each of `Losses`; one if saved secrets would be missing in the new version |
+
+`Confirm(decisions)` gives a `FileConfirmation` only with all needed decisions; it can be used once.
+
+## Additions to existing entities
+
+| Entity | Addition |
+|--------|----------|
+| `ChangeKind` | `Proposal`: copy required and not to be declined; exclusions by marks can be chosen one by one |
+| `ValueVersion` | `Agent`: name of the agent or null |
+| `DeviceInfo` | `IsFromAgent`: field `agent` |
+
+## Tests of the rules
+
+| Rule | Where it is tested |
+|------|--------------------|
+| every tool with each of the 64 sets of functions | `Agents/PermissionTests` |
+| each state and end of a proposal | `Agents/ProposalTests` |
+| no path to a write besides the known ones; the agents' part cannot confirm | `ConfirmationTests`, completed |
+| no secret value in answers, log, failures | `Agents/SecretTests`: a device whose secret values are unmistakable texts |
+| names of files and folders | `Agents/FileCreationTests` |

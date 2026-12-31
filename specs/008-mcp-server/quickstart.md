@@ -1,0 +1,57 @@
+# Quickstart: Checking the Feature
+
+Prerequisites, build and tests as in [feature 007](../007-mcp-bridge/quickstart.md). Expected: no warnings, all pass, `Configurator.exe` stays one file under 5 MB.
+
+## Automatic
+
+"Agent" is a simulated one over a real local connection; "device" is the simulated one of the earlier features.
+
+| Scenario | Expected | Spec |
+|----------|----------|------|
+| All tests of the bridge after its HTTPS server takes a parameter | unchanged results | R-2 |
+| First start; start again after access was on | access off, no port open, no function permitted; the settings are kept | FR-001, FR-002 |
+| Each tool with each of the 64 sets of functions | permitted or `not-permitted` as in [mcp-tools.md](contracts/mcp-tools.md); a refused one sends nothing to the device | FR-004, SC-003 |
+| Each line of the table "MCP" there, also damaged, deep and very long JSON | that answer; the next request works | FR-015, FR-050 |
+| Same work directly and through the real bridge | equal answers, requests to the device and log, apart from times | FR-017, SC-008 |
+| All values read by the agent and shown in the window | equal | SC-008 |
+| A device and a file with unmistakable secret values, also as limit, default, condition and in a proposal; key and token also in a reason | in no answer, no log, no recorded traffic | FR-040, FR-042, SC-004 |
+| Reading, searching, comparing | no write request at the device | FR-019 |
+| Proposal: confirm, refuse, ignore, withdraw, end of the session, of the permission, of the connection, other file | the state of [data-model.md](data-model.md#proposal); only the first one writes, exactly the list | FR-024 to FR-029, SC-002 |
+| Proposal with each kind of mistake | refused as a whole, with every reason; no question | FR-026 |
+| Dangerous and communication settings in a proposal | written only with their own box | FR-026 |
+| A present value changes before "Show", while the dialog is open, before the first write | the new value is shown, or nothing is written and it is shown again | FR-028 |
+| Backup: file of the device open, the same with unsaved changes, none open, other device open, incomplete, disk full, write-protected | right place; without a complete or accepted backup nothing is written | FR-032 to FR-034, SC-005 |
+| Restoring the backup afterwards | the device has its former values | SC-005 |
+| The connection of the agent cut before and after every message of a confirmed change; the same request sent again | at most one write; the report agrees with the device | FR-030, SC-010 |
+| "Stop access" during searching, reading, before and during writing | nothing after 2 s; report as after a cancellation; port free | FR-007, SC-007 |
+| Window: a command, a dialog, a reading of the person while the agent asks; a command of the person while the agent reads 350 values | the person goes on; the agent waits or gets `busy`; in the second case its reading ends after the present request and it gets `cancelled`; a confirmed write goes on; the window reacts within 0.2 s | FR-021, SC-009 |
+| Changed values and descriptions of the open file; file changed on the disk meanwhile; edits not saved | backup first, new version, older ones unchanged; refused in the last two cases | FR-035, FR-036a |
+| Descriptions that take away each protection, also by a new number at the same address | each one shown; not saved without its box | FR-036d |
+| Names of files: paths, `..`, reserved names, streams, trailing dots, existing files, the folder of descriptions | refused; nothing outside the folder | FR-036b, SC-005a |
+| Log: known series of requests; end by force in between; full disk; two programs; 100 MB reached | one `request` each; interrupted ones can be recognised; no writes without a log; only own files deleted | FR-041 to FR-044, SC-006 |
+| Bridge: wrong key, not reachable, busy, other version, lost, replaced key | told apart; calls again in the times of the contract | FR-016 |
+| Generated settings read by a test, which connects with nothing else; a new key | works; the old one is refused at once | FR-013, FR-014 |
+| Files with the new marks in the reader of the last version | readable, with a warning | R-11 |
+| `get_program_info` with no function permitted; functions given and taken away during a session and a running request | always answered; takes effect at once, without a new connection | FR-003, FR-005 |
+| Change of the kind of connection, addresses that are not allowed, port in use | settings of both kinds stay; public addresses refused; with the bridge no port is open, and nothing is ever sent to an internet router | FR-008 to FR-012 |
+| All tools and their arguments | none takes a network address, path, password or key, or offers starting, stopping, outputs or factory reset; none gives the log | FR-018, FR-031, FR-045 |
+| Values, units, limits, causes of missing values, verified or not; progress and cancellation from both sides | as in the window; both can cancel | FR-022, FR-023 |
+| Descriptions: all places, with problems, any other file named; a new file with mistakes | problems with line and column; other files refused; nothing created | FR-036c, FR-038 |
+| Backups after many changes and with a full log | all still there | FR-037 |
+| Name and reason of the agent with control characters, very long, from right to left | plain, shortened, in one place | FR-047 |
+| The tests of the main program without access | unchanged results | FR-046 |
+| All dialogs and the bar in six languages, normal and double font size | no cut text; keys typed while a proposal arrives confirm nothing | FR-025, FR-049 |
+
+## By hand, as soon as reading works
+
+With the real Claude Code, a test version of the program with the simulated device, and a new configuration folder:
+
+1. Start access with "Search" and "Read", take the settings over, `claude mcp list` shows "Connected". Note the time from the start of the program (SC-001).
+2. Let the agent find the device and tell a value. Let it try to write: it has to name the missing function.
+3. Read everything, longer than 60 s with a slowed device. No time limit is hit (R-5).
+4. Permit writing. Let it propose a change, confirm after 2 minutes, and see whether it fetches the result by itself (R-6).
+5. Stop and start the access. Note whether Claude Code goes on by itself or needs `/mcp`.
+
+## By hand, before a release
+
+With the user: a real device (reading; one harmless change with its backup and the way back), the real bridge on a second computer, Windows 7 SP1, a firewall, and SC-001 with a person who has not seen this part. Changes at a real internet router need a consent of their own.
