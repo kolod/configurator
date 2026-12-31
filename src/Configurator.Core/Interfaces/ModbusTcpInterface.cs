@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Text;
 using Configurator.Core.Values;
 
@@ -43,7 +44,7 @@ namespace Configurator.Core.Interfaces
         public string Name => "modbus-tcp";
         public string AddressFamily => ModbusAddress.Family;
         public bool UsesAdapter => false;
-        public bool CanUseRoute => false;
+        public bool CanUseRoute(RouteKind kind) => false;
 
         public InterfaceSettings ReadSettings(NodeFields fields) => new ModbusTcpSettings
         {

@@ -29,7 +29,7 @@ namespace Configurator.Core.Communication
         /// <param name="pause">At least this much silence before the frame; the silence of 3.5 characters is kept in any case.</param>
         /// <param name="answerLength">The usual length of the answer, or 0 if it is not known.</param>
         /// <param name="validUntil">By the clock of the line; later the frame is not sent any more. Null: always valid.</param>
-        /// <param name="protocol">Null for Modbus, the only one that a router passes on.</param>
+        /// <param name="protocol">Null for Modbus.</param>
         /// <exception cref="ArgumentException">Not a complete frame for exactly one device.</exception>
         public LineRequest(byte[] frame, EchoMode echo, TimeSpan timeout, TimeSpan pause, int answerLength, TimeSpan? validUntil = null,
             LineProtocol protocol = null)

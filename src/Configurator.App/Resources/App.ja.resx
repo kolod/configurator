@@ -458,8 +458,8 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Connection_WrongBaseAddress" xml:space="preserve">
     <value>この機器は {0} 個のアドレスを使うため、指定できるアドレスは {1}、{2} … {3} だけです。</value>
   </data>
-  <data name="Connection_OnlyDirect" xml:space="preserve">
-    <value>このプロトコルは、このコンピューターのシリアルポートでのみ使えます。ルーターやコンバーター経由では使えません。直接接続または別のプロトコルを選んでください。</value>
+  <data name="Connection_NoConverter" xml:space="preserve">
+    <value>このプロトコルは、直接接続またはこのプログラムのルーター経由でのみ使えます。他社製コンバーター経由では使えません。</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>最初に各ポートで前回の接続設定 ({0}) と工場出荷時の設定を試します。</value>

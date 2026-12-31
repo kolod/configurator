@@ -48,6 +48,9 @@
   <data name="PortFailureKind_RouterStopped" xml:space="preserve">
     <value>ルーターが停止されました。</value>
   </data>
+  <data name="PortFailureKind_RouterTooOld" xml:space="preserve">
+    <value>ルーターはこの機器のプロトコルに対応していません。相手側コンピューターのルータープログラムを更新してください。</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>ポートがエラー {0} を報告しました。</value>
   </data>

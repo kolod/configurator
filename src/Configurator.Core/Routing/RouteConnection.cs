@@ -138,7 +138,17 @@ namespace Configurator.Core.Routing
             var sentAt = _clock.Elapsed;
             var answer = Request(t => RouterMessage.PassOn(t, number, request, GetRouterClock() + (uint)validity.TotalMilliseconds), limit, token, out var failure);
             if (answer?.IsRefusal == true)
-                failure = new PortFailure(PortFailureKind.Other, answer.ReadRefusal(true));
+            {
+                failure = Read(() =>
+                {
+                    var code = answer.ReadRefusal(true);
+                    return code == RouterMessage.UnknownFunction ? new PortFailure(PortFailureKind.RouterTooOld, 0) : new PortFailure(PortFailureKind.Other, code);
+                });
+                // A router that does not know the function has sent nothing.
+                if (failure.Kind == PortFailureKind.RouterTooOld)
+                    return new LineResult(LineStatus.PortFailed, failure: failure);
+            }
+
             if (failure != null)
             {
                 // What is still under way in the network must not reach the line after the result was told (FR-012).

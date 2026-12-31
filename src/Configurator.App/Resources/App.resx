@@ -458,8 +458,8 @@ Free software under the MIT licence. Parts by others:</value>
   <data name="Connection_WrongBaseAddress" xml:space="preserve">
     <value>The device occupies {0} addresses, so its address can only be {1}, {2} … {3}.</value>
   </data>
-  <data name="Connection_OnlyDirect" xml:space="preserve">
-    <value>This protocol works only through a serial port of this computer, not through a router or converter. Choose the direct connection or another protocol.</value>
+  <data name="Connection_NoConverter" xml:space="preserve">
+    <value>This protocol works only directly or through the router of this program, not through a converter of another manufacturer.</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>The settings of the previous session ({0}) and the factory settings are tried first on every port.</value>

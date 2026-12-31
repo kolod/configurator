@@ -41,6 +41,8 @@ wrong channel.
 
 ## R-6 No router yet
 
+*Superseded for the router by [feature 006](../006-oven-router/research.md); converters of other manufacturers stay excluded.*
+
 **Decision**: refuse a route together with `oven` before anything is sent.
 **Rationale**: the router checks that it passes on intact Modbus frames for one device; opening that needs a new version of its protocol and
 its own safety review.
@@ -49,3 +51,5 @@ its own safety review.
 
 **Decision**: `aqteck.tpm138-oven.yaml` beside the present `aqteck.tpm138.yaml`.
 **Rationale**: setpoint and hysteresis have another form over Modbus (two registers), so one item cannot serve both interfaces.
+**Consequence of a later test**: over Modbus the device sets the setpoint to 0 when its decimal point is written, and it has no function that writes
+both registers at once. So the Modbus description only reads setpoint and hysteresis; they are changed with the OVEN protocol.

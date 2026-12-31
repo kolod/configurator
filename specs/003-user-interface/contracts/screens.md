@@ -117,8 +117,8 @@ The choice between a direct connection, a router and a converter, and what the o
 - Several serial interfaces of a description are entries of their own in "Protocol"; that of the previous session is chosen at
   first, otherwise the first one. Without any, a message comes instead of the
   dialog.
-- The protocol of OVEN (AQTECK) works only directly: with a router or converter a text says so, and neither "Scan" nor opening the
-  route is possible. A device that occupies several addresses offers only those at which it can begin; for another number a text names
+- The protocol of OVEN (AQTECK) works directly and through a router, but not through a converter of another manufacturer: if one answers, it
+  is declined without a question, and a text gives the reason. If one is connected already, "Scan" is disabled with the same text. A device that occupies several addresses offers only those at which it can begin; for another number a text names
   the possible ones.
 - "Scan" empties the list, starts and becomes "Stop"; the settings are disabled meanwhile. A device appears at once, and the
   first one is not chosen by the program. The end is told: how many devices, which ports could not be used and why.

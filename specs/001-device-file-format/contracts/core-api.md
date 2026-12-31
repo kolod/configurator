@@ -25,10 +25,10 @@ responsibilities are binding.
 | `IdentityComparer.Compare(description, saved, values)` | match, mismatch or cannot be determined, with every check; saved identity is optional, `values` are the read raw values |
 | `IdentityComparer.GetIdentity(description, values)` | model, firmware and serial number to save in a version |
 | `ProblemText.Get(problem, language)` | localized message |
-| `InterfaceDefinition.Accepts(settings)`, `Accepts(adapter)`, `CanUseRoute` | whether these settings, for example an address, or this adapter are possible with the interface |
+| `InterfaceDefinition.Accepts(settings)`, `Accepts(adapter)`, `CanUseRoute(kind)` | whether these settings, for example an address, or this adapter are possible with the interface |
 | `SerialConnection`, `SerialSettings` | what all serial protocols have in common; `ModbusRtuConnection` and `OvenConnection` are different connections also with equal numbers |
 | `RawValue.FromDecimal(number)`, `.Decimal` | a number with its own decimal point |
-| `IInterfaceType` | name, address family, reading and check of settings and addresses, address step, whether a route is possible |
+| `IInterfaceType` | name, address family, reading and check of settings and addresses, address step, which kinds of routes are possible |
 
 Communication with devices (sessions, reading, search, changes and restore) is described in the
 [library surface for devices](../../002-modbus-rtu/contracts/device-api.md), and the state of an open file and a connection in

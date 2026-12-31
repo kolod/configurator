@@ -72,7 +72,7 @@ For `modbus-rtu` behind a router or converter also:
 Then `adapter` belongs to the computer of the router. Without `route` the connection is a direct one. A route with a mistake gives the
 warning `invalid-route`, and the connection is not proposed. The key of a router is never written.
 
-`oven` has the same fields, with addresses 0–255, but never a `route`.
+`oven` has the same fields, with addresses 0–255, and a `route` only of the kind `router`; with another kind the connection is not proposed.
 
 For `modbus-tcp`: `interface`, `type`, `host`, `port`, `unitId`. `serial` is `null` when the adapter has none.
 

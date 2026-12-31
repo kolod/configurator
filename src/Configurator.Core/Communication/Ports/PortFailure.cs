@@ -16,6 +16,9 @@ namespace Configurator.Core.Communication.Ports
 
         /// <summary>The router told that it was being stopped.</summary>
         RouterStopped,
+
+        /// <summary>The router works, but does not know the protocol of the device.</summary>
+        RouterTooOld,
         Other
     }
 

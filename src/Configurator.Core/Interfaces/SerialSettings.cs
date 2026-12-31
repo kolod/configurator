@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Text;
 using Configurator.Core.Values;
 
@@ -97,7 +98,7 @@ namespace Configurator.Core.Interfaces
 
         public abstract string Name { get; }
         public abstract string AddressFamily { get; }
-        public abstract bool CanUseRoute { get; }
+        public abstract bool CanUseRoute(RouteKind kind);
         public bool UsesAdapter => true;
 
         /// <summary>The smallest address of the protocol.</summary>

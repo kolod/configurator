@@ -14,6 +14,7 @@ using Configurator.Core.Interfaces;
 using Configurator.Core.Routing;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
+using Configurator.Core.Tests.Descriptions;
 using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
@@ -130,6 +131,43 @@ namespace Configurator.App.Tests
 
             Assert.Empty(routed.Calls);
             Assert.Empty(_lines.Requests.Concat(_local.Requests));
+        });
+
+        /// <summary>Feature 006.</summary>
+        [WindowFact]
+        public void OvenWorksThroughARouter() => WindowThread.Run(async () =>
+        {
+            var lines = new SimulatedLines();
+            lines.Add("COM5").Devices.Add(OvenFixtures.Create(OvenFixtures.Connection(16), lines.Clock));
+            using (var routed = new RoutedWorkspace(lines, _local))
+            {
+                var description = OnlineFixtures.Describe(DescriptionFixtures.FileText("aqteck.tpm138-oven.yaml"));
+                ConnectionRequest request;
+                using (var dialog = AppFixtures.Place(new ConnectionDialog(routed.Workspace, routed.Workspace.GetProposal(Settings, description))))
+                {
+                    dialog.Show();
+                    Enter(dialog, routed);
+                    Assert.Equal(First, dialog.StatusText);
+                    await Open(dialog, routed);
+                    Assert.Equal(new[] { "Any", "COM5" }, dialog.Port.Items.Cast<string>());
+                    dialog.BaudRate.Text = "9600";
+                    dialog.Address.Text = "16";
+                    dialog.Scan.PerformClick();
+                    await Wait(() => dialog.List.Items.Count > 0 && dialog.Scan.Enabled && dialog.Scan.Text == "&Scan");
+                    Assert.Equal("Hall 3 / COM5 · 16", Assert.Single(dialog.List.Items.Cast<ListViewItem>()).Text);
+                    dialog.List.Items[0].Selected = true;
+                    request = dialog.Request;
+                }
+
+                Assert.True((await routed.Workspace.Connect(request)).Succeeded);
+                var version = (await routed.Workspace.Load("1.0"));
+                Assert.NotNull(version);
+                Assert.Empty(lines.Writes);
+                Assert.Empty(_local.Requests);
+                // FR-007: proposed again.
+                var saved = routed.Workspace.GetProposal(Settings, description).Saved;
+                Assert.Equal((routed.Route, OvenFixtures.Connection(16)), (saved.Route, saved.Settings));
+            }
         });
 
         [WindowFact]

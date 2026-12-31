@@ -70,7 +70,7 @@ If the network connection ends before the result: port error `ConnectionLost`. F
 
 ## Failures
 
-New kinds of `PortFailureKind`, for an open connection: `ConnectionLost`, `RouterStopped`.
+New kinds of `PortFailureKind`, for an open connection: `ConnectionLost`, `RouterStopped`; since feature 006 also `RouterTooOld`: the router does not know the protocol of the device, and has sent nothing.
 
 `RouteFailureKind`, while connecting: `NotReachable`, `NameUnknown`, `PortInUse`, `NotAllowed` (firewall or rights), `WrongKey`, `InUse`, `WrongVersion`, `NotARouter` (no router where one is needed, or it breaks the exchange), `OtherCaller` (somebody else than the converter that has to call again), `NoAnswer`, `Cancelled`, `Other`.
 

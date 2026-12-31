@@ -137,7 +137,7 @@ namespace Configurator.App.Tests
 
         /// <summary>The protocol of OVEN has base addresses, also 0, and works only directly (FR-014 and FR-016 of feature 005).</summary>
         [WindowFact]
-        public void OvenHasItsOwnAddressesAndNoRoute() => WindowThread.Run(async () =>
+        public void OvenHasItsOwnAddresses() => WindowThread.Run(async () =>
         {
             var lines = new SimulatedLines();
             var line = lines.Add(DriveFixtures.Adapter);
@@ -159,18 +159,7 @@ namespace Configurator.App.Tests
                 dialog.Address.Text = "0";
                 Assert.Equal(0, dialog.Settings.Address);
 
-                foreach (var mode in new[] { 1, 2 })
-                {
-                    dialog.Route.Mode.SelectedIndex = mode;
-                    dialog.Route.HostField.Text = "192.168.1.20";
-                    Assert.StartsWith("This protocol works only through a serial port of this computer", dialog.StatusText);
-                    Assert.False(dialog.Scan.Enabled || dialog.Route.OpenButton.Enabled);
-                    Assert.Null(dialog.Settings);
-                    Assert.Null(dialog.Entry.Search);
-                }
-
                 Assert.Empty(lines.Requests);
-                dialog.Route.Mode.SelectedIndex = 0;
                 dialog.BaudRate.Text = "9600";
                 dialog.Address.Text = "16";
                 dialog.Scan.PerformClick();

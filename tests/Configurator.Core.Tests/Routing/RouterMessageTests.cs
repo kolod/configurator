@@ -127,6 +127,23 @@ namespace Configurator.Core.Tests.Routing
             Assert.Equal(Frame, read.Request.Frame);
         }
 
+        /// <summary>The function tells the protocol; the fields are the same.</summary>
+        [Fact]
+        public void PassingOnOven()
+        {
+            var frame = Encoding.ASCII.GetBytes("#GGHGTMOHIHIM\r");
+            var line = new LineRequest(frame, EchoMode.None, TimeSpan.FromMilliseconds(300), TimeSpan.Zero, 0, protocol: LineProtocol.Oven);
+            var request = RouterMessage.PassOn(6, 1, line, 1);
+            Assert.Equal("00 06 00 00 00 1C FF 6D 01 01 01 2C 00 00 00 00 00 00 00 01 23 47 47 48 47 54 4D 4F 48 49 48 49 4D 0D", Hex(request));
+            var read = Pass(request).ReadPassOn();
+            Assert.Equal((1, 1u, EchoMode.None, 300.0), (read.Line, read.ValidUntil, read.Request.Echo, read.Request.Timeout.TotalMilliseconds));
+            Assert.Equal(frame, read.Request.Frame);
+            Assert.Same(LineProtocol.Oven, read.Request.Protocol);
+            Assert.Same(LineProtocol.Modbus, Pass(RouterMessage.PassOn(6, 1, TestRouter.Read(), 0)).ReadPassOn().Request.Protocol);
+            Assert.StartsWith("00 06 00 00 00 09 FF 6D", Hex(request.AnswerPassOn(Clock, new LineResult(LineStatus.TooLate))));
+            Assert.Equal("00 06 00 00 00 07 FF ED 01 02 03 04 01", Hex(request.Refuse(RouterMessage.UnknownFunction, Clock)));
+        }
+
         [Fact]
         public void ResultsOfPassingOn()
         {

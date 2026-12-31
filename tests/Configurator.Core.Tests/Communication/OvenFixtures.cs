@@ -43,6 +43,13 @@ namespace Configurator.Core.Tests.Communication
 
         public static SimulatedOvenDevice Create(SerialConnection settings = null, VirtualClock clock = null) => Create(out _, settings, clock);
 
+        /// <summary>The frame that asks for a parameter, made without the code under test.</summary>
+        public static byte[] ReadRequest(int address, string name)
+        {
+            var code = SimulatedOvenDevice.GetCode(name);
+            return SimulatedOvenDevice.Encode(new[] { (byte)address, (byte)0x10, (byte)(code / 256), (byte)(code % 256) });
+        }
+
         /// <summary>Gives the device a value for the item.</summary>
         private static RawValue Fill(SimulatedOvenDevice device, Item item, int number)
         {

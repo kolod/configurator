@@ -40,13 +40,16 @@ same code. This one is about what is new.
 
 ## Routers
 
+Since [feature 006](../../006-oven-router/checklists/safety.md) the router of this project is allowed; the following holds for converters.
+
 - [x] The protocol cannot be combined with a router or converter: the attempt is refused by the library, and the dialog sends nothing.
 
 ## What remains
 
-- **Hardware**: this program has not written to a real TPM138. The steps are in the [quickstart](../quickstart.md); until then the description
+- **Hardware**: this program has written five values to `C.SP` and `HYSt` of logic unit 1 of a real TPM138 on 2026-12-31. Each acknowledgement was damaged,
+  each value was read back as sent, and no other setting changed. A restore and the other channels were not tried. The steps are in the [quickstart](../quickstart.md); until then the description
   has `verified: false`.
-- **Refusal**: the captures contain none. If a device refuses in another form, the result is "different" or "unknown" and the operation
+- **Refusal**: seen since for reading (`rEAd`, code `0B`) and for writes (codes `41`, `42`), in the expected form. If a device refuses in another form, the result is "different" or "unknown" and the operation
   stops as well.
 - **Very late acknowledgement**: one that comes after the program has already begun to read cannot be told from an answer. A
   real device needed 47 to 94 ms; the time limit is 300 ms.

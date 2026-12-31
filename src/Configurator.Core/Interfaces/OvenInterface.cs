@@ -1,6 +1,7 @@
 using System;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Text;
 using Configurator.Core.Values;
 
@@ -26,8 +27,8 @@ namespace Configurator.Core.Interfaces
         public override string Name => "oven";
         public override string AddressFamily => OvenAddress.Family;
 
-        /// <summary>A router passes on only frames of Modbus (research R-6 of feature 005).</summary>
-        public override bool CanUseRoute => false;
+        /// <summary>Converters of other manufacturers are not checked for this protocol, and translating ones cannot carry it.</summary>
+        public override bool CanUseRoute(RouteKind kind) => kind == RouteKind.Router;
 
         protected override int MinAddress => 0;
         protected override int MaxAddress => 255;

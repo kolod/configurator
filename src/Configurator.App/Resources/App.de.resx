@@ -458,8 +458,8 @@ Freie Software unter der MIT-Lizenz. Bestandteile anderer Autoren:</value>
   <data name="Connection_WrongBaseAddress" xml:space="preserve">
     <value>Das Gerät belegt {0} Adressen; seine Adresse kann daher nur {1}, {2} … {3} sein.</value>
   </data>
-  <data name="Connection_OnlyDirect" xml:space="preserve">
-    <value>Dieses Protokoll funktioniert nur über eine serielle Schnittstelle dieses Computers, nicht über einen Router oder Konverter. Wählen Sie die direkte Verbindung oder ein anderes Protokoll.</value>
+  <data name="Connection_NoConverter" xml:space="preserve">
+    <value>Dieses Protokoll funktioniert nur direkt oder über den Router dieses Programms, nicht über einen Konverter eines anderen Herstellers.</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>Zuerst werden an jedem Anschluss die Einstellungen der vorigen Sitzung ({0}) und die Werkseinstellungen versucht.</value>

@@ -192,6 +192,7 @@ namespace Configurator.Core.Routing
                         var failure = Open(number, settings);
                         return request.AnswerOpenLine(GetClock(_access), failure);
                     case RouterMessage.Passing:
+                    case RouterMessage.PassingOven:
                         var result = PassOn(work);
                         return request.AnswerPassOn(GetClock(_access), result);
                     case RouterMessage.Releasing:
@@ -252,7 +253,7 @@ namespace Configurator.Core.Routing
             // Negative if it is over; the clock wraps around.
             var rest = (int)(validUntil - GetClock(_access));
             var limited = new LineRequest(request.Frame, request.Echo, request.Timeout, request.Pause, request.AnswerLength,
-                _access.Clock.Elapsed + Milliseconds.ToTime(rest));
+                _access.Clock.Elapsed + Milliseconds.ToTime(rest), request.Protocol);
             var result = _line.Exchange(limited, work.Token);
             if (result.SentAt != null)
                 _report(s => s.WithRequest(result.Received.Length > 0));

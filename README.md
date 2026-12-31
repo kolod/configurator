@@ -19,8 +19,8 @@ The program
 - opens archives: parameters as a tree with a table, all versions, search, six languages;
 - connects to a device over Modbus RTU or the protocol of OVEN (AQTECK), lists the devices that it finds if their settings are unknown, and reads the rows that are visible, also
   side by side with the file;
-- reaches a device with Modbus RTU also over the network, through a [router](#devices-at-another-computer): a second program at the computer with the
-  serial port, or a converter of another manufacturer with limited functions;
+- reaches a device also over the network, through a [router](#devices-at-another-computer): a second program at the computer with the
+  serial port, or, only with Modbus RTU, a converter of another manufacturer with limited functions;
 - loads all parameters from the device into a new version, instead of the last one, or into a new file; measured values such as
   the record of faults are saved too, for diagnosis, but never written into a device;
 - loads a version into the device: it shows what would be written, saves the present values as a further version, writes
@@ -32,17 +32,18 @@ The program
   own confirmation.
 
 With Modbus it uses the functions 03 (read) and 06 (write one register), so 32-bit values and texts can be read but
-not written. The protocol of OVEN needs a serial port of this computer and addresses of 8 bits.
+not written. The protocol of OVEN needs addresses of 8 bits and does not work through converters of other manufacturers.
 
 ### Not checked yet
 
-- **Writing was tried only with a simulated device.** Searching, connecting, reading and saving were tried once with a real
+- **Writing with Modbus was tried only with a simulated device.** Searching, connecting, reading and saving were tried once with a real
   frequency converter. Do not use the program on equipment whose wrong settings could do harm.
-- **The protocol of OVEN was not tried with a real device.** It was derived from recordings of the manufacturer's program with a TPM138, with
+- **With the protocol of OVEN searching, reading and the writing of two parameters were tried with a real device**, a TPM138 at a serial port of the same
+  computer. The settings agreed with those of the program of the manufacturer, apart from those changed since; a restore was not tried. The protocol was derived from recordings of the manufacturer's program with a TPM138, with
   which the simulated device agrees byte for byte; see the [review](specs/005-oven-protocol/checklists/safety.md) and the
-  [quickstart](specs/005-oven-protocol/quickstart.md).
-- **The router was tried only within one computer and with simulated lines**, the converters of other manufacturers only with simulated
-  ones. A real network, a firewall and real converters are still to be tried.
+  [quickstart](specs/005-oven-protocol/quickstart.md). [Through the router](specs/006-oven-router/quickstart.md) the same values were read, and the writing was done.
+- **The router was tried with one real device**, over the internet, otherwise within one computer and with simulated lines; the converters of other manufacturers only with simulated
+  ones. Real converters are still to be tried.
 - Windows 8.1 and 10. On Windows 7 SP1 only the reading just mentioned and the protected connection of the router were tried; everything
   else was done on Windows 11.
 - The German, French, Spanish and Japanese texts were not reviewed by native speakers.
@@ -72,14 +73,17 @@ Every command is in the menu with its key; the tooltip of a disabled one says wh
 
 ## Devices at another computer
 
-The list "Connection" in the dialog for connecting offers these ways to a device with Modbus RTU:
+The list "Connection" in the dialog for connecting offers these ways to a device:
 
 | Way | Needed at the device | Protection | Functions |
 |-----|----------------------|------------|-----------|
 | Direct | nothing, the serial port is at this computer | – | all |
 | Call a router | `ConfiguratorRouter.exe`, which waits | key, encrypted | all |
 | Wait for a router | `ConfiguratorRouter.exe`, which calls this computer | key, encrypted | all |
-| Call or wait for a converter of another manufacturer | a converter between Modbus TCP and RTU, or a transparent one | **none** | no choice or search of speed and frame, no list of lines, no exact cause of a missing answer |
+| Call or wait for a converter of another manufacturer | a converter between Modbus TCP and RTU, or a transparent one | **none** | only Modbus RTU; no choice or search of speed and frame, no list of lines, no exact cause of a missing answer |
+
+For devices with the protocol of OVEN the router program must be as new as the main program; an older one works only with Modbus, and the main
+program says so.
 
 Waiting is for the side that can be reached; if a firewall or a mobile network prevents that, let the other side wait.
 

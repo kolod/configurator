@@ -27,6 +27,17 @@ namespace Configurator.Core.Tests.Communication
             Assert.Equal(Bytes(text), new OvenFrame(0, OvenFrame.GetCode(name).Value, isRead, frame.Data).ToBytes());
         }
 
+        /// <summary>Seen when a TPM138 was asked for rEAd: the code of the refusal, then the name that was refused.</summary>
+        [Fact]
+        public void ARefusalOfARealDeviceIsTheAnswer()
+        {
+            var (request, answer) = (Bytes("#GOHGONOKHTVU"), Bytes("#GOGJGIJJGRONOKMIOL"));
+            Assert.True(LineProtocol.Oven.IsAnswer(request, answer, 0, answer.Length, 0));
+            var frame = OvenFrame.TryRead(answer, 0, answer.Length);
+            Assert.Equal((8, OvenFrame.ErrorCode, "0B-87-84"), (frame.Address, frame.Code, BitConverter.ToString(frame.Data)));
+            Assert.Equal(0x8784, (int)OvenFrame.GetCode("rEAd"));
+        }
+
         /// <summary>Codes of table B.1 of the manual.</summary>
         [Theory]
         [InlineData("dev", 0xD681)]

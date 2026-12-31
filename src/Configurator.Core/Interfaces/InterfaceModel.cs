@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Text;
 using Configurator.Core.Values;
 
@@ -43,8 +44,8 @@ namespace Configurator.Core.Interfaces
         /// <summary>False for a type that this program does not know; it has no settings then.</summary>
         public bool IsSupported => Type != null;
 
-        /// <summary>The device can also be reached through a router or converter.</summary>
-        public bool CanUseRoute => IsSupported && Type.CanUseRoute;
+        /// <summary>Whether the device can also be reached through a router or converter of this kind.</summary>
+        public bool CanUseRoute(RouteKind kind) => IsSupported && Type.CanUseRoute(kind);
 
         public InterfaceSettings Settings { get; }
         internal IInterfaceType Type { get; }
@@ -54,7 +55,7 @@ namespace Configurator.Core.Interfaces
 
         /// <summary>Whether the device can be reached through the adapter; null is a network connection.</summary>
         public bool Accepts(AdapterInfo adapter) =>
-            IsSupported && Type.UsesAdapter == (adapter != null) && (adapter?.Route == null || Type.CanUseRoute);
+            IsSupported && Type.UsesAdapter == (adapter != null) && (adapter?.Route == null || Type.CanUseRoute(adapter.Route.Kind));
     }
 
     /// <summary>Everything the core must know about one interface type. Adding a type means adding one class.</summary>
@@ -68,8 +69,8 @@ namespace Configurator.Core.Interfaces
         /// <summary>The device is reached through a serial adapter and not through the network.</summary>
         bool UsesAdapter { get; }
 
-        /// <summary>The frames can go through a router or a converter in the network.</summary>
-        bool CanUseRoute { get; }
+        /// <summary>Whether the frames can go through a router or converter of this kind.</summary>
+        bool CanUseRoute(RouteKind kind);
 
         InterfaceSettings ReadSettings(NodeFields fields);
 
