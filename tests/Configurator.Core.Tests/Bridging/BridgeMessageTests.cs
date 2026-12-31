@@ -50,6 +50,24 @@ namespace Configurator.Core.Tests.Bridging
             Assert.Equal((404, "A", "b"), (answer.ReadAnswer().Status, answer.ReadAnswer().Fields.Single().Key, answer.ReadAnswer().Fields.Single().Value));
         }
 
+        /// <summary>What the MCP server writes and reads; the same bytes from its side.</summary>
+        [Fact]
+        public void TheCallingSideSpeaksTheSame()
+        {
+            Assert.Equal($"00 00 00 16 01 00 00 00 00 {User} 01", Hex(BridgeMessage.SayHello()));
+            Assert.Equal((true, false), (Read("00 00 00 06 02 00 00 00 00 00").ReadWelcome(), Read("00 00 00 07 02 00 00 00 00 01 01").ReadWelcome()));
+            Assert.Equal("v=", Read("00 00 00 0A 03 00 00 00 00 00 00 02 76 3D").ReadLastProof());
+            Assert.Null(Read("00 00 00 06 03 00 00 00 00 01").ReadLastProof());
+            Assert.Equal("00 00 00 0D 04 00 00 00 00 00 03 C3 96 78 00 01 31", Hex(BridgeMessage.SayIdentity("Öx", "1")));
+            Assert.Equal(("Öx", "1"), Read("00 00 00 0D 05 00 00 00 00 00 03 C3 96 78 00 01 31").ReadAcceptance());
+            Assert.Equal((null, null), Read("00 00 00 06 06 00 00 00 00 01").ReadAcceptance());
+            var (method, fields) = Read("00 00 00 11 10 01 02 03 04 00 03 47 45 54 01 00 01 41 00 01 62").ReadCall();
+            Assert.Equal(("GET", "A", "b"), (method, fields.Single().Key, fields.Single().Value));
+            Assert.Equal("00 00 00 0E 13 00 00 01 00 01 94 01 00 01 41 00 01 62", Hex(BridgeMessage.BeginAnswer(256, 404, new[] { Field("A", "b") })));
+            Assert.Equal(BridgeMessage.KeyReplaced, Read("00 00 00 06 22 00 00 00 00 02").ReadFarewell());
+            Assert.Throws<ArgumentException>(() => BridgeMessage.BeginAnswer(1, 200, new[] { Field("A", new string('x', 16384)) }));
+        }
+
         [Fact]
         public void BodiesAreCutIntoMessages()
         {
@@ -112,10 +130,11 @@ namespace Configurator.Core.Tests.Bridging
                     random.NextBytes(data);
                 else
                     data = data.Concat(new byte[] { 0 }).ToArray();
-                foreach (var kind in new byte[] { 0x01, 0x03, 0x04, 0x13, 0x55 })
+                foreach (var kind in new byte[] { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x10, 0x13, 0x22, 0x55 })
                 {
                     var message = new BridgeMessage(kind, 0, data);
-                    foreach (var read in new Action[] { () => message.ReadHello(), () => message.ReadProof(), () => message.ReadIdentity(), () => message.ReadAnswer() })
+                    foreach (var read in new Action[] { () => message.ReadHello(), () => message.ReadProof(), () => message.ReadIdentity(), () => message.ReadAnswer(),
+                        () => message.ReadWelcome(), () => message.ReadLastProof(), () => message.ReadAcceptance(), () => message.ReadCall(), () => message.ReadFarewell() })
                     {
                         try
                         {

@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Agents;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
@@ -77,6 +78,12 @@ namespace Configurator.App.Forms
         /// No: go on without them; but <see cref="GoingOfflineReason.Lost"/>: save what is known. Cancel: do nothing.
         /// </returns>
         DialogResult AskGoingOffline(IWin32Window owner, IReadOnlyList<ChangedValue> changed, GoingOfflineReason reason);
+
+        /// <summary>What agents may do and how they connect. Everything takes effect at once.</summary>
+        void ShowAgentAccess(IWin32Window owner, AgentServer server, AgentAccessSettings settings);
+
+        /// <summary>What agents have asked and were answered.</summary>
+        void ShowAgentLog(IWin32Window owner, string path);
     }
 
     internal sealed class Dialogs : IDialogs
@@ -191,6 +198,18 @@ namespace Configurator.App.Forms
         {
             using (var dialog = new ChangeValueDialog(plan))
                 return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Confirmation : null;
+        }
+
+        public void ShowAgentAccess(IWin32Window owner, AgentServer server, AgentAccessSettings settings)
+        {
+            using (var dialog = new AgentAccessDialog(server, settings, AgentAccessSettings.GetAddresses))
+                dialog.ShowDialog(owner);
+        }
+
+        public void ShowAgentLog(IWin32Window owner, string path)
+        {
+            using (var dialog = new AgentLogDialog(path))
+                dialog.ShowDialog(owner);
         }
 
         public DialogResult AskGoingOffline(IWin32Window owner, IReadOnlyList<ChangedValue> changed, GoingOfflineReason reason)

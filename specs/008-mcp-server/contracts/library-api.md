@@ -15,7 +15,8 @@ Signatures are indicative; names and responsibilities are binding. The program u
 | `AgentServer.Confirm(proposal, confirmation)` | carries it out through `Workspace`; gives the report, or the new plan to show again |
 | `AgentServer.Refuse(proposal)` | |
 | `AgentAccessSettings` | from `ProgramSettings.Agents` |
-| `AgentLog.GetNewest()` | path for "Open log" |
+| `AgentLog.GetNewest(folder)`, `ReadLast(path, length)` | file and last lines for "Show log" |
+| `AgentAccessSettings.AddressText`, `GetAddresses()` | addresses as texts: the window has no types of the network |
 
 Internal: `McpEndpoint`, `McpSession`, `ToolCatalog` (names, arguments and functions in one table), `Tools…`, `AgentValues`, `Proposals`, `AgentLog`, `BridgeCaller`, `JsonTree`, `JsonText`. None of them can make a `Confirmation` or `FileConfirmation`: a test looks for calls of `Confirm` from this namespace.
 
@@ -31,6 +32,7 @@ Internal: `McpEndpoint`, `McpSession`, `ToolCatalog` (names, arguments and funct
 | `Workspace.PlanFileValues`, `PlanFileDescription`, `Apply(fileConfirmation)` | changes of the open file |
 | `Workspace.IsReserved` | set by the window during its commands and dialogs |
 | `Workspace.YieldToPerson()` | ends a search or reading of an agent after the present request; no effect on a write or on work of the person |
+| `Workspace.IsYielding`, `CanDoAfterYielding(command)` | whether an operation of an agent runs, and what the person can do because it gives way |
 | `ParameterArchive.ReplaceDescription(expected, bytes)` | [research.md](../research.md) R-12; refuses if a stored value would be lost |
 | `ProtectionComparer.Compare(old, new)` | R-13 |
 | `AgentListener` | takes its port settings and what to do with an admitted request as parameters |

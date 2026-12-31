@@ -8,6 +8,7 @@ using System.Text;
 using System.Windows.Forms;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Agents;
 using Configurator.Core.Bridging;
 using Configurator.Router;
 
@@ -31,7 +32,7 @@ namespace Configurator.Bridge
             public Button Copy;
         }
 
-        private readonly BridgeSettings _settings;
+        private readonly IAgentPortSettings _settings;
         private readonly Label _secret = CreateLabel();
         private readonly RadioButton _claudeCode = new RadioButton { AutoSize = true, UseMnemonic = false, Checked = true };
         private readonly RadioButton _general = new RadioButton { AutoSize = true, UseMnemonic = false };
@@ -49,8 +50,8 @@ namespace Configurator.Bridge
         private readonly Button _close = CreateButton();
         private bool _isShown;
 
-        /// <param name="settings">After <see cref="BridgeSettings.Prepare"/>.</param>
-        public AgentSettingsForm(BridgeSettings settings)
+        /// <param name="settings">Of the bridge or of the main program, complete.</param>
+        public AgentSettingsForm(IAgentPortSettings settings)
         {
             _settings = settings;
             _serverPart = CreatePart(AgentSettings.CreateServerPart(settings), true);

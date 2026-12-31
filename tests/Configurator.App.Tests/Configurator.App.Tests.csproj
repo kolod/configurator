@@ -18,7 +18,7 @@
 
   <!-- To look for texts that do not come from the tables. -->
   <ItemGroup>
-    <None Include="..\..\src\Configurator.App\Program.cs;..\..\src\Configurator.App\Forms\*.cs;..\..\src\Configurator.App\Controls\*.cs" Link="Sources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Configurator.App\Program.cs;..\..\src\Configurator.App\Forms\*.cs;..\..\src\Configurator.App\Controls\*.cs;..\..\src\Configurator.Bridge\AgentSettingsForm.cs;..\..\src\Configurator.Router\QuestionForm.cs" Link="Sources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

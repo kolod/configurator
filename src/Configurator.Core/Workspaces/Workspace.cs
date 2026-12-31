@@ -85,8 +85,8 @@ namespace Configurator.Core.Workspaces
         Lost
     }
 
-    /// <summary>What the program is doing. Reading the visible rows does not count.</summary>
-    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving, Searching, OpeningRoute }
+    /// <summary>What the program is doing. Reading the visible rows does not count; "Reading" is that of chosen values for an agent.</summary>
+    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving, Searching, OpeningRoute, Reading }
 
     public enum WorkspaceDisplay
     {
@@ -184,6 +184,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>What the device is doing for the user, one at a time.</summary>
         private DeviceOperation _running;
+
+        /// <summary>The operation of an agent that ends when the person needs the program, or null.</summary>
+        private Task _yielding;
 
         /// <summary>The changes of the chosen version; null without a file.</summary>
         private OfflineEdits _edits;
@@ -293,6 +296,15 @@ namespace Configurator.Core.Workspaces
         /// <summary>A long operation is running.</summary>
         public bool IsBusy => Operation != WorkspaceOperation.None;
 
+        /// <summary>
+        /// A command or dialog of the person is running, so that agents have to wait (research R-8 of specs/008-mcp-server). Set by the window; it
+        /// does not limit the commands here.
+        /// </summary>
+        public bool IsReserved { get; set; }
+
+        /// <summary>The operation that is running belongs to an agent and gives way to the person; see <see cref="YieldToPerson"/>.</summary>
+        public bool IsYielding => _yielding != null && IsBusy;
+
         /// <summary>Of a search or of an operation with the device; null otherwise.</summary>
         public OperationProgress Progress { get; private set; }
 
@@ -368,6 +380,12 @@ namespace Configurator.Core.Workspaces
 
         internal DeviceWorker Worker => _router ?? _searcher ?? _worker;
 
+        /// <summary>That of the present or lost connection, or null. Every connection has another one.</summary>
+        internal DeviceSession Session => _session;
+
+        /// <summary>What is known about the values of the device, also after a loss; null while offline.</summary>
+        internal IRowSource DeviceValues => _online;
+
         public string Language
         {
             get => _language;
@@ -379,38 +397,46 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>Whether a command is available, or what is missing. The only place with these rules.</summary>
-        public MissingStep CanDo(WorkspaceCommand command)
+        public MissingStep CanDo(WorkspaceCommand command) => CanDo(command, false);
+
+        /// <summary>The same for the person, for whom an operation of an agent gives way: <see cref="YieldToPerson"/> has to be called before the command.</summary>
+        public MissingStep CanDoAfterYielding(WorkspaceCommand command) => CanDo(command, IsYielding);
+
+        /// <param name="isYielded">As if the operation that is running had been cancelled.</param>
+        private MissingStep CanDo(WorkspaceCommand command, bool isYielded)
         {
+            var isBusy = IsBusy && !isYielded;
+            var hasWorker = _worker != null && !(isYielded && _connecting != null);
             switch (command)
             {
                 case WorkspaceCommand.Open:
-                    return IsBusy ? MissingStep.WaitForOperation : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : MissingStep.None;
                 case WorkspaceCommand.SelectVersion:
-                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
                 case WorkspaceCommand.Connect:
-                    return IsBusy ? MissingStep.WaitForOperation : _worker != null ? MissingStep.Disconnect : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : hasWorker ? MissingStep.Disconnect : MissingStep.None;
                 case WorkspaceCommand.Disconnect:
-                    return _disconnecting != null || _searching != null || _openingRoute != null ? MissingStep.WaitForOperation :
-                        Connection == ConnectionState.Offline ? MissingStep.Connect : MissingStep.None;
+                    return (_disconnecting != null || _searching != null || _openingRoute != null) && !isYielded ? MissingStep.WaitForOperation :
+                        Connection == ConnectionState.Offline || isYielded && _online == null ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Cancel:
                     return (Operation == WorkspaceOperation.Connecting || Operation == WorkspaceOperation.Searching || Operation == WorkspaceOperation.OpeningRoute || Operation == _running?.Kind) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
                 case WorkspaceCommand.ReadAgain:
                 case WorkspaceCommand.Load:
-                    return IsBusy ? MissingStep.WaitForOperation : _worker == null ? MissingStep.Connect : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : !hasWorker ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.LoadInto:
-                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : _worker == null ? MissingStep.Connect :
+                    return isBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : !hasWorker ? MissingStep.Connect :
                         EditCount > 0 ? MissingStep.SaveEdits : MissingStep.None;
                 case WorkspaceCommand.Save:
-                    return IsBusy ? MissingStep.WaitForOperation : Loaded == null && EditCount == 0 ? MissingStep.NothingToSave : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : Loaded == null && EditCount == 0 ? MissingStep.NothingToSave : MissingStep.None;
                 case WorkspaceCommand.SaveAs:
-                    return IsBusy ? MissingStep.WaitForOperation : Loaded == null && File == null ? MissingStep.OpenFile : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : Loaded == null && File == null ? MissingStep.OpenFile : MissingStep.None;
                 case WorkspaceCommand.Undo:
                 case WorkspaceCommand.UndoAll:
-                    return IsBusy ? MissingStep.WaitForOperation : EditCount == 0 ? MissingStep.NothingToUndo : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : EditCount == 0 ? MissingStep.NothingToUndo : MissingStep.None;
                 case WorkspaceCommand.ShowFileAndDevice:
                     return File == null ? MissingStep.OpenFile : _online == null ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Compare:
-                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
                 case WorkspaceCommand.OnlyDifferences:
                 case WorkspaceCommand.SetComparisonMode:
                     return Display != WorkspaceDisplay.Comparison ? MissingStep.Compare : MissingStep.None;
@@ -567,7 +593,7 @@ namespace Configurator.Core.Workspaces
         /// <param name="chosen">Needed only without an open file and without a lost connection.</param>
         public ConnectionProposal GetProposal(ProgramSettings settings, DescriptionEntry chosen = null)
         {
-            var description = GetEntry() ?? chosen ?? throw new ArgumentNullException(nameof(chosen));
+            var description = GetPresentEntry() ?? chosen ?? throw new ArgumentNullException(nameof(chosen));
             FollowDescription(description);
             var sessions = new[] { Version }.Concat(File?.Versions.Reverse() ?? new ValueVersion[0])
                 .Where(v => v?.Connection != null).Select(v => new PreviousSession(v.Connection, v.Device)).ToList();
@@ -635,7 +661,7 @@ namespace Configurator.Core.Workspaces
 
         private void RequireDescription(DescriptionEntry description)
         {
-            if (GetEntry()?.HasSameBytes(description) == false)
+            if (GetPresentEntry()?.HasSameBytes(description) == false)
                 throw new ArgumentException("The description is not the one that is shown.", nameof(description));
         }
 
@@ -694,6 +720,54 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>
+        /// Reads some items and what is needed to show them, whether they are known or not. They are shown like all values of the device. Nothing is
+        /// written.
+        /// </summary>
+        /// <returns>Null if the connection ended before; after an early end the values read so far.</returns>
+        internal Task<ItemValues> ReadItems(IReadOnlyList<ItemKey> keys)
+        {
+            Require(WorkspaceCommand.ReadAgain);
+            if (keys == null)
+                throw new ArgumentNullException(nameof(keys));
+            var task = Start<ItemValues>(WorkspaceOperation.Reading);
+            _worker.ReadItems(keys);
+            return task;
+        }
+
+        /// <summary>Begins an operation that gives way to the person. It must not write.</summary>
+        internal async Task<T> RunYielding<T>(Func<Task<T>> begin)
+        {
+            if (_yielding != null)
+                throw new InvalidOperationException("Another one is running.");
+            var end = new TaskCompletionSource<bool>();
+            _yielding = end.Task;
+            try
+            {
+                return await begin();
+            }
+            finally
+            {
+                _yielding = null;
+                end.SetResult(true);
+                OnChanged(WorkspaceChange.State);
+            }
+        }
+
+        /// <summary>
+        /// Ends a search, connecting or reading of an agent after the present request, and waits for that. Nothing happens if none is running: a write
+        /// is never ended by this, and neither is work of the person.
+        /// </summary>
+        public async Task YieldToPerson()
+        {
+            var end = _yielding;
+            if (end == null)
+                return;
+            if (CanDo(WorkspaceCommand.Cancel) == MissingStep.None)
+                Cancel();
+            await end;
+        }
+
+        /// <summary>
         /// Reads everything that belongs in a backup. What was read is then in <see cref="Loaded"/> until it is saved,
         /// also after an early end. If nothing was read, everything stays as it was.
         /// </summary>
@@ -738,7 +812,7 @@ namespace Configurator.Core.Workspaces
                 return EditObstacle.ReadOnly;
             if (item.IsDiagnostic)
                 return EditObstacle.Diagnostic;
-            if (IsBusy)
+            if (IsBusy && !IsYielding)
                 return EditObstacle.WaitForOperation;
             if (Display == WorkspaceDisplay.Comparison)
                 return EditObstacle.Comparison;
@@ -908,7 +982,7 @@ namespace Configurator.Core.Workspaces
             if (target == SaveTarget.NewFile && path == null)
                 throw new ArgumentNullException(nameof(path));
             var file = File;
-            var entry = GetEntry();
+            var entry = GetPresentEntry();
             var version = CreateDraft().WithComment(comment);
             _isSaving = true;
             OnChanged(WorkspaceChange.State);
@@ -1116,7 +1190,7 @@ namespace Configurator.Core.Workspaces
             new DescriptionEntry(DescriptionPlace.Archive, file.Path, file.DescriptionBytes, file.Description, new Problem[0]);
 
         /// <summary>The description that is shown, or null.</summary>
-        private DescriptionEntry GetEntry() => File != null ? CreateEntry(File) : _online != null ? _connected : Loaded != null ? _loadedBy : null;
+        internal DescriptionEntry GetPresentEntry() => File != null ? CreateEntry(File) : _online != null ? _connected : Loaded != null ? _loadedBy : null;
 
         /// <summary>Reads a file; can be called from any thread.</summary>
         private static (ParameterArchive File, OpenResult Result) Read(string path)
@@ -1449,6 +1523,16 @@ namespace Configurator.Core.Workspaces
                 _owner._online.Set(read);
                 _owner.ShowValues();
                 _owner.OnChanged(WorkspaceChange.Values);
+            }
+
+            public void OnItemsRead(ItemValues read)
+            {
+                // After an early end the reasons stand for the reading and not for the rows.
+                _owner._online.Set(read.Values, read.End == ReadEnd.Finished ? read.Unread : new Dictionary<ItemKey, UnreadReason>());
+                var operation = _owner.EndRunning();
+                _owner.ShowValues();
+                _owner.OnChanged(WorkspaceChange.Values | WorkspaceChange.State);
+                operation.SetResult(read);
             }
 
             public void OnLoaded(ReadOutcome outcome)

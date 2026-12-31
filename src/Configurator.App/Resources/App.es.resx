@@ -1139,4 +1139,239 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Frames_Translated" xml:space="preserve">
     <value>El convertidor recibe las solicitudes en forma de Modbus TCP. La dirección y la suma de comprobación que se muestran aquí las añadió el programa.</value>
   </data>
+  <data name="Agent_Title" xml:space="preserve">
+    <value>Ajustes del agente</value>
+  </data>
+  <data name="Agent_Secret" xml:space="preserve">
+    <value>Estos ajustes son secretos: quien tenga el token puede usar este programa como agente.</value>
+  </data>
+  <data name="Kind_ClaudeCode" xml:space="preserve">
+    <value>Claude Code</value>
+  </data>
+  <data name="Kind_General" xml:space="preserve">
+    <value>Otro agente</value>
+  </data>
+  <data name="Agent_ServerPart" xml:space="preserve">
+    <value>1. Para {0} de un proyecto, con el token:</value>
+  </data>
+  <data name="Agent_EnvironmentPart" xml:space="preserve">
+    <value>2. Para {0} en la carpeta .claude del usuario:</value>
+  </data>
+  <data name="Agent_Notes" xml:space="preserve">
+    <value>Una las dos partes con lo que ya contienen estos archivos. No ponga la primera en un repositorio.
+La segunda parte no tiene efecto en los ajustes de un proyecto.
+Si NODE_EXTRA_CA_CERTS ya está definido, añada el contenido de {0} al archivo indicado allí.
+Reinicie después Claude Code. Si el servidor MCP no estaba conectado entonces, vuelva a conectar con /mcp.
+Si este programa se mueve a otra carpeta, vuelva a tomar la segunda parte.</value>
+  </data>
+  <data name="Agent_NotesGeneral" xml:space="preserve">
+    <value>El agente habla MCP sobre HTTP («Streamable HTTP») y debe enviar el campo de cabecera con cada petición. Debe confiar exactamente en este certificado; no desactive la comprobación, use mejor otro agente.</value>
+  </data>
+  <data name="General_Address" xml:space="preserve">
+    <value>Dirección:</value>
+  </data>
+  <data name="General_HeaderField" xml:space="preserve">
+    <value>Campo de cabecera:</value>
+  </data>
+  <data name="General_HeaderValue" xml:space="preserve">
+    <value>Valor del campo:</value>
+  </data>
+  <data name="General_Token" xml:space="preserve">
+    <value>Token:</value>
+  </data>
+  <data name="General_Certificate" xml:space="preserve">
+    <value>Archivo del certificado:</value>
+  </data>
+  <data name="General_Fingerprint" xml:space="preserve">
+    <value>SHA-256 del certificado:</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>Guardar…</value>
+  </data>
+  <data name="Button_Show" xml:space="preserve">
+    <value>Mostrar el token</value>
+  </data>
+  <data name="Button_Hide" xml:space="preserve">
+    <value>Ocultar el token</value>
+  </data>
+  <data name="Button_Replace" xml:space="preserve">
+    <value>Reemplazar</value>
+  </data>
+  <data name="Save_Question" xml:space="preserve">
+    <value>{0} ya existe. Se reemplazaría todo su contenido. Si contiene otros ajustes, cancele y añada la parte nueva a mano.</value>
+  </data>
+  <data name="Save_Done" xml:space="preserve">
+    <value>Guardado: {0}</value>
+  </data>
+  <data name="Save_Failed" xml:space="preserve">
+    <value>No se puede escribir el archivo: {0}</value>
+  </data>
+  <data name="Menu_Agents" xml:space="preserve">
+    <value>Age&amp;ntes</value>
+  </data>
+  <data name="Menu_AgentAccess" xml:space="preserve">
+    <value>&amp;Acceso…</value>
+  </data>
+  <data name="Menu_StopAgents" xml:space="preserve">
+    <value>&amp;Detener el acceso</value>
+  </data>
+  <data name="Menu_AgentLog" xml:space="preserve">
+    <value>Mostrar el &amp;registro</value>
+  </data>
+  <data name="AgentAccess_Title" xml:space="preserve">
+    <value>Acceso de los agentes</value>
+  </data>
+  <data name="AgentAccess_WindowTitle" xml:space="preserve">
+    <value>Acceso de agentes</value>
+  </data>
+  <data name="AgentAccess_Functions" xml:space="preserve">
+    <value>Qué pueden hacer los agentes</value>
+  </data>
+  <data name="AgentAccess_Always" xml:space="preserve">
+    <value>La versión del programa, lo que se permite aquí y si hay un dispositivo conectado se comunican siempre.</value>
+  </data>
+  <data name="AgentFunctions_Interfaces" xml:space="preserve">
+    <value>Listar interfaces: los puertos de este ordenador y de un router conectado</value>
+  </data>
+  <data name="AgentFunctions_Files" xml:space="preserve">
+    <value>Leer archivos: las descripciones de los dispositivos y el archivo abierto</value>
+  </data>
+  <data name="AgentFunctions_Search" xml:space="preserve">
+    <value>Buscar dispositivos: preguntar en los puertos qué dispositivos responden</value>
+  </data>
+  <data name="AgentFunctions_Read" xml:space="preserve">
+    <value>Leer parámetros: conectar un dispositivo y leer sus valores</value>
+  </data>
+  <data name="AgentFunctions_Write" xml:space="preserve">
+    <value>Escribir parámetros: proponer cambios; cada uno se debe confirmar aquí</value>
+  </data>
+  <data name="AgentFunctions_ChangeFiles" xml:space="preserve">
+    <value>Cambiar archivos: proponer cambios del archivo abierto; cada uno se debe confirmar aquí. Se pueden crear archivos nuevos en la carpeta de abajo.</value>
+  </data>
+  <data name="AgentAccess_Connection" xml:space="preserve">
+    <value>Conexión</value>
+  </data>
+  <data name="AgentAccess_Address" xml:space="preserve">
+    <value>Dirección, puerto:</value>
+  </data>
+  <data name="AgentAccess_ThisComputer" xml:space="preserve">
+    <value>Solo este ordenador</value>
+  </data>
+  <data name="AgentAccess_NewToken" xml:space="preserve">
+    <value>Token nuevo</value>
+  </data>
+  <data name="AgentAccess_Settings" xml:space="preserve">
+    <value>Ajustes del agente…</value>
+  </data>
+  <data name="AgentAccess_Folders" xml:space="preserve">
+    <value>Carpetas</value>
+  </data>
+  <data name="AgentAccess_Folder" xml:space="preserve">
+    <value>Archivos nuevos, copias:</value>
+  </data>
+  <data name="AgentAccess_LogFolder" xml:space="preserve">
+    <value>Registro:</value>
+  </data>
+  <data name="AgentAccess_Choose" xml:space="preserve">
+    <value>Elegir…</value>
+  </data>
+  <data name="AgentAccess_Start" xml:space="preserve">
+    <value>Iniciar el acceso</value>
+  </data>
+  <data name="AgentAccess_Stop" xml:space="preserve">
+    <value>Detener el acceso</value>
+  </data>
+  <data name="AgentAccess_Connected" xml:space="preserve">
+    <value>El acceso está abierto. Conectado: {0}</value>
+  </data>
+  <data name="AccessState_Off" xml:space="preserve">
+    <value>El acceso está cerrado.</value>
+  </data>
+  <data name="AccessState_Starting" xml:space="preserve">
+    <value>Abriendo el acceso…</value>
+  </data>
+  <data name="AccessState_Waiting" xml:space="preserve">
+    <value>El acceso está abierto. No hay ningún agente conectado.</value>
+  </data>
+  <data name="AccessFailureKind_PortInUse" xml:space="preserve">
+    <value>Otro programa usa el puerto. Elija otro y vuelva a tomar los ajustes del agente.</value>
+  </data>
+  <data name="AccessFailureKind_AddressNotAvailable" xml:space="preserve">
+    <value>Este ordenador ya no tiene la dirección. Elija otra.</value>
+  </data>
+  <data name="AccessFailureKind_Other" xml:space="preserve">
+    <value>Windows informa del error {0}.</value>
+  </data>
+  <data name="AgentAccess_WrongPort" xml:space="preserve">
+    <value>Un puerto es un número de {0} a {1}.</value>
+  </data>
+  <data name="AgentAccess_NotKept" xml:space="preserve">
+    <value>Los ajustes no se pueden guardar, porque no se puede escribir en esta carpeta: {0}. Un agente necesita allí el archivo del certificado; copie el programa a otra carpeta.</value>
+  </data>
+  <data name="AgentAccess_WrongFolder" xml:space="preserve">
+    <value>Los agentes no deben llegar a las descripciones del programa, así que esta carpeta no es posible: {0}</value>
+  </data>
+  <data name="AgentAccess_TokenReplaced" xml:space="preserve">
+    <value>Hay un token nuevo. Vuelva a tomar los ajustes del agente.</value>
+  </data>
+  <data name="AgentAccess_NoticeQuestion" xml:space="preserve">
+    <value>Un agente transmite lo que lee al proveedor de su modelo de lenguaje: por ejemplo, nombres y valores de parámetros, datos del dispositivo y contenidos de archivos. Este programa nunca le da valores secretos, claves ni tokens.</value>
+  </data>
+  <data name="AgentAccess_AddressQuestion" xml:space="preserve">
+    <value>Con la dirección {0}, todos los ordenadores de la red local pueden llegar a este programa. Quien tenga el token podrá usarlo entonces como agente.</value>
+  </data>
+  <data name="AgentAccess_UseAddress" xml:space="preserve">
+    <value>Usar la dirección</value>
+  </data>
+  <data name="AgentAccess_NewTokenQuestion" xml:space="preserve">
+    <value>Hay un agente conectado. Con un token nuevo termina su conexión, y se le rechazará hasta que tenga los ajustes nuevos.</value>
+  </data>
+  <data name="AgentBar_Starting" xml:space="preserve">
+    <value>Agentes: abriendo…</value>
+  </data>
+  <data name="AgentBar_Waiting" xml:space="preserve">
+    <value>Agentes: en espera</value>
+  </data>
+  <data name="AgentBar_Connected" xml:space="preserve">
+    <value>Agentes: {0}</value>
+  </data>
+  <data name="AgentBar_Working" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="AgentBar_Counted" xml:space="preserve">
+    <value>{0}: {1}, {2} de {3}</value>
+  </data>
+  <data name="AgentBar_Unnamed" xml:space="preserve">
+    <value>Agente sin nombre</value>
+  </data>
+  <data name="AgentBar_NoLog" xml:space="preserve">
+    <value>No se puede escribir el registro.</value>
+  </data>
+  <data name="AgentWorkKind_Searching" xml:space="preserve">
+    <value>búsqueda de dispositivos</value>
+  </data>
+  <data name="AgentWorkKind_Connecting" xml:space="preserve">
+    <value>conexión de un dispositivo</value>
+  </data>
+  <data name="AgentWorkKind_Reading" xml:space="preserve">
+    <value>lectura</value>
+  </data>
+  <data name="AgentWorkKind_Other" xml:space="preserve">
+    <value>trabajo</value>
+  </data>
+  <data name="WorkspaceOperation_Reading" xml:space="preserve">
+    <value>Un agente lee el dispositivo…</value>
+  </data>
+  <data name="AgentAccess_NoLog" xml:space="preserve">
+    <value>Todavía no hay registro.</value>
+  </data>
+  <data name="AgentLog_Title" xml:space="preserve">
+    <value>Registro de los agentes</value>
+  </data>
+  <data name="AgentLog_Text" xml:space="preserve">
+    <value>Las últimas entradas, las más recientes primero. Todas están en el archivo {0}</value>
+  </data>
+  <data name="AgentLog_Failed" xml:space="preserve">
+    <value>No se puede leer el archivo: {0}</value>
+  </data>
 </root>

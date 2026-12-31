@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Agents;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
@@ -147,6 +148,27 @@ namespace Configurator.App.Tests
         public void ShowMessage(IWin32Window owner, string text) => Messages.Add(text);
         public void ShowProblems(IWin32Window owner, OpenResult result, string keptFile) => Problems.Add((result, keptFile));
         public void ShowAbout(IWin32Window owner) => Messages.Add("About");
+
+        /// <summary>The real dialog is shown, and this acts for the user.</summary>
+        public Func<AgentAccessDialog, Task> OnAgentAccess { get; set; }
+
+        public string ShownLog { get; private set; }
+
+        public void ShowAgentAccess(IWin32Window owner, AgentServer server, AgentAccessSettings settings)
+        {
+            using (var dialog = AppFixtures.Place(new AgentAccessDialog(server, settings, () => new[] { AgentAccessSettings.ThisComputer })))
+            {
+                dialog.ShowQuestion = question => DialogResult.OK;
+                dialog.Shown += async (sender, e) =>
+                {
+                    await OnAgentAccess(dialog);
+                    dialog.Close();
+                };
+                dialog.ShowDialog();
+            }
+        }
+
+        public void ShowAgentLog(IWin32Window owner, string path) => ShownLog = path;
     }
 
     internal static class AppFixtures

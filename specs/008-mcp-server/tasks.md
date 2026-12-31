@@ -27,9 +27,9 @@ description: "Task list for the MCP server in the main program"
 
 ## Phase 1: Setup
 
-- [ ] T001 Take the binding to `BridgeSettings` and `AgentExchange` out of `Core/Bridging/AgentListener.cs`: address, port, token, identity, times and what to do with an admitted request become parameters; the bridge passes its own. All tests of `Tests/Bridging/` and `tests/Configurator.Bridge.Tests/` stay unchanged and pass (research R-2)
-- [ ] T002 [P] Complete `Core/Bridging/BridgeMessage.cs` with the messages that the calling side writes and reads, with tests byte by byte against [bridge-exchange.md](../007-mcp-bridge/contracts/bridge-exchange.md) in `Tests/Bridging/BridgeMessageTests.cs` (research R-4)
-- [ ] T003 [P] Make `Core/Bridging/AgentSettings.cs` and `Bridge/AgentSettingsForm.cs` usable with the values of either program (address, token, name and path of the certificate file, note about an existing variable) instead of `BridgeSettings`, and link the form and `Bridge/ClipboardText.cs` into `App/Configurator.App.csproj`; tests of the bridge unchanged (FR-014)
+- [X] T001 Take the binding to `BridgeSettings` and `AgentExchange` out of `Core/Bridging/AgentListener.cs`: address, port, token, identity, times and what to do with an admitted request become parameters; the bridge passes its own. All tests of `Tests/Bridging/` and `tests/Configurator.Bridge.Tests/` stay unchanged and pass (research R-2)
+- [X] T002 [P] Complete `Core/Bridging/BridgeMessage.cs` with the messages that the calling side writes and reads, with tests byte by byte against [bridge-exchange.md](../007-mcp-bridge/contracts/bridge-exchange.md) in `Tests/Bridging/BridgeMessageTests.cs` (research R-4)
+- [X] T003 [P] Make `Core/Bridging/AgentSettings.cs` and `Bridge/AgentSettingsForm.cs` usable with the values of either program (address, token, name and path of the certificate file, note about an existing variable) instead of `BridgeSettings`, and link the form and `Bridge/ClipboardText.cs` into `App/Configurator.App.csproj`; tests of the bridge unchanged (FR-014)
 
 **Checkpoint**: the bridge works as before; the solution builds without warnings.
 
@@ -41,22 +41,22 @@ description: "Task list for the MCP server in the main program"
 
 ### Tests
 
-- [ ] T004 [P] Tests of JSON in `Tests/Agents/JsonTests.cs`: escapes and surrogate pairs, numbers, names that occur twice, depth, count and length limits, random bytes, answers without line breaks (research R-9)
-- [ ] T005 [P] Tests of the settings in `Tests/Agents/AgentAccessSettingsTests.cs`: defaults, every rule of the table, secrets only encrypted, another user of Windows, a file that cannot be read is not written over, other lines of `Configurator.ini` stay (FR-001, FR-002, FR-008)
-- [ ] T006 [P] Tests of the log in `Tests/Agents/AgentLogTests.cs`: every line of [contracts/agent-log.md](contracts/agent-log.md), order `request` before the action, new file by day and size, 100 MB limit with only own files deleted, two programs, disk full, token and key replaced, shortened answers (FR-041 to FR-044)
-- [ ] T007 [P] Create the simulated agent for MCP `Tests/Agents/SimulatedMcpAgent.cs` over the HTTPS client of `Tests/Bridging/SimulatedAgent.cs`, and the assembly `Tests/Agents/LocalAccess.cs` of agent, server, workspace and simulated device (FR-050)
-- [ ] T008 Tests of the endpoint in `Tests/Agents/McpEndpointTests.cs`: every line of the table "MCP" in [contracts/mcp-tools.md](contracts/mcp-tools.md), unknown sessions, a request number used twice, the 17th session, end by the agent, two versions, the fallback for a newer client (depends on T007; FR-030, research R-1)
-- [ ] T009 Tests of the direct port in `Tests/Agents/DirectAccessTests.cs`: the refusals of the bridge hold here too, no port before start and after stop, port in use, address not allowed, a new token ends connections, strangers cannot keep the agent out, no key container left (depends on T007; FR-009, FR-011 to FR-013, FR-015, FR-016)
+- [X] T004 [P] Tests of JSON in `Tests/Agents/JsonTests.cs`: escapes and surrogate pairs, numbers, names that occur twice, depth, count and length limits, random bytes, answers without line breaks (research R-9)
+- [X] T005 [P] Tests of the settings in `Tests/Agents/AgentAccessSettingsTests.cs`: defaults, every rule of the table, secrets only encrypted, another user of Windows, a file that cannot be read is not written over, other lines of `Configurator.ini` stay (FR-001, FR-002, FR-008)
+- [X] T006 [P] Tests of the log in `Tests/Agents/AgentLogTests.cs`: every line of [contracts/agent-log.md](contracts/agent-log.md), order `request` before the action, new file by day and size, 100 MB limit with only own files deleted, two programs, disk full, token and key replaced, shortened answers (FR-041 to FR-044)
+- [X] T007 [P] Create the simulated agent for MCP `Tests/Agents/SimulatedMcpAgent.cs` over the HTTPS client of `Tests/Bridging/SimulatedAgent.cs`, and the assembly `Tests/Agents/LocalAccess.cs` of agent, server, workspace and simulated device (FR-050)
+- [X] T008 Tests of the endpoint in `Tests/Agents/McpEndpointTests.cs`: every line of the table "MCP" in [contracts/mcp-tools.md](contracts/mcp-tools.md), unknown sessions, a request number used twice, the 17th session, end by the agent, two versions, the fallback for a newer client (depends on T007; FR-030, research R-1)
+- [X] T009 Tests of the direct port in `Tests/Agents/DirectAccessTests.cs`: the refusals of the bridge hold here too, no port before start and after stop, port in use, address not allowed, a new token ends connections, strangers cannot keep the agent out, no key container left (depends on T007; FR-009, FR-011 to FR-013, FR-015, FR-016)
 
 ### Implementation
 
-- [ ] T010 [P] Implement `Core/Agents/JsonTree.cs` and `Core/Agents/JsonText.cs` (depends on T004)
-- [ ] T011 [P] Implement `Core/Agents/AgentAccessSettings.cs`, reached by `ProgramSettings.Agents` in `Core/Workspaces/ProgramSettings.cs`, with the rules of [data-model.md](data-model.md) for `AgentAccessSettings.Functions`, `AgentAccessSettings.Kind`, `AgentAccessSettings.Address`, `AgentAccessSettings.Port`, `AgentAccessSettings.Token`, `AgentAccessSettings.Identity`, `AgentAccessSettings.BridgeHost`, `AgentAccessSettings.BridgePort`, `AgentAccessSettings.BridgeKey`, `AgentAccessSettings.Folder`, `AgentAccessSettings.LogFolder` and `AgentAccessSettings.IsNoticeAccepted` (depends on T005)
-- [ ] T012 [P] Implement `Core/Agents/AgentLog.cs` (depends on T006; research R-14)
-- [ ] T013 [P] Implement `Core/Agents/AccessStatus.cs` with the states and failures of `AccessState` in [data-model.md](data-model.md)
-- [ ] T014 Implement `Core/Agents/McpSession.cs` with `AgentSession.Number`, `AgentSession.AgentName`, `AgentSession.AgentVersion`, `AgentSession.Version` and `AgentSession.UsedIds` as in [data-model.md](data-model.md), and `Core/Agents/McpEndpoint.cs`: JSON answers and event streams, progress, signs of life, cancellation (depends on T008, T010; research R-1, R-5)
-- [ ] T015 Implement `Core/Agents/ToolCatalog.cs`: the one table of all 20 tools with arguments, functions and descriptions, the check of the function before the arguments, the log around every call, and `get_program_info` (depends on T011, T012, T014; FR-003, FR-004). Only tools that exist are registered; each later task that makes one adds it
-- [ ] T016 Implement `Core/Agents/AgentServer.cs` as in [contracts/library-api.md](contracts/library-api.md): `Start` and `Stop` for the direct port, `SetFunctions`, `ReplaceToken`, `Status`, all on the thread of the window; writes `ConfiguratorAgent.pem` (depends on T001, T009, T013, T015; FR-005, FR-007)
+- [X] T010 [P] Implement `Core/Agents/JsonTree.cs` and `Core/Agents/JsonText.cs` (depends on T004)
+- [X] T011 [P] Implement `Core/Agents/AgentAccessSettings.cs`, reached by `ProgramSettings.Agents` in `Core/Workspaces/ProgramSettings.cs`, with the rules of [data-model.md](data-model.md) for `AgentAccessSettings.Functions`, `AgentAccessSettings.Kind`, `AgentAccessSettings.Address`, `AgentAccessSettings.Port`, `AgentAccessSettings.Token`, `AgentAccessSettings.Identity`, `AgentAccessSettings.BridgeHost`, `AgentAccessSettings.BridgePort`, `AgentAccessSettings.BridgeKey`, `AgentAccessSettings.Folder`, `AgentAccessSettings.LogFolder` and `AgentAccessSettings.IsNoticeAccepted` (depends on T005)
+- [X] T012 [P] Implement `Core/Agents/AgentLog.cs` (depends on T006; research R-14)
+- [X] T013 [P] Implement `Core/Agents/AccessStatus.cs` with the states and failures of `AccessState` in [data-model.md](data-model.md)
+- [X] T014 Implement `Core/Agents/McpSession.cs` with `AgentSession.Number`, `AgentSession.AgentName`, `AgentSession.AgentVersion`, `AgentSession.Version` and `AgentSession.UsedIds` as in [data-model.md](data-model.md), and `Core/Agents/McpEndpoint.cs`: JSON answers and event streams, progress, signs of life, cancellation (depends on T008, T010; research R-1, R-5)
+- [X] T015 Implement `Core/Agents/ToolCatalog.cs`: the one table of all 20 tools with arguments, functions and descriptions, the check of the function before the arguments, the log around every call, and `get_program_info` (depends on T011, T012, T014; FR-003, FR-004). Only tools that exist are registered; each later task that makes one adds it
+- [X] T016 Implement `Core/Agents/AgentServer.cs` as in [contracts/library-api.md](contracts/library-api.md): `Start` and `Stop` for the direct port, `SetFunctions`, `ReplaceToken`, `Status`, all on the thread of the window; writes `ConfiguratorAgent.pem` (depends on T001, T009, T013, T015; FR-005, FR-007)
 
 **Checkpoint**: the simulated agent gets the version directly; every other tool answers `not-permitted`.
 
@@ -70,22 +70,22 @@ description: "Task list for the MCP server in the main program"
 
 ### Tests for User Story 1
 
-- [ ] T017 [P] [US1] Tests of the functions in `Tests/Agents/PermissionTests.cs`: every tool that the catalog has at the time, taken from it and not from a list in the test, with each of the 64 sets; a refused one sends nothing; a function taken away ends its running request (FR-004, FR-005, SC-003)
-- [ ] T018 [P] [US1] Tests of the tools in `Tests/Agents/DeviceToolTests.cs`: interfaces, also of a router that is open; search and connection with every argument; values equal to `RowValues`; reasons of missing values; pages; progress; cancellation from both sides; no argument for a network address, path or password; no write request (FR-018, FR-019, FR-022, FR-023, FR-031, SC-008)
-- [ ] T019 [P] [US1] Tests of secrets in `Tests/Agents/SecretTests.cs`: a device with unmistakable secret values, also as limit, default and in a condition; none in answers, log, failures or recorded traffic; key and token also not when the agent writes them into a text (FR-040, FR-042, SC-004)
-- [ ] T020 [P] [US1] Tests of working together in `Tests/Agents/TogetherTests.cs`: the person is connected, reads, has a dialog open, disconnects, opens another file; the agent waits, then `busy`; a command of the person ends a search or reading of the agent after the present request, but never a write; another description than that of the open file is refused; `disconnect_device` only for its own connection; stop during each operation (FR-007, FR-020, FR-021, SC-007)
-- [ ] T021 [P] [US1] Tests of `ReadItems` and `IsReserved` in `Tests/Workspaces/AgentReadingTests.cs`: read anew with dependencies, shown in the rows, cancelled, connection lost (research R-8)
-- [ ] T022 [P] [US1] Tests of the window in `AppTests/AgentAccessTests.cs`: off after every start, notice before the first start, each function, locked fields, warning for another address, new key, bar and title, "Stop access" without a question, no keyboard focus, reaction within 0.2 s; new dialog and bar added to `AppTests/LayoutTests.cs` (FR-001, FR-006, FR-046, FR-048, FR-049, SC-009)
+- [X] T017 [P] [US1] Tests of the functions in `Tests/Agents/PermissionTests.cs`: every tool that the catalog has at the time, taken from it and not from a list in the test, with each of the 64 sets; a refused one sends nothing; a function taken away ends its running request (FR-004, FR-005, SC-003)
+- [X] T018 [P] [US1] Tests of the tools in `Tests/Agents/DeviceToolTests.cs`: interfaces, also of a router that is open; search and connection with every argument; values equal to `RowValues`; reasons of missing values; pages; progress; cancellation from both sides; no argument for a network address, path or password; no write request (FR-018, FR-019, FR-022, FR-023, FR-031, SC-008)
+- [X] T019 [P] [US1] Tests of secrets in `Tests/Agents/SecretTests.cs`: a device with unmistakable secret values, also as limit, default and in a condition; none in answers, log, failures or recorded traffic; key and token also not when the agent writes them into a text (FR-040, FR-042, SC-004)
+- [X] T020 [P] [US1] Tests of working together in `Tests/Agents/TogetherTests.cs`: the person is connected, reads, has a dialog open, disconnects, opens another file; the agent waits, then `busy`; a command of the person ends a search or reading of the agent after the present request, but never a write; another description than that of the open file is refused; `disconnect_device` only for its own connection; stop during each operation (FR-007, FR-020, FR-021, SC-007)
+- [X] T021 [P] [US1] Tests of `ReadItems` and `IsReserved` in `Tests/Workspaces/AgentReadingTests.cs`: read anew with dependencies, shown in the rows, cancelled, connection lost (research R-8)
+- [X] T022 [P] [US1] Tests of the window in `AppTests/AgentAccessTests.cs`: off after every start, notice before the first start, each function, locked fields, warning for another address, new key, bar and title, "Stop access" without a question, no keyboard focus, reaction within 0.2 s; new dialog and bar added to `AppTests/LayoutTests.cs` (FR-001, FR-006, FR-046, FR-048, FR-049, SC-009)
 
 ### Implementation for User Story 1
 
-- [ ] T023 [US1] Add `ReadItems`, `IsReserved` and `YieldToPerson` to `Core/Workspaces/Workspace.cs` and the operation to `Core/Workspaces/DeviceWorker.cs` (depends on T021)
-- [ ] T024 [US1] Implement `Core/Agents/AgentValues.cs`, the only way for values, limits and texts of parameters to tools and log (depends on T019; research R-10)
-- [ ] T025 [US1] Implement `Core/Agents/DeviceTools.cs`: `list_interfaces`, `search_devices`, `get_connection`, `connect_device`, `disconnect_device`, `read_parameters` and `list_parameters` for the connected device, with the waiting for the person (depends on T016 to T018, T020, T023, T024)
-- [ ] T026 [P] [US1] Create `App/Controls/AgentBar.cs` as in [contracts/screens.md](contracts/screens.md) (FR-006, FR-047)
-- [ ] T027 [P] [US1] Create `App/Forms/AgentAccessDialog.cs` with functions, direct connection, folders, notice, and the form with the settings for the agent; add it to `App/Forms/IDialogs.cs` (FR-002, FR-009, FR-013, FR-014, FR-048)
-- [ ] T028 [US1] Join them in `App/Forms/MainForm.cs`: menu "Agents", bar, title, taskbar, `IsReserved` during commands and dialogs, commands that stay enabled and call `YieldToPerson` while an agent searches or reads, end at closing (depends on T022, T025 to T027)
-- [ ] T029 [US1] Try reading with the real Claude Code as in "By hand, as soon as reading works", steps 1 to 3 and 5, of [quickstart.md](quickstart.md); note results and versions there and correct [research.md](research.md) where it was wrong (depends on T028; needs the agreement of the user for the use of a model)
+- [X] T023 [US1] Add `ReadItems`, `IsReserved` and `YieldToPerson` to `Core/Workspaces/Workspace.cs` and the operation to `Core/Workspaces/DeviceWorker.cs` (depends on T021)
+- [X] T024 [US1] Implement `Core/Agents/AgentValues.cs`, the only way for values, limits and texts of parameters to tools and log (depends on T019; research R-10)
+- [X] T025 [US1] Implement `Core/Agents/DeviceTools.cs`: `list_interfaces`, `search_devices`, `get_connection`, `connect_device`, `disconnect_device`, `read_parameters` and `list_parameters` for the connected device, with the waiting for the person (depends on T016 to T018, T020, T023, T024)
+- [X] T026 [P] [US1] Create `App/Controls/AgentBar.cs` as in [contracts/screens.md](contracts/screens.md) (FR-006, FR-047)
+- [X] T027 [P] [US1] Create `App/Forms/AgentAccessDialog.cs` with functions, direct connection, folders, notice, and the form with the settings for the agent; add it to `App/Forms/IDialogs.cs` (FR-002, FR-009, FR-013, FR-014, FR-048)
+- [X] T028 [US1] Join them in `App/Forms/MainForm.cs`: menu "Agents", bar, title, taskbar, `IsReserved` during commands and dialogs, commands that stay enabled and call `YieldToPerson` while an agent searches or reads, end at closing (depends on T022, T025 to T027)
+- [X] T029 [US1] Try reading with the real Claude Code as in "By hand, as soon as reading works", steps 1 to 3 and 5, of [quickstart.md](quickstart.md); note results and versions there and correct [research.md](research.md) where it was wrong (depends on T028; needs the agreement of the user for the use of a model)
 
 **Checkpoint**: story 1 is usable; nothing can be changed.
 
@@ -104,7 +104,7 @@ description: "Task list for the MCP server in the main program"
 
 ### Implementation for User Story 4
 
-- [ ] T032 [US4] Complete `Core/Agents/AgentServer.cs` and `Core/Agents/ToolCatalog.cs` with the lines `access`, `functions`, `session` and `refused`, and with the state "no log", in which reading goes on and changes are refused (depends on T030)
+- [ ] T032 [US4] Complete `Core/Agents/AgentServer.cs` and `Core/Agents/ToolCatalog.cs` with the lines `access`, `functions`, `session` and `refused`, of which `access` separates the numbers of one start from those of the next, and with the state "no log", in which reading goes on and changes are refused (depends on T030)
 - [ ] T033 [US4] Add "Open log", the choice of the folder and the warning to `App/Forms/MainForm.cs`, `App/Forms/AgentAccessDialog.cs` and `App/Controls/AgentBar.cs` (depends on T031, T032)
 
 **Checkpoint**: the log is complete for everything that exists so far.

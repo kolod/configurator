@@ -8,13 +8,40 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Threading;
+using Configurator.Core.Communication;
 using Configurator.Core.Routing;
 
 namespace Configurator.Core.Bridging
 {
+    /// <summary>An <see cref="AgentListener"/> of one program: where it is, who may use it, and what becomes of a request that was let in.</summary>
+    internal sealed class AgentPort
+    {
+        /// <returns>False if the agent has gone.</returns>
+        public delegate bool Handler(HttpRequest request, byte[] body, HttpReader reader, HttpWriter writer);
+
+        public IPAddress Address { get; set; }
+
+        /// <summary>0 lets Windows choose, for tests.</summary>
+        public int Port { get; set; }
+
+        public AgentToken Token { get; set; }
+        public BridgeIdentity Identity { get; set; }
+        public IClock Clock { get; set; } = SystemClock.Instance;
+        public BridgeTimes Times { get; set; } = BridgeTimes.Default;
+
+        /// <summary>Requests of several connections come at the same time.</summary>
+        public Handler Serve { get; set; }
+
+        /// <summary>The change of the number of connections with the token, and when one of them was used; null if its token does not count any more.</summary>
+        public Action<int, TimeSpan?> OnUsed { get; set; } = (change, usedAt) => { };
+
+        /// <summary>Somebody without the token was sent away: from where, and with which status; 0 if it was no HTTPS at all.</summary>
+        public Action<IPAddress, int> OnRefused { get; set; } = (address, status) => { };
+    }
+
     /// <summary>
-    /// The agent port: HTTPS with the identity of the bridge (contracts/agent-port.md). It has one thread for each connection, whose requests
-    /// come one after the other.
+    /// The agent port: HTTPS with the identity of the program (contracts/agent-port.md of feature 007). It has one thread for each connection,
+    /// whose requests come one after the other.
     /// </summary>
     internal sealed class AgentListener : IDisposable
     {
@@ -24,9 +51,7 @@ namespace Configurator.Core.Bridging
         /// <summary>Connections that have shown the token.</summary>
         internal const int MaxAgents = 48;
 
-        private readonly BridgeAccess _access;
-        private readonly Func<ServerConnection> _getServer;
-        private readonly Action<Func<BridgeStatus, BridgeStatus>> _report;
+        private readonly AgentPort _settings;
         private readonly BridgeCertificate _certificate;
         private readonly CallerPlaces _strangers;
         private readonly HashSet<TcpClient> _agents = new HashSet<TcpClient>();
@@ -37,20 +62,19 @@ namespace Configurator.Core.Bridging
         private int _threads;
         private bool _isOver;
 
-        /// <param name="getServer">The MCP server that is connected, or null.</param>
         /// <exception cref="SocketException">The port cannot be used.</exception>
         /// <exception cref="CryptographicException">Windows does not take the key.</exception>
-        public AgentListener(BridgeSettings settings, BridgeAccess access, Func<ServerConnection> getServer, Action<Func<BridgeStatus, BridgeStatus>> report)
+        public AgentListener(AgentPort settings)
         {
-            (_access, _getServer, _report, _token) = (access, getServer, report, settings.Token);
-            _strangers = new CallerPlaces(MaxStrangers, MaxStrangers, access.Times.SafePlace, access.Clock);
+            (_settings, _token) = (settings, settings.Token);
+            _strangers = new CallerPlaces(MaxStrangers, MaxStrangers, settings.Times.SafePlace, settings.Clock);
             _certificate = new BridgeCertificate(settings.Identity);
             try
             {
-                _port = new IPEndPoint(settings.AgentAddress, settings.AgentPort);
+                _port = new IPEndPoint(settings.Address, settings.Port);
                 lock (_lock)
                 {
-                    _waiter = new RouteWaiter(settings.AgentPort, settings.AgentAddress, Accept);
+                    _waiter = new RouteWaiter(settings.Port, settings.Address, Accept);
                     _port.Port = _waiter.Port;
                 }
             }
@@ -118,25 +142,31 @@ namespace Configurator.Core.Bridging
         private void Serve(TcpClient caller)
         {
             AgentToken token = null;
+            var isProtected = false;
+            var address = IPAddress.None;
             try
             {
+                address = GetAddress(caller);
                 caller.NoDelay = true;
-                caller.SendTimeout = (int)_access.Times.Taking.TotalMilliseconds;
+                caller.SendTimeout = (int)_settings.Times.Taking.TotalMilliseconds;
                 var network = caller.GetStream();
-                var stream = Protection.Limit(network, _access.Times.Protection, () =>
+                var stream = Protection.Limit(network, _settings.Times.Protection, () =>
                 {
                     var protection = new SslStream(network, false);
                     protection.AuthenticateAsServer(_certificate.Certificate, false, SslProtocols.Tls12, false);
                     Protection.Check(protection);
                     return protection;
                 });
-                if (!Serve(caller, new HttpReader(stream), new HttpWriter(stream), ref token))
-                    BridgeStream.LetArrive(caller, network, _access.Times);
+                isProtected = true;
+                if (!Serve(caller, address, new HttpReader(stream), new HttpWriter(stream), ref token))
+                    BridgeStream.LetArrive(caller, network, _settings.Times);
             }
             catch (Exception e) when (e is RouteException || e is IOException || e is SocketException || e is ObjectDisposedException || e is InvalidOperationException ||
                                       e is TimeoutException || e is AuthenticationException || e is Win32Exception)
             {
                 // The agent has gone, or never was one.
+                if (!isProtected)
+                    _settings.OnRefused(address, 0);
             }
             finally
             {
@@ -146,7 +176,7 @@ namespace Configurator.Core.Bridging
                 lock (_lock)
                     wasAgent = _agents.Remove(caller);
                 if (wasAgent)
-                    _report(s => s.WithAgents(-1, IsValid(token) ? _access.Clock.Elapsed : (TimeSpan?)null));
+                    _settings.OnUsed(-1, IsValid(token) ? _settings.Clock.Elapsed : (TimeSpan?)null);
                 lock (_lock)
                 {
                     _threads--;
@@ -162,24 +192,26 @@ namespace Configurator.Core.Bridging
         }
 
         /// <param name="token">The one that the last request had to show.</param>
-        /// <returns>False if the bridge ends the connection, whose last answer still has to arrive.</returns>
-        private bool Serve(TcpClient caller, HttpReader reader, HttpWriter writer, ref AgentToken token)
+        /// <returns>False if this side ends the connection, whose last answer still has to arrive.</returns>
+        private bool Serve(TcpClient caller, IPAddress address, HttpReader reader, HttpWriter writer, ref AgentToken token)
         {
             var isAgent = false;
             try
             {
                 while (true)
                 {
-                    if (isAgent && !reader.Wait(_access.Times.Idle))
+                    if (isAgent && !reader.Wait(_settings.Times.Idle))
                         return true;
-                    var request = reader.ReadHead(_access.Times.Head);
+                    var request = reader.ReadHead(_settings.Times.Head);
                     if (request == null)
                         return true;
                     lock (_lock)
                         token = _token;
                     var status = AgentAccess.Check(request, _port, token);
+                    if (status != 0 && status != 405)
+                        _settings.OnRefused(address, status);
                     if (status == 401)
-                        Thread.Sleep(_access.Times.WrongSecret);
+                        Thread.Sleep(_settings.Times.WrongSecret);
                     if (status != 0)
                     {
                         Refuse(writer, status, status == 405);
@@ -195,13 +227,13 @@ namespace Configurator.Core.Bridging
                             return false;
                     }
                     else
-                        _report(s => s.WithAgents(0, _access.Clock.Elapsed));
+                        _settings.OnUsed(0, _settings.Clock.Elapsed);
 
                     if (request.IsAwaitingContinue && request.Length <= HttpReader.MaxBody)
                         writer.Continue();
-                    var body = reader.ReadBody(request, _access.Times.Body);
+                    var body = reader.ReadBody(request, _settings.Times.Body);
                     // It may have been replaced while the request was coming.
-                    if (!IsValid(token) || !new AgentExchange(request, body, reader, writer, _report).Run(_getServer(), _access.Clock.Now))
+                    if (!IsValid(token) || !_settings.Serve(request, body, reader, writer))
                         return true;
                     if (request.IsLast)
                         return false;
@@ -209,10 +241,14 @@ namespace Configurator.Core.Bridging
             }
             catch (HttpException e)
             {
+                if (!isAgent)
+                    _settings.OnRefused(address, e.Status);
                 Refuse(writer, e.Status, isAgent);
                 return false;
             }
         }
+
+        private static IPAddress GetAddress(TcpClient caller) => (caller.Client?.RemoteEndPoint as IPEndPoint)?.Address ?? IPAddress.None;
 
         /// <summary>The connection has shown the token and does not belong to the strangers any more.</summary>
         private bool Admit(TcpClient caller, AgentToken token, out bool isFull)
@@ -230,7 +266,7 @@ namespace Configurator.Core.Bridging
                 _agents.Add(caller);
             }
 
-            _report(s => s.WithAgents(1, _access.Clock.Elapsed));
+            _settings.OnUsed(1, _settings.Clock.Elapsed);
             return true;
         }
 
@@ -248,7 +284,7 @@ namespace Configurator.Core.Bridging
                 : status == 408 ? "The request was not complete in time."
                 : status == 413 ? "The request is longer than 4 MB."
                 : status == 431 ? "The header fields of the request are too long."
-                : status == 503 ? "Too many connections are open at the bridge."
+                : status == 503 ? "Too many connections are open."
                 : "Not a request of HTTP/1.1.";
             if (text != null)
                 fields.Add(new KeyValuePair<string, string>("Content-Type", "application/json"));

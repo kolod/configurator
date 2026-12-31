@@ -55,3 +55,24 @@ With the real Claude Code, a test version of the program with the simulated devi
 ## By hand, before a release
 
 With the user: a real device (reading; one harmless change with its backup and the way back), the real bridge on a second computer, Windows 7 SP1, a firewall, and SC-001 with a person who has not seen this part. Changes at a real internet router need a consent of their own.
+
+## Results
+
+### As soon as reading worked (T029)
+
+2027-01-01, Windows 11, Claude Code 2.1.175. The real main window with the simulated drive of the tests, 300 further measured parameters, and a direct connection; "Search" and "Read" permitted. Step 1 with `claude mcp list` in a configuration folder of its own; the others with the model Haiku in one session
+of `claude -p`, without the settings and plugins of the user and without other MCP servers:
+
+| Step | Result |
+|------|--------|
+| 1 | "Connected" with nothing but the written settings, 1.8 s after the start of the program, by a script. The time of a person (SC-001) is not measured |
+| 2 | the model searched, connected and read "Maximum frequency", 50.00 Hz, as in the device. Asked to write, it tried nothing, named the missing write permission and where to give it: it knew it from `get_program_info` |
+| 3 | one call with 95 parameters and a slowed device took 77 s and gave all values; no time limit was hit. The bar counted from 1 to 95 |
+| 5 | goes on by itself with the next use of a tool, without `/mcp`: the call with the old session is refused (`unknown-session`), Claude Code begins a new one and sends the call again. The device stays connected meanwhile |
+
+No write request reached the device, and the token is not in the log. Step 4 follows with the proposals (T049).
+
+- The first question was sent before Claude Code had connected the MCP server. The model then had no tools and invented an answer. That lies with `claude -p`, not with the program: wait for the server before the first question.
+- After the access was started again, the log counted `request` and `session` from 1 without a line between. The line `access` (T032) will separate them; [agent-log.md](contracts/agent-log.md) says so now.
+
+Not tried: the interactive window of Claude Code, other models, a real device.

@@ -16,6 +16,7 @@
 | `write` | `proposal`, `number`, `before`, `new`, `present`, `result` as in [mcp-tools.md](mcp-tools.md#proposal) |
 | `file` | `request`, `name`, `length`, `sha256`: a created file |
 
+- `request` and `session` count from 1 again after each `access` with `on`, also within a file.
 - `request`, `backup` and the state `confirmed` are on the disk before the next step begins. `access` with `off` is missing after an end by force, and so is the `result` of an interrupted request.
 - `"hidden": true` stands for something left out: values of secret items, values of unknown numbers, descriptions (then with `length` and `sha256`), and parts equal to a key or token.
 - A new file at the change of the day and above 10 MB. Above 100 MB in all the oldest files are deleted, only those with a name of this form.

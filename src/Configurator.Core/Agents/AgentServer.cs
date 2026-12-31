@@ -1,0 +1,309 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+using Configurator.Core.Bridging;
+using Configurator.Core.Communication;
+using Configurator.Core.Workspaces;
+
+namespace Configurator.Core.Agents
+{
+    /// <summary>What the access of agents needs from the computer; tests give something else.</summary>
+    internal sealed class AgentAccessParts
+    {
+        /// <summary>It must not stand still while the computer sleeps.</summary>
+        public IClock Clock { get; set; } = SystemClock.Instance;
+
+        /// <summary>Of the port for agents.</summary>
+        public BridgeTimes PortTimes { get; set; } = BridgeTimes.Default;
+
+        public McpTimes Times { get; set; } = new McpTimes();
+
+        /// <summary>How long a request waits while the person uses the program (research R-8).</summary>
+        public TimeSpan Patience { get; set; } = TimeSpan.FromSeconds(10);
+
+        /// <summary>Beside those of the program.</summary>
+        public IReadOnlyList<Tool> MoreTools { get; set; } = new Tool[0];
+    }
+
+    /// <summary>
+    /// The access of agents to the program (contracts/library-api.md of specs/008-mcp-server). It is used only on the thread of the window, which
+    /// needs a synchronization context. Off until <see cref="Start"/>.
+    /// </summary>
+    public sealed class AgentServer : IDisposable
+    {
+        /// <summary>How long work that was cancelled may take to end, before its lines in the log are given up.</summary>
+        private static readonly TimeSpan Ending = TimeSpan.FromSeconds(10);
+
+        private readonly Workspace _workspace;
+        private readonly AgentAccessSettings _settings;
+        private readonly string _program;
+        private readonly AgentAccessParts _parts;
+        private readonly WindowThread _window = new WindowThread();
+
+        /// <summary>They remember which connection is one of an agent, also after the end of the access.</summary>
+        private readonly DeviceTools _deviceTools;
+
+        /// <summary>The present access, or null.</summary>
+        private Access _access;
+
+        private AccessFailure _failure;
+
+        /// <summary>The end of the one before, which can still hold the port.</summary>
+        private Task _ending = Task.CompletedTask;
+
+        private int _isChangePosted;
+
+        /// <param name="getDescriptions">Those that the program offers. Called on any thread.</param>
+        /// <param name="program">The version of the program.</param>
+        public AgentServer(Workspace workspace, AgentAccessSettings settings, Func<IReadOnlyList<DescriptionEntry>> getDescriptions, string program)
+            : this(workspace, settings, getDescriptions, program, new AgentAccessParts())
+        {
+        }
+
+        internal AgentServer(Workspace workspace, AgentAccessSettings settings, Func<IReadOnlyList<DescriptionEntry>> getDescriptions, string program, AgentAccessParts parts)
+        {
+            _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _program = program ?? throw new ArgumentNullException(nameof(program));
+            _parts = parts;
+            _deviceTools = new DeviceTools(workspace, _window, getDescriptions ?? throw new ArgumentNullException(nameof(getDescriptions)), parts.Patience);
+        }
+
+        /// <summary>After every change of <see cref="Status"/>.</summary>
+        public event EventHandler Changed;
+
+        public AccessStatus Status
+        {
+            get
+            {
+                if (_access == null)
+                    return new AccessStatus(AccessState.Off, _failure);
+                var present = _access.Tools.Present;
+                return new AccessStatus(_access.Listener == null ? AccessState.Starting : AccessState.Waiting, _failure,
+                    _access.Endpoint.Sessions.Select(s => new AgentPresence(s.AgentName, s.AgentVersion, s.LastUsed.Now)).ToList(),
+                    present == null ? null : new AgentWork(present.Session.AgentName, present.Tool.Name, present.Progress.Done, present.Progress.Total), _access.Log.IsWorking);
+            }
+        }
+
+        /// <summary>Opens the port. Whether it worked is told by <see cref="Status"/> later. Nothing happens if the access is on.</summary>
+        public void Start()
+        {
+            if (_access != null)
+                return;
+            if (_settings.Kind != AgentConnectionKind.Direct)
+                throw new NotSupportedException("The connection through the bridge is not there yet.");
+            _failure = null;
+            try
+            {
+                _settings.Prepare();
+            }
+            catch (CryptographicException e)
+            {
+                Fail(new AccessFailure(AccessFailureKind.Other, e.HResult));
+                return;
+            }
+
+            var access = _access = new Access(this);
+            var port = new AgentPort
+            {
+                Address = _settings.Address, Port = _settings.Port, Token = _settings.Token, Identity = _settings.Identity, Clock = _parts.Clock, Times = _parts.PortTimes,
+                Serve = access.Serve
+            };
+            var ending = _ending;
+            Tell();
+            access.Opening = Task.Run(async () =>
+            {
+                await ending.ConfigureAwait(false);
+                AgentListener listener = null;
+                AccessFailure failure = null;
+                try
+                {
+                    listener = new AgentListener(port);
+                }
+                catch (SocketException e)
+                {
+                    failure = AccessFailure.From(e);
+                }
+                catch (CryptographicException e)
+                {
+                    failure = new AccessFailure(AccessFailureKind.Other, e.HResult);
+                }
+
+                _window.Post(() => Finish(access, listener, port.Token, failure));
+                return listener;
+            });
+        }
+
+        /// <summary>
+        /// Ends the access at once: no request of an agent goes on after the present one to the device, and the port is closed within moments. It
+        /// does not wait for that (FR-007).
+        /// </summary>
+        public void Stop()
+        {
+            if (_access == null)
+                return;
+            var access = _access;
+            (_access, _failure) = (null, null);
+            End(access);
+            Tell();
+        }
+
+        /// <summary>Permits exactly these functions, and keeps them. Takes effect at once, also for what is running (FR-005).</summary>
+        public void SetFunctions(AgentFunctions functions)
+        {
+            _settings.Functions = functions;
+            _settings.Save();
+            if (_access != null)
+                _access.Tools.Functions = functions;
+            Tell();
+        }
+
+        /// <summary>Makes another key for the agents. The former one is not valid any more, and its connections end (FR-013).</summary>
+        /// <returns>False if it cannot be kept, so that it is only valid for this run.</returns>
+        public bool ReplaceToken()
+        {
+            _settings.Token = AgentToken.Create();
+            var isKept = _settings.Save();
+            if (_access != null)
+            {
+                _access.AddSecret(_settings.Token.Text);
+                _access.Listener?.ReplaceToken(_settings.Token);
+                _access.Endpoint.EndSessions(false);
+            }
+
+            Tell();
+            return isKept;
+        }
+
+        public void Dispose() => Stop();
+
+        private void Finish(Access access, AgentListener listener, AgentToken token, AccessFailure failure)
+        {
+            // It was stopped meanwhile.
+            if (access != _access)
+                return;
+
+            access.Listener = listener;
+            if (failure == null)
+            {
+                if (token != _settings.Token)
+                    listener.ReplaceToken(_settings.Token);
+                Tell();
+                return;
+            }
+
+            _access = null;
+            End(access);
+            Fail(failure);
+        }
+
+        private void Fail(AccessFailure failure)
+        {
+            _failure = failure;
+            Tell();
+        }
+
+        /// <summary>Whatever takes time is done on another thread: connections can wait for the window.</summary>
+        private void End(Access access)
+        {
+            access.Endpoint.EndSessions(true);
+            _ending = Task.WhenAll(_ending, Task.Run(async () =>
+            {
+                // Also if it is still being opened: the next access needs the port.
+                (await access.Opening.ConfigureAwait(false))?.Dispose();
+                await Task.WhenAny(access.Tools.WhenIdle(), Task.Delay(Ending)).ConfigureAwait(false);
+                access.Log.Dispose();
+            }));
+        }
+
+        /// <summary>From any thread. Several changes in a short time are told once.</summary>
+        private void Tell()
+        {
+            if (Interlocked.Exchange(ref _isChangePosted, 1) == 0)
+                _window.Post(() =>
+                {
+                    Interlocked.Exchange(ref _isChangePosted, 0);
+                    Changed?.Invoke(this, EventArgs.Empty);
+                });
+        }
+
+        private IEnumerable<Tool> CreateTools(Access access) => new[] { CreateProgramInfo(access) }.Concat(_deviceTools.Create()).Concat(_parts.MoreTools);
+
+        /// <summary>Always permitted (FR-003).</summary>
+        private Tool CreateProgramInfo(Access access) => new Tool
+        {
+            Name = "get_program_info",
+            Description = "Tells the version of the program, the functions that the person has permitted, and whether a device is connected. Always possible.",
+            Run = async call => new JsonTree
+            {
+                { "name", "Configurator" },
+                { "version", _program },
+                { "contract", ContractVersion },
+                { "permitted", JsonTree.List(FunctionNames.Get(access.Tools.Functions)) },
+                { "connected", await _window.Run(() => _workspace.Connection == ConnectionState.Online).ConfigureAwait(false) }
+            }
+        };
+
+        /// <summary>Of contracts/mcp-tools.md.</summary>
+        private const int ContractVersion = 1;
+
+        /// <summary>Everything from one start to its end.</summary>
+        private sealed class Access
+        {
+            /// <summary>Read by other threads; replaced as a whole.</summary>
+            private volatile IReadOnlyList<string> _secrets;
+
+            public Access(AgentServer owner)
+            {
+                // The former keys stay in the list: they could be in a request that is still running.
+                _secrets = new[] { owner._settings.Token.Text, owner._settings.BridgeKey?.Text };
+                Log = new AgentLog(owner._settings.LogFolder, "Configurator " + owner._program, () => owner._parts.Clock.Now, () => _secrets);
+                Tools = new ToolCatalog(owner.CreateTools(this), Log, owner._settings.Functions);
+                Endpoint = new McpEndpoint(Tools, owner._program, owner._parts.Clock, owner._parts.Times);
+                Log.Changed += (sender, e) => owner.Tell();
+                Tools.Changed += owner.Tell;
+                Endpoint.Changed += owner.Tell;
+            }
+
+            public AgentLog Log { get; }
+            public ToolCatalog Tools { get; }
+            public McpEndpoint Endpoint { get; }
+
+            /// <summary>Ends with the open port, or null.</summary>
+            public Task<AgentListener> Opening { get; set; }
+
+            /// <summary>Null while the port is being opened.</summary>
+            public AgentListener Listener { get; set; }
+
+            public void AddSecret(string secret) => _secrets = _secrets.Concat(new[] { secret }).ToList();
+
+            public bool Serve(HttpRequest request, byte[] body, HttpReader reader, HttpWriter writer)
+            {
+                // Not disposed: the end of the connection can be noticed later.
+                var gone = new CancellationTokenSource();
+                reader.Watch(gone.Cancel);
+                Endpoint.Serve(request.Method, request.Get, body, new PortAnswer(writer, request.IsLast), gone.Token);
+                return !gone.IsCancellationRequested;
+            }
+        }
+
+        /// <summary>An answer at the direct port.</summary>
+        private sealed class PortAnswer : IMcpAnswer
+        {
+            private readonly HttpWriter _writer;
+            private readonly bool _isLast;
+
+            public PortAnswer(HttpWriter writer, bool isLast) => (_writer, _isLast) = (writer, isLast);
+
+            public void Write(int status, IReadOnlyList<KeyValuePair<string, string>> fields, byte[] body) => _writer.Write(status, fields, body, _isLast);
+            public void Begin(IReadOnlyList<KeyValuePair<string, string>> fields) => _writer.Begin(200, fields, _isLast);
+            public void WritePart(byte[] part) => _writer.WritePart(part);
+            public void End() => _writer.End();
+        }
+    }
+}

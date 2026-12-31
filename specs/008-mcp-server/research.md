@@ -42,7 +42,7 @@ it calls again in the times of the contract.
 **Decision**: a tool that uses the device, and `get_proposal` with a waiting time, answers with an event stream that begins at once. If the agent gave a `progressToken`, progress is told at most once a second and at least every 10 s, otherwise a comment line every 10 s. All other answers are plain JSON. If the agent drops the request or sends `notifications/cancelled`, reading
 and searching end after the present request to the device. The answer to a dropped request cannot be fetched later.
 
-**Rationale**: Claude Code waits 60 s for the beginning of an answer and 5 minutes without a sign (documentation "Time limits on MCP tool calls"); loading a whole device can take longer. The bridge passes each event on at once.
+**Rationale**: Claude Code waits 60 s for the beginning of an answer and 5 minutes without a sign (documentation "Time limits on MCP tool calls"); loading a whole device can take longer. Tried with Claude Code 2.1.175: a reading of 77 s came through. The bridge passes each event on at once.
 
 **Alternatives considered**: resuming a stream by `Last-Event-ID` (needs a store of answers; repeating a reading does no harm).
 
@@ -88,9 +88,10 @@ New in `Workspace`: `ReadItems(keys)`, which reads chosen items anew and also sh
 
 ## R-9 JSON
 
-**Decision**: requests are read by `JsonReaderWriterFactory` of the class library into a small tree, with limits: 4 MB, depth 32, 20,000 values; a name that occurs twice is refused. Answers are written by a compact writer without line breaks. The existing `JsonNodeReader` stays for files.
+**Decision**: requests are read by a small strict reader of its own (`JsonTree`) into a tree, with limits: 4 MB, depth 32, 20,000 values; a name that occurs twice is refused. Answers are written by a compact writer without line breaks. The existing `JsonNodeReader` stays for files.
 
-**Rationale**: `JsonNodeReader` uses the YAML parser, which does not read all escapes of JSON in the same way, for example a pair `\ud83d\ude00`, as some agents send it. The bridge already reads with the class library.
+**Rationale**: `JsonNodeReader` uses the YAML parser, which does not read all escapes of JSON in the same way, for example a pair `\ud83d\ude00`, as some agents send it. The reader of the class library (`JsonReaderWriterFactory`), planned at first, accepts an object without its end, a comma before the end and
+a text behind the value (found by the tests of T004). A request that can be understood in two ways must not be carried out. The bridge reads only the number of a request with it, for its own error messages, so it is not concerned.
 
 ## R-10 What an agent gets
 

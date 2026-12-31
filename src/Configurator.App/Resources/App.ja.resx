@@ -1139,4 +1139,239 @@ MIT ライセンスのフリーソフトウェアです。他の作者による�
   <data name="Frames_Translated" xml:space="preserve">
     <value>コンバーターには Modbus TCP の形式で要求が送られます。ここに表示されるアドレスとチェックサムはプログラムが付け加えたものです。</value>
   </data>
+  <data name="Agent_Title" xml:space="preserve">
+    <value>エージェントの設定</value>
+  </data>
+  <data name="Agent_Secret" xml:space="preserve">
+    <value>この設定は秘密です。トークンを持つ者は、エージェントとしてこのプログラムを使えます。</value>
+  </data>
+  <data name="Kind_ClaudeCode" xml:space="preserve">
+    <value>Claude Code</value>
+  </data>
+  <data name="Kind_General" xml:space="preserve">
+    <value>他のエージェント</value>
+  </data>
+  <data name="Agent_ServerPart" xml:space="preserve">
+    <value>1. プロジェクトの {0} 用（トークンを含む）:</value>
+  </data>
+  <data name="Agent_EnvironmentPart" xml:space="preserve">
+    <value>2. ユーザーの .claude フォルダーの {0} 用:</value>
+  </data>
+  <data name="Agent_Notes" xml:space="preserve">
+    <value>両方の部分を、これらのファイルの既存の内容に追加してください。最初の部分はリポジトリに入れないでください。
+2 番目の部分は、プロジェクトの設定では効果がありません。
+NODE_EXTRA_CA_CERTS がすでに設定されている場合は、代わりにそこに指定されたファイルへ {0} の内容を追加してください。
+その後 Claude Code を再起動してください。そのとき MCP サーバーが未接続だった場合は、/mcp で接続し直してください。
+このプログラムを別のフォルダーに移動したら、2 番目の部分をもう一度取り込んでください。</value>
+  </data>
+  <data name="Agent_NotesGeneral" xml:space="preserve">
+    <value>エージェントは HTTP 上の MCP（「Streamable HTTP」）を使い、要求ごとにヘッダーフィールドを送る必要があります。この証明書だけを信頼させてください。検証を無効にせず、できない場合は別のエージェントを使ってください。</value>
+  </data>
+  <data name="General_Address" xml:space="preserve">
+    <value>アドレス:</value>
+  </data>
+  <data name="General_HeaderField" xml:space="preserve">
+    <value>ヘッダーフィールド:</value>
+  </data>
+  <data name="General_HeaderValue" xml:space="preserve">
+    <value>フィールドの値:</value>
+  </data>
+  <data name="General_Token" xml:space="preserve">
+    <value>トークン:</value>
+  </data>
+  <data name="General_Certificate" xml:space="preserve">
+    <value>証明書ファイル:</value>
+  </data>
+  <data name="General_Fingerprint" xml:space="preserve">
+    <value>証明書の SHA-256:</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="Button_Show" xml:space="preserve">
+    <value>トークンを表示</value>
+  </data>
+  <data name="Button_Hide" xml:space="preserve">
+    <value>トークンを隠す</value>
+  </data>
+  <data name="Button_Replace" xml:space="preserve">
+    <value>置き換える</value>
+  </data>
+  <data name="Save_Question" xml:space="preserve">
+    <value>{0} はすでにあります。内容はすべて置き換えられます。他の設定が含まれている場合はキャンセルし、新しい部分を手で追加してください。</value>
+  </data>
+  <data name="Save_Done" xml:space="preserve">
+    <value>保存しました: {0}</value>
+  </data>
+  <data name="Save_Failed" xml:space="preserve">
+    <value>ファイルに書き込めません: {0}</value>
+  </data>
+  <data name="Menu_Agents" xml:space="preserve">
+    <value>エージェント(&amp;G)</value>
+  </data>
+  <data name="Menu_AgentAccess" xml:space="preserve">
+    <value>アクセス(&amp;A)…</value>
+  </data>
+  <data name="Menu_StopAgents" xml:space="preserve">
+    <value>アクセスを停止(&amp;S)</value>
+  </data>
+  <data name="Menu_AgentLog" xml:space="preserve">
+    <value>記録を表示(&amp;L)</value>
+  </data>
+  <data name="AgentAccess_Title" xml:space="preserve">
+    <value>エージェントのアクセス</value>
+  </data>
+  <data name="AgentAccess_WindowTitle" xml:space="preserve">
+    <value>エージェント接続可</value>
+  </data>
+  <data name="AgentAccess_Functions" xml:space="preserve">
+    <value>エージェントに許可すること</value>
+  </data>
+  <data name="AgentAccess_Always" xml:space="preserve">
+    <value>プログラムのバージョン、ここでの許可、機器が接続中かどうかは、常に伝えます。</value>
+  </data>
+  <data name="AgentFunctions_Interfaces" xml:space="preserve">
+    <value>インターフェースの一覧: このコンピューターと接続中のルーターのポート</value>
+  </data>
+  <data name="AgentFunctions_Files" xml:space="preserve">
+    <value>ファイルの読み取り: 機器の記述と、開いているファイル</value>
+  </data>
+  <data name="AgentFunctions_Search" xml:space="preserve">
+    <value>機器の検索: ポートで応答する機器を調べる</value>
+  </data>
+  <data name="AgentFunctions_Read" xml:space="preserve">
+    <value>パラメーターの読み取り: 機器に接続して値を読む</value>
+  </data>
+  <data name="AgentFunctions_Write" xml:space="preserve">
+    <value>パラメーターの書き込み: 変更を提案する。変更はすべてここでの確認が必要</value>
+  </data>
+  <data name="AgentFunctions_ChangeFiles" xml:space="preserve">
+    <value>ファイルの変更: 開いているファイルの変更を提案する。変更はすべてここでの確認が必要。下のフォルダーには新しいファイルを作れる。</value>
+  </data>
+  <data name="AgentAccess_Connection" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="AgentAccess_Address" xml:space="preserve">
+    <value>アドレス、ポート:</value>
+  </data>
+  <data name="AgentAccess_ThisComputer" xml:space="preserve">
+    <value>このコンピューターのみ</value>
+  </data>
+  <data name="AgentAccess_NewToken" xml:space="preserve">
+    <value>新しいトークン</value>
+  </data>
+  <data name="AgentAccess_Settings" xml:space="preserve">
+    <value>エージェントの設定…</value>
+  </data>
+  <data name="AgentAccess_Folders" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="AgentAccess_Folder" xml:space="preserve">
+    <value>新しいファイル、控え:</value>
+  </data>
+  <data name="AgentAccess_LogFolder" xml:space="preserve">
+    <value>記録:</value>
+  </data>
+  <data name="AgentAccess_Choose" xml:space="preserve">
+    <value>選択…</value>
+  </data>
+  <data name="AgentAccess_Start" xml:space="preserve">
+    <value>アクセスを開始</value>
+  </data>
+  <data name="AgentAccess_Stop" xml:space="preserve">
+    <value>アクセスを停止</value>
+  </data>
+  <data name="AgentAccess_Connected" xml:space="preserve">
+    <value>アクセスは有効です。接続中: {0}</value>
+  </data>
+  <data name="AccessState_Off" xml:space="preserve">
+    <value>アクセスは無効です。</value>
+  </data>
+  <data name="AccessState_Starting" xml:space="preserve">
+    <value>アクセスを開始しています…</value>
+  </data>
+  <data name="AccessState_Waiting" xml:space="preserve">
+    <value>アクセスは有効です。接続中のエージェントはありません。</value>
+  </data>
+  <data name="AccessFailureKind_PortInUse" xml:space="preserve">
+    <value>ポートは他のプログラムが使用中です。別のポートを選び、エージェントの設定をもう一度取り込んでください。</value>
+  </data>
+  <data name="AccessFailureKind_AddressNotAvailable" xml:space="preserve">
+    <value>このコンピューターには、このアドレスがもうありません。別のアドレスを選んでください。</value>
+  </data>
+  <data name="AccessFailureKind_Other" xml:space="preserve">
+    <value>Windows がエラー {0} を報告しました。</value>
+  </data>
+  <data name="AgentAccess_WrongPort" xml:space="preserve">
+    <value>ポートは {0}～{1} の数値です。</value>
+  </data>
+  <data name="AgentAccess_NotKept" xml:space="preserve">
+    <value>このフォルダーに書き込めないため、設定を保存できません: {0}。エージェントにはそこにある証明書のファイルが必要です。プログラムを別のフォルダーにコピーしてください。</value>
+  </data>
+  <data name="AgentAccess_WrongFolder" xml:space="preserve">
+    <value>エージェントがプログラムの記述に触れてはならないため、このフォルダーは使えません: {0}</value>
+  </data>
+  <data name="AgentAccess_TokenReplaced" xml:space="preserve">
+    <value>新しいトークンになりました。エージェントの設定をもう一度取り込んでください。</value>
+  </data>
+  <data name="AgentAccess_NoticeQuestion" xml:space="preserve">
+    <value>エージェントは、読み取った内容を言語モデルの提供元に渡します。たとえば、パラメーターの名前と値、機器のデータ、ファイルの内容です。秘密の値、キー、トークンをこのプログラムが渡すことはありません。</value>
+  </data>
+  <data name="AgentAccess_AddressQuestion" xml:space="preserve">
+    <value>アドレス {0} にすると、ローカルネットワークのすべてのコンピューターからこのプログラムに届きます。トークンを持つ者は、エージェントとして使えるようになります。</value>
+  </data>
+  <data name="AgentAccess_UseAddress" xml:space="preserve">
+    <value>アドレスを使う</value>
+  </data>
+  <data name="AgentAccess_NewTokenQuestion" xml:space="preserve">
+    <value>エージェントが接続しています。新しいトークンにすると接続が終了し、新しい設定を取り込むまで拒否されます。</value>
+  </data>
+  <data name="AgentBar_Starting" xml:space="preserve">
+    <value>エージェント: 開始しています…</value>
+  </data>
+  <data name="AgentBar_Waiting" xml:space="preserve">
+    <value>エージェント: 待機中</value>
+  </data>
+  <data name="AgentBar_Connected" xml:space="preserve">
+    <value>エージェント: {0}</value>
+  </data>
+  <data name="AgentBar_Working" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="AgentBar_Counted" xml:space="preserve">
+    <value>{0}: {1}、{2}/{3}</value>
+  </data>
+  <data name="AgentBar_Unnamed" xml:space="preserve">
+    <value>名前のないエージェント</value>
+  </data>
+  <data name="AgentBar_NoLog" xml:space="preserve">
+    <value>記録を書き込めません。</value>
+  </data>
+  <data name="AgentWorkKind_Searching" xml:space="preserve">
+    <value>機器を検索中</value>
+  </data>
+  <data name="AgentWorkKind_Connecting" xml:space="preserve">
+    <value>機器に接続中</value>
+  </data>
+  <data name="AgentWorkKind_Reading" xml:space="preserve">
+    <value>読み取り中</value>
+  </data>
+  <data name="AgentWorkKind_Other" xml:space="preserve">
+    <value>作業中</value>
+  </data>
+  <data name="WorkspaceOperation_Reading" xml:space="preserve">
+    <value>エージェントが機器から読み取っています…</value>
+  </data>
+  <data name="AgentAccess_NoLog" xml:space="preserve">
+    <value>記録はまだありません。</value>
+  </data>
+  <data name="AgentLog_Title" xml:space="preserve">
+    <value>エージェントの記録</value>
+  </data>
+  <data name="AgentLog_Text" xml:space="preserve">
+    <value>最後の記録です（新しい順）。すべての記録はこのファイルにあります: {0}</value>
+  </data>
+  <data name="AgentLog_Failed" xml:space="preserve">
+    <value>ファイルを読み取れません: {0}</value>
+  </data>
 </root>

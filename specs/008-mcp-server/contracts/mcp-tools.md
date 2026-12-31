@@ -28,10 +28,10 @@ One text with a JSON object. After a mistake `isError` is true, and the object i
 | Code | Meaning |
 |------|---------|
 | `not-permitted` | `function`: what the person has to permit |
-| `invalid-argument` | `argument` |
-| `busy` | the person is using the program, or another operation runs; try again later |
+| `invalid-argument` | `argument`; for `description` and `interface` also `possible`: those that there are |
+| `busy` | the person is using the program, another operation runs, a device is connected already, or the connection to be ended is one of the person; try again later |
 | `not-connected`, `no-file`, `no-description` | what is missing |
-| `connection-failed`, `device-lost`, `cancelled` | with `cause` |
+| `connection-failed`, `device-lost`, `cancelled` | with `cause`; after a cancelled search also `devices`: those found before |
 | `refused-proposal` | `reasons`: item, reason, nearest valid values |
 | `other-description` | the open file belongs to another device |
 | `proposal-open` | another one waits for a decision |
@@ -43,7 +43,9 @@ One text with a JSON object. After a mistake `isError` is true, and the object i
 
 **Value**: `{ "number", "name", "value", "unit", "raw" }`. `value` is the text as in the window in English, `raw` as in [values-json.md](../../001-device-file-format/contracts/values-json.md#raw-values). Without a value: `unread` with the reason. Secret: `"hidden": true` and nothing else about the value.
 
-**Pages**: lists have at most 100 rows; `next` is given back as `from`.
+A limit that is the value of another parameter is `{ "parameter": number }`.
+
+**Pages**: lists have at most 100 rows and about 40,000 characters; `next` is given back as `from`.
 
 ## Tools
 
@@ -74,8 +76,10 @@ One text with a JSON object. After a mistake `isError` is true, and the object i
 
 - "or": one of them is enough. A tool that an agent may not use is refused before its arguments are looked at.
 - Only tools that the program has are listed; those of later stages of the work are missing until then.
+- `list_parameters` has no `description` before the stage with the files (T066); until then it is for the connected device. Without the function `read` it gives only name and verified of the device beside the list.
+- A converter is the adapter `converter`; its address in the network is not told.
 - `create_file` refuses values of secret items.
-- `description` is an id with its place, as `list_descriptions` gives it. No tool takes a path, a network address, a password or a key.
+- `description` is an id with its place, as `list_descriptions` gives it: `shipped:<id>`, `folder:<id>` or `open-file`; a second one with the same id ends with `#2`. No tool takes a path, a network address, a password or a key.
 - A description from an agent (`text`) must have `verified: false` and `agent: true` under `device`.
 - Only `propose_…`, `create_file` and `withdraw_proposal` lack `readOnlyHint`; none has `destructiveHint`, since a person decides.
 

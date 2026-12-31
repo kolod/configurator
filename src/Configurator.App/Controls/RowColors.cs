@@ -60,6 +60,10 @@ namespace Configurator.App.Controls
         public static RowColors Get() => Get(SystemInformation.HighContrast, SystemColors.Window, SystemColors.WindowText);
 
         public Color GetBackground(bool isDifferent) => isDifferent ? Different : Background;
+
+        /// <summary>For something that needs attention: the emphasis of the table, or in a theme with high contrast that of Windows.</summary>
+        public (Color Background, Color Text) GetWarning() => this == Own ? (Different, Text) : (Chosen, ChosenText);
+
         public Color GetChosenBackground(bool isDifferent) => isDifferent ? ChosenDifferent : Chosen;
 
         /// <summary>Of number and name.</summary>

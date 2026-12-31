@@ -24,7 +24,7 @@ That access is on is **not** saved (FR-001).
 
 `Off` → `Starting` → `Waiting` (direct: port open; bridge: connected to it, or calling) → `Off`. With it: failure, agents with name and last request, present work, open proposal, whether the log works.
 
-Failures (FR-016): `PortInUse`, `AddressNotAvailable`, `BridgeNotReachable`, `WrongKey`, `BridgeBusy`, `VersionNotSupported`, `ConnectionLost`, `NotProtected`. Only the first two end the access; after the others it calls again.
+Failures (FR-016): `PortInUse`, `AddressNotAvailable`, `BridgeNotReachable`, `WrongKey`, `BridgeBusy`, `VersionNotSupported`, `ConnectionLost`, `NotProtected`, and `Other` with the code of Windows, for example for a reserved port. `PortInUse`, `AddressNotAvailable` and `Other` end the access; after the others it calls again.
 
 ## AgentSession
 

@@ -22,7 +22,7 @@ namespace Configurator.App.Tests
     public class CommandTests : TemporaryFolder
     {
         /// <summary>Always available, so that it is always possible to leave the program.</summary>
-        private static readonly string[] Always = { "Exit", "Language", "About" };
+        private static readonly string[] Always = { "Exit", "Language", "About", "AgentAccess" };
 
         private static readonly Dictionary<string, string> KeyTexts = new Dictionary<string, string>
         {
@@ -30,7 +30,7 @@ namespace Configurator.App.Tests
             ["Connect"] = "F9", ["Disconnect"] = "F9", ["ReadAgain"] = "F5", ["Load"] = "Ctrl+D", ["LoadInto"] = "Ctrl+U",
             ["FileAndDevice"] = "Ctrl+B", ["Compare"] = "Ctrl+K", ["OnlyDifferences"] = null, ["CompareEverything"] = null, ["NextDifference"] = "F8", ["PreviousDifference"] = "Shift+F8",
             ["Search"] = "Ctrl+F", ["OpenAll"] = "Ctrl++", ["CloseAll"] = "Ctrl+-", ["ShowHidden"] = null, ["EditValue"] = "F2", ["Frames"] = "F12",
-            ["Exit"] = null, ["Language"] = null, ["About"] = null
+            ["Exit"] = null, ["Language"] = null, ["About"] = null, ["AgentAccess"] = null, ["StopAgents"] = null, ["AgentLog"] = null
         };
 
         private readonly SimulatedDevice _device = DriveFixtures.Create();
@@ -52,6 +52,9 @@ namespace Configurator.App.Tests
             Assert.True(condition());
         }
 
+        /// <summary>They depend on the access of agents and are tested with it.</summary>
+        private static bool IsForAgents(ToolStripMenuItem item) => item.Name == "Menu_StopAgents" || item.Name == "Menu_AgentLog";
+
         private static IEnumerable<ToolStripMenuItem> Items(MainForm form) =>
             form.MainMenuStrip.Items.Cast<ToolStripMenuItem>().SelectMany(m => m.DropDownItems.OfType<ToolStripMenuItem>());
 
@@ -60,7 +63,7 @@ namespace Configurator.App.Tests
         {
             var expected = missing.SelectMany(m => m.Names.Split(' ').Select(n => n + ": " + AppText.Get((Enum)m.Step)));
             Assert.Equal(expected.OrderBy(t => t, StringComparer.Ordinal),
-                Items(form).Where(i => !i.Enabled).Select(i => i.Name.Substring("Menu_".Length) + ": " + i.ToolTipText).OrderBy(t => t, StringComparer.Ordinal));
+                Items(form).Where(i => !i.Enabled && !IsForAgents(i)).Select(i => i.Name.Substring("Menu_".Length) + ": " + i.ToolTipText).OrderBy(t => t, StringComparer.Ordinal));
             Assert.All(Items(form).Where(i => i.Enabled), i => Assert.True(string.IsNullOrEmpty(i.ToolTipText), i.Name));
 
             // The buttons do the same as the menu.
@@ -114,7 +117,7 @@ namespace Configurator.App.Tests
             const string undo = "Undo UndoAll";
             using (var form = Create())
             {
-                Assert.Equal(Always.OrderBy(n => n), Items(form).Where(i => i.Tag == null && i.Name != "Menu_EditValue").Select(i => i.Name.Substring("Menu_".Length)).OrderBy(n => n));
+                Assert.Equal(Always.OrderBy(n => n), Items(form).Where(i => i.Tag == null && i.Name != "Menu_EditValue" && !IsForAgents(i)).Select(i => i.Name.Substring("Menu_".Length)).OrderBy(n => n));
                 AssertMissing(form, (MissingStep.NothingToSave, "Save"), (MissingStep.NothingToUndo, undo), (MissingStep.Connect, "Disconnect ReadAgain Load Frames"),
                     (MissingStep.OpenFile, "SaveAs LoadInto OpenAll CloseAll ShowHidden Search FileAndDevice Compare"), (EditObstacle.OpenFile, "EditValue"), (MissingStep.Compare, differences));
 

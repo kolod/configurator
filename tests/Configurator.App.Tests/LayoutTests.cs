@@ -10,7 +10,10 @@ using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Bridge;
+using Configurator.Core.Agents;
 using Configurator.Core.Archives;
+using Configurator.Core.Bridging;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Communication;
 using Configurator.Core.Resources;
@@ -19,6 +22,7 @@ using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Workspaces;
+using Configurator.Router;
 using Xunit;
 using static Configurator.App.Tests.LayoutCheck;
 using OpenResult = Configurator.Core.Workspaces.OpenResult;
@@ -62,6 +66,20 @@ namespace Configurator.App.Tests
             ["ChangeValue"] = folder => new ChangeValueDialog(EditingTests.CreatePlan()),
             ["ChangeValue (converter)"] = folder => new ChangeValueDialog(CreateChange("F0.23", true)),
             ["GoingOffline"] = folder => new GoingOfflineDialog(EditingTests.CreateChanged(), GoingOfflineReason.LeavingLost),
+            ["AgentSettings"] = CreateAgentSettings,
+            ["AgentLog"] = folder => new AgentLogDialog(CreateAgentLog(folder)),
+            ["AgentLog (missing)"] = folder => new AgentLogDialog(Path.Combine(folder, "missing.jsonl")),
+            ["AgentAccess"] = folder => CreateAgentAccess(folder),
+            ["AgentAccess (wrong folder)"] = folder =>
+            {
+                var dialog = CreateAgentAccess(folder);
+                dialog.ChoosePath = path => folder;
+                dialog.FolderButton.PerformClick();
+                // Only a window that is shown has buttons that can be clicked.
+                dialog.Shown += (sender, e) => dialog.FolderButton.PerformClick();
+                return dialog;
+            },
+            ["Question"] = folder => new QuestionForm("Save_Question", "Button_Replace", Path.Combine(folder, "settings.json")),
             ["FramesWindow"] = folder => new FramesWindow(() => null, () => null),
             ["FramesWindow (converter)"] = folder => new FramesWindow(() => null, () => OnlineFixtures.ConverterAdapter)
         };
@@ -88,6 +106,27 @@ namespace Configurator.App.Tests
             OnlineFixtures.Run(workspace);
             Assert.Equal(4, workspace.FoundDevices.Select(d => d.Kind).Distinct().Count());
             return new ConnectionDialog(workspace, proposal);
+        }
+
+        private static string CreateAgentLog(string folder)
+        {
+            var path = Path.Combine(folder, "agent-2026-12-31-001.jsonl");
+            File.WriteAllText(path, "{\"event\":\"start\"}\n");
+            return path;
+        }
+
+        private static AgentAccessDialog CreateAgentAccess(string folder)
+        {
+            var settings = ProgramSettings.Load(Path.Combine(folder, "x.ini")).Agents;
+            return new AgentAccessDialog(new AgentServer(new Workspace(), settings, () => new DescriptionEntry[0], "1.0"), settings, () => new[] { AgentAccessSettings.ThisComputer, "192.168.100.200" });
+        }
+
+        /// <summary>The form belongs to the bridge too, whose settings are as good as any.</summary>
+        private static AgentSettingsForm CreateAgentSettings(string folder)
+        {
+            var settings = BridgeSettings.Load(Path.Combine(folder, "x.ini"));
+            Assert.True(settings.Prepare());
+            return new AgentSettingsForm(settings);
         }
 
         /// <summary>With a router that has a long name.</summary>
@@ -179,7 +218,7 @@ namespace Configurator.App.Tests
         [Fact]
         public void EveryWindowIsTested() => Assert.Equal(
             typeof(MainForm).Assembly.GetTypes().Where(t => typeof(Form).IsAssignableFrom(t) && !t.IsAbstract).Select(t => t.Name).OrderBy(n => n),
-            Windows.Keys.Select(k => k.Split(' ')[0]).Distinct().Select(k => k == "Main" ? "MainForm" : k == "FramesWindow" ? k : k + "Dialog").OrderBy(n => n));
+            Windows.Keys.Select(k => k.Split(' ')[0]).Distinct().Select(k => k == "Main" ? "MainForm" : k == "FramesWindow" ? k : k == "AgentSettings" || k == "Question" ? k + "Form" : k + "Dialog").OrderBy(n => n));
 
         [WindowTheory]
         [MemberData(nameof(Cases))]
@@ -256,6 +295,40 @@ namespace Configurator.App.Tests
                         Check(form);
                         Assert.All(form.DisplayList.Items.Cast<string>(), t => Assert.True(
                             TextRenderer.MeasureText(t, form.DisplayList.Font).Width + SystemInformation.VerticalScrollBarWidth <= form.DisplayList.Width, t));
+                    }
+                }
+                finally
+                {
+                    UiFont.Scale = 1;
+                    AppText.SetLanguage("en");
+                }
+            }
+        });
+
+        /// <summary>The bar has a long text of an agent in the smallest window.</summary>
+        [WindowTheory]
+        [InlineData("en", 1)]
+        [InlineData("uk", 2)]
+        [InlineData("de", 1)]
+        [InlineData("fr", 2)]
+        [InlineData("es", 1)]
+        [InlineData("ja", 2)]
+        public void NoTextIsCutOffWithAnAgent(string language, int scale) => WindowThread.Run(async () =>
+        {
+            using (var form = AppFixtures.CreateMain(Folder))
+            {
+                form.Show();
+                try
+                {
+                    UiFont.Scale = scale;
+                    AppText.SetLanguage(language);
+                    form.Size = form.MinimumSize;
+                    await AgentAccessTests.Start(form);
+                    Check(form);
+                    using (await AgentAccessTests.CreateAgent(form, string.Join(" ", Enumerable.Repeat("Long name", 9))))
+                    {
+                        await AgentAccessTests.Wait(() => form.AgentBar.StateText.Contains("Long name"));
+                        Check(form);
                     }
                 }
                 finally

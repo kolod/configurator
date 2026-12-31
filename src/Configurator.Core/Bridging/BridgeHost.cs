@@ -111,7 +111,17 @@ namespace Configurator.Core.Bridging
                 {
                     _receiver = new ServerReceiver(_settings, _access, Show, r => Report(s => s.With(r)));
                     isAgentPort = true;
-                    _listener = new AgentListener(_settings, _access, () => _receiver.Present, Report);
+                    _listener = new AgentListener(new AgentPort
+                    {
+                        Address = _settings.AgentAddress,
+                        Port = _settings.AgentPort,
+                        Token = _settings.Token,
+                        Identity = _settings.Identity,
+                        Clock = _access.Clock,
+                        Times = _access.Times,
+                        Serve = (request, body, reader, writer) => new AgentExchange(request, body, reader, writer, Report).Run(_receiver?.Present, _access.Clock.Now),
+                        OnUsed = (change, usedAt) => Report(s => s.WithAgents(change, usedAt))
+                    });
                 }
                 catch (SocketException e)
                 {

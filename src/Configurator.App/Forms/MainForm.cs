@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Localization;
+using Configurator.Core.Agents;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Communication.Ports;
@@ -20,9 +21,6 @@ namespace Configurator.App.Forms
 {
     internal sealed class MainForm : LocalizedForm
     {
-        /// <summary>Descriptions next to the program (research R-11).</summary>
-        private const string DescriptionFolder = "devices";
-
         private static readonly WorkspaceDisplay[] Displays = { WorkspaceDisplay.Values, WorkspaceDisplay.FileAndDevice, WorkspaceDisplay.Comparison };
         private static readonly ComparisonMode[] Modes = { ComparisonMode.Settings, ComparisonMode.Everything };
 
@@ -41,6 +39,8 @@ namespace Configurator.App.Forms
         private readonly ToolStripMenuItem _onlyDifferences;
         private readonly ToolStripMenuItem _compareEverything;
         private readonly ToolStripMenuItem _editItem;
+        private readonly ToolStripMenuItem _stopAgentsItem;
+        private readonly ToolStripMenuItem _logItem;
 
         private readonly FlowLayoutPanel _bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
         private readonly Button _open = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
@@ -67,6 +67,20 @@ namespace Configurator.App.Forms
         private readonly ProgressBar _progress = new ProgressBar { Style = ProgressBarStyle.Marquee, Anchor = AnchorStyles.Right };
         private readonly Button _cancel = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Right };
 
+        private readonly AgentServer _agents;
+        private readonly AgentBar _agentBar = new AgentBar();
+
+        /// <summary>Commands and dialogs of the person that are running, one within the other. Agents wait for them.</summary>
+        private int _reservations;
+
+        /// <summary>A command waits until the work of an agent has ended.</summary>
+        private bool _isYielding;
+
+        /// <summary>The dialog tells failures itself.</summary>
+        private bool _isAgentAccessShown;
+
+        private AccessFailure _agentFailure;
+        private bool _isAgentBarShown;
         private FramesWindow _frames;
 
         /// <summary>Those that can be chosen now, in the order of the list.</summary>
@@ -100,6 +114,7 @@ namespace Configurator.App.Forms
             _settings = settings;
             _dialogs = dialogs;
             _startFile = startFile;
+            _agents = new AgentServer(_workspace, settings.Agents, GetDescriptions, Application.ProductVersion);
 
             AddMenu("Menu_File", AddItem("Menu_Open", Keys.Control | Keys.O, async () => await ChooseAndOpen(), WorkspaceCommand.Open),
                 AddItem("Menu_Save", Keys.Control | Keys.S, async () => await Save(), WorkspaceCommand.Save),
@@ -126,6 +141,9 @@ namespace Configurator.App.Forms
                 AddItem("Menu_NextDifference", Keys.F8, () => GoToDifference(true), WorkspaceCommand.GoToDifference),
                 AddItem("Menu_PreviousDifference", Keys.Shift | Keys.F8, () => GoToDifference(false), WorkspaceCommand.GoToDifference),
                 AddItem("Menu_Search", Keys.Control | Keys.F, StartSearch, WorkspaceCommand.Search), _languages);
+            _stopAgentsItem = AddItem("Menu_StopAgents", Keys.None, () => _agents.Stop());
+            _logItem = AddItem("Menu_AgentLog", Keys.None, ShowAgentLog);
+            AddMenu("Menu_Agents", AddItem("Menu_AgentAccess", Keys.None, ShowAgentAccess), _stopAgentsItem, _logItem).DropDownOpening += (sender, e) => UpdateAgentItems();
             AddMenu("Menu_Help", AddItem("Menu_About", Keys.None, () => _dialogs.ShowAbout(this)));
             foreach (var language in AppText.Languages)
             {
@@ -147,7 +165,7 @@ namespace Configurator.App.Forms
             _status.Controls.Add(_progress, 2, 0);
             _status.Controls.Add(_cancel, 3, 0);
             // The first one takes what the others leave.
-            Controls.AddRange(new Control[] { _split, _bar, _status, _menu });
+            Controls.AddRange(new Control[] { _split, _agentBar, _bar, _status, _menu });
             MainMenuStrip = _menu;
             AllowDrop = true;
 
@@ -171,7 +189,11 @@ namespace Configurator.App.Forms
             _grid.GetOffer = GetOffer;
             _grid.CheckEntry = CheckEntry;
             _grid.OnEntered = EnterValue;
-            _grid.EditingChanged += (sender, e) => UpdateCommands();
+            _grid.EditingChanged += (sender, e) =>
+            {
+                ShowReservation();
+                UpdateCommands();
+            };
             // So that the menu offers what belongs to the entry. Online it would ask in the middle of opening the menu.
             _menu.MenuActivate += (sender, e) =>
             {
@@ -181,6 +203,8 @@ namespace Configurator.App.Forms
             _grid.DisplayedRowsChanged += (sender, e) => _workspace.SetVisible(_grid.DisplayedRows);
             _workspace.Changed += OnWorkspaceChanged;
             DevicesChanged += (sender, e) => CheckAdapter();
+            _agentBar.StopClicked += (sender, e) => _agents.Stop();
+            _agents.Changed += (sender, e) => OnAgentsChanged();
 
             PlaceWindow();
             ApplyLanguage();
@@ -190,6 +214,9 @@ namespace Configurator.App.Forms
 
         internal Workspace Workspace => _workspace;
         internal ParameterGrid Grid => _grid;
+        internal AgentServer Agents => _agents;
+        internal ProgramSettings Settings => _settings;
+        internal AgentBar AgentBar => _agentBar;
         internal ComboBox VersionList => _version;
         internal TextBox SearchBox => _search;
         internal ComboBox DisplayList => _show;
@@ -205,8 +232,15 @@ namespace Configurator.App.Forms
         /// <summary>Opens a file and tells about its problems.</summary>
         internal async Task OpenFile(string path)
         {
-            if (!Check(WorkspaceCommand.Open))
-                return;
+            using (Reserve())
+            {
+                if (await Begin(WorkspaceCommand.Open))
+                    await OpenReserved(path);
+            }
+        }
+
+        private async Task OpenReserved(string path)
+        {
             // Without a file the values of the device stay as they are.
             var isAsked = _workspace.File != null;
             if (isAsked && !await MayLeaveDevice() || !await MayLoseValues())
@@ -245,19 +279,29 @@ namespace Configurator.App.Forms
 
         internal async Task ChooseAndOpen()
         {
-            if (!Check(WorkspaceCommand.Open))
-                return;
-            var path = _dialogs.ChooseFile(this, _settings.Folder);
-            if (path != null)
-                await OpenFile(path);
+            using (Reserve())
+            {
+                if (!await Begin(WorkspaceCommand.Open))
+                    return;
+                var path = _dialogs.ChooseFile(this, _settings.Folder);
+                if (path != null)
+                    await OpenFile(path);
+            }
         }
 
         /// <summary>Asks how to connect, again after a failure, until there is a connection or the user gives up.</summary>
         internal async Task Connect()
         {
+            using (Reserve())
+            {
+                if (!_isAsking && await Begin(WorkspaceCommand.Connect))
+                    await ConnectReserved();
+            }
+        }
+
+        private async Task ConnectReserved()
+        {
             // Looking for descriptions takes a moment.
-            if (_isAsking || !Check(WorkspaceCommand.Connect))
-                return;
             _isAsking = true;
             ConnectionEntry entry;
             try
@@ -266,8 +310,7 @@ namespace Configurator.App.Forms
                 entry = null;
                 if (_workspace.Description == null)
                 {
-                    var folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DescriptionFolder);
-                    var entries = await Task.Run(() => DescriptionCatalog.GetAll(folder, Assembly.GetExecutingAssembly()));
+                    var entries = await Task.Run(() => GetDescriptions());
                     if (IsDisposed || _isClosing || _workspace.CanDo(WorkspaceCommand.Connect) != MissingStep.None)
                         return;
                     // A file may have been opened meanwhile.
@@ -332,10 +375,21 @@ namespace Configurator.App.Forms
                 _dialogs.ShowDevice(this, _workspace.Description, device);
         }
 
+        /// <summary>Those beside the program and those within it.</summary>
+        private static IReadOnlyList<DescriptionEntry> GetDescriptions() =>
+            DescriptionCatalog.GetAll(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DescriptionCatalog.FolderName), Assembly.GetExecutingAssembly());
+
         internal async Task Disconnect()
         {
-            if (!Check(WorkspaceCommand.Disconnect))
-                return;
+            using (Reserve())
+            {
+                if (await Begin(WorkspaceCommand.Disconnect))
+                    await DisconnectReserved();
+            }
+        }
+
+        private async Task DisconnectReserved()
+        {
             // Only the end of writing tells what the device has now.
             if (_writing != null && (_isChanging || _workspace.PendingLoss.HasFlag(PendingLoss.ChangedInDevice)))
                 await StopWriting(_writing);
@@ -356,8 +410,12 @@ namespace Configurator.App.Forms
         /// <returns>Whether the values were saved.</returns>
         internal new async Task<bool> Load()
         {
-            if (_isAsking || !Check(WorkspaceCommand.Load))
-                return false;
+            using (Reserve())
+                return !_isAsking && await Begin(WorkspaceCommand.Load) && await LoadReserved();
+        }
+
+        private async Task<bool> LoadReserved()
+        {
             _isAsking = true;
             try
             {
@@ -415,8 +473,15 @@ namespace Configurator.App.Forms
         /// </summary>
         internal async Task LoadInto()
         {
-            if (_isAsking || !Check(WorkspaceCommand.LoadInto))
-                return;
+            using (Reserve())
+            {
+                if (!_isAsking && await Begin(WorkspaceCommand.LoadInto))
+                    await LoadIntoReserved();
+            }
+        }
+
+        private async Task LoadIntoReserved()
+        {
             _isAsking = true;
             try
             {
@@ -452,11 +517,20 @@ namespace Configurator.App.Forms
         /// </summary>
         private async Task Change(Row row, RawValue value)
         {
-            if (_isAsking)
+            if (_isAsking || _isYielding)
                 return;
             _isAsking = _isChanging = true;
+            var reservation = Reserve();
             try
             {
+                if (_workspace.IsYielding)
+                {
+                    await _workspace.YieldToPerson();
+                    // The device may have been lost meanwhile.
+                    if (IsDisposed || _isClosing || _workspace.CanDo(WorkspaceCommand.ReadAgain) != MissingStep.None)
+                        return;
+                }
+
                 var plan = await _workspace.PlanChange(row, value);
                 if (_workspace.Operation == WorkspaceOperation.Disconnecting)
                     await _workspace.Disconnect(true);
@@ -498,6 +572,7 @@ namespace Configurator.App.Forms
             {
                 _writing = null;
                 _isChanging = false;
+                reservation.Dispose();
                 EndAsking();
             }
         }
@@ -547,11 +622,14 @@ namespace Configurator.App.Forms
             _mustTellLoss = false;
             if (_workspace.Connection != ConnectionState.Lost || !_workspace.PendingLoss.HasFlag(PendingLoss.ChangedInDevice))
                 return;
-            var answer = _dialogs.AskGoingOffline(this, _workspace.GetChangedInDevice(), GoingOfflineReason.Lost);
-            if (answer == DialogResult.OK)
-                await Connect();
-            else if (answer == DialogResult.No)
-                await SaveKnown();
+            using (Reserve())
+            {
+                var answer = _dialogs.AskGoingOffline(this, _workspace.GetChangedInDevice(), GoingOfflineReason.Lost);
+                if (answer == DialogResult.OK)
+                    await Connect();
+                else if (answer == DialogResult.No)
+                    await SaveKnown();
+            }
         }
 
         /// <summary>Saves what is known about a device whose connection was lost, as an incomplete version.</summary>
@@ -586,8 +664,12 @@ namespace Configurator.App.Forms
 
         private async Task<bool> Save(WorkspaceCommand command, Func<SaveChoice> getStart)
         {
-            if (!Check(command))
-                return false;
+            using (Reserve())
+                return await Begin(command) && await SaveReserved(command, getStart);
+        }
+
+        private async Task<bool> SaveReserved(WorkspaceCommand command, Func<SaveChoice> getStart)
+        {
             var choice = getStart();
             while (true)
             {
@@ -703,6 +785,7 @@ namespace Configurator.App.Forms
 
             // The window must not be closed again within this message.
             _isAskingToClose = true;
+            var reservation = Reserve();
             await Task.Yield();
             try
             {
@@ -720,9 +803,11 @@ namespace Configurator.App.Forms
             finally
             {
                 _isAskingToClose = false;
+                reservation.Dispose();
             }
 
             _isClosing = true;
+            _agents.Stop();
             if (IsConnected)
                 await _workspace.Disconnect(true);
             Close();
@@ -731,6 +816,7 @@ namespace Configurator.App.Forms
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
+            _agents.Stop();
             var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             _settings.Window = new WindowPlacement(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == FormWindowState.Maximized);
             _settings.Columns = _grid.ColumnWidths;
@@ -742,6 +828,7 @@ namespace Configurator.App.Forms
             if (disposing)
             {
                 _workspace.Changed -= OnWorkspaceChanged;
+                _agents.Dispose();
                 _workspace.Dispose();
                 _frames?.Dispose();
                 _toolTip.Dispose();
@@ -753,7 +840,7 @@ namespace Configurator.App.Forms
         protected override void OnDragEnter(DragEventArgs e)
         {
             base.OnDragEnter(e);
-            e.Effect = e.Data.GetDataPresent(DataFormats.FileDrop) && _workspace.CanDo(WorkspaceCommand.Open) == MissingStep.None
+            e.Effect = e.Data.GetDataPresent(DataFormats.FileDrop) && _workspace.CanDoAfterYielding(WorkspaceCommand.Open) == MissingStep.None
                 ? DragDropEffects.Copy
                 : DragDropEffects.None;
         }
@@ -849,6 +936,8 @@ namespace Configurator.App.Forms
             ShowFile();
             ShowOperation();
             UpdateCommands();
+            ShowAgents();
+            UpdateAgentItems();
         }
 
         private static string GetKeyText(Keys keys)
@@ -868,12 +957,13 @@ namespace Configurator.App.Forms
             return group;
         }
 
-        private void AddMenu(string key, params ToolStripItem[] items)
+        private ToolStripMenuItem AddMenu(string key, params ToolStripItem[] items)
         {
             var menu = new ToolStripMenuItem { Name = key };
             menu.DropDownItems.AddRange(items);
             _items.Add(menu);
             _menu.Items.Add(menu);
+            return menu;
         }
 
         /// <param name="command">Decides whether the item is enabled; null if it always is.</param>
@@ -882,11 +972,20 @@ namespace Configurator.App.Forms
             var item = new ToolStripMenuItem { Name = key, ShortcutKeys = keys, Tag = command };
             if (action != null)
             {
-                item.Click += (sender, e) =>
+                item.Click += async (sender, e) =>
                 {
-                    // The reason is in the status line, or the question about the entry comes first.
-                    if (command == null || FinishEntry())
+                    if (command == null)
+                    {
                         action();
+                        return;
+                    }
+
+                    using (Reserve())
+                    {
+                        // The reason is in the status line, or the question about the entry comes first.
+                        if (FinishEntry() && await Yield(command.Value))
+                            action();
+                    }
                 };
             }
 
@@ -993,7 +1092,8 @@ namespace Configurator.App.Forms
             _hint.Visible = _workspace.Rows == null;
             _grid.Visible = _workspace.Rows != null;
             var name = file != null ? Path.GetFileName(file.Path) : _workspace.Description == null ? null : GetDeviceName();
-            Text = (name == null ? "" : name + " – ") + AppText.Get("AppName");
+            // The access of agents comes first, so that it can be seen when the window is minimized.
+            Text = (_isAgentBarShown ? AppText.Get("AgentAccess_WindowTitle") + " – " : "") + (name == null ? "" : name + " – ") + AppText.Get("AppName");
             ShowSource();
             _toolTip.SetToolTip(_source, file?.Path ?? "");
 
@@ -1087,8 +1187,10 @@ namespace Configurator.App.Forms
         {
             var comparison = _workspace.IsBusy ? null : _workspace.ComparisonProgress;
             _operation.Visible = _progress.Visible = _workspace.IsBusy || comparison != null;
-            var isWithDevice = _workspace.Operation == WorkspaceOperation.Loading || _workspace.Operation == WorkspaceOperation.Planning || _workspace.Operation == WorkspaceOperation.Writing;
-            _cancel.Visible = _workspace.Operation == WorkspaceOperation.Connecting || isWithDevice;
+            var isWithDevice = _workspace.Operation == WorkspaceOperation.Loading || _workspace.Operation == WorkspaceOperation.Planning || _workspace.Operation == WorkspaceOperation.Writing ||
+                               _workspace.Operation == WorkspaceOperation.Reading;
+            // A search of the person has a dialog of its own.
+            _cancel.Visible = _workspace.Operation == WorkspaceOperation.Connecting || isWithDevice || _workspace.IsYielding;
             if (!_workspace.IsBusy && comparison == null)
                 return;
             var progress = comparison ?? _workspace.Progress;
@@ -1122,33 +1224,33 @@ namespace Configurator.App.Forms
         {
             foreach (var item in _items.Where(i => i.Tag is WorkspaceCommand))
             {
-                var missing = _workspace.CanDo((WorkspaceCommand)item.Tag);
+                var missing = _workspace.CanDoAfterYielding((WorkspaceCommand)item.Tag);
                 item.Enabled = missing == MissingStep.None;
                 item.ToolTipText = GetText(missing);
             }
 
-            _open.Enabled = _workspace.CanDo(WorkspaceCommand.Open) == MissingStep.None;
+            _open.Enabled = _workspace.CanDoAfterYielding(WorkspaceCommand.Open) == MissingStep.None;
             // An entry is finished by the button, and then there is something to save.
-            _save.Enabled = _workspace.CanDo(WorkspaceCommand.Save) == MissingStep.None || _grid.IsEditing && _workspace.Connection == ConnectionState.Offline;
+            _save.Enabled = _workspace.CanDoAfterYielding(WorkspaceCommand.Save) == MissingStep.None || _grid.IsEditing && _workspace.Connection == ConnectionState.Offline;
             _grid.EditsSecond = _workspace.Connection == ConnectionState.Online;
             UpdateEditItem();
-            _load.Enabled = _workspace.CanDo(WorkspaceCommand.Load) == MissingStep.None;
-            _loadInto.Enabled = _workspace.CanDo(WorkspaceCommand.LoadInto) == MissingStep.None;
+            _load.Enabled = _workspace.CanDoAfterYielding(WorkspaceCommand.Load) == MissingStep.None;
+            _loadInto.Enabled = _workspace.CanDoAfterYielding(WorkspaceCommand.LoadInto) == MissingStep.None;
             Update(_version, _versionLabel, WorkspaceCommand.SelectVersion);
             Update(_search, _searchLabel, WorkspaceCommand.Search);
             _showHidden.Checked = _workspace.Rows?.ShowHidden == true;
             _onlyDifferences.Checked = _workspace.Rows?.OnlyDifferences == true;
             _compareEverything.Checked = _workspace.ComparisonMode == ComparisonMode.Everything;
             _show.Enabled = _displays.Count > 1;
-            _toolTip.SetToolTip(_showLabel, GetText(_workspace.CanDo(WorkspaceCommand.ShowFileAndDevice)));
+            _toolTip.SetToolTip(_showLabel, GetText(_workspace.CanDoAfterYielding(WorkspaceCommand.ShowFileAndDevice)));
             _fileAndDevice.Checked = _workspace.Display == WorkspaceDisplay.FileAndDevice;
             _cancel.Enabled = _workspace.CanDo(WorkspaceCommand.Cancel) == MissingStep.None;
             _connection.Text = AppText.Get(IsConnected ? "Bar_Disconnect" : _workspace.Connection == ConnectionState.Lost ? "Bar_ConnectAgain" : "Bar_Connect");
-            _connection.Enabled = _workspace.CanDo(IsConnected ? WorkspaceCommand.Disconnect : WorkspaceCommand.Connect) == MissingStep.None;
+            _connection.Enabled = _workspace.CanDoAfterYielding(IsConnected ? WorkspaceCommand.Disconnect : WorkspaceCommand.Connect) == MissingStep.None;
 
             void Update(Control control, Label label, WorkspaceCommand command)
             {
-                var missing = _workspace.CanDo(command);
+                var missing = _workspace.CanDoAfterYielding(command);
                 control.Enabled = missing == MissingStep.None;
                 // A disabled control shows no tooltip.
                 _toolTip.SetToolTip(label, GetText(missing));
@@ -1164,7 +1266,7 @@ namespace Configurator.App.Forms
             var button = _bar.GetChildAtPoint(place) as Button;
             if (button == null || button.Enabled)
                 return "";
-            return GetText(_workspace.CanDo(button == _open ? WorkspaceCommand.Open : button == _save ? WorkspaceCommand.Save :
+            return GetText(_workspace.CanDoAfterYielding(button == _open ? WorkspaceCommand.Open : button == _save ? WorkspaceCommand.Save :
                 button == _load ? WorkspaceCommand.Load : button == _loadInto ? WorkspaceCommand.LoadInto :
                 IsConnected ? WorkspaceCommand.Disconnect : WorkspaceCommand.Connect));
         }
@@ -1177,6 +1279,118 @@ namespace Configurator.App.Forms
         }
 
         private static string GetText(MissingStep missing) => missing == MissingStep.None ? "" : AppText.Get(missing);
+
+        /// <summary>Agents wait until it is disposed.</summary>
+        private IDisposable Reserve()
+        {
+            _reservations++;
+            ShowReservation();
+            return new Reservation(this);
+        }
+
+        private sealed class Reservation : IDisposable
+        {
+            private MainForm _form;
+
+            public Reservation(MainForm form) => _form = form;
+
+            public void Dispose()
+            {
+                if (_form == null)
+                    return;
+                _form._reservations--;
+                _form.ShowReservation();
+                _form = null;
+            }
+        }
+
+        /// <summary>An entry counts too: a connection made by an agent would take it away.</summary>
+        private void ShowReservation() => _workspace.IsReserved = _reservations > 0 || _grid.IsEditing;
+
+        /// <summary>Ends the work of an agent if the command has to wait for it. To be called within a reservation, so that no other begins.</summary>
+        /// <returns>False if the window closes, or if another command is waiting already.</returns>
+        private async Task<bool> Yield(WorkspaceCommand command)
+        {
+            if (_isYielding)
+                return false;
+            if (command == WorkspaceCommand.Cancel || _workspace.CanDo(command) == MissingStep.None || _workspace.CanDoAfterYielding(command) != MissingStep.None)
+                return true;
+            _isYielding = true;
+            try
+            {
+                await _workspace.YieldToPerson();
+            }
+            finally
+            {
+                _isYielding = false;
+            }
+
+            return !IsDisposed && !_isClosing;
+        }
+
+        /// <summary>At the start of a command: what has to be done before, and <see cref="Check"/>.</summary>
+        private async Task<bool> Begin(WorkspaceCommand command) => FinishEntry() && await Yield(command) && Check(command);
+
+        private void ShowAgentAccess()
+        {
+            if (_isAsking)
+                return;
+            // The loss of a device is told afterwards. Agents go on meanwhile.
+            _isAsking = _isAgentAccessShown = true;
+            try
+            {
+                _dialogs.ShowAgentAccess(this, _agents, _settings.Agents);
+            }
+            finally
+            {
+                _isAgentAccessShown = false;
+                EndAsking();
+            }
+        }
+
+        private void ShowAgentLog()
+        {
+            var path = AgentLog.GetNewest(_settings.Agents.LogFolder);
+            if (path == null)
+                _dialogs.ShowMessage(this, AppText.Get("AgentAccess_NoLog"));
+            else
+                _dialogs.ShowAgentLog(this, path);
+        }
+
+        private void OnAgentsChanged()
+        {
+            if (IsDisposed)
+                return;
+            ShowAgents();
+            var failure = _agents.Status.Failure;
+            var isNew = failure != null && failure != _agentFailure;
+            _agentFailure = failure;
+            // The dialog was closed before the port could be opened.
+            if (isNew && !_isAgentAccessShown && !_isAsking && !_isClosing)
+                _dialogs.ShowMessage(this, AgentText.Describe(_agents.Status));
+        }
+
+        private void ShowAgents()
+        {
+            var status = _agents.Status;
+            _agentBar.Padding = new Padding(Em(0.25), Em(0.1), Em(0.25), Em(0.1));
+            _agentBar.ShowStatus(status);
+            var isShown = status.State != AccessState.Off;
+            if (isShown != _isAgentBarShown)
+            {
+                _isAgentBarShown = isShown;
+                ShowFile();
+                UpdateAgentItems();
+            }
+        }
+
+        private void UpdateAgentItems()
+        {
+            _stopAgentsItem.Enabled = _agents.Status.State != AccessState.Off;
+            _stopAgentsItem.ToolTipText = _stopAgentsItem.Enabled ? "" : AppText.Get(AccessState.Off);
+            _logItem.Enabled = AgentLog.GetNewest(_settings.Agents.LogFolder) != null;
+            _logItem.ToolTipText = _logItem.Enabled ? "" : AppText.Get("AgentAccess_NoLog");
+        }
 
         /// <summary>Keys and dropped files can ask for a command that is not available at the moment.</summary>
         private bool Check(WorkspaceCommand command)
@@ -1201,17 +1415,20 @@ namespace Configurator.App.Forms
             }
 
             var number = _workspace.File.Versions[_workspace.File.Versions.Count - 1 - _version.SelectedIndex].Number;
-            if (!await MayLoseValues())
-                ShowFile();
-            else if (_workspace.File.Versions.Any(v => v.Number == number)) // saving may have replaced it
-                _workspace.SelectVersion(number, true);
+            using (Reserve())
+            {
+                if (!await Yield(WorkspaceCommand.SelectVersion) || !await MayLoseValues())
+                    ShowFile();
+                else if (_workspace.File.Versions.Any(v => v.Number == number)) // saving may have replaced it
+                    _workspace.SelectVersion(number, true);
+            }
         }
 
         private bool IsConnected => _workspace.Connection == ConnectionState.Online || _workspace.Connection == ConnectionState.Connecting;
 
         private Task ToggleConnection() => IsConnected ? Disconnect() : Connect();
 
-        private void SelectDisplay()
+        private async void SelectDisplay()
         {
             if (_isFillingLists || _show.SelectedIndex < 0)
                 return;
@@ -1220,8 +1437,14 @@ namespace Configurator.App.Forms
                 _workspace.Show(_displays[_show.SelectedIndex]);
             else if (_workspace.Display == WorkspaceDisplay.Comparison)
                 _workspace.SetComparisonMode(Modes[_show.SelectedIndex - first]);
-            else if (!Compare())
-                ShowFile();
+            else
+            {
+                using (Reserve())
+                {
+                    if (!await Yield(WorkspaceCommand.Compare) || !Compare())
+                        ShowFile();
+                }
+            }
         }
 
         private void ToggleComparisonMode() =>
@@ -1242,7 +1465,7 @@ namespace Configurator.App.Forms
         /// <summary>For the table: what the editor starts with, or null after telling the reason.</summary>
         private EntryOffer GetOffer(Row row)
         {
-            var obstacle = _isAsking ? EditObstacle.WaitForOperation : _workspace.FindObstacle(row);
+            var obstacle = _isAsking || _isYielding ? EditObstacle.WaitForOperation : _workspace.FindObstacle(row);
             if (obstacle != EditObstacle.None)
             {
                 Tell(AppText.Get(obstacle));
@@ -1316,6 +1539,7 @@ namespace Configurator.App.Forms
             if (_isAsking || !Check(WorkspaceCommand.Compare))
                 return false;
             _isAsking = true;
+            var reservation = Reserve();
             try
             {
                 var choice = _dialogs.AskComparison(this, _workspace.GetComparisonOffer(), OpenOther);
@@ -1327,6 +1551,7 @@ namespace Configurator.App.Forms
             }
             finally
             {
+                reservation.Dispose();
                 EndAsking();
             }
         }

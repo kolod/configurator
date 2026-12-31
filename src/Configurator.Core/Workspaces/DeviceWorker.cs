@@ -132,6 +132,18 @@ namespace Configurator.Core.Workspaces
         public void ReadAgain(IReadOnlyList<ItemKey> keys) => Enqueue(() =>
             _reading?.Forget(keys.Select(_session.Description.Find).Where(i => i != null).SelectMany(GetNeeded).Select(i => i.Key)));
 
+        /// <summary>Reads some items and what is needed to show them, whether they are known or not. The visible rows wait until this has ended.</summary>
+        public void ReadItems(IReadOnlyList<ItemKey> keys) => Start(token =>
+        {
+            var items = keys.Select(_session.Description.Find).Where(i => i != null).SelectMany(GetNeeded).Distinct().ToList();
+            var reading = _session.StartReading(token, new Progress(this), items.Count);
+            using (_session.Enter())
+                reading.Read(items);
+            var read = reading.GetResult();
+            Post(() => _events.OnItemsRead(read));
+            EndAfter(read.End, read.PortFailure);
+        });
+
         /// <summary>Reads everything that belongs in a backup. The visible rows wait until this has ended.</summary>
         public void ReadAll(string program) => Start(token =>
         {
@@ -456,6 +468,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>During a search, for each device.</summary>
         void OnFound(FoundDevice device);
+
+        /// <summary>The answer to <see cref="DeviceWorker.ReadItems"/>, also after an early end.</summary>
+        void OnItemsRead(ItemValues read);
 
         /// <summary>The answer to <see cref="DeviceWorker.ReadAll"/>, also after an early end.</summary>
         void OnLoaded(ReadOutcome outcome);
