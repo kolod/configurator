@@ -31,6 +31,9 @@ The program
 - changes single values: without a device they are kept until they are saved; with a device each one is written after its
   own confirmation.
 
+A third program, the [bridge](#bridge-for-agents), is prepared for the access of agents (programs with a language model). **It is of no use yet**: the part
+of the main program that would call it does not exist.
+
 With Modbus it uses the functions 03, 04 and 01 (read registers, input registers and coils) and 06 (write one register), so
 32-bit values, texts and coils can be read but not written. Discrete inputs (function 02) are not read. The protocol of OVEN needs addresses of 8 bits and does not work through converters of other manufacturers.
 
@@ -44,11 +47,15 @@ With Modbus it uses the functions 03, 04 and 01 (read registers, input registers
   [quickstart](specs/005-oven-protocol/quickstart.md). [Through the router](specs/006-oven-router/quickstart.md) the same values were read, and the writing was done.
 - **The router was tried with one real device**, over the internet, otherwise within one computer and with simulated lines; the converters of other manufacturers only with simulated
   ones. Real converters are still to be tried.
+- **The bridge was tried within one computer**, with Claude Code and a simulated MCP server. Its request to an internet router was tried only with a
+  simulated one; the way over the internet, two computers and Windows 7 are still to be tried, see its
+  [quickstart](specs/007-mcp-bridge/quickstart.md#by-hand-before-a-release).
 - Windows 8.1 and 10. On Windows 7 SP1 only the reading just mentioned and the protected connection of the router were tried; everything
   else was done on Windows 11.
 - The German, French, Spanish and Japanese texts were not reviewed by native speakers.
 - The writing of parameters and the protection of the network connection were not reviewed by an independent person; see the safety
-  reviews of the [program](specs/003-user-interface/checklists/safety.md) and of the [router](specs/004-modbus-router/checklists/safety.md).
+  reviews of the [program](specs/003-user-interface/checklists/safety.md), the [router](specs/004-modbus-router/checklists/safety.md) and the
+  [bridge](specs/007-mcp-bridge/checklists/safety.md).
 
 What is due before a first release is listed in the [quickstart](specs/003-user-interface/quickstart.md#by-hand-before-the-first-release) and in that of the
 [router](specs/004-modbus-router/quickstart.md#by-hand-before-a-release).
@@ -105,6 +112,40 @@ The proposed network port is 47502. Whoever has the key can change the parameter
 needs it. A converter of another manufacturer has no protection at all: the program asks before it uses one. Use it only in a
 network that you trust.
 
+## Bridge for agents
+
+`ConfiguratorBridge.exe` runs on the computer of an agent such as Claude Code. It waits at one network port for the call of an MCP server, the program
+that offers its tools to agents, and passes the requests of the agent on to it. So the computer at the equipment needs no open port. The MCP
+server of the main program is still to be made; whoever wants to build one finds everything in the
+[description of the exchange](specs/007-mcp-bridge/contracts/bridge-exchange.md).
+
+1. Copy `src/Configurator.Bridge/bin/Release/net48/ConfiguratorBridge.exe` to a folder of its own and start it. It is a single file without
+   installation; it writes its settings, `ConfiguratorBridge.ini`, and a certificate for the agent, `ConfiguratorBridge.pem`, next to it.
+2. Press "Start". Give the address and the key that the window shows to the MCP server.
+3. Press "Settings for the agent …" and take both parts over into the files of Claude Code that are named there. Another agent needs the
+   values under "General", and it must be able to trust a given certificate. Then start the agent again.
+
+Or without a window:
+
+```powershell
+ConfiguratorBridge --start
+ConfiguratorBridge --agent-settings claude-code
+```
+
+`--help` shows [all arguments](specs/007-mcp-bridge/contracts/bridge-program.md#command-line). The proposed network ports are 47503 for the MCP server
+and 47504 for the agent; the second one can be reached only from the same computer unless you choose another address.
+
+Before you use it:
+
+- **Whoever controls the computer of the bridge can read all messages.** Both connections are encrypted, but separately, and in between the
+  messages are readable in the memory of the bridge. It neither shows nor saves them.
+- **An agent sends what it reads to the provider of its language model**, for example names and values of parameters.
+- The bridge does not check what an agent asks for. What is permitted, and the confirmation of every write by a person, is the task of the MCP server.
+- "Reachable from the internet (UPnP)" is off. If you tick it, the bridge asks the internet router to forward the port of the MCP server, and
+  everybody on the internet can reach this port; only the key protects it then.
+- The settings for the agent contain an access token. Keep them out of repositories. Token and key can be replaced at any time, and "Stop" ends the
+  access at once.
+
 ## Build and test
 
 Needs Windows and the .NET SDK named in [global.json](global.json). The first build downloads packages.
@@ -114,6 +155,7 @@ dotnet build Configurator.slnx -c Release
 dotnet test tests/Configurator.Core.Tests -c Release --no-build
 dotnet test tests/Configurator.App.Tests -c Release --no-build
 dotnet test tests/Configurator.Router.Tests -c Release --no-build
+dotnet test tests/Configurator.Bridge.Tests -c Release --no-build
 ```
 
 The programs target .NET Framework 4.8 and are meant for Windows 7 SP1 to Windows 11.
@@ -150,6 +192,9 @@ also [devices/README.md](devices/README.md).
 | [Routes](specs/004-modbus-router/contracts/routes-api.md), [their screens](specs/004-modbus-router/contracts/screens.md) | what the main program uses and shows for routers and converters |
 | [Router program](specs/004-modbus-router/contracts/router-program.md) | window, arguments and exit codes |
 | [Exchange with the router](specs/004-modbus-router/contracts/router-exchange.md) | the protocol, for building another router |
+| [Bridge program](specs/007-mcp-bridge/contracts/bridge-program.md) | window, arguments and exit codes |
+| [Agent port](specs/007-mcp-bridge/contracts/agent-port.md) | how agents connect, failures and generated settings |
+| [Exchange with the bridge](specs/007-mcp-bridge/contracts/bridge-exchange.md) | the protocol, for building an MCP server |
 | [Constitution](.specify/memory/constitution.md) | rules of the project; safety of the equipment comes first |
 
 ## License

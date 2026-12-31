@@ -1,9 +1,7 @@
 using System;
-using System.ComponentModel;
 using System.IO;
 using System.Net.Security;
 using System.Security.Authentication;
-using System.Security.Cryptography;
 using System.Threading;
 
 namespace Configurator.Core.Routing
@@ -22,7 +20,7 @@ namespace Configurator.Core.Routing
         /// <summary>The side of the main program, after the other side was recognised as a router.</summary>
         /// <param name="stream">Closed after a failure, and with the result.</param>
         /// <exception cref="RouteException">There is no such connection.</exception>
-        public static ProtectedStream Open(Stream stream, RouterKey key, RouteTimes times) => Limit(stream, times, () =>
+        public static ProtectedStream Open(Stream stream, RouterKey key, RouteTimes times) => Protection.Limit(stream, times.Protection, () =>
         {
             Write(stream, RouterMessage.Begin(1, RouterMessage.Version));
             var begun = ReadAnswer(stream, 1, RouterMessage.Beginning, RouterMessage.MaxPlain);
@@ -32,7 +30,7 @@ namespace Configurator.Core.Routing
             // Whose certificate it is follows from the proof. Another name for each connection prevents that a session is resumed.
             var protection = new SslStream(stream, false, (sender, certificate, chain, errors) => true);
             protection.AuthenticateAsClient(Guid.NewGuid().ToString("N"), null, SslProtocols.Tls12, false);
-            Check(protection);
+            Protection.Check(protection);
 
             var client = new ScramClient(key, RouterCertificate.GetBinding(protection.RemoteCertificate));
             Write(protection, RouterMessage.Prove(2, client.Start()));
@@ -47,7 +45,7 @@ namespace Configurator.Core.Routing
         /// <summary>The side of the router. Before the proof it tells only that it is a router and its version.</summary>
         /// <param name="stream">Closed after a failure, and with the result.</param>
         /// <exception cref="RouteException">The caller is not a main program with the right key.</exception>
-        public static ProtectedStream Accept(Stream stream, RouterCertificate certificate, ScramSecret secret, RouteTimes times) => Limit(stream, times, () =>
+        public static ProtectedStream Accept(Stream stream, RouterCertificate certificate, ScramSecret secret, RouteTimes times) => Protection.Limit(stream, times.Protection, () =>
         {
             var isSupported = true;
             try
@@ -63,7 +61,7 @@ namespace Configurator.Core.Routing
 
             var protection = new SslStream(stream, false);
             protection.AuthenticateAsServer(certificate.Certificate, false, SslProtocols.Tls12, false);
-            Check(protection);
+            Protection.Check(protection);
 
             var server = new ScramServer(secret, certificate.Binding);
             var request = ReadRequest(protection, RouterMessage.MaxProtected);
@@ -127,40 +125,6 @@ namespace Configurator.Core.Routing
         {
             var bytes = message.ToBytes();
             stream.Write(bytes, 0, bytes.Length);
-        }
-
-        private static void Check(SslStream stream)
-        {
-            if (stream.SslProtocol != SslProtocols.Tls12 || !stream.IsEncrypted || !stream.IsSigned || stream.CipherStrength < 128)
-                throw new AuthenticationException("The protection is too weak.");
-        }
-
-        /// <summary>Ends the connection when the time is over or the action fails, and turns every error into a failure.</summary>
-        private static ProtectedStream Limit(Stream stream, RouteTimes times, Func<ProtectedStream> action)
-        {
-            var isOver = 0;
-            // Reading and the handshake have no time limit of their own that works in every step.
-            using (var timer = new Timer(state =>
-            {
-                if (Interlocked.CompareExchange(ref isOver, 1, 0) == 0)
-                    stream.Dispose();
-            }, null, times.Protection, Timeout.InfiniteTimeSpan))
-            {
-                try
-                {
-                    var result = action();
-                    if (Interlocked.CompareExchange(ref isOver, 2, 0) == 0)
-                        return result;
-                    throw new RouteException(RouteFailureKind.NoAnswer);
-                }
-                catch (Exception e) when (e is RouteException || e is IOException || e is ObjectDisposedException || e is FormatException || e is AuthenticationException ||
-                                          e is Win32Exception || e is CryptographicException || e is InvalidOperationException)
-                {
-                    var isLate = Interlocked.Exchange(ref isOver, 2) == 1;
-                    stream.Dispose();
-                    throw isLate ? new RouteException(RouteFailureKind.NoAnswer, e) : e as RouteException ?? new RouteException(RouteFailureKind.NotARouter, e);
-                }
-            }
         }
     }
 }

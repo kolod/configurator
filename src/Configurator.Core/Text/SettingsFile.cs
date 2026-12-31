@@ -23,12 +23,16 @@ namespace Configurator.Core.Text
 
         private SettingsFile(string path) => _path = path;
 
+        /// <summary>False if the file is there but cannot be read, perhaps only at this moment. Writing it would then lose what it has.</summary>
+        public bool IsRead { get; private set; } = true;
+
         public static SettingsFile Load(string path)
         {
             var result = new SettingsFile(path);
             try
             {
-                if (File.Exists(path) && new FileInfo(path).Length <= MaxBytes)
+                result.IsRead = !File.Exists(path);
+                if (!result.IsRead && new FileInfo(path).Length <= MaxBytes)
                 {
                     foreach (var line in File.ReadAllLines(path, Encoding.UTF8))
                     {
@@ -36,6 +40,8 @@ namespace Configurator.Core.Text
                         if (separator > 0)
                             result._values[line.Substring(0, separator).Trim()] = line.Substring(separator + 1).Trim();
                     }
+
+                    result.IsRead = true;
                 }
             }
             catch (Exception e) when (IsAccessError(e))

@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Pont MCP Configurator</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>&amp;Copier</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Copy_Failed" xml:space="preserve">
+    <value>Le presse-papiers est utilisé par un autre programme. Réessayez.</value>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Erreur inattendue</value>
+  </data>
+  <data name="Error_Text" xml:space="preserve">
+    <value>Une erreur inattendue s’est produite. Si le programme est encore ouvert, vous pouvez continuer. Copiez ce texte et envoyez-le à l’auteur.</value>
+  </data>
+  <data name="Argument_Secret" xml:space="preserve">
+    <value>Une clé ou un jeton ne peut pas être un argument, car d’autres programmes le voient. Écrivez une clé dans un fichier et utilisez {0}.</value>
+  </data>
+  <data name="Argument_SamePort" xml:space="preserve">
+    <value>{0} et {1} doivent être des ports différents.</value>
+  </data>
+  <data name="Argument_Kind" xml:space="preserve">
+    <value>« {0} » n’est pas un des types {1}.</value>
+  </data>
+  <data name="Argument_Unknown" xml:space="preserve">
+    <value>Argument inconnu : {0}</value>
+  </data>
+  <data name="Argument_Twice" xml:space="preserve">
+    <value>{0} est indiqué deux fois.</value>
+  </data>
+  <data name="Argument_NoValue" xml:space="preserve">
+    <value>Il manque une valeur après {0}.</value>
+  </data>
+  <data name="Argument_Port" xml:space="preserve">
+    <value>« {0} » n’est pas un port réseau. C’est un nombre de 1 à 65535.</value>
+  </data>
+  <data name="Argument_Alone" xml:space="preserve">
+    <value>{0} s’utilise seul ou avec {1}.</value>
+  </data>
+  <data name="Argument_Both" xml:space="preserve">
+    <value>{0} et {1} s’excluent mutuellement.</value>
+  </data>
+  <data name="Argument_Way" xml:space="preserve">
+    <value>Il faut {0} ou {1}.</value>
+  </data>
+  <data name="Argument_Language" xml:space="preserve">
+    <value>« {0} » n’est pas une des langues {1}.</value>
+  </data>
+  <data name="Key_New" xml:space="preserve">
+    <value>Nouvelle clé : {0}</value>
+  </data>
+  <data name="Settings_NotKept" xml:space="preserve">
+    <value>La clé, le jeton et le certificat ne peuvent pas être conservés, car il est impossible d’écrire dans ce dossier : {0}. Les réglages d’un agent en ont besoin ; copiez le programme dans un autre dossier.</value>
+  </data>
+  <data name="Lost_Unreadable" xml:space="preserve">
+    <value>Le jeton et le certificat n’ont pas pu être lus, par exemple parce qu’ils appartiennent à un autre utilisateur de Windows. Il y en a de nouveaux ; reprenez les réglages de l’agent.</value>
+  </data>
+  <data name="Lost_OtherAddress" xml:space="preserve">
+    <value>Le certificat n’a pas été créé pour l’adresse actuelle. Il y en a un nouveau ; reprenez les réglages de l’agent.</value>
+  </data>
+  <data name="Lost_Moved" xml:space="preserve">
+    <value>Le programme a été déplacé dans un autre dossier. Reprenez les réglages de l’agent.</value>
+  </data>
+  <data name="Reach_Server" xml:space="preserve">
+    <value>Le serveur MCP appelle le port {1} à l’une de ces adresses : {0}</value>
+  </data>
+  <data name="Reach_None" xml:space="preserve">
+    <value>Cet ordinateur n’a pas d’adresse dans un réseau ; seul un serveur MCP sur cet ordinateur peut donc appeler.</value>
+  </data>
+  <data name="Reach_Agent" xml:space="preserve">
+    <value>Les agents sur cet ordinateur utilisent {0}. « {1} » affiche leurs réglages.</value>
+  </data>
+  <data name="End_Hint" xml:space="preserve">
+    <value>Ctrl+C termine le programme.</value>
+  </data>
+  <data name="State_Waiting" xml:space="preserve">
+    <value>En attente d’un serveur MCP sur le port réseau {0}</value>
+  </data>
+  <data name="State_Refused" xml:space="preserve">
+    <value>{0} a été refusé : {1}</value>
+  </data>
+  <data name="State_Connected" xml:space="preserve">
+    <value>Connecté à {0}</value>
+  </data>
+  <data name="State_Stopped" xml:space="preserve">
+    <value>Arrêté</value>
+  </data>
+  <data name="Failure_OuterPortInUse" xml:space="preserve">
+    <value>Le port du serveur MCP est utilisé par un autre programme. Choisissez-en un autre des deux côtés.</value>
+  </data>
+  <data name="Failure_AgentPortInUse" xml:space="preserve">
+    <value>Le port de l’agent est utilisé par un autre programme. Choisissez-en un autre et reprenez les réglages de l’agent.</value>
+  </data>
+  <data name="Failure_NotAllowed" xml:space="preserve">
+    <value>Windows ne permet pas l’utilisation d’un port. Choisissez-en un autre.</value>
+  </data>
+  <data name="Failure_AddressMissing" xml:space="preserve">
+    <value>Cet ordinateur n’a plus l’adresse prévue pour l’agent. Choisissez-en une autre.</value>
+  </data>
+  <data name="Failure_WrongKey" xml:space="preserve">
+    <value>La clé est différente.</value>
+  </data>
+  <data name="Failure_WrongVersion" xml:space="preserve">
+    <value>Il utilise une autre version de l’échange. Utilisez des programmes de la même version.</value>
+  </data>
+  <data name="Failure_InUse" xml:space="preserve">
+    <value>Un autre serveur MCP est connecté.</value>
+  </data>
+  <data name="Failure_NotAServer" xml:space="preserve">
+    <value>Ce n’est pas un serveur MCP pour ce pont, ou il n’a pas répondu à temps.</value>
+  </data>
+  <data name="Failure_Other" xml:space="preserve">
+    <value>Windows signale l’erreur {0}.</value>
+  </data>
+  <data name="Group_Server" xml:space="preserve">
+    <value>Serveur MCP</value>
+  </data>
+  <data name="Group_Agent" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="Window_Language" xml:space="preserve">
+    <value>Langue :</value>
+  </data>
+  <data name="Window_Port" xml:space="preserve">
+    <value>Port :</value>
+  </data>
+  <data name="Window_Addresses" xml:space="preserve">
+    <value>Adresses :</value>
+  </data>
+  <data name="Window_Key" xml:space="preserve">
+    <value>Clé :</value>
+  </data>
+  <data name="Window_State" xml:space="preserve">
+    <value>État :</value>
+  </data>
+  <data name="Window_AgentAddress" xml:space="preserve">
+    <value>Adresse, port :</value>
+  </data>
+  <data name="Window_Counts" xml:space="preserve">
+    <value>Requêtes : {0} · Réponses : {1} · Échecs : {2} · Dernière : {3}</value>
+  </data>
+  <data name="State_Off" xml:space="preserve">
+    <value>Non démarré</value>
+  </data>
+  <data name="State_Starting" xml:space="preserve">
+    <value>Démarrage…</value>
+  </data>
+  <data name="State_Stopping" xml:space="preserve">
+    <value>Arrêt…</value>
+  </data>
+  <data name="State_ConnectedSince" xml:space="preserve">
+    <value>Connecté à {0} depuis {1}</value>
+  </data>
+  <data name="State_RefusedMany" xml:space="preserve">
+    <value>{0} appelants ont été refusés. Le dernier : {1}</value>
+  </data>
+  <data name="Agent_ThisComputer" xml:space="preserve">
+    <value>Cet ordinateur seulement</value>
+  </data>
+  <data name="Agent_Connected" xml:space="preserve">
+    <value>Connecté</value>
+  </data>
+  <data name="Agent_None" xml:space="preserve">
+    <value>Non connecté</value>
+  </data>
+  <data name="Button_Start" xml:space="preserve">
+    <value>Démarrer</value>
+  </data>
+  <data name="Button_Stop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="Button_NewKey" xml:space="preserve">
+    <value>Nouvelle clé</value>
+  </data>
+  <data name="Button_NewToken" xml:space="preserve">
+    <value>Nouveau jeton</value>
+  </data>
+  <data name="Button_AgentSettings" xml:space="preserve">
+    <value>Réglages de l’agent…</value>
+  </data>
+  <data name="Button_UseAddress" xml:space="preserve">
+    <value>Utiliser l’adresse</value>
+  </data>
+  <data name="Button_Show" xml:space="preserve">
+    <value>Afficher le jeton</value>
+  </data>
+  <data name="Button_Hide" xml:space="preserve">
+    <value>Masquer le jeton</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>Enregistrer…</value>
+  </data>
+  <data name="Button_Replace" xml:space="preserve">
+    <value>Remplacer</value>
+  </data>
+  <data name="Hint_Port" xml:space="preserve">
+    <value>Un port est un nombre de {0} à {1}.</value>
+  </data>
+  <data name="Hint_SamePort" xml:space="preserve">
+    <value>Le serveur MCP et l’agent ont besoin de ports différents.</value>
+  </data>
+  <data name="Hint_Start" xml:space="preserve">
+    <value>Rien n’est encore ouvert. « {0} » ouvre les deux ports ; le serveur MCP a besoin de l’adresse, du port et de la clé.</value>
+  </data>
+  <data name="Hint_Waiting" xml:space="preserve">
+    <value>Le serveur MCP doit appeler une adresse affichée ci-dessus, avec ce port et cette clé.</value>
+  </data>
+  <data name="Hint_Firewall" xml:space="preserve">
+    <value>Si le pare-feu Windows le demande, autorisez l’accès ; un administrateur peut être nécessaire. Sinon, aucun autre ordinateur ne pourra appeler.</value>
+  </data>
+  <data name="Hint_Agent" xml:space="preserve">
+    <value>L’agent a besoin de ses réglages, s’il ne les a pas encore : « {0} ».</value>
+  </data>
+  <data name="Hint_ServerGone" xml:space="preserve">
+    <value>{0} a été déconnecté à {1}.</value>
+  </data>
+  <data name="Hint_KeyReplaced" xml:space="preserve">
+    <value>Il y a une nouvelle clé. Le serveur MCP en a besoin pour rappeler.</value>
+  </data>
+  <data name="Hint_TokenReplaced" xml:space="preserve">
+    <value>Il y a un nouveau jeton. Reprenez les réglages de l’agent.</value>
+  </data>
+  <data name="NewKey_Question" xml:space="preserve">
+    <value>Le serveur MCP {0} est connecté. Avec une nouvelle clé, sa connexion se termine, et il ne pourra pas rappeler tant que la nouvelle n’y est pas saisie.</value>
+  </data>
+  <data name="NewToken_Question" xml:space="preserve">
+    <value>Un agent est connecté. Avec un nouveau jeton, sa connexion se termine, et il sera refusé tant qu’il n’aura pas les nouveaux réglages.</value>
+  </data>
+  <data name="Close_Question" xml:space="preserve">
+    <value>Le pont est utilisé. Si la fenêtre est fermée, toutes les connexions se terminent et les résultats des requêtes en cours restent inconnus.</value>
+  </data>
+  <data name="AgentAddress_Question" xml:space="preserve">
+    <value>Avec l’adresse {0}, tous les ordinateurs du réseau local peuvent atteindre le port de l’agent. Quiconque a le jeton peut alors utiliser le serveur MCP.</value>
+  </data>
+  <data name="Agent_Title" xml:space="preserve">
+    <value>Réglages de l’agent</value>
+  </data>
+  <data name="Agent_Secret" xml:space="preserve">
+    <value>Ces réglages sont secrets : quiconque a le jeton peut utiliser le serveur MCP par ce pont.</value>
+  </data>
+  <data name="Kind_ClaudeCode" xml:space="preserve">
+    <value>Claude Code</value>
+  </data>
+  <data name="Kind_General" xml:space="preserve">
+    <value>Autre agent</value>
+  </data>
+  <data name="Agent_ServerPart" xml:space="preserve">
+    <value>1. Pour {0} d’un projet, avec le jeton :</value>
+  </data>
+  <data name="Agent_EnvironmentPart" xml:space="preserve">
+    <value>2. Pour {0} dans le dossier .claude de l’utilisateur :</value>
+  </data>
+  <data name="Agent_Notes" xml:space="preserve">
+    <value>Ajoutez les deux parties à ce que ces fichiers contiennent déjà. Ne mettez pas la première dans un dépôt.
+La seconde partie n’a pas d’effet dans les réglages d’un projet.
+Si NODE_EXTRA_CA_CERTS est déjà défini, ajoutez plutôt le contenu de {0} au fichier qui y est indiqué.
+Redémarrez ensuite Claude Code. Si le serveur MCP n’était pas connecté à ce moment, reconnectez-vous avec /mcp.
+Si ce programme est déplacé dans un autre dossier, reprenez la seconde partie.</value>
+  </data>
+  <data name="Agent_NotesGeneral" xml:space="preserve">
+    <value>L’agent parle MCP sur HTTP (« Streamable HTTP ») et doit envoyer le champ d’en-tête avec chaque requête. Il doit faire confiance à ce certificat précis ; ne désactivez pas la vérification, prenez plutôt un autre agent.</value>
+  </data>
+  <data name="General_Address" xml:space="preserve">
+    <value>Adresse :</value>
+  </data>
+  <data name="General_HeaderField" xml:space="preserve">
+    <value>Champ d’en-tête :</value>
+  </data>
+  <data name="General_HeaderValue" xml:space="preserve">
+    <value>Valeur du champ :</value>
+  </data>
+  <data name="General_Token" xml:space="preserve">
+    <value>Jeton :</value>
+  </data>
+  <data name="General_Certificate" xml:space="preserve">
+    <value>Fichier du certificat :</value>
+  </data>
+  <data name="General_Fingerprint" xml:space="preserve">
+    <value>SHA-256 du certificat :</value>
+  </data>
+  <data name="Save_Question" xml:space="preserve">
+    <value>{0} existe déjà. Tout son contenu serait remplacé. S’il contient d’autres réglages, annulez et ajoutez la nouvelle partie à la main.</value>
+  </data>
+  <data name="Save_Done" xml:space="preserve">
+    <value>Enregistré : {0}</value>
+  </data>
+  <data name="Save_Failed" xml:space="preserve">
+    <value>Impossible d’écrire le fichier : {0}</value>
+  </data>
+  <data name="Window_Forward" xml:space="preserve">
+    <value>Accessible depuis Internet (UPnP)</value>
+  </data>
+  <data name="Window_PublicAddress" xml:space="preserve">
+    <value>Adresse publique :</value>
+  </data>
+  <data name="Button_Forward" xml:space="preserve">
+    <value>Autoriser</value>
+  </data>
+  <data name="Forward_Question" xml:space="preserve">
+    <value>Tant que le pont fonctionne, le routeur Internet laissera les appels de tout Internet atteindre le port du serveur MCP. La clé reste nécessaire pour se connecter. Le port de l’agent n’est jamais ouvert ainsi.</value>
+  </data>
+  <data name="Forward_Searching" xml:space="preserve">
+    <value>Demande de redirection de port au routeur Internet…</value>
+  </data>
+  <data name="Forward_Reach" xml:space="preserve">
+    <value>Par Internet, le serveur MCP doit appeler l’adresse publique avec son port.</value>
+  </data>
+  <data name="Forward_Unlimited" xml:space="preserve">
+    <value>Le routeur Internet n’autorise qu’une redirection de port sans fin. Elle est supprimée à l’arrêt du pont ou au prochain démarrage du programme.</value>
+  </data>
+  <data name="Forward_NotPublic" xml:space="preserve">
+    <value>Le routeur Internet n’a lui-même que l’adresse {0}, qui n’est pas publique. Un appel depuis Internet n’arrivera pas ; demandez une adresse publique au fournisseur d’accès.</value>
+  </data>
+  <data name="Forward_NoAddress" xml:space="preserve">
+    <value>Le routeur Internet redirige le port {0}, mais n’indique pas d’adresse publique. Il n’en a peut-être pas, et un appel depuis Internet n’arrivera pas.</value>
+  </data>
+  <data name="Forward_NotFound" xml:space="preserve">
+    <value>Aucun routeur Internet ne répond par UPnP. UPnP est peut-être désactivé dans ses réglages.</value>
+  </data>
+  <data name="Forward_Refused" xml:space="preserve">
+    <value>Le routeur Internet n’autorise pas la redirection de port.</value>
+  </data>
+  <data name="Forward_Taken" xml:space="preserve">
+    <value>Le routeur Internet redirige déjà le port {0} et les suivants vers d’autres.</value>
+  </data>
+  <data name="Forward_CannotBeNoted" xml:space="preserve">
+    <value>Le routeur Internet n’autorise qu’une redirection de port sans fin. Elle n’a pas été créée, car le programme ne peut pas noter ici qu’il doit la supprimer.</value>
+  </data>
+  <data name="Forward_Unusable" xml:space="preserve">
+    <value>Les réponses du routeur Internet sont inutilisables.</value>
+  </data>
+  <data name="Forward_Other" xml:space="preserve">
+    <value>Le routeur Internet signale l’erreur {0}.</value>
+  </data>
+  <data name="Forward_ByHand" xml:space="preserve">
+    <value>Pour les appels depuis Internet, redirigez à la main le port TCP {0} vers cet ordinateur dans les réglages du routeur Internet.</value>
+  </data>
+  <data name="Forward_LeftRemoved" xml:space="preserve">
+    <value>Une redirection de port sans fin laissée par une exécution précédente a disparu du routeur Internet.</value>
+  </data>
+  <data name="Forward_LeftRemaining" xml:space="preserve">
+    <value>Une redirection de port sans fin n’a pas pu être supprimée. Le prochain démarrage réessaiera ; ou supprimez « {0} » à la main dans les réglages du routeur Internet.</value>
+  </data>
+  <data name="Argument_Address" xml:space="preserve">
+    <value>« {0} » n’est pas l’adresse d’un ordinateur d’un réseau local, comme 127.0.0.1 ou 192.168.1.35.</value>
+  </data>
+  <data name="Key_None" xml:space="preserve">
+    <value>Il n’y a pas encore de clé. {0} en crée une.</value>
+  </data>
+  <data name="Key_Unreadable" xml:space="preserve">
+    <value>Impossible de lire le fichier contenant la clé : {0}</value>
+  </data>
+  <data name="Key_Wrong" xml:space="preserve">
+    <value>La première ligne du fichier n’est pas une clé valide : {0}</value>
+  </data>
+  <data name="Reach_AgentNetwork" xml:space="preserve">
+    <value>Les agents de cet ordinateur et du réseau local utilisent {0}. « {1} » affiche leurs réglages.</value>
+  </data>
+  <data name="Reach_Public" xml:space="preserve">
+    <value>Par Internet, le serveur MCP appelle {0}</value>
+  </data>
+  <data name="Usage" xml:space="preserve">
+    <value>Utilisation :
+  {0} --start [--port 47503] [--agent-port 47504] [--agent-address ADDRESS] [--forward] [--key-file FILE]
+      [--name TEXT] [--language CODE]
+  {0} --agent-settings claude-code|general [--agent-port 47504] [--agent-address ADDRESS] [--language CODE]
+  {0} --show-key | --new-key | --new-token | --help [--language CODE]
+
+  --start           ouvrir les deux ports et transmettre les demandes des agents au serveur MCP, jusqu’à Ctrl+C
+  --port            le port réseau que le serveur MCP appelle
+  --agent-port      le port réseau pour les agents
+  --agent-address   l’adresse pour les agents au lieu de 127.0.0.1 ; avec une autre, tout ordinateur du réseau
+                    local atteint le port des agents, et quiconque a le jeton peut utiliser le serveur MCP
+  --forward         demander par UPnP au routeur Internet de rediriger le port du serveur MCP ; il est alors
+                    accessible depuis tout Internet
+  --key-file        la première ligne de ce fichier est la clé ; sinon, celle de {1} est utilisée
+  --name            affiché sur le serveur MCP au lieu du nom de cet ordinateur
+  --agent-settings  afficher les réglages d’un agent, avec le jeton ; avec les mêmes adresse et port
+  --show-key        afficher la clé pour le serveur MCP
+  --new-key         créer une clé, la conserver dans {1} et l’afficher ; un pont en marche garde l’ancienne
+  --new-token       de même avec le jeton des agents
+  --language        en, uk, de, fr, es ou ja au lieu de la langue de Windows
+  --help            afficher ce texte
+
+La clé, le jeton et le certificat sont conservés dans {1} et dans un fichier voisin.
+Sans argument, la fenêtre s’ouvre.</value>
+  </data>
+</root>

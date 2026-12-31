@@ -39,6 +39,8 @@ namespace Configurator.App.Tests
         /// </summary>
         private static readonly string[] RouteTypes =
         {
+            // Only the end of sending, so that the last message still arrives.
+            "System.Net.Sockets.SocketShutdown",
             "System.Net.Dns", "System.Net.EndPoint", "System.Net.IPAddress", "System.Net.IPEndPoint",
             // Only to show the addresses of this computer.
             "System.Net.NetworkInformation.GatewayIPAddressInformation",
@@ -55,7 +57,11 @@ namespace Configurator.App.Tests
             "System.Net.Security.SslStream", "System.Net.Sockets.AddressFamily", "System.Net.Sockets.NetworkStream", "System.Net.Sockets.Socket",
             "System.Net.Sockets.SocketError", "System.Net.Sockets.SocketException", "System.Net.Sockets.TcpClient", "System.Net.Sockets.TcpListener",
             // Settings of such a connection to a converter: signs of life, waiting for data, and ending it at once.
-            "System.Net.Sockets.IOControlCode", "System.Net.Sockets.LingerOption", "System.Net.Sockets.SelectMode"
+            "System.Net.Sockets.IOControlCode", "System.Net.Sockets.LingerOption", "System.Net.Sockets.SelectMode",
+            // Only to ask the internet router of the own network for the way to the bridge, if the user wants that (constitution 1.2.0, 007 R-6).
+            "System.Net.HttpStatusCode", "System.Net.HttpWebRequest", "System.Net.HttpWebResponse", "System.Net.IWebProxy", "System.Net.ServicePoint", "System.Net.WebException",
+            "System.Net.WebHeaderCollection", "System.Net.WebRequest", "System.Net.WebResponse", "System.Net.Sockets.ProtocolType", "System.Net.Sockets.SocketOptionLevel",
+            "System.Net.Sockets.SocketOptionName", "System.Net.Sockets.SocketType"
         };
 
         /// <summary>All types of other assemblies, and all members of them, that the code of an assembly uses.</summary>
