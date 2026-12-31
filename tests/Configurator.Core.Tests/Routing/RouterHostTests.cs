@@ -29,7 +29,7 @@ namespace Configurator.Core.Tests.Routing
         private static byte[] Frame(params byte[] content) => SimulatedDevice.Seal(content);
 
         /// <summary>A request to pass on a frame that may be wrong.</summary>
-        private static RouterMessage PassOn(int transaction, byte[] frame, uint validUntil, byte line = 1) => new RouterMessage(transaction, RouterMessage.Passing,
+        private static RouterMessage PassOn(int transaction, byte[] frame, uint validUntil, byte line = 1, byte function = RouterMessage.Passing) => new RouterMessage(transaction, function,
             new byte[] { line, 0, 1, 0, 0, 0, 0, 0, (byte)(validUntil >> 24), (byte)(validUntil >> 16), (byte)(validUntil >> 8), (byte)validUntil }.Concat(frame).ToArray());
 
         private uint Later(double seconds = 4) => (uint)(_lines.Clock.Elapsed.TotalMilliseconds + seconds * 1000);
@@ -201,6 +201,45 @@ namespace Configurator.Core.Tests.Routing
                     Assert.Equal(code, answer.ReadRefusal(true));
                     Assert.Equal((uint)_lines.Clock.Elapsed.TotalMilliseconds, answer.ReadClock());
                 }
+            }
+        }
+
+        /// <summary>Each function takes only whole frames of its own protocol, so nothing else can get to the line.</summary>
+        [Fact]
+        public void WrongOvenRequestsAreRefusedAndNeverSent()
+        {
+            byte[] Text(string text) => System.Text.Encoding.ASCII.GetBytes(text);
+            var good = Text("#GGHGTMOHIHIM\r");
+            Assert.Equal(good, OvenFixtures.ReadRequest(0, "dev"));
+            using (var router = new TestRouter(_lines))
+            using (var main = router.OpenRaw())
+            {
+                Ask(main, RouterMessage.OpenLine(1, 1, Settings));
+                Refuses(good, RouterMessage.Passing);
+                Refuses(Frame(1, 3, 0, 0, 0, 1));
+                Refuses(new byte[0]);
+                Refuses(good.Concat(good).ToArray());
+                Refuses(good.Concat(new byte[] { 0 }).ToArray());
+                Refuses(new byte[] { 0 }.Concat(good).ToArray());
+                for (var length = 1; length < good.Length; length++)
+                {
+                    Refuses(good.Take(length).ToArray());
+                    Refuses(good.Select((b, i) => i == length ? (byte)(b ^ 1) : b).ToArray());
+                }
+
+                Assert.Empty(_lines.Requests);
+                // Address 0 and those above 247 exist here.
+                foreach (var address in new[] { 0, 255 })
+                {
+                    var frame = OvenFixtures.ReadRequest(address, "dev");
+                    Assert.Equal(LineStatus.Done, Ask(main, PassOn(3, frame, Later(), function: RouterMessage.PassingOven)).ReadPassed().Status);
+                    Assert.Equal(frame, _lines.Requests.Last().Request.Frame);
+                }
+
+                Assert.Equal(2, _lines.Requests.Count);
+
+                void Refuses(byte[] frame, byte function = RouterMessage.PassingOven) =>
+                    Assert.Equal(RouterMessage.WrongData, Ask(main, PassOn(2, frame, Later(), function: function)).ReadRefusal(true));
             }
         }
 

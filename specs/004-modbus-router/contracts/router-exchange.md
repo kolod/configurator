@@ -56,6 +56,7 @@ Every answer, also a refusal, begins with the clock of the router: milliseconds,
 | 102 (`66`) information | – | name of the router (text), version of its program (text), number of lines (1), for each: number (1), port, adapter name, serial, vid, pid (text; empty if not known) |
 | 103 (`67`) open or set a line | line (1), speed (4), parity `N`, `E` or `O` (1), stop bits (1) | status (1), port failure |
 | 104 (`68`) pass on | line (1), echo (1), time for the answer in ms (2), pause in ms (2), usual length of the answer (2), valid until (4), frame | status (1), port failure, number of late bytes (2), late bytes, received bytes |
+| 109 (`6D`) pass on a frame of OVEN | as 104 | as 104 |
 | 105 (`69`) release the line | – | – |
 | 106 (`6A`) alive | – | – |
 | 107 (`6B`) withdraw | transaction number (2) | – |
@@ -80,6 +81,24 @@ Every answer, also a refusal, begins with the clock of the router: milliseconds,
 the bytes of the request itself are left out first; with `00` and nothing but these bytes, wait on. `01` means that there is no echo. A router that does not want to examine the content may simply wait until the time is over; it is then slow, but right.
 
 The router refuses (`03`) a frame that is shorter than 4 or longer than 256 bytes, has a wrong checksum, or an address other than 1 to 247. It never sends a frame of its own and never repeats one.
+
+### Passing on a frame of OVEN
+
+Function 109 is there since feature 006; the version of the exchange stays 1. A router that does not know it refuses it with code `01`, as every
+unknown function, and sends nothing; the main program then tells the user to update the router. All rules above hold, with these differences,
+because the frames are those of the [protocol of OVEN](../../005-oven-protocol/contracts/oven-exchange.md):
+
+- The frame is exactly one request: `#`, an even number of characters `G` to `V` for 6 to 21 bytes, CR, with a right length and checksum and the
+  upper three bits of the second byte 0. Everything else is refused (`03`), also a frame of Modbus. Function 104 refuses frames of OVEN. The address is the
+  first byte, 0 to 255.
+- Step 2: "not needed" holds if the same bytes are sent again and the frame is a request to read (bit `10` of its second byte is set). The waiting must
+  not be left out after a write: its acknowledgement is the same frame and looks like the answer to reading the value.
+- "Complete" means: the bytes contain, at any position, an intact frame with the address of the request, with bit `10` of the second byte 0,
+  and with the code of the request or the code `0233` (a refusal). An acknowledgement equals its request, so with echo `00` or `02` the first
+  appearance of the request is left out as described above.
+- A TPM138 damages the acknowledgement of a write that changes something. The router collects until the time is over and passes on what came.
+
+Opening a line is the same for both protocols, and one open line can serve both.
 
 ### Valid until
 

@@ -48,6 +48,9 @@
   <data name="PortFailureKind_RouterStopped" xml:space="preserve">
     <value>Роутер зупинено.</value>
   </data>
+  <data name="PortFailureKind_RouterTooOld" xml:space="preserve">
+    <value>Роутер не знає протоколу цього пристрою. Оновіть програму роутера на іншому комп’ютері.</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>Порт повідомляє про помилку {0}.</value>
   </data>

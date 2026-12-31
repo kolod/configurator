@@ -48,6 +48,9 @@
   <data name="PortFailureKind_RouterStopped" xml:space="preserve">
     <value>Der Router wurde angehalten.</value>
   </data>
+  <data name="PortFailureKind_RouterTooOld" xml:space="preserve">
+    <value>Der Router kennt das Protokoll dieses Geräts nicht. Aktualisieren Sie das Routerprogramm am anderen Computer.</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>Der Anschluss meldet den Fehler {0}.</value>
   </data>

@@ -1,6 +1,7 @@
 using System;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
+using Configurator.Core.Routing;
 using Configurator.Core.Text;
 using Configurator.Core.Values;
 
@@ -46,7 +47,7 @@ namespace Configurator.Core.Interfaces
     {
         public override string Name => "modbus-rtu";
         public override string AddressFamily => ModbusAddress.Family;
-        public override bool CanUseRoute => true;
+        public override bool CanUseRoute(RouteKind kind) => true;
         protected override int MinAddress => 1;
         protected override int MaxAddress => 247;
 

@@ -77,7 +77,7 @@ namespace Configurator.Core.Tests.Communication
             var request = (OvenRequest)received;
             var key = (request.Address - Connection.Address, request.Code);
             if (Refused.Contains(request.Code))
-                return Frame(request.Address, 0x0233, 0x26);
+                return Frame(request.Address, 0x0233, 0x26, (byte)(request.Code / 256), (byte)request.Code);
             if (!Values.TryGetValue(key, out var stored))
                 return null;
             if (!request.IsWrite)

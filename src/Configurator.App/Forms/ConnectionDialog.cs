@@ -63,6 +63,9 @@ namespace Configurator.App.Forms
         private SearchResult _result;
         private RouteFailure _routeFailure;
 
+        /// <summary>A converter has answered that cannot be used with this protocol; or null.</summary>
+        private InterfaceDefinition _declinedFor;
+
         /// <summary>Port, speed and frame are set in a converter; what was entered before comes back without it.</summary>
         private bool _isConverter;
 
@@ -251,8 +254,8 @@ namespace Configurator.App.Forms
         /// <summary>The ports to search are those of a router, and there is no connection to it.</summary>
         private bool IsRouterMissing => _route.IsRouter && _workspace.RouteState != RouteState.Open;
 
-        /// <summary>The protocol works only with a port of this computer, and a router or converter is chosen.</summary>
-        private bool IsRouteImpossible => _route.IsRouter && !Interface.CanUseRoute;
+        /// <summary>The protocol does not work through the converter that is connected.</summary>
+        private bool IsRouteImpossible => _route.IsRouter && _workspace.RouteState == RouteState.Open && !Interface.CanUseRoute(_workspace.Route.Kind);
 
         private InterfaceDefinition Interface => _proposal.Interfaces[_protocol.SelectedIndex];
         private int DefaultTimeout => Math.Max(SessionOptions.MinTimeoutMs, SerialSettings.TimeoutMs);
@@ -293,7 +296,7 @@ namespace Configurator.App.Forms
             _list.ApplyTexts(Em(2.75));
             // Room for the longest text from the beginning, so that the window does not jump while devices are chosen.
             Reserve(_details, 25, new string('\n', 3), AppText.Get("Connection_NotIdentified"), AppText.Get("Connection_OtherType"));
-            Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_OnlyDirect"), AppText.Get("Connection_NothingFound"), DeviceText.Get(RouteFailureKind.NotReachable, AppText.Language),
+            Reserve(_status, 48, "", GetSearchHint(), AppText.Get("Connection_NoConverter"), AppText.Get("Connection_NothingFound"), DeviceText.Get(RouteFailureKind.NotReachable, AppText.Language),
                 AppText.Get("Converter_NothingFound"), DescribeWaiting("Route_Waiting", MaxPort, AppText.Get("Route_Firewall")), DescribeWaiting("Route_WaitingAgain", MaxPort, AppText.Format("Route_Refused", "192.168.100.100", DeviceText.Get(RouteFailureKind.WrongKey, AppText.Language))));
 
             _isFilling = true;
@@ -531,17 +534,18 @@ namespace Configurator.App.Forms
                 return;
             _result = null;
             _routeFailure = null;
+            _declinedFor = null;
             if (_workspace.RouteState == RouteState.Open)
             {
                 _workspace.CloseRoute();
                 return;
             }
 
-            if (IsRouteImpossible || _route.FindMistake() != null)
+            if (_route.FindMistake() != null)
                 return;
             try
             {
-                var result = await _workspace.OpenRoute(_route.Route, _route.Key, AskConverter);
+                var result = await _workspace.OpenRoute(_route.Route, _route.Key, AcceptsConverter);
                 _routeFailure = result.IsCancelled ? null : result.Failure;
                 _isRouterBack = _lost != null && result.Succeeded && _end == DialogResult.None;
                 if (_isRouterBack)
@@ -553,6 +557,13 @@ namespace Configurator.App.Forms
             {
                 EndRunning();
             }
+        }
+
+        /// <summary>The user is asked only if the protocol can go through the converter.</summary>
+        private bool AcceptsConverter(RouteIdentity identity, bool isRouterExpected)
+        {
+            _declinedFor = Interface.CanUseRoute(identity.Kind) ? null : Interface;
+            return _declinedFor == null && AskConverter(identity, isRouterExpected);
         }
 
         private bool ShowConverter(RouteIdentity identity, bool isRouterExpected)
@@ -627,16 +638,13 @@ namespace Configurator.App.Forms
             _protocolPanel.Enabled = _settings.Enabled = !isSearching;
             _route.ShowState(_workspace.RouteState, _workspace.Route, _workspace.RouteIdentity,
                 isSearching || _end != DialogResult.None || IsOpeningRoute && _workspace.CanDo(WorkspaceCommand.Cancel) != MissingStep.None);
-            // Disconnecting is always possible.
-            if (IsRouteImpossible && _workspace.RouteState != RouteState.Open && !IsOpeningRoute)
-                _route.OpenButton.Enabled = false;
             var chosen = _list.Chosen;
             _details.Text = chosen != null ? Describe(chosen) : _workspace.FoundDevices.Count > 0 ? AppText.Get("Connection_ChooseDevice") : "";
 
             var progress = isSearching ? _workspace.Progress : null;
             _status.Text = isSearching && _workspace.IsConverterAwaited ? DescribeWaiting("Route_WaitingAgain", _workspace.Route.Port, DescribeRefusal()) :
                 isSearching ? DescribeProgress(progress) :
-                IsRouteImpossible && !IsOpeningRoute ? AppText.Get("Connection_OnlyDirect") :
+                IsRouteImpossible ? AppText.Get("Connection_NoConverter") :
                 IsRouterMissing ? DescribeRoute() :
                 !TryGetSpeed(out _) ? AppText.Format("Connection_WrongSpeed", MinBaudRate, MaxBaudRate) :
                 !TryGetAddress(out _) ? DescribeAddresses() :
@@ -660,7 +668,7 @@ namespace Configurator.App.Forms
         /// <summary>Why the ports of the router cannot be searched now.</summary>
         private string DescribeRoute() => IsOpeningRoute && _route.IsWaiting ? DescribeWaiting("Route_Waiting", _workspace.Route.Port, DescribeRefusal() ?? AppText.Get("Route_Firewall")) :
             IsOpeningRoute ? AppText.Get(WorkspaceOperation.OpeningRoute) :
-            _routeFailure != null ? Describe(_routeFailure) :
+            _routeFailure != null ? _declinedFor == Interface ? AppText.Get("Connection_NoConverter") : Describe(_routeFailure) :
             _route.FindMistake() ??
             (_workspace.RouteLoss != null ? DeviceText.Get(_workspace.RouteLoss, AppText.Language) :
             _route.IsWaiting ? AppText.Format("Route_WaitFirst", AppText.Get("Button_Wait"), _route.Route.Port) + Environment.NewLine + AppText.Get("Route_Firewall") :

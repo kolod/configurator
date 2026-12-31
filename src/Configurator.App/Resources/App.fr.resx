@@ -458,8 +458,8 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Connection_WrongBaseAddress" xml:space="preserve">
     <value>L’appareil occupe {0} adresses ; son adresse ne peut donc être que {1}, {2} … {3}.</value>
   </data>
-  <data name="Connection_OnlyDirect" xml:space="preserve">
-    <value>Ce protocole ne fonctionne que par un port série de cet ordinateur, pas par un routeur ni un convertisseur. Choisissez la connexion directe ou un autre protocole.</value>
+  <data name="Connection_NoConverter" xml:space="preserve">
+    <value>Ce protocole ne fonctionne que directement ou par le routeur de ce programme, pas par un convertisseur d'un autre fabricant.</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>Les réglages de la session précédente ({0}) et les réglages d’usine sont essayés d’abord sur chaque port.</value>

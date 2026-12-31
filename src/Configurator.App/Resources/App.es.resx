@@ -458,8 +458,8 @@ Software libre con licencia MIT. Componentes de otros autores:</value>
   <data name="Connection_WrongBaseAddress" xml:space="preserve">
     <value>El dispositivo ocupa {0} direcciones, por lo que su dirección solo puede ser {1}, {2} … {3}.</value>
   </data>
-  <data name="Connection_OnlyDirect" xml:space="preserve">
-    <value>Este protocolo solo funciona por un puerto serie de este equipo, no por un router ni un convertidor. Elija la conexión directa u otro protocolo.</value>
+  <data name="Connection_NoConverter" xml:space="preserve">
+    <value>Este protocolo solo funciona directamente o por el router de este programa, no por un convertidor de otro fabricante.</value>
   </data>
   <data name="Connection_FirstSaved" xml:space="preserve">
     <value>Primero se prueban en cada puerto los ajustes de la sesión anterior ({0}) y los de fábrica.</value>

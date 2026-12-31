@@ -38,6 +38,9 @@ namespace Configurator.Core.Routing
         public const byte Withdrawing = 107;
         public const byte Notice = 108;
 
+        /// <summary>As <see cref="Passing"/>, but with a frame of the OVEN protocol.</summary>
+        public const byte PassingOven = 109;
+
         // Codes of a refusal.
         public const byte UnknownFunction = 1;
         public const byte InUse = 2;
@@ -223,11 +226,12 @@ namespace Configurator.Core.Routing
         public PortFailure ReadOpened() => ReadStatus(ReadAnswer()).Failure;
 
         /// <param name="validUntil">By the clock of the router.</param>
-        public static RouterMessage PassOn(int transaction, int line, LineRequest request, uint validUntil) => new RouterMessage(transaction, Passing,
+        public static RouterMessage PassOn(int transaction, int line, LineRequest request, uint validUntil) => new RouterMessage(transaction,
+            request.Protocol == LineProtocol.Oven ? PassingOven : Passing,
             new Writer().Byte(line).Byte((byte)request.Echo).Word(ToWord(request.Timeout)).Word(ToWord(request.Pause)).Word(request.AnswerLength).Number(validUntil)
                 .Bytes(request.Frame).ToArray());
 
-        /// <summary>The request has no time of its own; the router has to add it.</summary>
+        /// <summary>The function tells the protocol. The request has no time of its own; the router has to add it.</summary>
         public (int Line, LineRequest Request, uint ValidUntil) ReadPassOn()
         {
             var reader = new Reader(Data);
@@ -238,7 +242,8 @@ namespace Configurator.Core.Routing
                 throw new FormatException("Not a mode of echo.");
             try
             {
-                return (line, new LineRequest(reader.Rest(), (EchoMode)echo, Milliseconds.ToTime(timeout), Milliseconds.ToTime(pause), answerLength), validUntil);
+                return (line, new LineRequest(reader.Rest(), (EchoMode)echo, Milliseconds.ToTime(timeout), Milliseconds.ToTime(pause), answerLength,
+                    protocol: Function == PassingOven ? LineProtocol.Oven : LineProtocol.Modbus), validUntil);
             }
             catch (ArgumentException e)
             {

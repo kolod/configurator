@@ -41,6 +41,8 @@ wrong channel.
 
 ## R-6 No router yet
 
+*Superseded for the router by [feature 006](../006-oven-router/research.md); converters of other manufacturers stay excluded.*
+
 **Decision**: refuse a route together with `oven` before anything is sent.
 **Rationale**: the router checks that it passes on intact Modbus frames for one device; opening that needs a new version of its protocol and
 its own safety review.

@@ -48,6 +48,9 @@
   <data name="PortFailureKind_RouterStopped" xml:space="preserve">
     <value>The router was stopped.</value>
   </data>
+  <data name="PortFailureKind_RouterTooOld" xml:space="preserve">
+    <value>The router does not know the protocol of this device. Update the router program at the other computer.</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>The port reports error {0}.</value>
   </data>

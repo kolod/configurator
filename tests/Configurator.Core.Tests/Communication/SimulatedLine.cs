@@ -13,8 +13,10 @@ namespace Configurator.Core.Tests.Communication
         public LineRequest(string port, SerialConnection settings, byte[] frame)
         {
             Port = port;
-            var request = settings is OvenConnection ? new OvenRequest(frame, TimeSpan.Zero) : null;
-            Settings = settings.With(address: request?.Address ?? frame[0]);
+            // By the frame: a router opens a port without knowing the protocol.
+            var request = IsOven(frame) ? new OvenRequest(frame, TimeSpan.Zero) : null;
+            Settings = request != null ? new OvenConnection(settings.BaudRate, settings.Frame, request.Address)
+                : (SerialConnection)new ModbusRtuConnection(settings.BaudRate, settings.Frame, frame[0]);
             Request = request ?? new ReceivedRequest(frame, TimeSpan.Zero);
         }
 
@@ -25,6 +27,8 @@ namespace Configurator.Core.Tests.Communication
 
         public ReceivedRequest Request { get; }
         public override string ToString() => $"{Port} {Settings}";
+
+        private static bool IsOven(byte[] frame) => frame[0] == '#' && frame.Last() == '\r' && frame.Skip(1).Take(frame.Length - 2).All(b => b >= 'G' && b <= 'V');
     }
 
     /// <summary>A serial adapter with any number of devices, which may differ in address, speed and frame.</summary>

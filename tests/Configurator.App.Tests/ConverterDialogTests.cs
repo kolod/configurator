@@ -14,6 +14,7 @@ using Configurator.Core.Interfaces;
 using Configurator.Core.Routing;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
+using Configurator.Core.Tests.Descriptions;
 using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
@@ -236,6 +237,51 @@ namespace Configurator.App.Tests
                 Assert.Equal("Fictional Gate-1 · 1", dialog.List.Items[0].Text);
             }
         }, "Fictional", "Gate-1", "3.2");
+
+        /// <summary>FR-006 of feature 006: no question that leads to nothing, but the reason; and nothing is sent.</summary>
+        [WindowFact]
+        public void OvenDoesNotWorkWithAConverter() => Run(RouteKind.Transparent, RouteDirection.Calls, async converted =>
+        {
+            const string reason = "This protocol works only directly or through the router of this program, not through a converter of another manufacturer.";
+            var oven = OnlineFixtures.Describe(DescriptionFixtures.FileText("aqteck.tpm138-oven.yaml"));
+            ConnectionDialog CreateOven()
+            {
+                var dialog = AppFixtures.Place(new ConnectionDialog(converted.Workspace, converted.Workspace.GetProposal(Settings, oven)));
+                dialog.Show();
+                Answer(dialog);
+                return dialog;
+            }
+
+            using (var dialog = CreateOven())
+            {
+                var route = converted.Converter.Route;
+                dialog.Route.Mode.SelectedIndex = 1;
+                dialog.Route.HostField.Text = route.Host;
+                dialog.Route.PortField.Text = route.Port.ToString();
+                dialog.Route.OpenButton.PerformClick();
+                await Wait(() => converted.Calls.Count == 1 && converted.Workspace.Operation == WorkspaceOperation.None && dialog.StatusText == reason);
+                Assert.Equal(RouteState.Closed, converted.Workspace.RouteState);
+                Assert.False(dialog.Scan.Enabled);
+                Assert.True(dialog.Route.OpenButton.Enabled);
+                Assert.Empty(_asked);
+            }
+
+            // It was connected for a device with Modbus.
+            using (var dialog = Create(converted))
+                await Open(dialog, converted);
+            Assert.Single(_asked);
+            using (var dialog = CreateOven())
+            {
+                Assert.Equal(reason, dialog.StatusText);
+                Assert.False(dialog.Scan.Enabled);
+                Assert.Null(dialog.Settings);
+                Assert.Equal((true, "Close connection"), (dialog.Route.OpenButton.Enabled, dialog.Route.OpenButton.Text));
+                dialog.Route.OpenButton.PerformClick();
+                Assert.Equal(RouteState.Closed, converted.Workspace.RouteState);
+            }
+
+            Assert.Empty(_lines.Requests);
+        });
 
         /// <summary>A greeting can have any length and line ends.</summary>
         [WindowFact]

@@ -6,17 +6,20 @@
 # The device occupies eight addresses, one for each channel, and accepts only multiples of 8. The factory address is 0. At the front
 # panel (level PL-4) Prot must be the OVEN protocol and A.Len 8 bits.
 #
-# Read from the device of 2011 with the program of the manufacturer, at address 0, 9600 8N1: everything but rEAd and dr.dG.
+# Read from the device of 2011 with the program of the manufacturer, at address 0, 9600 8N1: everything but rEAd and dr.dG. Read from the
+# same device with this program, at address 8, directly and through a router: everything but rEAd. The values agree with those of the
+# other program, apart from two that were changed at the front panel since.
 #
 # Different from the manual:
 # - Table B.1 gives the code 72BE for Sbit; the device uses B72E, which is the code of this name.
 # - Table B.1 prints DP_ for the decimal point; the code DE4B beside it, which the device uses, is that of DP__.
 # - Table B.1 begins the range of HYSt and C.LbA with 1, tables A.3 with 0.001. The device holds 0.1, so the latter is right.
+# - Addr is given as 0 to 2040. The device sends an eighth of it: 1 at the address 8, 0 at the address 0.
 #
 # Not confirmed on hardware:
-# - Writing by this program. The device damages the acknowledgement of every write that changes something, so the program relies on the
-#   value that it reads back.
-# - rEAd and dr.dG.
+# - Writing of other parameters than C.SP and HYSt of logic unit 1, which were written through a router and read back; nothing else changed.
+#   The device damages the acknowledgement of every write that changes something, so the program relies on the value that it reads back.
+# - rEAd: without connected sensors the device refused all eight with the code 0x0B. With a sensor it was not tried. dr.dG was 0 everywhere.
 # - The order of the codes 20 to 27 of C.in, which the manual gives as "from 27 to 20" for d1 to d8.
 #
 # Left out: CHAr (four characters whose form is not known), n.Err (the last error of the network, no setting), INIT and APLY
@@ -25,7 +28,7 @@ format: 1
 
 device:
   id: aqteck.tpm138-oven
-  revision: 1
+  revision: 2
   name:
     en: "AQTECK TPM138 controller (OVEN protocol: all settings)"
     uk: "АКУТЕК ТРМ138, вимірювач-регулятор (протокол ОВЕН: усі налаштування)"
@@ -595,6 +598,7 @@ parameters:
     address: { oven: { name: "Addr" } }
     type: uint16
     access: read
+    display: { multiplier: 8 }
     flags: [communication]
   - id: "Prot"
     name: { en: "Protocol", uk: "Протокол обміну" }

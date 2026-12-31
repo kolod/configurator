@@ -132,12 +132,21 @@ namespace Configurator.Core.Tests.Interfaces
             Assert.NotEqual<SerialConnection>(OvenFixtures.Connection(8), new ModbusRtuConnection(9600, new SerialFrame('N', 1), 8));
         }
 
-        /// <summary>A router passes on only frames of Modbus.</summary>
+        /// <summary>Only the router of this project knows the protocol.</summary>
+        [Fact]
+        public void ARouterIsPossible()
+        {
+            var adapter = new AdapterInfo("COM3", null, null, null, null, new Route(RouteDirection.Calls, "hall3", 47502, RouteKind.Router));
+            var definition = OvenFixtures.Controller.Interfaces[0];
+            Assert.True(definition.Accepts(adapter));
+            Assert.Same(adapter, ConnectionAttempt.Manual(definition, OvenFixtures.Settings, adapter).Adapter);
+        }
+
         [Theory]
-        [InlineData(RouteKind.Router)]
         [InlineData(RouteKind.Transparent)]
         [InlineData(RouteKind.Translating)]
-        public void NoRouteIsPossible(RouteKind kind)
+        [InlineData(RouteKind.Unknown)]
+        public void NoConverterIsPossible(RouteKind kind)
         {
             var adapter = new AdapterInfo("COM3", null, null, null, null, new Route(RouteDirection.Calls, "hall3", 502, kind));
             var definition = OvenFixtures.Controller.Interfaces[0];

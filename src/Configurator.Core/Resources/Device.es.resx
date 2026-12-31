@@ -48,6 +48,9 @@
   <data name="PortFailureKind_RouterStopped" xml:space="preserve">
     <value>El router se ha detenido.</value>
   </data>
+  <data name="PortFailureKind_RouterTooOld" xml:space="preserve">
+    <value>El router no conoce el protocolo de este dispositivo. Actualice el programa del router en el otro equipo.</value>
+  </data>
   <data name="PortFailureKind_Other" xml:space="preserve">
     <value>El puerto notifica el error {0}.</value>
   </data>
