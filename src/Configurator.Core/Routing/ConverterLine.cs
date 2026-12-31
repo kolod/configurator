@@ -96,7 +96,7 @@ namespace Configurator.Core.Routing
                 for (var content = ModbusTcp.Find(received, count, transaction, ref position, out var start); content != null;
                      content = ModbusTcp.Find(received, count, transaction, ref position, out start))
                 {
-                    var isRead = content[1] == ModbusFrame.ReadFunction;
+                    var isRead = ModbusFrame.IsReading(content[1]);
                     // A transparent converter whose adapter returns everything.
                     if (isRead && message.SequenceEqual(received.Skip(start).Take(position - start)))
                         continue;

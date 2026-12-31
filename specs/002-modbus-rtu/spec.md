@@ -14,7 +14,8 @@ delivered as a library, without a window or a command line tool. Restoring to a
 replacement device of the same model is allowed after a separate confirmation, and its versions continue the same
 archive.
 
-Function 03 reads holding registers; function 06 writes one holding register. The descriptions, value
+Function 03 reads holding registers; function 06 writes one holding register. Since 2026-12-31 functions 04 and 01 read
+input registers and coils, because a real device, the TPM138, gives its measured values and the state of its outputs only there. The descriptions, value
 versions and archives of [feature 001](../001-device-file-format/spec.md) are used as they are, with
 two additions to the formats: how a device reports a refusal (FR-022) and a further reason for a missing value
 (FR-012).
@@ -159,7 +160,8 @@ in the defined order and only the declared read requests.
 - The equipment is started from its terminals while a restore is running.
 - The state of the equipment can be read when a change is prepared, but not any more while it is written.
 - A device does not refuse a joint request, but stays silent.
-- The description has parameters that functions 03 and 06 cannot reach (input registers, coils).
+- The description has parameters that the program cannot reach (discrete inputs).
+- The same number is a holding register, an input register and a coil, each with another value.
 
 ## Requirements *(mandatory)*
 
@@ -185,7 +187,8 @@ in the defined order and only the declared read requests.
   invalid answer, port error, cancelled.
 - **FR-007**: A read without a valid answer MUST be repeated, by default twice, except during the search
   (FR-035), which makes one request per attempt except with the saved and the factory settings. A refusal MUST NOT be repeated. A write MUST NOT be repeated automatically.
-- **FR-008**: Only functions 03 and 06 MUST be used. Broadcast (address 0) MUST NOT be used.
+- **FR-008**: Only functions 01, 03 and 04 MUST be used for reading, and only function 06 for writing. Coils MUST NOT be written.
+  Broadcast (address 0) MUST NOT be used.
 
 **Reading**
 
@@ -195,7 +198,7 @@ in the defined order and only the declared read requests.
   of its parameters alone is answered, its parameters MUST be read separately.
 - **FR-011**: All registers of one value MUST be read in one request.
 - **FR-012**: Every parameter without a value MUST be recorded with one of the reasons defined by feature
-  001, or as not supported if functions 03 and 06 cannot reach it. Write-only parameters MUST NOT be read.
+  001, or as not supported if these functions cannot reach it. Write-only parameters MUST NOT be read.
 - **FR-013**: If the device stops answering altogether, reading MUST end after 3 read requests in a row
   that stay without an answer after their repetitions; the remaining ones are recorded as not answered.
 - **FR-014**: Progress (done and total) MUST be available during reading, and cancellation MUST be possible

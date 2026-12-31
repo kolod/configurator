@@ -3,13 +3,21 @@ namespace Configurator.Core.Communication.Modbus
     /// <summary>Builds requests and recognizes answers (contracts/modbus-exchange.md).</summary>
     internal static class ModbusFrame
     {
+        public const int ReadCoilsFunction = 1;
         public const int ReadFunction = 3;
+        public const int ReadInputsFunction = 4;
         public const int WriteFunction = 6;
         public const int RequestLength = 8;
 
         private const int ExceptionLength = 5;
 
-        public static byte[] Read(int address, int register, int count) => Build(address, ReadFunction, register, count);
+        /// <summary>One of the functions by which this program reads. They change nothing in a device.</summary>
+        public static bool IsReading(int function) =>
+            function == ReadCoilsFunction || function == ReadFunction || function == ReadInputsFunction;
+
+        /// <param name="function">One for which <see cref="IsReading"/> is true.</param>
+        /// <param name="count">Registers, or coils with function 01.</param>
+        public static byte[] Read(int address, int function, int register, int count) => Build(address, function, register, count);
 
         public static byte[] Write(int address, int register, ushort value) => Build(address, WriteFunction, register, value);
 
@@ -43,7 +51,8 @@ namespace Configurator.Core.Communication.Modbus
 
         /// <summary>The length of the correct answer to a request.</summary>
         public static int GetAnswerLength(byte[] request) =>
-            request[1] == ReadFunction ? 5 + 2 * GetWord(request, 4) : RequestLength;
+            request[1] == ReadCoilsFunction ? 5 + (GetWord(request, 4) + 7) / 8 :
+            IsReading(request[1]) ? 5 + 2 * GetWord(request, 4) : RequestLength;
 
         /// <summary>
         /// The first complete answer to the request, or null. Bytes before it are skipped, because switching the
@@ -90,14 +99,14 @@ namespace Configurator.Core.Communication.Modbus
             if (function == (request[1] | 0x80))
                 return IsIntact(data, start, count, ExceptionLength) ? ExchangeResult.Refused(data[start + 2], false) : null;
 
-            if (function == ReadFunction && request[1] == ReadFunction)
+            if (function == request[1] && IsReading(function))
             {
                 var length = GetAnswerLength(request);
                 if (data[start + 2] != length - 5 || !IsIntact(data, start, count, length))
                     return null;
-                var registers = new ushort[(length - 5) / 2];
+                var registers = new ushort[GetWord(request, 4)];
                 for (var i = 0; i < registers.Length; i++)
-                    registers[i] = GetWord(data, start + 3 + 2 * i);
+                    registers[i] = function == ReadCoilsFunction ? (ushort)((data[start + 3 + i / 8] >> (i % 8)) & 1) : GetWord(data, start + 3 + 2 * i);
                 return ExchangeResult.Success(registers);
             }
 

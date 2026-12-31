@@ -45,7 +45,7 @@ namespace Configurator.Core.Communication
                 frame.Length >= LineRequest.MinLength && frame[0] >= 1 && frame[0] <= 247 && ModbusFrame.IsIntact(frame, 0, frame.Length, frame.Length);
 
             public override byte GetAddress(byte[] request) => request[0];
-            public override bool IsRead(byte[] request) => request[1] == ModbusFrame.ReadFunction;
+            public override bool IsRead(byte[] request) => ModbusFrame.IsReading(request[1]);
 
             public override bool IsAnswer(byte[] request, byte[] data, int start, int count, int usualLength) =>
                 ModbusFrame.IsAnswer(request, data, start, count, usualLength);

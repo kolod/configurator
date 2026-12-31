@@ -32,7 +32,7 @@ namespace Configurator.Core.Tests.Communication
             new Request(frame, echo, Timeout, Milliseconds.ToTime(pauseMs), ModbusFrame.GetAnswerLength(frame), validUntil);
 
         private Request Read(int register, EchoMode echo = EchoMode.None, double pauseMs = 0, int count = 1, TimeSpan? validUntil = null) =>
-            Pass(ModbusFrame.Read(Address, register, count), echo, pauseMs, validUntil);
+            Pass(ModbusFrame.Read(Address, 3, register, count), echo, pauseMs, validUntil);
 
         private static LineResult Exchange(ILine line, Request request, bool isWithdrawn = false) => line.Exchange(request, new CancellationToken(isWithdrawn));
 
@@ -158,10 +158,10 @@ namespace Configurator.Core.Tests.Communication
         {
             var line = Open();
             for (var address = 100; address < 110; address++)
-                Exchange(line, Pass(ModbusFrame.Read(address, 1, 1)));
+                Exchange(line, Pass(ModbusFrame.Read(address, 3, 1, 1)));
             Assert.InRange(_device.Clock.Elapsed.TotalMilliseconds, 5000, 5700);
             // But when it is asked again, its answer may still be on the way.
-            Exchange(line, Pass(ModbusFrame.Read(100, 2, 1)));
+            Exchange(line, Pass(ModbusFrame.Read(100, 3, 2, 1)));
             Assert.InRange(_device.Clock.Elapsed.TotalMilliseconds, 6000, 6700);
         }
 

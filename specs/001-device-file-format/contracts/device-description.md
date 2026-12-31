@@ -55,7 +55,7 @@ it. The last device needs all its addresses, so `max` is at most 247 (`oven`: 25
 **Search**: only on serial interfaces. After the settings of the previous session the `factory` settings are tried on every
 port; then the `baudRates` from the highest to the lowest, for each of them the `frames` in the order listed, and for each
 of these all `addresses`. After the first answer on a port only its other addresses follow. An attempt reads one item
-(with Modbus by function 03): the `probe`, otherwise the first suitable item of `match`, otherwise the first suitable parameter of the file;
+(with Modbus by function 03, 04 or 01, depending on its area): the `probe`, otherwise the first suitable item of `match`, otherwise the first suitable parameter of the file;
 a secret one is never read. A device that answers is also asked for `model`, `firmware`, `serial` and the items of `match`.
 
 **`errorAnswer`** describes a device that reports a refused request not by a Modbus exception, but by an answer with

@@ -163,6 +163,15 @@ code of their phase and must fail first.
 
 ---
 
+## Phase 8: Input registers and coils (added 2026-12-31 for the TPM138)
+
+- [X] T052 [US1] Functions 01 and 04 in `Core/Communication/Modbus/`, by the area of the address; late answers and echoes in `Core/Communication/LineProtocol.cs` and `Core/Routing/ConverterLine.cs` (FR-008, FR-012, R-17)
+- [X] T053 [US1] Tests with frames of a real TPM138, all areas with the same numbers, late answers of another area, echo, and the whole description `devices/aqteck.tpm138-modbus.yaml`
+- [X] T054 Documents, and the addition to `checklists/safety.md`
+- [ ] T055 Read a real TPM138 over Modbus with the program: measured values with a connected sensor (order of the words), error codes, outputs
+
+---
+
 ## Dependencies & Execution Order
 
 - **Setup → Foundational → US1**; US2 needs reading of items (T026); US3 needs US2; US4 needs only Foundational

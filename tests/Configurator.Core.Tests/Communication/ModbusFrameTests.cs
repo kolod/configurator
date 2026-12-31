@@ -28,10 +28,36 @@ namespace Configurator.Core.Tests.Communication
         [InlineData(0x8000, 1, "01 03 80 00 00 01 AD CA", "01 03 02 00 00 B8 44", new[] { 0 })]
         public void BuildsReadsAndAcceptsTheirAnswers(int register, int count, string request, string answer, int[] values)
         {
-            Assert.Equal(Bytes(request), ModbusFrame.Read(1, register, count));
+            Assert.Equal(Bytes(request), ModbusFrame.Read(1, 3, register, count));
             var result = Find(Bytes(request), Bytes(answer));
             Assert.Equal(ExchangeKind.Success, result.Kind);
             Assert.Equal(values, result.Registers.Select(r => (int)r));
+        }
+
+        /// <summary>The last two are frames of a real TPM138, the first one is that of the Modbus specification with address 1.</summary>
+        [Theory]
+        [InlineData(1, 1, 19, 19, "01 01 03 CD 6B 05", "1011001111010110101")]
+        [InlineData(8, 1, 0, 8, "08 01 01 00 52 14", "00000000")]
+        [InlineData(8, 4, 64, 5, "08 04 0A 00 01 00 00 00 00 00 00 00 00 C1 24", "10000")]
+        public void ReadsCoilsAndInputRegisters(int address, int function, int register, int count, string answer, string values)
+        {
+            var bytes = Bytes(answer);
+            var request = ModbusFrame.Read(address, function, register, count);
+            Assert.Equal(SimulatedDevice.Seal(new[] { address, function, 0, register, 0, count }.Select(b => (byte)b)), request);
+            var result = Find(request, bytes.Length == bytes[2] + 3 ? SimulatedDevice.Seal(bytes) : bytes);
+            Assert.Equal(ExchangeKind.Success, result.Kind);
+            Assert.Equal(values, string.Concat(result.Registers));
+        }
+
+        [Theory]
+        [InlineData(1, 3)]
+        [InlineData(3, 4)]
+        [InlineData(4, 3)]
+        [InlineData(4, 1)]
+        public void AnswerOfAnotherAreaIsNotAccepted(int asked, int answered)
+        {
+            var content = answered == 1 ? new byte[] { 1, 1, 1, 0 } : new byte[] { 1, (byte)answered, 2, 0, 5 };
+            Assert.Null(Find(ModbusFrame.Read(1, asked, 0, 1), SimulatedDevice.Seal(content)));
         }
 
         [Fact]
@@ -50,7 +76,7 @@ namespace Configurator.Core.Tests.Communication
             var answer = Bytes("01 06 80 01 00 06 71 C8");
             Assert.Null(Find(write, answer));
             Assert.Null(Find(write, answer, 0x8002));
-            foreach (var request in new[] { write, ModbusFrame.Read(1, 0x1000, 1) })
+            foreach (var request in new[] { write, ModbusFrame.Read(1, 3, 0x1000, 1) })
             {
                 var result = Find(request, answer, 0x8001);
                 Assert.Equal((ExchangeKind.Refused, 6, true), (result.Kind, result.Code, result.IsDescribedCode));
@@ -60,15 +86,15 @@ namespace Configurator.Core.Tests.Communication
         [Fact]
         public void ExceptionIsARefusal()
         {
-            var result = Find(ModbusFrame.Read(1, 0, 1), SimulatedDevice.Seal(new byte[] { 1, 0x83, 2 }));
+            var result = Find(ModbusFrame.Read(1, 3, 0, 1), SimulatedDevice.Seal(new byte[] { 1, 0x83, 2 }));
             Assert.Equal((ExchangeKind.Refused, 2, false), (result.Kind, result.Code, result.IsDescribedCode));
-            Assert.Null(Find(ModbusFrame.Read(1, 0, 1), SimulatedDevice.Seal(new byte[] { 1, 0x86, 2 })));
-            Assert.Null(Find(ModbusFrame.Read(1, 0, 1), SimulatedDevice.Seal(new byte[] { 2, 0x83, 2 })));
+            Assert.Null(Find(ModbusFrame.Read(1, 3, 0, 1), SimulatedDevice.Seal(new byte[] { 1, 0x86, 2 })));
+            Assert.Null(Find(ModbusFrame.Read(1, 3, 0, 1), SimulatedDevice.Seal(new byte[] { 2, 0x83, 2 })));
         }
 
         [Fact]
         public void AnswerWithAnotherNumberOfRegistersIsNotAccepted() =>
-            Assert.Null(Find(ModbusFrame.Read(1, 0, 1), Bytes("01 03 04 00 00 00 01 3B F3")));
+            Assert.Null(Find(ModbusFrame.Read(1, 3, 0, 1), Bytes("01 03 04 00 00 00 01 3B F3")));
 
         [Fact]
         public void BytesBeforeTheAnswerAreSkipped()
@@ -80,6 +106,8 @@ namespace Configurator.Core.Tests.Communication
 
         [Theory]
         [InlineData("01 03 F0 02 00 02 56 CB", "01 03 04 00 00 00 01 3B F3")]
+        [InlineData("08 01 00 00 00 08 3D 55", "08 01 01 00 52 14")]
+        [InlineData("08 04 00 40 00 01 30 87", "08 04 02 00 01 A4 F1")]
         [InlineData("01 06 F0 00 00 01 7B 0A", "01 06 F0 00 00 01 7B 0A")]
         [InlineData("01 06 F0 00 00 01 7B 0A", "01 06 80 01 00 06 71 C8")]
         public void EveryChangedBitAndEveryMissingByteIsNoticed(string request, string answer)

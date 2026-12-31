@@ -72,7 +72,7 @@ conditions:
 parameters:
   - { id: "U0.00", group: U0, name: "State", address: { modbus: { area: holding, register: 0x3000 } }, type: uint16, access: read, flags: [volatile] }
   - { id: "U0.01", group: U0, name: "Output frequency", address: { modbus: { area: holding, register: 0x3001 } }, type: int16, unit: Hz, display: { divisor: 100, decimals: 2 }, access: read, flags: [volatile] }
-  - { id: "U0.02", group: U0, name: "Operating hours", address: { modbus: { area: input, register: 0x0010 } }, type: uint16, unit: h, access: read }
+  - { id: "U0.02", group: U0, name: "Terminal S1", address: { modbus: { area: discrete, register: 0x0010 } }, type: bool, access: read }
   - { id: "F0.00", group: F0, name: "Model code", address: { modbus: { area: holding, register: 0xF000 } }, type: uint16, access: read }
   - { id: "F0.01", group: F0, name: "Firmware", address: { modbus: { area: holding, register: 0xF001 } }, type: uint16, display: { divisor: 100, decimals: 2 }, access: read }
   - { id: "F0.02", group: F0, name: "Serial number", address: { modbus: { area: holding, register: 0xF002 } }, type: text, length: 10, access: read, flags: [device-specific] }

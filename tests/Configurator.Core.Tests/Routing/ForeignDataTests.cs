@@ -301,7 +301,7 @@ namespace Configurator.Core.Tests.Routing
                 {
                     for (var i = 0; i < 10; i++)
                         Assert.Equal(LineStatus.Done, line.Exchange(Request(ModbusFrame.Write(1, register, marked)), CancellationToken.None).Status);
-                    line.Exchange(Request(ModbusFrame.Read(1, DriveFixtures.Address(DriveFixtures.Drive.Find("F0.02")).Register, 6)), CancellationToken.None);
+                    line.Exchange(Request(ModbusFrame.Read(1, 3, DriveFixtures.Address(DriveFixtures.Drive.Find("F0.02")).Register, 6)), CancellationToken.None);
                 }
 
                 Assert.Equal(marked, device.Registers[register]);
