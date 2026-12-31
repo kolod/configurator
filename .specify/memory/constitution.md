@@ -136,12 +136,16 @@ err or be misled by what it reads.
   forwarded, never the port for the agent. The forwarding MUST be limited in time where the internet
   router allows it, and MUST be removed when it is no longer needed. Forwardings of others MUST NOT
   be changed, and answers of the internet router MUST be treated as untrusted input.
+- An agent MAY connect to the MCP server through the bridge program or directly to the main program.
+  All rules for agents apply equally to both ways.
 - The connections between the main program and the router program, between the MCP server and the
-  bridge program, and between the bridge program and the agent MUST be authenticated on both sides
-  and encrypted, without a possibility to switch this off, and with established methods only, never
-  own cryptography. The port for the agent MUST be reachable only from the same computer unless the
-  user chooses another local address. Converters of other manufacturers that offer no protection MAY be
-  used only after the user has been told so and has agreed.
+  bridge program, between the bridge program and the agent, and between the main program and a
+  directly connected agent MUST be authenticated on both sides and encrypted, without a possibility
+  to switch this off, and with established methods only, never own cryptography. A port for an agent,
+  whether of the bridge program or of the main program, MUST be reachable only from the same computer
+  unless the user chooses another local address, and MUST NOT be forwarded by UPnP. Converters
+  of other manufacturers that offer no protection MAY be used only after the user has been told so
+  and has agreed.
 
 **Rationale**: the tool is used on site, on arbitrary service laptops; zero setup matters.
 An open network port gives access to the parameters of machinery, so it needs protection.
@@ -190,7 +194,8 @@ An open network port gives access to the parameters of machinery, so it needs pr
   exception responses.
 - The exchange through a router MUST be tested without hardware, including delayed, split and
   broken network connections, wrong keys and foreign data at an open network port. The same applies
-  to the exchange through the bridge, with a simulated MCP server, agent and internet router.
+  to the exchange through the bridge, with a simulated MCP server, agent and internet router, and to
+  the direct connection of an agent to the main program, with a simulated agent.
 - Archive reading MUST be tested against damaged, truncated, malicious and unsupported files.
 - Every bundled device description MUST pass automated schema validation.
 - Every safety rule in Principle I MUST have at least one automated test.
@@ -205,9 +210,16 @@ An open network port gives access to the parameters of machinery, so it needs pr
   devices, and to backing them up to and restoring them from versioned archives.
 - The router program only passes on the exchange of the main program; it MUST NOT read, interpret
   for its own purposes, change or store parameters.
-- Access by agents is limited to the scope above. The bridge program only passes on the exchange
-  between an agent and the MCP server; it MUST NOT interpret, permit, change, show or store the
-  content. The programs MUST NOT contain a language model or connect to one themselves.
+- Access by agents is limited to the scope above and to device descriptions inside archives: an agent
+  MAY create new archives, only in the one folder that the user has set for this, and MAY propose
+  changes of the description and the values in the archive that is open in the main program, which
+  take effect only after a person has confirmed them there. A description from an agent MUST be
+  stored only inside an archive, never as a file of its own. An agent MUST NOT create, change or
+  delete anything in the folder of device descriptions, overwrite an existing file when it creates
+  one, or change any other file.
+- The bridge program only passes on the exchange between an agent and the MCP server; it MUST NOT
+  interpret, permit, change, show or store the content. The programs MUST NOT contain a language
+  model or connect to one themselves.
 - Features outside that scope (SCADA or continuous monitoring, data logging, process control,
   programming of PLC logic, firmware updates, cloud synchronization, scheduled backup, branching
   and merging of versions) require a constitution amendment.
@@ -262,4 +274,4 @@ An open network port gives access to the parameters of machinery, so it needs pr
 - Compliance is reviewed at every plan's Constitution Check and in every code review; any
   justified deviation MUST be recorded in the plan's Complexity Tracking table.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-31
+**Version**: 1.3.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-31
