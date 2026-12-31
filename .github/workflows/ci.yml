@@ -16,7 +16,15 @@ concurrency:
 
 jobs:
   build-test:
-    name: build-test
+    name: build-test (${{ matrix.name }})
+    strategy:
+      # A failure of one part must not hide the results of the others.
+      fail-fast: false
+      matrix:
+        include:
+          - { name: library, project: Configurator.Core.Tests }
+          - { name: windows, project: Configurator.App.Tests }
+          - { name: router, project: Configurator.Router.Tests }
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
@@ -31,15 +39,9 @@ jobs:
       - name: Build (Release, warnings as errors)
         run: dotnet build Configurator.slnx -c Release -warnaserror
 
-      - name: Test the library
-        run: >
-          dotnet test tests/Configurator.Core.Tests -c Release --no-build
-          --logger "trx;LogFileName=results.trx"
-          --results-directory "${{ runner.temp }}/test-results"
-
       # The runner has 1024 x 768, and Windows makes no window larger than the screen; the tests also use the double font size.
       - name: Set a usual screen size
-        if: success() || failure()
+        if: matrix.name == 'windows'
         shell: powershell
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
@@ -49,25 +51,22 @@ jobs:
           "Screen: $size"
           if ($size.Width -lt 1920) { throw "The screen size was not changed." }
 
-      - name: Test the windows
-        if: success() || failure()
+      # A test that runs longer than the limit is stopped, and its name is printed. No memory dump: the results are public.
+      - name: Test
         run: >
-          dotnet test tests/Configurator.App.Tests -c Release --no-build
-          --logger "trx;LogFileName=results-app.trx"
-          --results-directory "${{ runner.temp }}/test-results"
-
-      - name: Test the router
-        if: success() || failure()
-        run: >
-          dotnet test tests/Configurator.Router.Tests -c Release --no-build
-          --logger "trx;LogFileName=results-router.trx"
+          dotnet test tests/${{ matrix.project }} -c Release --no-build
+          --blame-hang-timeout 3min --blame-hang-dump-type none
+          --logger "trx;LogFileName=results.trx"
+          --logger "console;verbosity=normal"
           --results-directory "${{ runner.temp }}/test-results"
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results
-          path: ${{ runner.temp }}/test-results/*.trx
+          name: test-results-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/test-results/*.trx
+            ${{ runner.temp }}/test-results/**/Sequence*.xml
           if-no-files-found: warn
           retention-days: 14
