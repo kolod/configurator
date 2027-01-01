@@ -180,7 +180,7 @@ namespace Configurator.Core.Tests.Agents
             using (var agent = access.CreateAgent())
             {
                 Assert.Equal("not-connected", agent.Call("read_parameters", "{\"group\":\"F0\"}").Error);
-                Assert.Equal("not-connected", agent.Call("list_parameters").Error);
+                Assert.Equal("no-description", agent.Call("list_parameters").Error);
                 Assert.Equal("not-connected", agent.Call("disconnect_device").Error);
                 var connected = agent.Call("connect_device", ConnectFirst);
                 Assert.Equal("online agent rs485 COM7 38400 8N1 1 False True", Row(connected.Value, "state", "connectedBy", "interface", "adapter", "baudRate", "frame", "address", "router", "identified"));
@@ -470,7 +470,7 @@ namespace Configurator.Core.Tests.Agents
                 foreach (var tool in ((IList)agent.Request("tools/list")["tools"]).Cast<Dictionary<string, object>>())
                 {
                     var properties = (Dictionary<string, object>)((Dictionary<string, object>)tool["inputSchema"])["properties"];
-                    Assert.DoesNotContain(((string)tool["name"]).Split('_').Concat(properties.Keys), n => words.Contains(n.ToLowerInvariant()));
+                    Assert.DoesNotContain(((string)tool["name"]).Split('_').Where(n => n != "file").Concat(properties.Keys), n => words.Contains(n.ToLowerInvariant()));
                 }
             }
         }

@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using Configurator.App.Localization;
 using Configurator.Core.Agents;
 using Configurator.Core.Archives;
+using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Resources;
 using Configurator.Core.Routing;
@@ -29,7 +30,7 @@ namespace Configurator.App.Tests
             .Concat(Enum.GetValues(typeof(WorkspaceOperation)).Cast<Enum>().Where(o => !o.Equals(WorkspaceOperation.None)))
             .Concat(Enum.GetValues(typeof(RouteKind)).Cast<Enum>().Where(k => !k.Equals(RouteKind.Router)))
             .Concat(new Enum[] { DescriptionPlace.Shipped })
-            .Concat(new[] { typeof(AccessState), typeof(AccessFailureKind), typeof(AgentWorkKind) }.SelectMany(t => Enum.GetValues(t).Cast<Enum>()))
+            .Concat(new[] { typeof(AccessState), typeof(AccessFailureKind), typeof(AgentWorkKind), typeof(ProtectionPart) }.SelectMany(t => Enum.GetValues(t).Cast<Enum>()))
             .Concat(Enum.GetValues(typeof(AgentFunctions)).Cast<Enum>().Where(f => !f.Equals(AgentFunctions.None) && !f.Equals(AgentFunctions.All)))
             .Concat(Enum.GetValues(typeof(EditObstacle)).Cast<Enum>().Where(o => !o.Equals(EditObstacle.None)))
             .Concat(Enum.GetValues(typeof(SaveTarget)).Cast<Enum>())

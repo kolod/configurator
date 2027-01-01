@@ -50,8 +50,8 @@ namespace Configurator.App.Forms
         protected override IEnumerable<string> GetHeading() => new[]
         {
             AppText.Format("Write_Device", SourceNames.Describe(Plan)), AppText.Format("Write_Version", SourceNames.Describe(Plan.Version)),
-            AppText.Format("Write_Equal", Plan.EqualCount)
-        };
+            AppText.Format("Write_Equal", Plan.EqualCount), SourceNames.DescribeDoubt(Plan.Description)
+        }.Where(l => l != null);
 
         protected override string GetCopyText() => AppText.Get("Write_CopyFirst");
 

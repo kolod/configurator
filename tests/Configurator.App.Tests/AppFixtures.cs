@@ -163,27 +163,52 @@ namespace Configurator.App.Tests
             ProposalCount++;
             using (var dialog = AppFixtures.Place(new ProposalDialog(server, proposal, plan)))
             {
-                Exception error = null;
-                dialog.Shown += async (sender, e) =>
-                {
-                    try
-                    {
-                        await OnProposal(dialog);
-                    }
-                    catch (Exception failure)
-                    {
-                        error = failure;
-                    }
-
-                    dialog.Close();
-                };
-                var answer = dialog.ShowDialog();
-                if (error != null)
-                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+                var answer = Show(dialog, () => OnProposal(dialog));
                 confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
                 return answer;
             }
         }
+
+        private static DialogResult Show(Form dialog, Func<Task> act)
+        {
+            Exception error = null;
+            dialog.Shown += async (sender, e) =>
+            {
+                try
+                {
+                    await act();
+                }
+                catch (Exception failure)
+                {
+                    error = failure;
+                }
+
+                dialog.Close();
+            };
+            var answer = dialog.ShowDialog();
+            if (error != null)
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+            return answer;
+        }
+
+        /// <summary>The real dialog is shown, and this acts for the user.</summary>
+        public Func<FileProposalDialog, Task> OnFileProposal { get; set; } = dialog => Task.CompletedTask;
+
+        public int FileProposalCount { get; private set; }
+
+        public DialogResult AskFileProposal(IWin32Window owner, AgentServer server, Proposal proposal, FileChangePlan plan, string folder, out FileConfirmation confirmation)
+        {
+            FileProposalCount++;
+            using (var dialog = AppFixtures.Place(new FileProposalDialog(server, proposal, plan, folder)))
+            {
+                var answer = Show(dialog, () => OnFileProposal(dialog));
+                confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
+                return answer;
+            }
+        }
+
+        public List<(string File, IReadOnlyList<ProtectionLoss> Losses)> MissingProtections { get; } = new List<(string, IReadOnlyList<ProtectionLoss>)>();
+        public void ShowMissingProtections(IWin32Window owner, string file, IReadOnlyList<ProtectionLoss> losses) => MissingProtections.Add((file, losses));
 
         public string ShownLog { get; private set; }
 

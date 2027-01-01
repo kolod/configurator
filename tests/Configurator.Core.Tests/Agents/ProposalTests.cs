@@ -701,7 +701,7 @@ namespace Configurator.Core.Tests.Agents
             using (var agent = access.CreateAgent())
             {
                 var tools = ((System.Collections.IList)agent.Request("tools/list")["tools"]).Cast<Dictionary<string, object>>().ToList();
-                Assert.Equal(new[] { "propose_device_changes", "withdraw_proposal" },
+                Assert.Equal(new[] { "create_file", "propose_device_changes", "propose_file_description", "propose_file_values", "withdraw_proposal" },
                     tools.Where(t => !(bool)((Dictionary<string, object>)t["annotations"])["readOnlyHint"]).Select(t => (string)t["name"]).OrderBy(n => n));
             }
         }

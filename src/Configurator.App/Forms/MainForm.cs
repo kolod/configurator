@@ -11,6 +11,7 @@ using Configurator.App.Localization;
 using Configurator.Core.Agents;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
+using Configurator.Core.Descriptions;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Values;
@@ -274,6 +275,18 @@ namespace Configurator.App.Forms
 
             if (!result.Succeeded || result.Problems.Count > 0)
                 _dialogs.ShowProblems(this, result, kept);
+            if (result.Succeeded && SourceNames.IsDoubtful(_workspace.Description))
+                await TellMissingProtections();
+        }
+
+        /// <summary>The description in the open file comes from an agent: what the known ones of the same device protect, and it does not (FR-036d).</summary>
+        private async Task TellMissingProtections()
+        {
+            var (file, description) = (_workspace.File, _workspace.Description);
+            var losses = await Task.Run(() => GetDescriptions().Select(e => e.Description).Where(d => d?.Device.Id == description.Device.Id && !d.Device.IsFromAgent)
+                .SelectMany(d => ProtectionComparer.Compare(d, description)).GroupBy(l => (l.Key, l.Part, l.Before, l.After)).Select(g => g.First()).ToList());
+            if (losses.Count > 0 && !IsDisposed && !_isClosing && _workspace.File == file)
+                _dialogs.ShowMissingProtections(this, Path.GetFileName(file.Path), losses);
         }
 
         /// <summary>Files dropped on the window.</summary>
@@ -613,7 +626,9 @@ namespace Configurator.App.Forms
 
             using (Reserve())
             {
-                if (!await Begin(WorkspaceCommand.ReadAgain) || _isAsking)
+                // A change of the open file needs no device.
+                var isFile = _agents.Proposal.Kind != ProposalKind.DeviceChanges;
+                if (!await Begin(isFile ? WorkspaceCommand.Open : WorkspaceCommand.ReadAgain) || _isAsking)
                     return;
                 _isAsking = true;
                 try
@@ -621,7 +636,7 @@ namespace Configurator.App.Forms
                     // It may have ended while an agent gave way.
                     var proposal = _agents.Proposal;
                     if (proposal?.IsOpen == true)
-                        await Decide(proposal);
+                        await (proposal.Kind == ProposalKind.DeviceChanges ? Decide(proposal) : DecideFile(proposal));
                 }
                 finally
                 {
@@ -663,6 +678,38 @@ namespace Configurator.App.Forms
                 plan = await writing;
                 _writing = null;
             }
+        }
+
+        /// <summary>The same for a change of the open file. It always ends with a message: where the file from before is, or why nothing was changed.</summary>
+        private async Task DecideFile(Proposal proposal)
+        {
+            var plan = await _agents.ShowFile(proposal);
+            if (IsDisposed || _isClosing)
+                return;
+            if (_isAskingToClose)
+            {
+                _agents.Close(proposal);
+                return;
+            }
+
+            if (plan == null)
+            {
+                _dialogs.ShowMessage(this, AgentText.Describe(proposal));
+                return;
+            }
+
+            var answer = _dialogs.AskFileProposal(this, _agents, proposal, plan, _agents.BackupFolder, out var confirmation);
+            if (IsDisposed)
+                return;
+            if (answer == DialogResult.No)
+                _agents.Refuse(proposal);
+            else if (confirmation == null || _isClosing)
+                _agents.Close(proposal);
+            if (confirmation == null || _isClosing)
+                return;
+            var result = await _agents.Confirm(proposal, confirmation);
+            if (!IsDisposed)
+                _dialogs.ShowMessage(this, result == null ? AgentText.Describe(proposal) : AgentText.Describe(result));
         }
 
         /// <summary>Always ends with the report, or with the reason for writing nothing.</summary>
@@ -1266,7 +1313,7 @@ namespace Configurator.App.Forms
             if (_workspace.Display == WorkspaceDisplay.Comparison)
                 parts.Add(AppText.Format(_workspace.ComparisonMode == ComparisonMode.Settings ? "Source_DifferentSettings" : "Source_DifferentEverything", _workspace.Rows.Differences, _workspace.Rows.NotComparable));
             if (_workspace.Description != null)
-                parts.Add(AppText.Get(_workspace.Description.Device.IsVerified ? "Source_Verified" : "Source_NotVerified"));
+                parts.Add(AppText.Get(SourceNames.IsDoubtful(_workspace.Description) ? "Source_FromAgent" : _workspace.Description.Device.IsVerified ? "Source_Verified" : "Source_NotVerified"));
             return string.Join(SourceNames.Separator, parts);
         }
 

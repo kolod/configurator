@@ -13,10 +13,14 @@ Signatures are indicative; names and responsibilities are binding. The program u
 | `AgentAccessSettings.KeepsBridgeKey` | whether the key of the bridge is written to the file |
 | `AgentServer.SetFunctions(set)`, `ReplaceToken()` | take effect at once |
 | `AgentServer.Proposal` | the open one, or null |
-| `AgentServer.Show(proposal)` | reads what the dialog needs; gives a `ChangePlan` or `FileChangePlan`, or null if the proposal has ended |
+| `AgentServer.Show(proposal)` | for a device: reads what the dialog needs; gives a `ChangePlan`, or null if the proposal has ended |
+| `AgentServer.ShowFile(proposal)` | for the open file: the same with its `FileChangePlan`; ends the proposal if the file on the disk is another one now |
+| `AgentServer.BackupFolder` | where the whole file is kept before an agent changes it |
 | `AgentServer.Close(proposal)` | the person has closed the list without a decision |
 | `AgentServer.GetTimeLeft(proposal)` | by the clock that never goes back |
-| `AgentServer.Confirm(proposal, confirmation)` | carries it out through `Workspace`; gives a `ProposalOutcome` with the report, and with the new plan if it has to be shown again; without both the proposal has ended before |
+| `AgentServer.Confirm(proposal, confirmation)` | carries it out through `Workspace`; gives a `ProposalOutcome` with the report, and with the new plan if it has to be shown again; without both the proposal has ended before. With a `FileConfirmation`: a `FileChangeResult`, or null if nothing was tried |
+| `AccessStatus.LastFile`, `FileCount` | the files that agents have created during this access |
+| `ProtectionComparer.Compare(before, after)` | what a description takes away; also for the message after opening a file |
 | `AgentServer.Refuse(proposal)` | |
 | `AgentAccessSettings` | from `ProgramSettings.Agents` |
 | `AgentLog.GetNewest(folder)`, `ReadLast(path, length)` | file and last lines for "Show log" |

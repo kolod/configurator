@@ -66,6 +66,9 @@ namespace Configurator.App.Tests
                 var (server, proposal, plan) = ProposalFixtures.GetRich();
                 return new ProposalDialog(server, proposal, plan);
             },
+            ["FileProposal"] = folder => CreateFileProposal(FileChangeKind.Description),
+            ["FileProposal (values)"] = folder => CreateFileProposal(FileChangeKind.Values),
+            ["MissingProtection"] = folder => new MissingProtectionDialog("a-long-name-of-a-file-from-an-agent.dpar", ProposalFixtures.GetFile(FileChangeKind.Description).Plan.Losses),
             ["WriteReport"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder)),
             ["WriteReport (converter)"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder, true)),
             ["Unsaved"] = folder => new UnsavedDialog(PendingLoss.LoadedValues | PendingLoss.OfflineEdits),
@@ -99,6 +102,12 @@ namespace Configurator.App.Tests
 
         public static IEnumerable<object[]> Cases =>
             from window in Windows.Keys from language in TextTables.Languages from scale in new[] { 1, 2 } select new object[] { window, language, scale };
+
+        private static FileProposalDialog CreateFileProposal(FileChangeKind kind)
+        {
+            var (server, proposal, plan) = ProposalFixtures.GetFile(kind);
+            return new FileProposalDialog(server, proposal, plan, server.BackupFolder);
+        }
 
         private static readonly Route LongRoute = new Route(RouteDirection.Calls, "converter-in-the-switch-room.example.org", 502, RouteKind.Translating);
 

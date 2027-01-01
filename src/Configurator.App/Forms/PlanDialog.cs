@@ -89,7 +89,8 @@ namespace Configurator.App.Forms
             foreach (var control in above.Concat(new Control[] { _heading, _grid, _choices }).Concat(aboveSteps).Concat(new Control[] { _steps, _needed, _points, _hint, _end }))
             {
                 _layout.RowStyles.Add(control == _grid ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
-                _layout.Controls.Add(control);
+                // With its number, because otherwise the rows after a hidden control would move up.
+                _layout.Controls.Add(control, 0, _layout.RowStyles.Count - 1);
             }
 
             _layout.AutoSize = false;

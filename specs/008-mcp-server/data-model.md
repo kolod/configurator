@@ -72,13 +72,13 @@ If the dialog is closed without a decision, `shown` becomes `open` again. That t
 |-------|------|
 | `Kind` | `values`, `description` |
 | `Path` | the open file |
-| `Hash` | SHA-256 of the file as shown; another content on the disk at saving is refused |
+| `File` | the archive as it was shown, internal; it knows its SHA-256, and another content on the disk at saving is refused |
 | `BaseVersion` | an existing version; only for `values` |
-| `Values` | 1–200 changed raw values, valid, none of a secret item; only for `values` |
+| `Values` | 1–200 changed raw values with the one before, valid, none of a secret item; only for `values` |
 | `Description` | valid text, same device id, `verified: false`, `agent: true`; only for `description` |
-| `Differences` | not empty |
-| `Losses` | protections taken away: item or part, kind, before, after; empty for `values` |
-| `NeededDecisions` | one for each of `Losses`; one if saved secrets would be missing in the new version |
+| `Lines` | changed lines of the description with two around each change, not empty; only for `description` |
+| `Losses` | protections taken away: item or part, kind, before, after; each needs a decision; empty for `values` |
+| `Missing` | values of the base version that the new one will not have: secret ones, and those that the description does not have; needs one decision if it is not empty; only for `values` |
 
 `Confirm(decisions)` gives a `FileConfirmation` only with all needed decisions; it can be used once.
 
@@ -99,3 +99,7 @@ If the dialog is closed without a decision, `shown` becomes `open` again. That t
 | no path to a write besides the known ones; the agents' part cannot confirm | `ConfirmationTests`, completed |
 | no secret value in answers, log, failures | `Agents/SecretTests`: a device whose secret values are unmistakable texts |
 | names of files and folders | `Agents/FileCreationTests` |
+| each protection of research R-13 | `Descriptions/ProtectionComparerTests` |
+| a file changes only as it was shown, after a copy of the whole file | `Workspaces/FileChangeTests`, `Agents/FileProposalTests` |
+| reading of files; no other file can be reached | `Agents/FileToolTests` |
+| each box of the dialogs | `FileProposalDialogTests`, `ProposalDialogTests` |

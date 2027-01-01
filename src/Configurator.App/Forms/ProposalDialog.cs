@@ -77,7 +77,7 @@ namespace Configurator.App.Forms
             if (_proposal.Cause == ProposalCause.ValuesChanged)
                 notes.Add(AppText.Get("Proposal_ValuesChanged"));
             if (!Plan.Description.Device.IsVerified)
-                notes.Add(AppText.Get("Proposal_NotVerified"));
+                notes.Add(SourceNames.DescribeDoubt(Plan.Description) ?? AppText.Get("Proposal_NotVerified"));
             _notes.Text = string.Join(Environment.NewLine, notes);
             _notes.Visible = notes.Count > 0;
             (_notes.BackColor, _notes.ForeColor) = RowColors.Get().GetWarning();

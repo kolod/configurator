@@ -68,6 +68,7 @@ namespace Configurator.Core.Agents
         private readonly Proposals _proposals;
 
         private readonly ProposalTools _proposalTools;
+        private readonly FileTools _fileTools;
 
         /// <summary>The present access, or null.</summary>
         private Access _access;
@@ -98,6 +99,7 @@ namespace Configurator.Core.Agents
             _deviceTools = new DeviceTools(workspace, _window, getDescriptions ?? throw new ArgumentNullException(nameof(getDescriptions)), parts.Patience);
             _proposals = new Proposals(workspace, _window, parts.Clock, parts.ProposalTimes, () => _settings.Folder, Tell);
             _proposalTools = new ProposalTools(workspace, _window, _deviceTools, _proposals);
+            _fileTools = new FileTools(workspace, _window, _deviceTools, parts.Clock);
         }
 
         /// <summary>After every change of <see cref="Status"/> and <see cref="Proposal"/>, and with every minute that passes for a proposal.</summary>
@@ -113,12 +115,15 @@ namespace Configurator.Core.Agents
                 return new AccessStatus(_access.Entrance == null ? AccessState.Starting : AccessState.Waiting, _failure,
                     _access.Endpoint.Sessions.Select(s => new AgentPresence(s.AgentName, s.AgentVersion, s.LastUsed.Now)).ToList(),
                     present == null ? null : new AgentWork(present.Session.AgentName, present.Tool.Name, present.Progress.Done, present.Progress.Total), _access.Log.IsWorking,
-                    _access.Kind, _access.Bridge);
+                    _access.Kind, _access.Bridge, _access.NewFiles.Last, _access.NewFiles.Count);
             }
         }
 
         /// <summary>The one that waits for a decision or is being carried out, or null.</summary>
         public Proposal Proposal => _proposals.Current;
+
+        /// <summary>Where a whole file is kept before an agent changes it.</summary>
+        public string BackupFolder => Path.Combine(_settings.Folder, Proposals.BackupFolder);
 
         /// <summary>How long the proposal can still be confirmed.</summary>
         public TimeSpan GetTimeLeft(Proposal proposal) => _proposals.GetTimeLeft(proposal ?? throw new ArgumentNullException(nameof(proposal)));
@@ -130,6 +135,10 @@ namespace Configurator.Core.Agents
         /// <returns>Null if the proposal has ended; a plan whose reading ended early is blocked.</returns>
         public Task<ChangePlan> Show(Proposal proposal) => _proposals.Show(proposal);
 
+        /// <summary>The same for a proposal about the open file. Each protection that would be taken away needs its own decision in <see cref="FileChangePlan.Confirm"/>.</summary>
+        /// <returns>Null if the proposal has ended.</returns>
+        public Task<FileChangePlan> ShowFile(Proposal proposal) => _proposals.ShowFile(proposal);
+
         /// <summary>The person has closed the list without a decision; the proposal stays open.</summary>
         public void Close(Proposal proposal) => _proposals.Close(proposal);
 
@@ -137,6 +146,11 @@ namespace Configurator.Core.Agents
         /// <param name="confirmation">Of the list from <see cref="Show"/>.</param>
         /// <returns>The report, or the list to show again if the device has other values than those shown; then nothing was written.</returns>
         public Task<ProposalOutcome> Confirm(Proposal proposal, Confirmation confirmation) => _proposals.Confirm(proposal, confirmation);
+
+        /// <summary>Copies the whole file and changes it as the person has confirmed.</summary>
+        /// <param name="confirmation">Of the change from <see cref="ShowFile"/>.</param>
+        /// <returns>Null if nothing was tried; the state and the cause of the proposal tell why.</returns>
+        public Task<FileChangeResult> Confirm(Proposal proposal, FileConfirmation confirmation) => _proposals.Confirm(proposal, confirmation);
 
         /// <summary>The person does not want it. Nothing happens if it has ended or was confirmed.</summary>
         public void Refuse(Proposal proposal) => _proposals.Refuse(proposal);
@@ -265,7 +279,7 @@ namespace Configurator.Core.Agents
             _settings.Save();
             if (_access != null)
                 _access.Tools.Functions = functions;
-            if (!functions.HasFlag(AgentFunctions.Write))
+            if (_proposals.Current is Proposal proposal && !functions.HasFlag(proposal.Needs))
                 _proposals.Cancel(ProposalCause.Permission);
             Tell();
         }
@@ -364,7 +378,8 @@ namespace Configurator.Core.Agents
                 });
         }
 
-        private IEnumerable<Tool> CreateTools(Access access) => new[] { CreateProgramInfo(access) }.Concat(_deviceTools.Create()).Concat(_proposalTools.Create(() => access.Tools)).Concat(_parts.MoreTools);
+        private IEnumerable<Tool> CreateTools(Access access) => new[] { CreateProgramInfo(access) }.Concat(_deviceTools.Create(() => access.Tools.Functions))
+            .Concat(_fileTools.Create(() => access.Tools, access.NewFiles)).Concat(_proposalTools.Create(() => access.Tools)).Concat(_parts.MoreTools);
 
         /// <summary>Always permitted (FR-003).</summary>
         private Tool CreateProgramInfo(Access access) => new Tool
@@ -399,6 +414,7 @@ namespace Configurator.Core.Agents
                 Kind = owner._settings.Kind;
                 Log = new AgentLog(owner._settings.LogFolder, "Configurator " + owner._program, () => owner._parts.Clock.Now, () => _secrets);
                 owner._parts.OnLog(Log);
+                NewFiles = new NewFiles(() => owner._settings.Folder, owner._settings.IsFolderAllowed);
                 Tools = new ToolCatalog(owner.CreateTools(this), Log, owner._settings.Functions, Kind == AgentConnectionKind.Direct ? "direct" : "bridge",
                     Kind == AgentConnectionKind.Direct ? Describe(owner._settings.AddressText, owner._settings.Port) : Describe(owner._settings.BridgeHost, owner._settings.BridgePort));
                 Refused = new RefusedCallers(owner._parts.RefusedEvery, Tools.NoteRefusedCallers);
@@ -410,6 +426,7 @@ namespace Configurator.Core.Agents
 
             public AgentConnectionKind Kind { get; }
             public AgentLog Log { get; }
+            public NewFiles NewFiles { get; }
             public ToolCatalog Tools { get; }
             public McpEndpoint Endpoint { get; }
             public RefusedCallers Refused { get; }

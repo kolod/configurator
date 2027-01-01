@@ -25,6 +25,15 @@ namespace Configurator.Core.Tests.Agents
             ["disconnect_device"] = new[] { AgentFunctions.Read },
             ["read_parameters"] = new[] { AgentFunctions.Read },
             ["list_parameters"] = new[] { Files, AgentFunctions.Read },
+            ["list_descriptions"] = new[] { Files },
+            ["get_description"] = new[] { Files },
+            ["get_open_file"] = new[] { Files },
+            ["read_saved_values"] = new[] { Files },
+            ["compare_saved_versions"] = new[] { Files },
+            ["compare_with_device"] = new[] { Files | AgentFunctions.Read },
+            ["create_file"] = new[] { ChangeFiles },
+            ["propose_file_values"] = new[] { ChangeFiles },
+            ["propose_file_description"] = new[] { ChangeFiles },
             ["propose_device_changes"] = new[] { Write },
             ["get_proposal"] = new[] { Write, ChangeFiles },
             ["withdraw_proposal"] = new[] { Write, ChangeFiles }
@@ -37,6 +46,13 @@ namespace Configurator.Core.Tests.Agents
             ["connect_device"] = "{\"description\":\"folder:example.drive22\",\"adapter\":\"COM7\",\"baudRate\":38400,\"frame\":\"8N1\",\"address\":1}",
             ["read_parameters"] = "{\"numbers\":[\"F0.07\"]}",
             ["propose_device_changes"] = "{\"changes\":[{\"number\":\"F1.01\",\"value\":\"100\"}],\"reason\":\"x\"}",
+            ["get_description"] = "{\"description\":\"folder:example.drive22\"}",
+            ["read_saved_values"] = "{\"version\":1}",
+            ["compare_saved_versions"] = "{\"first\":1,\"second\":1}",
+            ["compare_with_device"] = "{\"version\":1}",
+            ["create_file"] = "{\"name\":\"x\",\"description\":\"folder:example.drive22\"}",
+            ["propose_file_values"] = "{\"version\":1,\"changes\":[{\"number\":\"F1.01\",\"value\":\"100\"}],\"reason\":\"x\"}",
+            ["propose_file_description"] = "{\"text\":\"x\",\"reason\":\"x\"}",
             ["get_proposal"] = "{\"proposal\":1}",
             ["withdraw_proposal"] = "{\"proposal\":1}"
         };
@@ -44,7 +60,8 @@ namespace Configurator.Core.Tests.Agents
         /// <summary>What a permitted tool answers when there is nothing for it.</summary>
         private static readonly IReadOnlyDictionary<string, string> Empty = new Dictionary<string, string>
         {
-            ["list_parameters"] = "not-connected", ["propose_device_changes"] = "not-connected", ["get_proposal"] = "invalid-argument", ["withdraw_proposal"] = "invalid-argument"
+            ["get_open_file"] = "no-file", ["read_saved_values"] = "no-file", ["compare_saved_versions"] = "no-file", ["compare_with_device"] = "no-file", ["propose_file_values"] = "no-file",
+            ["propose_file_description"] = "no-file", ["create_file"] = "file-exists", ["propose_device_changes"] = "not-connected", ["get_proposal"] = "invalid-argument", ["withdraw_proposal"] = "invalid-argument"
         };
 
         [Fact]
@@ -70,12 +87,16 @@ namespace Configurator.Core.Tests.Agents
                         var isPermitted = Needs[tool].Any(n => (functions & n) == n);
                         if (isPermitted)
                         {
-                            Assert.True(answer.Error == null || Empty.TryGetValue(tool, out var error) && answer.Error == error, tool + " " + answer.Text);
+                            Assert.True(answer.Error == null || (Empty.TryGetValue(tool, out var error) && answer.Error == error) ||
+                                        // That of the device.
+                                        (tool.StartsWith("propose_file", StringComparison.Ordinal) && answer.Error == "proposal-open") ||
+                                        // With the files it is that of an open one, otherwise of the device.
+                                        (tool == "list_parameters" && answer.Error == (functions.HasFlag(Files) ? "no-description" : "not-connected")), tool + " " + answer.Text);
                             continue;
                         }
 
                         Assert.Equal((tool, "not-permitted"), (tool, answer.Error));
-                        Assert.Equal(string.Join(" or ", Needs[tool].Select(n => n == ChangeFiles ? "change-files" : n.ToString().ToLowerInvariant())), answer["function"]);
+                        Assert.Equal(string.Join(" or ", Needs[tool].Select(n => string.Join(" and ", FunctionNames.Get(n & ~functions)))), answer["function"]);
                         Assert.Equal(before, (device.Requests.Count, access.Do(() => access.Workspace.Connection)));
                     }
                 }

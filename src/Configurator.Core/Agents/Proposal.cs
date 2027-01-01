@@ -5,7 +5,9 @@ using System.Threading.Tasks;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
+using Configurator.Core.Text;
 using Configurator.Core.Values;
+using Configurator.Core.Workspaces;
 
 namespace Configurator.Core.Agents
 {
@@ -41,6 +43,9 @@ namespace Configurator.Core.Agents
 
         /// <summary>The device is not connected any more, or another one is.</summary>
         Connection,
+
+        /// <summary>The window has another file or changes that are not saved, somebody has changed the file, or a device was connected.</summary>
+        File,
         Permission,
 
         /// <summary>The agent has gone, or the access has ended.</summary>
@@ -102,15 +107,27 @@ namespace Configurator.Core.Agents
             Session = session;
             Log = log;
             Values = values;
+            ChangeCount = values.Count;
             Marked = marked;
             Reason = reason;
             Arrived = arrived;
         }
 
+        /// <summary>For the open file; it is complete already.</summary>
+        internal Proposal(int number, McpSession session, ToolCatalog log, FileChangePlan plan, string reason, DateTimeOffset arrived)
+            : this(number, session, log, plan.Values.ToDictionary(v => v.Item.Key, v => v.After), new Item[0], reason, arrived)
+        {
+            (Kind, FilePlan, FilePath) = (plan.Kind == FileChangeKind.Values ? ProposalKind.FileValues : ProposalKind.FileDescription, plan, plan.Path);
+            ChangeCount = plan.Kind == FileChangeKind.Values ? plan.Values.Count : plan.Lines.Count(l => l.Change != LineChange.None);
+        }
+
         /// <summary>Counts up while the program runs.</summary>
         public int Number { get; }
 
-        public ProposalKind Kind => ProposalKind.DeviceChanges;
+        public ProposalKind Kind { get; }
+
+        /// <summary>The file to change; null for a device.</summary>
+        public string FilePath { get; }
 
         /// <summary>What the agent calls itself, or null. Not proven.</summary>
         public string Agent => Session.AgentName;
@@ -118,7 +135,8 @@ namespace Configurator.Core.Agents
         /// <summary>By the agent. It has to be shown as plain text.</summary>
         public string Reason { get; }
 
-        public int ChangeCount => Values.Count;
+        /// <summary>Of values, or of lines of a description.</summary>
+        public int ChangeCount { get; }
 
         /// <summary>The changes that the person has to choose, each by itself.</summary>
         public IReadOnlyList<Item> Marked { get; }
@@ -138,6 +156,9 @@ namespace Configurator.Core.Agents
         public string BackupPath { get; internal set; }
 
         public int? BackupVersion { get; internal set; }
+
+        /// <summary>The new version in the open file, or null.</summary>
+        public int? NewVersion { get; internal set; }
 
         /// <summary>One for each change; empty before the end of a confirmed proposal.</summary>
         public IReadOnlyList<ProposalResult> Results { get; internal set; } = new ProposalResult[0];
@@ -162,6 +183,12 @@ namespace Configurator.Core.Agents
 
         /// <summary>The list that was shown last.</summary>
         internal ChangePlan Plan { get; set; }
+
+        /// <summary>What is to be done with the open file; null for a device.</summary>
+        internal FileChangePlan FilePlan { get; }
+
+        /// <summary>The function that the person has to permit for it.</summary>
+        internal AgentFunctions Needs => Kind == ProposalKind.DeviceChanges ? AgentFunctions.Write : AgentFunctions.ChangeFiles;
 
         /// <summary>Ends with the proposal.</summary>
         internal TaskCompletionSource<bool> Ended { get; } = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

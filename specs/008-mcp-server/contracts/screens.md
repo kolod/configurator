@@ -44,14 +44,15 @@ Based on the dialog before a restore ([screens.md](../../003-user-interface/cont
 - "Write" and "Refuse"; "Refuse" is preselected; Esc only closes the dialog, and the proposal stays open;
 - the time left; at its end "Write" is disabled and the reason shown.
 
-For files: name of the file, place of the backup, differences of the values, or of the description line by line; above them each protection taken away with a box of its own.
+For files: name of the file, place of the backup, differences of the values, or of the description line by line; above them each protection taken away in a list with a box of its own, and a box for values that the new version will not have. Characters that are not visible are shown as `\u200B`. Of the reason at most 4 lines are visible here.
 
-After writing the usual report is shown, and the backup is named.
+After writing the usual report is shown, and the backup is named. For files a message names the new version and the copy of the file from before, or why nothing was changed.
 
 ## Other places
 
 - A command of the person that needs the device while an agent searches or reads stays enabled, ends that work and then begins.
-- Source line: "description from an agent, not verified".
+- Source line: "description from an agent, not verified". Each dialog before a write says the same.
+- The bar of the agents names the last file that one has created, and how many there are.
 - After opening a file whose description comes from an agent: the protections that it lacks compared with known descriptions of the same device, if there are any.
 - The list of versions shows the name of the agent.
 - Closing the program while an agent works or a proposal is being written: the existing question of a running write; otherwise access simply ends.

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Security.Cryptography;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
 using Configurator.Core.Text;
@@ -23,8 +24,9 @@ namespace Configurator.Core.Archives
         private readonly byte[] _descriptionBytes;
 
         private ParameterArchive(string path, IArchiveFiles files, byte[] descriptionBytes, DeviceDescription description,
-            IReadOnlyList<ValueVersion> versions)
+            IReadOnlyList<ValueVersion> versions, string hash)
         {
+            Hash = hash;
             _descriptionBytes = descriptionBytes;
             Path = path;
             _files = files;
@@ -34,6 +36,9 @@ namespace Configurator.Core.Archives
 
         public string Path { get; }
         public DeviceDescription Description { get; }
+
+        /// <summary>SHA-256 of the whole file as it was read.</summary>
+        internal string Hash { get; }
 
         /// <summary>A copy of the description as it is stored, for another file and for comparing.</summary>
         public byte[] DescriptionBytes => (byte[])_descriptionBytes.Clone();
@@ -79,6 +84,77 @@ namespace Configurator.Core.Archives
             if (expected != Versions.Last())
                 throw new ArgumentException("Only the last version can be replaced.", nameof(expected));
             return Add(version, expected, includeSecrets);
+        }
+
+        /// <summary>As <see cref="AddVersion"/>, but refused with <see cref="SaveFailure.FileChanged"/> if the file on the disk is not exactly this one.</summary>
+        internal ReadResult<ParameterArchive> AddVersionToSame(ValueVersion version) => Save(Path, true, _files, problems =>
+        {
+            var entries = ReadSame();
+            var entry = CreateEntry(version, entries.Max(e => e.Number) + 1, Description, false, problems);
+            return entry == null ? null : entries.Concat(new[] { entry }).ToList();
+        });
+
+        /// <summary>
+        /// Replaces the description and leaves every version as it is, byte for byte. Refused with <see cref="SaveFailure.FileChanged"/> if the file on
+        /// the disk is not exactly this one, and with problems if the description or a version with it cannot be read.
+        /// </summary>
+        /// <returns>The new state of the archive, or the problems that prevented saving.</returns>
+        internal ReadResult<ParameterArchive> ReplaceDescription(byte[] descriptionBytes, DateTimeOffset now) =>
+            Save(Path, true, _files, problems => Replace(ReadSame(), descriptionBytes, now));
+
+        /// <summary>What <see cref="ReplaceDescription"/> would give, without writing anything.</summary>
+        internal ReadResult<ParameterArchive> TryDescription(byte[] descriptionBytes, DateTimeOffset now) =>
+            Read(Pack(Replace(ReadSame(), descriptionBytes, now)), Path, _files, out _);
+
+        /// <summary>The whole file as it is now on the disk, if it is still this one.</summary>
+        internal byte[] ReadBytes()
+        {
+            var bytes = _files.Read(Path, ReadLimits.MaxArchiveBytes + 1);
+            return GetHash(bytes) == Hash ? bytes : throw new ArchiveSaveException(SaveFailure.FileChanged, Path);
+        }
+
+        /// <summary>Copies the whole file under a new name with the time, and compares the copy.</summary>
+        /// <param name="folder">Made if it does not exist.</param>
+        /// <returns>The path of the copy.</returns>
+        internal string CopyTo(string folder, DateTimeOffset now)
+        {
+            var content = ReadBytes();
+            Directory.CreateDirectory(folder);
+            var name = System.IO.Path.GetFileNameWithoutExtension(Path) + now.ToString(" yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture);
+            var path = System.IO.Path.Combine(folder, name + FileExtension);
+            for (var i = 2; _files.Exists(path); i++)
+                path = System.IO.Path.Combine(folder, name + " (" + i.ToString(CultureInfo.InvariantCulture) + ")" + FileExtension);
+            var isWritten = false;
+            var stream = _files.CreateNew(path);
+            try
+            {
+                using (stream)
+                    _files.Write(stream, content);
+                if (!_files.Read(path, ReadLimits.MaxArchiveBytes + 1).SequenceEqual(content))
+                    throw new ArchiveSaveException(SaveFailure.WrittenFileDiffers, path);
+                isWritten = true;
+                return path;
+            }
+            finally
+            {
+                if (!isWritten)
+                    TryDelete(path, _files);
+            }
+        }
+
+        private IReadOnlyList<ArchiveEntry> ReadSame()
+        {
+            var current = Read(ReadBytes(), Path, _files, out var entries);
+            return current.Value != null ? entries : throw new ArchiveSaveException(SaveFailure.FileChanged, Path);
+        }
+
+        private static List<ArchiveEntry> Replace(IReadOnlyList<ArchiveEntry> entries, byte[] descriptionBytes, DateTimeOffset now) =>
+            new[] { new ArchiveEntry(entries[0].Name, 0, descriptionBytes, now) }.Concat(entries.Skip(1)).ToList();
+
+        private static string GetHash(byte[] bytes)
+        {
+            using (var sha = SHA256.Create())
+                return string.Concat(sha.ComputeHash(bytes).Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
         }
 
         private ReadResult<ParameterArchive> Add(ValueVersion version, ValueVersion replaced, bool includeSecrets)
@@ -263,7 +339,7 @@ namespace Configurator.Core.Archives
             }
 
             return new ReadResult<ParameterArchive>(
-                errorCount > 0 ? null : new ParameterArchive(path, files, entries[0].Content, description.Value, versions), all);
+                errorCount > 0 ? null : new ParameterArchive(path, files, entries[0].Content, description.Value, versions, GetHash(file)), all);
         }
     }
 }

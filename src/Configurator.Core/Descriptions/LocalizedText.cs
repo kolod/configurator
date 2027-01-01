@@ -29,6 +29,9 @@ namespace Configurator.Core.Descriptions
 
         public override string ToString() => Get("en");
 
+        /// <summary>By language; one for all languages has none.</summary>
+        internal IEnumerable<KeyValuePair<string, string>> Texts => _texts ?? new[] { new KeyValuePair<string, string>(null, _single) };
+
         private string Find(string language) =>
             _texts.FirstOrDefault(t => string.Equals(t.Key, language, StringComparison.OrdinalIgnoreCase)).Value;
     }

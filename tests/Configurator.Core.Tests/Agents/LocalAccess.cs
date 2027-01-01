@@ -11,6 +11,7 @@ using Configurator.Core.Agents;
 using Configurator.Core.Bridging;
 using Configurator.Core.Tests.Bridging;
 using Configurator.Core.Tests.Routing;
+using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Workspaces;
 using Xunit;
 
@@ -84,6 +85,19 @@ namespace Configurator.Core.Tests.Agents
         {
             Do(() => Server.Start());
             Wait(() => Status.State == AccessState.Waiting && !Status.IsCalling);
+        }
+
+        /// <summary>A place for files of the test that is deleted in the end.</summary>
+        public string GetPath(string name) => Path.Combine(_folder, name);
+
+        /// <summary>The person opens a file of <see cref="GetPath"/>.</summary>
+        public OpenResult Open(string name) => Do(() => Workspace.Open(GetPath(name), true, true));
+
+        /// <summary>The file of <see cref="WorkspaceFixtures.WritePanelFile"/>, opened.</summary>
+        public void OpenPanel()
+        {
+            WorkspaceFixtures.WritePanelFile(GetPath("Panel.dpar"));
+            Assert.True(Open("Panel.dpar").Succeeded);
         }
 
         /// <summary>One connection of an agent.</summary>

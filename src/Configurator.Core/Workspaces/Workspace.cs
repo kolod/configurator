@@ -1077,6 +1077,125 @@ namespace Configurator.Core.Workspaces
             }
         }
 
+        /// <summary>Why the open file cannot be changed now for an agent, apart from a running command; null if it can.</summary>
+        internal FileObstacle? FindFileObstacle(FileChangeKind kind) => File == null ? FileObstacle.NoFile :
+            (PendingLoss & (PendingLoss.LoadedValues | PendingLoss.OfflineEdits)) != PendingLoss.None ? FileObstacle.UnsavedChanges :
+            kind == FileChangeKind.Description && Connection != ConnectionState.Offline ? FileObstacle.Connected : (FileObstacle?)null;
+
+        /// <summary>The window still has the file that the change was made for, and nothing that would be lost.</summary>
+        internal bool CanStillChange(FileChangePlan plan) => plan.File == File && FindFileObstacle(plan.Kind) == null;
+
+        /// <summary>A new version of the open file, made from one of its versions. Nothing is saved.</summary>
+        /// <param name="values">Checked like an entry by hand.</param>
+        /// <exception cref="FileChangeException">It is not possible.</exception>
+        internal FileChangePlan PlanFileValues(int version, IReadOnlyDictionary<ItemKey, RawValue> values, string agent, string comment)
+        {
+            RequireFile(FileChangeKind.Values);
+            return FileChangePlan.ForValues(File, version, values, _access.Clock.Now, Program, agent, comment);
+        }
+
+        /// <summary>Another description for the open file, whose versions stay. Nothing is saved.</summary>
+        /// <exception cref="FileChangeException">It is not possible.</exception>
+        /// <exception cref="IOException">The file cannot be read, or is not the one that was opened.</exception>
+        internal async Task<FileChangePlan> PlanFileDescription(byte[] description)
+        {
+            RequireFile(FileChangeKind.Description);
+            var (file, now) = (File, _access.Clock.Now);
+            return await Task.Run(() => FileChangePlan.ForDescription(file, description, now));
+        }
+
+        private void RequireFile(FileChangeKind kind)
+        {
+            var obstacle = IsBusy ? FileObstacle.Busy : FindFileObstacle(kind);
+            if (obstacle != null)
+                throw new FileChangeException(obstacle.Value, obstacle == FileObstacle.NoFile ? "No file is open." : obstacle == FileObstacle.Busy ? "A command is running." :
+                    obstacle == FileObstacle.Connected ? "The description can be changed only while no device is connected." : "The window has changes that are not saved.");
+        }
+
+        /// <summary>
+        /// Changes the open file as the person has confirmed it. The whole file is copied first, and without the copy nothing is changed. Afterwards the new
+        /// version is the chosen one; with a new description the chosen version stays. After a failure everything stays as it was.
+        /// </summary>
+        /// <param name="folder">For the copy.</param>
+        /// <param name="onCopied">Gets the path of the copy or the error, on another thread and before the file is changed. It may throw an <see cref="IOException"/>.</param>
+        internal async Task<FileChangeResult> Apply(FileConfirmation confirmation, string folder, Action<string, Exception> onCopied)
+        {
+            var plan = confirmation.Plan;
+            if (IsBusy)
+                throw new InvalidOperationException("A command is running.");
+            confirmation.Use();
+            if (!CanStillChange(plan))
+                return new FileChangeResult(plan, FileChangeEnd.Changed, error: new ArchiveSaveException(SaveFailure.FileChanged, plan.Path));
+            var now = _access.Clock.Now;
+            _isSaving = true;
+            OnChanged(WorkspaceChange.State);
+            try
+            {
+                RowTree rows = null;
+                RowValues values = null;
+                ParameterArchive saved = null;
+                var result = await Task.Run(() =>
+                {
+                    string copy = null;
+                    try
+                    {
+                        try
+                        {
+                            copy = plan.File.CopyTo(folder, now);
+                        }
+                        catch (Exception e) when (IsFileError(e))
+                        {
+                            onCopied(null, e);
+                            return new FileChangeResult(plan, IsChanged(e) ? FileChangeEnd.Changed : FileChangeEnd.BackupFailed, error: e);
+                        }
+
+                        onCopied(copy, null);
+                        var written = plan.Kind == FileChangeKind.Values ? plan.File.AddVersionToSame(plan.NewVersion.WithTime(now)) : plan.File.ReplaceDescription(plan.DescriptionBytes, now);
+                        saved = written.Value;
+                        if (saved == null)
+                            return new FileChangeResult(plan, FileChangeEnd.SaveFailed, copy, problems: written.Problems);
+                        if (plan.Kind == FileChangeKind.Description)
+                        {
+                            rows = new RowTree(saved.Description);
+                            values = new RowValues(saved.Description);
+                        }
+
+                        return new FileChangeResult(plan, FileChangeEnd.Saved, copy, plan.Kind == FileChangeKind.Values ? saved.Versions.Last().Number : (int?)null, problems: written.Problems);
+                    }
+                    catch (Exception e) when (IsFileError(e))
+                    {
+                        return new FileChangeResult(plan, IsChanged(e) ? FileChangeEnd.Changed : FileChangeEnd.SaveFailed, copy, error: e);
+                    }
+                });
+                if (saved == null)
+                    return result;
+                File = saved;
+                SetVersion(plan.Kind == FileChangeKind.Values ? saved.Versions.Last() : saved.Versions.First(v => v.Number == Version.Number));
+                if (rows != null)
+                {
+                    rows.ShowHidden = Rows.ShowHidden;
+                    EndComparison();
+                    FollowDescription(CreateEntry(File));
+                    SetRows(rows, values);
+                }
+                else
+                {
+                    FollowSaved();
+                }
+
+                ShowValues();
+                OnChanged(rows != null ? WorkspaceChange.Rows | WorkspaceChange.Version : WorkspaceChange.Version);
+                return result;
+            }
+            finally
+            {
+                _isSaving = false;
+                OnChanged(WorkspaceChange.State);
+            }
+
+            bool IsChanged(Exception e) => (e as ArchiveSaveException)?.Failure == SaveFailure.FileChanged;
+        }
+
         /// <summary>
         /// Cancels what the device is asked for, releases the port, ends the connection to a router and forgets the values of the device. It can be
         /// called in every state.

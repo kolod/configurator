@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Communication.Ports;
 using Configurator.Core.Descriptions;
+using Configurator.Core.Routing;
 using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
 
@@ -31,20 +34,41 @@ namespace Configurator.Core.Agents
         /// <param name="getLog">That of the access.</param>
         public IEnumerable<Tool> Create(Func<ToolCatalog> getLog)
         {
-            var number = ToolArgument.Number("proposal", "The number from propose_device_changes.", 1, 999999999, true);
+            var reason = ToolArgument.Text("reason", "Why this is useful and what it does, for the person who decides. Plain text.", true, null, Proposal.MaxReason);
+            var number = ToolArgument.Number("proposal", "The number from a tool that proposes.", 1, 999999999, true);
             yield return new Tool
             {
-                Name = "propose_device_changes", Needs = new[] { AgentFunctions.Write }, IsLong = true, IsReadOnly = false, Run = call => Propose(call, getLog()), ForLog = HideSecrets,
+                Name = "propose_device_changes", Needs = new[] { AgentFunctions.Write }, IsLong = true, IsReadOnly = false, Run = call => Propose(call, getLog()), ForLog = arguments => ChangeReader.HideSecrets(arguments, "changes", _workspace.Session?.Description),
                 Description = "Proposes new values for parameters of the connected device. Nothing is written by this: a person has to look at the list and confirm it at the computer within 10 minutes, " +
                               "and all present values are saved before. All changes are checked together, and one that is not possible refuses all of them with the reasons. One proposal at a time. " +
                               "Afterwards ask get_proposal what the person has decided.",
                 Arguments = new[]
                 {
-                    ToolArgument.Objects("changes", "Each parameter once, with either \"value\" or \"raw\".", Proposal.MaxChanges,
-                        ToolArgument.Text("number", "The number from list_parameters, for example \"P01.05\" or \"P01.05[2]\".", true),
-                        ToolArgument.Text("value", "The new value as read_parameters shows it, without the unit: a number with a decimal point, or the name of an option."),
-                        ToolArgument.Any("raw", "The new raw value, as in read_parameters.")),
+                    ChangeReader.CreateArgument("changes", "Each parameter once, with either \"value\" or \"raw\".", Proposal.MaxChanges),
                     ToolArgument.Text("reason", "Why the changes are useful and what they do to the machine, for the person who decides. Plain text.", true, null, Proposal.MaxReason)
+                }
+            };
+            yield return new Tool
+            {
+                Name = "propose_file_values", Needs = new[] { AgentFunctions.ChangeFiles }, IsLong = true, IsReadOnly = false, Run = call => ProposeValues(call, getLog()),
+                ForLog = arguments => ChangeReader.HideSecrets(arguments, "changes", _workspace.File?.Description),
+                Description = "Proposes a new version of the values in the open file: one of its versions with some other values. Nothing is changed by this, neither file nor device: a person has to confirm it, " +
+                              "the whole file is copied before, and older versions stay. Secret values are not taken over into the new version.",
+                Arguments = new[]
+                {
+                    ToolArgument.Number("version", "The version to begin with, from get_open_file.", 1, 999999999, true),
+                    ChangeReader.CreateArgument("changes", "Each parameter once, with either \"value\" or \"raw\".", FileChangePlan.MaxValues), reason
+                }
+            };
+            yield return new Tool
+            {
+                Name = "propose_file_description", Needs = new[] { AgentFunctions.ChangeFiles }, IsLong = true, IsReadOnly = false, Run = call => ProposeDescription(call, getLog()),
+                ForLog = arguments => ChangeReader.HideText(arguments, "text"),
+                Description = "Proposes another description for the open file, whose values stay. Nothing is changed by this: a person has to confirm it and each protection that would be taken away, and the whole file is " +
+                              "copied before. No device may be connected. Mistakes are told with line and column.",
+                Arguments = new[]
+                {
+                    ToolArgument.Text("text", "The whole YAML text, with \"verified: false\" and \"agent: true\" under \"device\", and the same id.", true, null, FileTools.MaxDescription), reason
                 }
             };
             yield return new Tool
@@ -69,12 +93,7 @@ namespace Configurator.Core.Agents
         private Task<JsonTree> Propose(ToolCall call, ToolCatalog log)
         {
             var changes = call.GetObjects("changes");
-            foreach (var change in changes)
-                if (change["value"].IsMissing() == change["raw"].IsMissing())
-                    throw ToolException.Argument("changes", "Each change needs either \"value\" or \"raw\".");
-            var twice = changes.GroupBy(c => c["number"].Text).FirstOrDefault(g => g.Count() > 1);
-            if (twice != null)
-                throw ToolException.Argument("changes", "A parameter is there twice.");
+            ChangeReader.CheckForm("changes", changes);
             return ProposeWhenFree(call, log, changes);
         }
 
@@ -92,8 +111,13 @@ namespace Configurator.Core.Agents
                 if (_workspace.Connection != ConnectionState.Online)
                     throw DeviceTools.CreateNotConnected();
                 var session = _workspace.Session;
-                var reasons = new List<JsonTree>();
-                var values = await Read(call, changes, reasons);
+                var reader = new ChangeReader(session.Description);
+                var reasons = reader.Reasons;
+                var values = await reader.Read(changes, () => _workspace.DeviceValues, async keys =>
+                {
+                    var read = await _device.Operate(call, () => _workspace.ReadItems(keys)) ?? throw CreateEnded(call);
+                    RequireFinished(call, read.End, read.PortFailure);
+                });
                 IReadOnlyList<Item> marked = new Item[0];
                 if (values.Count > 0)
                 {
@@ -107,7 +131,7 @@ namespace Configurator.Core.Agents
                 }
 
                 if (reasons.Count > 0)
-                    throw new ToolException("refused-proposal", "The changes are not possible, so the person was not asked. Correct them and propose all of them again.", ("reasons", JsonTree.List(reasons)));
+                    throw reader.CreateRefusal();
                 // The agent does not know the answer any more, or the permission was taken away.
                 call.Token.ThrowIfCancellationRequested();
                 if (_workspace.Session != session || _workspace.Connection != ConnectionState.Online)
@@ -116,63 +140,75 @@ namespace Configurator.Core.Agents
             }).ConfigureAwait(false);
         }
 
-        /// <summary>The raw values of all changes that can be told already; whether they are possible is checked later.</summary>
-        private async Task<IReadOnlyDictionary<ItemKey, RawValue>> Read(ToolCall call, IReadOnlyList<JsonTree> changes, List<JsonTree> reasons)
+        private Task<JsonTree> ProposeValues(ToolCall call, ToolCatalog log)
         {
-            var description = _workspace.Session.Description;
-            var texts = new AgentValues(description);
-            var result = new Dictionary<ItemKey, RawValue>();
-            var waiting = new Dictionary<Item, string>();
-            foreach (var change in changes)
+            var changes = call.GetObjects("changes");
+            ChangeReader.CheckForm("changes", changes);
+            return ProposeForFile(call, log, FileChangeKind.Values, async () =>
             {
-                var number = change["number"].Text;
-                var item = description.Find(number);
-                if (item == null)
-                    reasons.Add(AgentValues.CreateReason(Shorten(number), "unknown-item", description.Parameters.Any(p => p.Number == number)
-                        ? "This parameter has several values. Name each one, for example \"P01.05[2]\"." : "The device has no such parameter."));
-                else if (AgentValues.IsSecret(item))
-                    // Without looking at the value: any other answer would tell something about the secret one.
-                    reasons.Add(AgentValues.CreateReason(number, "secret", "A secret parameter can only be changed by the person."));
-                else if (texts.DependsOnSecret(item))
-                    reasons.Add(AgentValues.CreateReason(number, "depends-on-secret", "Whether a value is possible depends on a secret parameter, so only the person can change this one."));
-                else if (!change["value"].IsMissing())
-                    waiting.Add(item, change["value"].Text);
-                else if (ReadRaw(change["raw"], item) is RawValue raw)
-                    result.Add(item.Key, raw);
-                else
-                    reasons.Add(AgentValues.CreateReason(number, "invalid-value", "This is not a raw value of this parameter."));
-            }
-
-            // A text is a number in the scale that will be valid together with it, which can be the value of another parameter, also of a proposed one.
-            var scales = waiting.Keys.ToDictionary(i => i, i => ItemDependencies.WithScales(description, new[] { i }).Where(s => s != i).ToList());
-            var unknown = scales.Values.SelectMany(s => s).Distinct().Where(s => !waiting.ContainsKey(s) && !result.ContainsKey(s.Key)).Select(s => s.Key).ToList();
-            if (unknown.Count > 0)
-            {
-                var read = await _device.Operate(call, () => _workspace.ReadItems(unknown)) ?? throw CreateEnded(call);
-                RequireFinished(call, read.End, read.PortFailure);
-            }
-
-            var input = new ValueInput(description);
-            var failed = new HashSet<Item>();
-            while (waiting.Count > 0)
-            {
-                var item = waiting.Keys.FirstOrDefault(i => !scales[i].Any(waiting.ContainsKey)) ?? waiting.Keys.First();
-                var raw = input.Read(item, waiting[item], new OverlaidValues(_workspace.DeviceValues, result), out var checkedInput);
-                waiting.Remove(item);
-                if (raw != null)
-                    result.Add(item.Key, raw);
-                else if (scales[item].Any(failed.Contains))
-                    reasons.Add(AgentValues.CreateReason(item.Key.ToString(), "undetermined-value", "The new value of the parameter that is the scale of this one is not possible."));
-                else
-                    reasons.Add(texts.CreateReason(item, checkedInput));
-                if (raw == null)
-                    failed.Add(item);
-            }
-
-            return result;
+                var file = _workspace.File;
+                var number = call.GetInteger("version").Value;
+                var version = file.Versions.FirstOrDefault(v => v.Number == number) ?? throw ToolException.Argument("version", "The open file has no such version.");
+                var reader = new ChangeReader(file.Description);
+                var values = await reader.ReadForFile(changes, version);
+                return reader.Reasons.Count > 0 ? throw reader.CreateRefusal() :
+                    _workspace.PlanFileValues(number, values, call.Session.AgentName, RouteIdentity.Clean(call.GetText("reason")));
+            });
         }
 
-        private static RawValue ReadRaw(JsonTree raw, Item item) => VersionReader.ReadRaw(raw.ToString(), item);
+        private Task<JsonTree> ProposeDescription(ToolCall call, ToolCatalog log) => ProposeForFile(call, log, FileChangeKind.Description, async () =>
+        {
+            var file = _workspace.File;
+            if (await Task.Run(() => new DescriptionText(file.DescriptionBytes, file.Description).HasSecrets))
+                throw new ToolException("secret-default", "The description of the open file tells values of secret parameters, which you do not get. So only the person can change it.");
+            return await _workspace.PlanFileDescription(new UTF8Encoding(false).GetBytes(call.GetText("text")));
+        });
+
+        /// <param name="plan">Called when neither the person nor another request uses the program.</param>
+        private async Task<JsonTree> ProposeForFile(ToolCall call, ToolCatalog log, FileChangeKind kind, Func<Task<FileChangePlan>> plan)
+        {
+            await _window.Run(() =>
+            {
+                RequireNoOther(call.Session);
+                return true;
+            }).ConfigureAwait(false);
+            return await _device.WhenFree(call, async (entries, adapters) =>
+            {
+                RequireNoOther(call.Session);
+                RequireFile(kind);
+                FileChangePlan change;
+                try
+                {
+                    change = await plan();
+                }
+                catch (FileChangeException e)
+                {
+                    throw FileTools.CreateError(e);
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    throw new ToolException("not-saved", "The open file cannot be read, or another program has changed it. The person has to open it again.");
+                }
+
+                call.Token.ThrowIfCancellationRequested();
+                RequireNoOther(call.Session);
+                if (!_workspace.CanStillChange(change))
+                {
+                    RequireFile(kind);
+                    throw new ToolException("busy", "The person has opened another file meanwhile.");
+                }
+
+                return Describe(_proposals.Add(call, log, change, call.GetText("reason")));
+            }).ConfigureAwait(false);
+        }
+
+        private void RequireFile(FileChangeKind kind)
+        {
+            if (_workspace.FindFileObstacle(kind) is FileObstacle obstacle)
+                throw FileTools.CreateError(new FileChangeException(obstacle, obstacle == FileObstacle.NoFile ? "No file is open in the window." :
+                    obstacle == FileObstacle.Connected ? "A device is connected. The description can only be changed after the end of the connection." :
+                    "The window has values or changes that are not saved. The person has to save or discard them first."));
+        }
 
         private async Task<JsonTree> Get(ToolCall call)
         {
@@ -226,14 +262,47 @@ namespace Configurator.Core.Agents
 
             if (proposal.Cause != ProposalCause.None)
                 result.Add("cause", AgentValues.GetName(proposal.Cause));
-            result.Add("message", GetMessage(proposal));
+            result.Add("message", proposal.FilePlan == null ? GetMessage(proposal) : GetFileMessage(proposal));
+            if (proposal.FilePlan != null)
+                AddFile(result, proposal);
             if (proposal.Results.Count > 0)
                 result.Add("results", JsonTree.List(proposal.Results.Select(r => Describe(proposal, r))));
             if (proposal.BackupPath != null)
-                result.Add("backup", new JsonTree { { "file", proposal.BackupPath }, { "version", proposal.BackupVersion.Value } });
-            if (proposal.State == ProposalState.Done)
+            {
+                var backup = new JsonTree { { "file", proposal.BackupPath } };
+                if (proposal.BackupVersion != null)
+                    backup.Add("version", proposal.BackupVersion.Value);
+                result.Add("backup", backup);
+            }
+
+            if (proposal.State == ProposalState.Done && proposal.FilePlan == null)
                 result.Add("restartNeeded", proposal.IsRestartNeeded);
             return result;
+        }
+
+        private static void AddFile(JsonTree result, Proposal proposal)
+        {
+            var plan = proposal.FilePlan;
+            result.Add("file", Path.GetFileName(plan.Path));
+            if (proposal.NewVersion != null)
+                result.Add("version", proposal.NewVersion.Value);
+            if (!proposal.IsOpen)
+                return;
+            if (plan.Losses.Count > 0)
+                result.Add("protections", JsonTree.List(plan.Losses.Take(DeviceTools.PageRows).Select(l =>
+                {
+                    var loss = new JsonTree();
+                    if (l.Key != null)
+                        loss.Add("number", l.Key.ToString());
+                    else if (l.Name != null)
+                        loss.Add("name", l.Name.Get("en"));
+                    loss.Add("part", AgentValues.GetName(l.Part));
+                    loss.Add("before", l.Before);
+                    loss.Add("after", l.After);
+                    return loss;
+                })));
+            if (plan.Missing.Count > 0)
+                result.Add("leftOut", JsonTree.List(plan.Missing.Take(DeviceTools.PageRows).Select(k => k.ToString())));
         }
 
         private static JsonTree Describe(Proposal proposal, ProposalResult result)
@@ -244,6 +313,35 @@ namespace Configurator.Core.Agents
             if (result.Cause != null)
                 tree.Add("cause", result.Cause);
             return tree;
+        }
+
+        private static string GetFileMessage(Proposal proposal)
+        {
+            const string nothing = " Nothing has been changed.";
+            switch (proposal.State)
+            {
+                case ProposalState.Open:
+                    return "The person at the computer has been told and has to decide." + nothing +
+                           (proposal.FilePlan.Losses.Count > 0 ? " The person has to agree to each point under \"protections\"; without them it would be easier to accept." : "");
+                case ProposalState.Shown:
+                    return "The person is looking at the changes." + nothing;
+                case ProposalState.Confirmed:
+                    return "The person has confirmed. The file is being copied and changed now.";
+                case ProposalState.Done:
+                    return "The person has confirmed, and the file was changed. The file from before is under \"backup\".";
+                case ProposalState.Failed:
+                    return (proposal.Cause == ProposalCause.Log ? "The log cannot be written." : proposal.Cause == ProposalCause.Backup ? "The file could not be copied." :
+                        proposal.Cause == ProposalCause.File ? "The file is not the one any more that was shown." : "The person has confirmed, but the file could not be saved.") + nothing;
+                case ProposalState.Refused:
+                    return "The person has refused." + nothing + " Do not propose the same again without a new reason.";
+                case ProposalState.Withdrawn:
+                    return "The proposal was taken back." + nothing;
+                case ProposalState.Expired:
+                    return "The person has not decided in time." + nothing;
+                default:
+                    return (proposal.Cause == ProposalCause.Permission ? "The person has taken away the permission." : proposal.Cause == ProposalCause.Session ? "The session has ended."
+                        : "The open file is another one now, was changed, has changes that are not saved, or a device was connected.") + nothing;
+            }
         }
 
         private static string GetMessage(Proposal proposal)
@@ -273,40 +371,5 @@ namespace Configurator.Core.Agents
                         : proposal.Cause == ProposalCause.Session ? "The session has ended. Nothing has been written." : "The device is not connected any more. Nothing has been written.";
             }
         }
-
-        /// <summary>
-        /// An agent can propose a value for a secret parameter, or for one that does not exist and was perhaps meant to be secret. It is refused, but must not be
-        /// in the log.
-        /// </summary>
-        private JsonTree HideSecrets(JsonTree arguments)
-        {
-            var description = _workspace.Session?.Description;
-            var result = new JsonTree();
-            foreach (var argument in arguments.Members)
-                result.Add(argument.Key, argument.Key != "changes" ? argument.Value : argument.Value.Kind != JsonKind.List ? Hidden()
-                    : JsonTree.List(argument.Value.Items.Select(c => c.Kind != JsonKind.Object ? Hidden() : Hide(c))));
-            return result;
-
-            JsonTree Hidden() => new JsonTree { { "hidden", true } };
-
-            JsonTree Hide(JsonTree change)
-            {
-                var number = change["number"];
-                var item = number?.Kind == JsonKind.Text ? description?.Find(number.Text) : null;
-                if (item != null && !AgentValues.IsSecret(item))
-                    return change;
-                var hidden = Hidden();
-                if (number?.Kind == JsonKind.Text)
-                    hidden.Add("number", Shorten(number.Text));
-                return hidden;
-            }
-        }
-
-        private static string Shorten(string number) => number.Length > 60 ? number.Substring(0, 60) : number;
-    }
-
-    internal static class JsonTreeExtensions
-    {
-        public static bool IsMissing(this JsonTree value) => value == null || value.Kind == JsonKind.Null;
     }
 }

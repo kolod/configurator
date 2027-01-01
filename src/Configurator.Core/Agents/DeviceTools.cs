@@ -16,12 +16,12 @@ namespace Configurator.Core.Agents
     /// </summary>
     internal sealed class DeviceTools
     {
-        private const string OpenFile = "open-file";
+        internal const string OpenFile = "open-file";
         private const string ConverterName = "converter";
-        private const int PageRows = 100;
+        internal const int PageRows = 100;
 
         /// <summary>About 10,000 tokens; agents refuse much longer results.</summary>
-        private const int PageCharacters = 40000;
+        internal const int PageCharacters = 40000;
 
         private static readonly TimeSpan LookAgain = TimeSpan.FromMilliseconds(50);
 
@@ -37,7 +37,8 @@ namespace Configurator.Core.Agents
         public DeviceTools(Workspace workspace, WindowThread window, Func<IReadOnlyList<DescriptionEntry>> getDescriptions, TimeSpan patience) =>
             (_workspace, _window, _getDescriptions, _patience) = (workspace, window, getDescriptions, patience);
 
-        public IEnumerable<Tool> Create()
+        /// <param name="getFunctions">Those that are permitted now.</param>
+        public IEnumerable<Tool> Create(Func<AgentFunctions> getFunctions)
         {
             var description = ToolArgument.Text("description", "The id of the description of the device with its place, for example \"shipped:example.device\", or \"open-file\" for that of the open file. After an unknown one the possible ones are told.", true);
             var definition = ToolArgument.Text("interface", "The id of an interface in the description. Without it the first one that can be used.");
@@ -95,10 +96,12 @@ namespace Configurator.Core.Agents
             };
             yield return new Tool
             {
-                Name = "list_parameters", Needs = new[] { AgentFunctions.Files, AgentFunctions.Read }, Run = List,
-                Description = "Lists the parameters of the connected device by its description: type, unit, limits, options, default value and access, but no values. A limit can be the value of another parameter.",
+                Name = "list_parameters", Needs = new[] { AgentFunctions.Files, AgentFunctions.Read }, Run = call => List(call, getFunctions()),
+                Description = "Lists the parameters of a description: type, unit, limits, options, default value and access, but no values. Without \"description\" it is that of the connected device, " +
+                              "or of the open file. A limit can be the value of another parameter.",
                 Arguments = new[]
                 {
+                    ToolArgument.Text("description", "An id from list_descriptions. Needs the permission: files."),
                     ToolArgument.Text("search", "Only those with this text in number, name or description."),
                     ToolArgument.Text("group", "Only this group."),
                     ToolArgument.Text("from", "\"next\" of the part before.")
@@ -210,37 +213,52 @@ namespace Configurator.Core.Agents
                 throw CreateLost(read.PortFailure != null ? DeviceText.Get(read.PortFailure, "en") : DeviceText.Get(read.End, "en"));
             var values = new AgentValues(description);
             var result = new JsonTree { { "device", CreateDevice() } };
-            AddPage(result, "values", part, i => values.CreateValue(i, _workspace.DeviceValues), start + part.Count < items.Count ? items[start + part.Count] : null);
+            AddPage(result, "values", part, i => values.CreateValue(i, _workspace.DeviceValues), i => i.Key.ToString(),
+                start + part.Count < items.Count ? items[start + part.Count].Key.ToString() : null);
             return result;
         });
 
         /// <summary>Only what is known already, so it does not wait.</summary>
-        private Task<JsonTree> List(ToolCall call) => _window.Run(() =>
+        private async Task<JsonTree> List(ToolCall call, AgentFunctions functions)
         {
-            var description = _workspace.Session?.Description ?? throw CreateNotConnected();
+            var canReadFiles = functions.HasFlag(AgentFunctions.Files);
+            if (call.Has("description") && !canReadFiles)
+                throw ToolCatalog.CreateNotPermitted("files");
+            var entries = call.Has("description") ? await GetDescriptions().ConfigureAwait(false) : null;
+            return await _window.Run(() => List(call, entries != null ? FindDescription(call.GetText("description"), entries).Description :
+                _workspace.Session?.Description ?? (!canReadFiles ? throw CreateNotConnected() :
+                    _workspace.File?.Description ?? throw new ToolException("no-description", "No device is connected and no file is open. Give \"description\".")))).ConfigureAwait(false);
+        }
+
+        private static JsonTree List(ToolCall call, DeviceDescription description)
+        {
             var search = call.GetText("search");
-            IReadOnlyList<Item> items = (call.Has("group") ? FindGroup(description, call.GetText("group")) : description.Items)
-                .Where(i => search == null || new[] { i.Key.ToString(), i.Name?.Get("en"), i.Description?.Get("en") }.Any(t => t?.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+            var items = Filter(call.Has("group") ? FindGroup(description, call.GetText("group")) : description.Items, search);
             var start = FindStart(items, call);
             var values = new AgentValues(description);
             // Without what the device told: this tool is also permitted without reading.
             var result = new JsonTree
             {
-                { "device", new JsonTree { { "name", description.Device.Name.Get("en") }, { "verified", description.Device.IsVerified } } }, { "count", items.Count }
+                { "device", new JsonTree { { "name", description.Device.Name.Get("en") }, { "verified", description.Device.IsVerified }, { "fromAgent", description.Device.IsFromAgent } } }, { "count", items.Count }
             };
             if (start == 0 && search == null && !call.Has("group"))
                 result.Add("groups", JsonTree.List(description.Parameters.GroupBy(p => p.Group).Select(g => new JsonTree
                 {
                     { "id", g.Key?.Id ?? OtherGroup }, { "name", g.Key?.Name.Get("en") ?? "Other" }, { "count", g.Sum(p => p.Items.Count) }
                 })));
-            AddPage(result, "parameters", items.Skip(start).ToList(), values.CreateParameter, null);
+            AddPage(result, "parameters", items.Skip(start).ToList(), values.CreateParameter, i => i.Key.ToString());
             return result;
-        });
+        }
+
+        /// <param name="search">Null for all.</param>
+        internal static IReadOnlyList<Item> Filter(IReadOnlyList<Item> items, string search) => search == null ? items :
+            items.Where(i => new[] { i.Key.ToString(), i.Name?.Get("en"), i.Description?.Get("en") }.Any(t => t?.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
 
         private const string OtherGroup = "other";
 
-        /// <param name="next">What follows these items, or null.</param>
-        private static void AddPage(JsonTree result, string name, IReadOnlyList<Item> items, Func<Item, JsonTree> create, Item next)
+        /// <param name="getKey">What "from" can name.</param>
+        /// <param name="next">What follows these rows, or null.</param>
+        internal static void AddPage<T>(JsonTree result, string name, IReadOnlyList<T> items, Func<T, JsonTree> create, Func<T, string> getKey, string next = null)
         {
             var rows = new List<JsonTree>();
             var length = 0;
@@ -250,7 +268,7 @@ namespace Configurator.Core.Agents
                 length += row.ToString().Length;
                 if (rows.Count == PageRows || rows.Count > 0 && length > PageCharacters)
                 {
-                    next = item;
+                    next = getKey(item);
                     break;
                 }
 
@@ -259,16 +277,18 @@ namespace Configurator.Core.Agents
 
             result.Add(name, JsonTree.List(rows));
             if (next != null)
-                result.Add("next", next.Key.ToString());
+                result.Add("next", next);
         }
 
         /// <summary>Which device a value comes from, and how far its description can be trusted (FR-022).</summary>
-        private JsonTree CreateDevice()
+        internal JsonTree CreateDevice()
         {
             var description = _workspace.Session.Description;
             var result = new JsonTree { { "name", description.Device.Name.Get("en") } };
             new AgentValues(description).AddIdentity(result, _workspace.Device);
             result.Add("verified", description.Device.IsVerified);
+            if (description.Device.IsFromAgent)
+                result.Add("fromAgent", true);
             return result;
         }
 
@@ -334,21 +354,29 @@ namespace Configurator.Core.Agents
         private ConnectionProposal Propose(ToolCall call, IReadOnlyList<DescriptionEntry> entries)
         {
             var id = call.GetText("description");
-            var known = GetIds(entries);
             var present = _workspace.GetPresentEntry();
-            DescriptionEntry entry;
-            if (id == OpenFile)
-                entry = _workspace.File != null ? present : throw new ToolException("no-file", "No file is open.");
-            else if (!known.TryGetValue(id, out entry))
-                throw new ToolException("invalid-argument", "There is no such description.", ("argument", JsonTree.Of("description")), ("possible", JsonTree.List(known.Keys.Concat(_workspace.File == null ? new string[0] : new[] { OpenFile }))));
+            var entry = FindDescription(id, entries);
             if (present != null && !present.HasSameBytes(entry))
                 throw new ToolException("other-description", _workspace.File != null ? "The open file belongs to another description. Use \"open-file\"." : "The window shows values of another device.");
             var proposal = _workspace.GetProposal(null, entry);
             return proposal.Interfaces.Count > 0 ? proposal : throw ToolException.Argument("description", "This program cannot use any interface of this description.");
         }
 
+        /// <summary>One of the catalog or that of the open file. On the thread of the window.</summary>
+        internal DescriptionEntry FindDescription(string id, IReadOnlyList<DescriptionEntry> entries)
+        {
+            if (id == OpenFile)
+                return _workspace.File != null ? _workspace.GetPresentEntry() : throw new ToolException("no-file", "No file is open.");
+            var known = GetIds(entries);
+            return known.TryGetValue(id, out var entry) ? entry : throw new ToolException("invalid-argument", "There is no such description.", ("argument", JsonTree.Of("description")),
+                ("possible", JsonTree.List(known.Keys.Concat(_workspace.File == null ? new string[0] : new[] { OpenFile }))));
+        }
+
+        /// <summary>It can take a moment, so not on the thread of the window.</summary>
+        internal Task<IReadOnlyList<DescriptionEntry>> GetDescriptions() => Task.Run(_getDescriptions);
+
         /// <summary>The same device can be there several times in the folder.</summary>
-        private static IReadOnlyDictionary<string, DescriptionEntry> GetIds(IReadOnlyList<DescriptionEntry> entries)
+        internal static IReadOnlyDictionary<string, DescriptionEntry> GetIds(IReadOnlyList<DescriptionEntry> entries)
         {
             var result = new Dictionary<string, DescriptionEntry>();
             foreach (var entry in entries.Where(e => e.Description != null))
@@ -377,14 +405,14 @@ namespace Configurator.Core.Agents
         }
 
         /// <summary>One value, or all of a parameter with subparameters.</summary>
-        private static IEnumerable<Item> FindItems(DeviceDescription description, string number)
+        internal static IEnumerable<Item> FindItems(DeviceDescription description, string number)
         {
             var item = description.Find(number);
             return item != null ? new[] { item } : description.Parameters.FirstOrDefault(p => p.Number == number)?.Items ??
                 throw ToolException.Argument("numbers", $"The device has no parameter {(number.Length > 60 ? number.Substring(0, 60) : number)}.");
         }
 
-        private static int FindStart(IReadOnlyList<Item> items, ToolCall call)
+        internal static int FindStart(IReadOnlyList<Item> items, ToolCall call)
         {
             if (!call.Has("from"))
                 return 0;

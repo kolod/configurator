@@ -144,6 +144,10 @@ namespace Configurator.Core.Agents
             return _log.Write(kind, fields, isSafe);
         }
 
+        /// <param name="missing">What the person has to permit, by name.</param>
+        internal static ToolException CreateNotPermitted(string missing) =>
+            new ToolException("not-permitted", $"The person at the computer has to permit this function first: {missing}.", ("function", JsonTree.Of(missing)));
+
         internal static ToolException CreateNoLog() =>
             new ToolException("no-log", "The log cannot be written, so nothing can be changed. The person at the computer has to see to it.");
 
@@ -199,8 +203,8 @@ namespace Configurator.Core.Agents
             {
                 var refused = BeginRequest(call, "not-permitted");
                 var missing = tool.GetMissing(functions);
-                var error = CreateError(new ToolException("not-permitted", $"The person at the computer has to permit this function first: {missing}.", ("function", JsonTree.Of(missing))));
-                End(refused, error, watch);
+                var error = CreateError(CreateNotPermitted(missing));
+                End(refused, tool, error, watch);
                 return (call, Task.FromResult(error));
             }
 
@@ -251,7 +255,7 @@ namespace Configurator.Core.Agents
                 result = new ToolResult(null, true);
             }
 
-            End(number, result, watch);
+            End(number, call.Tool, result, watch);
             TaskCompletionSource<bool> idle = null;
             lock (_lock)
             {
@@ -265,10 +269,10 @@ namespace Configurator.Core.Agents
             return result;
         }
 
-        private void End(long? number, ToolResult result, Stopwatch watch)
+        private void End(long? number, Tool tool, ToolResult result, Stopwatch watch)
         {
             if (number != null)
-                _log.EndRequest(number.Value, !result.IsError, result.Value, watch.Elapsed);
+                _log.EndRequest(number.Value, !result.IsError, result.IsError || tool.ResultForLog == null ? result.Value : tool.ResultForLog(result.Value), watch.Elapsed);
         }
 
         internal static ToolException CreateCancelled(CancelCause cause, params (string Name, JsonTree Value)[] details) => new ToolException("cancelled",

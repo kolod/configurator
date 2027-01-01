@@ -70,6 +70,14 @@ namespace Configurator.App.Forms
         /// <returns>OK: write; No: refuse; Cancel: the proposal stays as it is.</returns>
         DialogResult AskProposal(IWin32Window owner, AgentServer server, Proposal proposal, ChangePlan plan, out Confirmation confirmation);
 
+        /// <summary>The same for the changes of the open file.</summary>
+        /// <param name="folder">Where the file from before is kept.</param>
+        /// <param name="confirmation">Only with the answer OK.</param>
+        DialogResult AskFileProposal(IWin32Window owner, AgentServer server, Proposal proposal, FileChangePlan plan, string folder, out FileConfirmation confirmation);
+
+        /// <summary>What a description from an agent does not protect, although a known one of the same device does.</summary>
+        void ShowMissingProtections(IWin32Window owner, string file, IReadOnlyList<ProtectionLoss> losses);
+
         /// <summary>The permission to write one value, or null.</summary>
         Confirmation AskChange(IWin32Window owner, ChangePlan plan);
 
@@ -207,6 +215,22 @@ namespace Configurator.App.Forms
                 confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
                 return answer;
             }
+        }
+
+        public DialogResult AskFileProposal(IWin32Window owner, AgentServer server, Proposal proposal, FileChangePlan plan, string folder, out FileConfirmation confirmation)
+        {
+            using (var dialog = new FileProposalDialog(server, proposal, plan, folder))
+            {
+                var answer = dialog.ShowDialog(owner);
+                confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
+                return answer;
+            }
+        }
+
+        public void ShowMissingProtections(IWin32Window owner, string file, IReadOnlyList<ProtectionLoss> losses)
+        {
+            using (var dialog = new MissingProtectionDialog(file, losses))
+                dialog.ShowDialog(owner);
         }
 
         public Confirmation AskChange(IWin32Window owner, ChangePlan plan)

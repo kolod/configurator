@@ -92,7 +92,7 @@ namespace Configurator.Core.Agents
         public string Tool { get; }
 
         public AgentWorkKind Kind => Tool == "search_devices" ? AgentWorkKind.Searching : Tool == "connect_device" ? AgentWorkKind.Connecting :
-            Tool == "read_parameters" ? AgentWorkKind.Reading : AgentWorkKind.Other;
+            Tool == "read_parameters" || Tool == "compare_with_device" ? AgentWorkKind.Reading : AgentWorkKind.Other;
 
         public double Done { get; }
 
@@ -104,7 +104,7 @@ namespace Configurator.Core.Agents
     public sealed class AccessStatus
     {
         internal AccessStatus(AccessState state, AccessFailure failure = null, IReadOnlyList<AgentPresence> agents = null, AgentWork work = null, bool isLogWorking = true,
-            AgentConnectionKind kind = AgentConnectionKind.Direct, BridgePresence bridge = null)
+            AgentConnectionKind kind = AgentConnectionKind.Direct, BridgePresence bridge = null, string lastFile = null, int fileCount = 0)
         {
             State = state;
             Failure = failure;
@@ -112,6 +112,7 @@ namespace Configurator.Core.Agents
             Work = work;
             IsLogWorking = isLogWorking;
             (Kind, Bridge) = (kind, bridge);
+            (LastFile, FileCount) = (lastFile, fileCount);
         }
 
         public AccessState State { get; }
@@ -135,5 +136,11 @@ namespace Configurator.Core.Agents
         public AgentWork Work { get; }
 
         public bool IsLogWorking { get; }
+
+        /// <summary>The name of the file that an agent has created last during this access, or null (FR-036b).</summary>
+        public string LastFile { get; }
+
+        /// <summary>How many it has created.</summary>
+        public int FileCount { get; }
     }
 }

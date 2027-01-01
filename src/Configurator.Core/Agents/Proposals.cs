@@ -31,6 +31,9 @@ namespace Configurator.Core.Agents
     /// </summary>
     internal sealed class Proposals
     {
+        /// <summary>In the folder for the files of agents.</summary>
+        internal const string BackupFolder = "backups";
+
         private readonly Workspace _workspace;
         private readonly WindowThread _window;
         private readonly IClock _clock;
@@ -68,14 +71,17 @@ namespace Configurator.Core.Agents
 
         /// <summary>The changes have been checked, and no other proposal is open.</summary>
         /// <exception cref="ToolException">The log cannot be written, or the session has ended.</exception>
-        public Proposal Add(ToolCall call, ToolCatalog log, IReadOnlyDictionary<ItemKey, RawValue> values, IReadOnlyList<Item> marked, string reason)
+        public Proposal Add(ToolCall call, ToolCatalog log, IReadOnlyDictionary<ItemKey, RawValue> values, IReadOnlyList<Item> marked, string reason) =>
+            Add(call, new Proposal(_count + 1, call.Session, log, values, marked, reason, _clock.Now) { Device = _workspace.Session });
+
+        /// <summary>The same for a change of the open file.</summary>
+        public Proposal Add(ToolCall call, ToolCatalog log, FileChangePlan plan, string reason) => Add(call, new Proposal(_count + 1, call.Session, log, plan, reason, _clock.Now));
+
+        private Proposal Add(ToolCall call, Proposal proposal)
         {
             if (Current != null)
                 throw new InvalidOperationException("Another proposal is open.");
-            var proposal = new Proposal(_count + 1, call.Session, log, values, marked, reason, _clock.Now)
-            {
-                Device = _workspace.Session, Request = call.Request, Deadline = _clock.Elapsed + _times.Open, Expires = _clock.Now + _times.Open
-            };
+            (proposal.Request, proposal.Deadline, proposal.Expires) = (call.Request, _clock.Elapsed + _times.Open, _clock.Now + _times.Open);
             if (!Note(proposal, ProposalState.Open, ProposalCause.None))
                 throw ToolCatalog.CreateNoLog();
             _count++;
@@ -93,6 +99,7 @@ namespace Configurator.Core.Agents
         /// <returns>Null if the proposal has ended.</returns>
         public async Task<ChangePlan> Show(Proposal proposal)
         {
+            RequireKind(proposal, false);
             if (!IsUndecided(proposal))
                 return null;
             if (proposal.State == ProposalState.Open)
@@ -107,6 +114,21 @@ namespace Configurator.Core.Agents
                 Close(proposal);
                 throw;
             }
+        }
+
+        /// <summary>The change of the open file, if that is still the one that it was made for.</summary>
+        /// <returns>Null if the proposal has ended.</returns>
+        public async Task<FileChangePlan> ShowFile(Proposal proposal)
+        {
+            RequireKind(proposal, true);
+            if (!IsUndecided(proposal))
+                return null;
+            if (proposal.State == ProposalState.Open)
+                Change(proposal, ProposalState.Shown);
+            var isSame = await Task.Run(() => proposal.FilePlan.IsFileUnchanged());
+            if (!isSame)
+                Cancel(proposal, ProposalCause.File);
+            return IsUndecided(proposal) ? proposal.FilePlan : null;
         }
 
         /// <summary>The person has closed the list without a decision.</summary>
@@ -142,6 +164,7 @@ namespace Configurator.Core.Agents
         {
             if (confirmation == null)
                 throw new ArgumentNullException(nameof(confirmation));
+            RequireKind(proposal, false);
             if (!IsUndecided(proposal))
                 return new ProposalOutcome(null);
             // The choice of marked items makes another plan of the same values.
@@ -208,6 +231,63 @@ namespace Configurator.Core.Agents
             return new ProposalOutcome(report, IsUndecided(proposal) ? await Plan(proposal) : null);
         }
 
+        /// <summary>Changes the open file as the person has confirmed it, once.</summary>
+        /// <returns>Null if nothing was tried; the state and the cause of the proposal tell why.</returns>
+        public async Task<FileChangeResult> Confirm(Proposal proposal, FileConfirmation confirmation)
+        {
+            if (confirmation == null)
+                throw new ArgumentNullException(nameof(confirmation));
+            RequireKind(proposal, true);
+            if (!IsUndecided(proposal))
+                return null;
+            if (proposal.State != ProposalState.Shown || confirmation.Plan != proposal.FilePlan)
+                throw new ArgumentException("This change was not shown for the proposal.", nameof(confirmation));
+            await _workspace.YieldToPerson();
+            if (proposal.Session.IsOver)
+                Cancel(proposal, ProposalCause.Session);
+            if (!IsUndecided(proposal))
+                return null;
+            if (!Note(proposal, ProposalState.Confirmed, ProposalCause.None, true))
+            {
+                Set(proposal, ProposalState.Failed, ProposalCause.Log);
+                return null;
+            }
+
+            Set(proposal, ProposalState.Confirmed, ProposalCause.None);
+            var isLogLost = false;
+            FileChangeResult result = null;
+            try
+            {
+                result = await _workspace.Apply(confirmation, Path.Combine(_getFolder(), BackupFolder), (path, error) =>
+                {
+                    // On another thread, before the file is changed.
+                    if (NoteBackup(proposal, path ?? proposal.FilePath, null, path != null, error == null ? null : DeviceText.Get(error, "en")) || path == null)
+                        return;
+                    isLogLost = true;
+                    throw new IOException("The log cannot be written.");
+                });
+            }
+            finally
+            {
+                if (result == null)
+                    Change(proposal, ProposalState.Failed, ProposalCause.Execution);
+            }
+
+            (proposal.BackupPath, proposal.NewVersion) = (result.BackupPath, result.Version);
+            if (result.End == FileChangeEnd.Saved)
+                Change(proposal, ProposalState.Done);
+            else
+                Change(proposal, ProposalState.Failed, isLogLost ? ProposalCause.Log : result.End == FileChangeEnd.Changed ? ProposalCause.File :
+                    result.End == FileChangeEnd.BackupFailed ? ProposalCause.Backup : ProposalCause.Execution);
+            return isLogLost ? null : result;
+        }
+
+        private static void RequireKind(Proposal proposal, bool isFile)
+        {
+            if (proposal != null && proposal.Kind != ProposalKind.DeviceChanges != isFile)
+                throw new ArgumentException("This proposal is of another kind.", nameof(proposal));
+        }
+
         /// <returns>Null if the proposal has ended meanwhile.</returns>
         private async Task<ChangePlan> Plan(Proposal proposal)
         {
@@ -234,7 +314,9 @@ namespace Configurator.Core.Agents
                 return;
             if (GetTimeLeft(proposal) == TimeSpan.Zero)
                 Change(proposal, ProposalState.Expired);
-            else if (_workspace.Session != proposal.Device || _workspace.Connection != ConnectionState.Online)
+            else if (proposal.FilePlan != null && !_workspace.CanStillChange(proposal.FilePlan))
+                Cancel(proposal, ProposalCause.File);
+            else if (proposal.FilePlan == null && (_workspace.Session != proposal.Device || _workspace.Connection != ConnectionState.Online))
                 Cancel(proposal, ProposalCause.Connection);
             else if (GetMinutes(proposal) != _minutes)
             {
@@ -280,14 +362,19 @@ namespace Configurator.Core.Agents
             return proposal.Log.Write("proposal", fields, isSafe);
         }
 
-        private static bool NoteBackup(Proposal proposal, ParameterArchive archive, IReadOnlyList<Problem> problems, Exception error)
+        private static bool NoteBackup(Proposal proposal, ParameterArchive archive, IReadOnlyList<Problem> problems, Exception error) =>
+            NoteBackup(proposal, archive?.Path ?? proposal.Target.Path, archive?.Versions.Last().Number, archive != null, archive != null ? null : error != null ? DeviceText.Get(error, "en") :
+                string.Join(" ", problems.Where(p => p.Severity == Severity.Error).Select(p => ProblemText.Format(p, "en"))));
+
+        /// <param name="version">Null for a copy of a whole file.</param>
+        private static bool NoteBackup(Proposal proposal, string path, int? version, bool isOk, string cause)
         {
-            var fields = new JsonTree { { "proposal", proposal.Number }, { "file", archive?.Path ?? proposal.Target.Path } };
-            if (archive != null)
-                fields.Add("version", archive.Versions.Last().Number);
-            fields.Add("ok", archive != null);
-            if (archive == null)
-                fields.Add("cause", error != null ? DeviceText.Get(error, "en") : string.Join(" ", problems.Where(p => p.Severity == Severity.Error).Select(p => ProblemText.Format(p, "en"))));
+            var fields = new JsonTree { { "proposal", proposal.Number }, { "file", path } };
+            if (version != null)
+                fields.Add("version", version.Value);
+            fields.Add("ok", isOk);
+            if (cause != null)
+                fields.Add("cause", cause);
             return proposal.Log.Write("backup", fields, true);
         }
 

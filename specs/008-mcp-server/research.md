@@ -100,13 +100,13 @@ a text behind the value (found by the tests of T004). A request that can be unde
 
 **Rationale**: Claude Code accepts 25,000 tokens in one result; 100 parameters need about half. A list that changes with the permissions would need unasked messages (R-1).
 
-**Secrets**: one class, `AgentValues`, gives values to tools, proposals and log, and it never gives one of a secret item, whatever the state is. The raw text of a description has `default` of secret items replaced; such a description cannot be changed by an agent, because it would lose this value (`secret-default`). None of the shipped descriptions is concerned.
+**Secrets**: one class, `AgentValues`, gives values to tools, proposals and log, and it never gives one of a secret item, whatever the state is. The raw text of a description has every value of a secret item replaced: its `default`, the constants of conditions on it, the values that steps of a restoration write into it, and the same value where it stands alone elsewhere. Such a description cannot be changed by an agent, because it would lose this value (`secret-default`). A secret item can neither be removed nor get another type by a proposal, whether a value is stored or not: the refusal would tell its size. None of the shipped descriptions is concerned.
 
 ## R-11 Marks for what comes from an agent
 
 **Decision**: a saved version gets the optional field `agent` with the name that the agent told, beside the known origins (`before-restore` for the backup, `manual` for proposed values, `device` for values that the program itself read). A description needs `verified: false` and `agent: true` under `device`; without them a description from an agent is refused with this advice.
 
-**Rationale**: earlier builds treat unknown fields as a warning and can still read these files; a new value of `origin` they would refuse. The program does not have to change the YAML text of others. Both contracts of feature 001 are completed.
+**Rationale**: in a version, earlier builds treat an unknown field as a warning and can still read the file; a new value of `origin` they would refuse. In a description an unknown field is a mistake, so earlier builds cannot open a file with `agent: true`. That is accepted: there is no release yet, and such a file must not lose the mark without notice. The program does not have to change the YAML text of others. Both contracts of feature 001 are completed.
 
 ## R-12 Changing the open file
 

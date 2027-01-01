@@ -31,7 +31,7 @@ Prerequisites, build and tests as in [feature 007](../007-mcp-bridge/quickstart.
 | Log: known series of requests; end by force in between; full disk; two programs; 100 MB reached | one `request` each; interrupted ones can be recognised; no writes without a log; only own files deleted | FR-041 to FR-044, SC-006 |
 | Bridge: wrong key, not reachable, busy, other version, lost, replaced key | told apart; calls again in the times of the contract | FR-016 |
 | Generated settings read by a test, which connects with nothing else; a new key | works; the old one is refused at once | FR-013, FR-014 |
-| Files with the new marks in the reader of the last version | readable, with a warning | R-11 |
+| Files with the new marks in the reader of the last version | a version with `agent`: readable, with a warning; a description with `agent: true`: not readable (accepted) | R-11 |
 | `get_program_info` with no function permitted; functions given and taken away during a session and a running request | always answered; takes effect at once, without a new connection | FR-003, FR-005 |
 | Change of the kind of connection, addresses that are not allowed, port in use | settings of both kinds stay; public addresses refused; with the bridge no port is open, and nothing is ever sent to an internet router | FR-008 to FR-012 |
 | All tools and their arguments | none takes a network address, path, password or key, or offers starting, stopping, outputs or factory reset; none gives the log | FR-018, FR-031, FR-045 |

@@ -1491,4 +1491,127 @@ After moving this program to another folder, take the second part over again.</v
   <data name="AgentBar_NoBridge" xml:space="preserve">
     <value>Agents: no connection to the bridge, calling again …</value>
   </data>
+  <data name="Proposal_FromAgent" xml:space="preserve">
+    <value>The description of this device comes from an agent and was not checked on a real device. Its limits and warnings may be wrong.</value>
+  </data>
+  <data name="Source_FromAgent" xml:space="preserve">
+    <value>description from an agent, not verified</value>
+  </data>
+  <data name="AgentBar_FileProposal" xml:space="preserve">
+    <value>An agent proposes changes of the open file: {0}, {1} min left</value>
+  </data>
+  <data name="AgentBar_File" xml:space="preserve">
+    <value>new files: {0}, the last one is {1}</value>
+  </data>
+  <data name="FileProposal_Values" xml:space="preserve">
+    <value>A new version with other values is added to this file. It is made from version {0}; all existing versions stay:</value>
+  </data>
+  <data name="FileProposal_Description" xml:space="preserve">
+    <value>The description of the device in this file is replaced. It applies to all versions of the file:</value>
+  </data>
+  <data name="FileProposal_ToAccept" xml:space="preserve">
+    <value>The new description takes protections away or changes them. Not accepted yet: {0}. Tick each of them in the list, or refuse the proposal.</value>
+  </data>
+  <data name="FileProposal_Missing" xml:space="preserve">
+    <value>I accept that the new version will not have these values of version {0}, because they are secret or not in the description: {1}</value>
+  </data>
+  <data name="FileProposal_Changes" xml:space="preserve">
+    <value>Changes: {0}</value>
+  </data>
+  <data name="FileProposal_Copy" xml:space="preserve">
+    <value>The whole file as it is now is first copied into this folder:</value>
+  </data>
+  <data name="FileProposal_Protection" xml:space="preserve">
+    <value>Protection</value>
+  </data>
+  <data name="FileProposal_Before" xml:space="preserve">
+    <value>Until now</value>
+  </data>
+  <data name="FileProposal_After" xml:space="preserve">
+    <value>From now on</value>
+  </data>
+  <data name="FileProposal_Line" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="FileProposal_Text" xml:space="preserve">
+    <value>Text of the description</value>
+  </data>
+  <data name="FileProposal_Secret" xml:space="preserve">
+    <value>Agents will get its values, also those of earlier versions.</value>
+  </data>
+  <data name="FileProposal_Ended" xml:space="preserve">
+    <value>The open file, its changes or the connection are not as they were when the agent made the proposal. Nothing was written.</value>
+  </data>
+  <data name="FileProposal_NotChanged" xml:space="preserve">
+    <value>The file was not changed.</value>
+  </data>
+  <data name="FileProposal_SavedValues" xml:space="preserve">
+    <value>The file {0} has the new version {1}.</value>
+  </data>
+  <data name="FileProposal_SavedDescription" xml:space="preserve">
+    <value>The description in the file {0} was replaced.</value>
+  </data>
+  <data name="FileProposal_Kept" xml:space="preserve">
+    <value>The file from before is kept here:</value>
+  </data>
+  <data name="Protection_Title" xml:space="preserve">
+    <value>Description from an agent</value>
+  </data>
+  <data name="Protection_Heading" xml:space="preserve">
+    <value>The description in the file {0} comes from an agent and was not verified. Compared with the description of the same device that this program has, these protections are missing or different. Check them before you write to the device:</value>
+  </data>
+  <data name="Protection_Line" xml:space="preserve">
+    <value>{0} – {1}: {2} → {3}</value>
+  </data>
+  <data name="Protection_Device" xml:space="preserve">
+    <value>Whole device</value>
+  </data>
+  <data name="ProtectionPart_SecretMark" xml:space="preserve">
+    <value>Mark “secret”</value>
+  </data>
+  <data name="ProtectionPart_DangerousMark" xml:space="preserve">
+    <value>Mark “dangerous”</value>
+  </data>
+  <data name="ProtectionPart_CommunicationMark" xml:space="preserve">
+    <value>Mark “communication setting”</value>
+  </data>
+  <data name="ProtectionPart_DeviceSpecificMark" xml:space="preserve">
+    <value>Mark “only for this one device”</value>
+  </data>
+  <data name="ProtectionPart_Access" xml:space="preserve">
+    <value>Permission to write</value>
+  </data>
+  <data name="ProtectionPart_WriteCondition" xml:space="preserve">
+    <value>Condition for writing</value>
+  </data>
+  <data name="ProtectionPart_Limits" xml:space="preserve">
+    <value>Limits</value>
+  </data>
+  <data name="ProtectionPart_Step" xml:space="preserve">
+    <value>Step</value>
+  </data>
+  <data name="ProtectionPart_Options" xml:space="preserve">
+    <value>Permitted values</value>
+  </data>
+  <data name="ProtectionPart_Source" xml:space="preserve">
+    <value>Place of a value that a condition, a limit or the identification uses</value>
+  </data>
+  <data name="ProtectionPart_Encoding" xml:space="preserve">
+    <value>Order of the bytes</value>
+  </data>
+  <data name="ProtectionPart_Identification" xml:space="preserve">
+    <value>Identification of the device</value>
+  </data>
+  <data name="ProtectionPart_Firmware" xml:space="preserve">
+    <value>Known firmware versions</value>
+  </data>
+  <data name="ProtectionPart_Running" xml:space="preserve">
+    <value>Detection of running equipment</value>
+  </data>
+  <data name="ProtectionPart_Restore" xml:space="preserve">
+    <value>Steps before and after writing</value>
+  </data>
+  <data name="FileProposal_Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
 </root>

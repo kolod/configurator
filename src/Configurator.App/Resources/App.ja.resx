@@ -1491,4 +1491,127 @@ NODE_EXTRA_CA_CERTS がすでに設定されている場合は、代わりにそ
   <data name="AgentBar_NoBridge" xml:space="preserve">
     <value>エージェント: ブリッジに接続できません。再度呼び出しています…</value>
   </data>
+  <data name="Proposal_FromAgent" xml:space="preserve">
+    <value>この機器の説明はエージェントが作成したもので、実機で検証されていません。範囲や警告が誤っている可能性があります。</value>
+  </data>
+  <data name="Source_FromAgent" xml:space="preserve">
+    <value>説明はエージェント作成、未検証</value>
+  </data>
+  <data name="AgentBar_FileProposal" xml:space="preserve">
+    <value>エージェントが開いているファイルの変更を提案しています: {0} 件、残り {1} 分</value>
+  </data>
+  <data name="AgentBar_File" xml:space="preserve">
+    <value>新しいファイル: {0} 件、最後は {1}</value>
+  </data>
+  <data name="FileProposal_Values" xml:space="preserve">
+    <value>このファイルに、値を変えた新しいバージョンを追加します。バージョン {0} を基にし、既存のバージョンはすべて残ります:</value>
+  </data>
+  <data name="FileProposal_Description" xml:space="preserve">
+    <value>このファイルの機器の説明を置き換えます。ファイルのすべてのバージョンに適用されます:</value>
+  </data>
+  <data name="FileProposal_ToAccept" xml:space="preserve">
+    <value>新しい説明は保護を取り除くか変更します。未承認: {0} 件。一覧で一つずつ選択するか、提案を拒否してください。</value>
+  </data>
+  <data name="FileProposal_Missing" xml:space="preserve">
+    <value>秘密の値、または説明にない値であるため、バージョン {0} の次の値が新しいバージョンに含まれないことを承諾します: {1} 件</value>
+  </data>
+  <data name="FileProposal_Changes" xml:space="preserve">
+    <value>変更: {0} 件</value>
+  </data>
+  <data name="FileProposal_Copy" xml:space="preserve">
+    <value>最初に、現在のファイル全体をこのフォルダーにコピーします:</value>
+  </data>
+  <data name="FileProposal_Protection" xml:space="preserve">
+    <value>保護</value>
+  </data>
+  <data name="FileProposal_Before" xml:space="preserve">
+    <value>これまで</value>
+  </data>
+  <data name="FileProposal_After" xml:space="preserve">
+    <value>今後</value>
+  </data>
+  <data name="FileProposal_Line" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="FileProposal_Text" xml:space="preserve">
+    <value>説明のテキスト</value>
+  </data>
+  <data name="FileProposal_Secret" xml:space="preserve">
+    <value>エージェントは以前のバージョンも含めてその値を取得できるようになります。</value>
+  </data>
+  <data name="FileProposal_Ended" xml:space="preserve">
+    <value>開いているファイル、その変更、または接続が、エージェントの提案時と異なります。何も書き込んでいません。</value>
+  </data>
+  <data name="FileProposal_NotChanged" xml:space="preserve">
+    <value>ファイルは変更されていません。</value>
+  </data>
+  <data name="FileProposal_SavedValues" xml:space="preserve">
+    <value>ファイル {0} に新しいバージョン {1} を追加しました。</value>
+  </data>
+  <data name="FileProposal_SavedDescription" xml:space="preserve">
+    <value>ファイル {0} の説明を置き換えました。</value>
+  </data>
+  <data name="FileProposal_Kept" xml:space="preserve">
+    <value>変更前のファイルの保存先:</value>
+  </data>
+  <data name="Protection_Title" xml:space="preserve">
+    <value>エージェントが作成した説明</value>
+  </data>
+  <data name="Protection_Heading" xml:space="preserve">
+    <value>ファイル {0} の説明はエージェントが作成したもので、検証されていません。このプログラムにある同じ機器の説明と比べると、次の保護がないか、異なっています。機器に書き込む前に確認してください:</value>
+  </data>
+  <data name="Protection_Line" xml:space="preserve">
+    <value>{0} – {1}: {2} → {3}</value>
+  </data>
+  <data name="Protection_Device" xml:space="preserve">
+    <value>機器全体</value>
+  </data>
+  <data name="ProtectionPart_SecretMark" xml:space="preserve">
+    <value>「秘密」の印</value>
+  </data>
+  <data name="ProtectionPart_DangerousMark" xml:space="preserve">
+    <value>「危険」の印</value>
+  </data>
+  <data name="ProtectionPart_CommunicationMark" xml:space="preserve">
+    <value>「通信設定」の印</value>
+  </data>
+  <data name="ProtectionPart_DeviceSpecificMark" xml:space="preserve">
+    <value>「この個体のみ」の印</value>
+  </data>
+  <data name="ProtectionPart_Access" xml:space="preserve">
+    <value>書き込みの許可</value>
+  </data>
+  <data name="ProtectionPart_WriteCondition" xml:space="preserve">
+    <value>書き込みの条件</value>
+  </data>
+  <data name="ProtectionPart_Limits" xml:space="preserve">
+    <value>範囲</value>
+  </data>
+  <data name="ProtectionPart_Step" xml:space="preserve">
+    <value>刻み幅</value>
+  </data>
+  <data name="ProtectionPart_Options" xml:space="preserve">
+    <value>許可される値</value>
+  </data>
+  <data name="ProtectionPart_Source" xml:space="preserve">
+    <value>条件、範囲、識別が使う値の場所</value>
+  </data>
+  <data name="ProtectionPart_Encoding" xml:space="preserve">
+    <value>バイトの順序</value>
+  </data>
+  <data name="ProtectionPart_Identification" xml:space="preserve">
+    <value>機器の識別</value>
+  </data>
+  <data name="ProtectionPart_Firmware" xml:space="preserve">
+    <value>既知のファームウェア版</value>
+  </data>
+  <data name="ProtectionPart_Running" xml:space="preserve">
+    <value>運転中の検出</value>
+  </data>
+  <data name="ProtectionPart_Restore" xml:space="preserve">
+    <value>書き込み前後の手順</value>
+  </data>
+  <data name="FileProposal_Accept" xml:space="preserve">
+    <value>承認</value>
+  </data>
 </root>

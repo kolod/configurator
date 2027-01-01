@@ -22,6 +22,7 @@ namespace Configurator.Core.Tests.Agents
         private const string Drive = "\"description\":\"folder:example.drive22\"";
         private const string Settings = ",\"baudRate\":38400,\"frame\":\"8N1\",\"address\":1}";
         private const string OneChange = "{\"changes\":[{\"number\":\"F1.01\",\"value\":\"100\"}],\"reason\":\"Less current\"}";
+        private static readonly string FileChange = OneChange.Replace("{\"changes\"", "{\"version\":1,\"changes\"").Replace("100", "55");
         private static readonly DescriptionEntry DriveEntry = OnlineFixtures.Describe(OnlineFixtures.DriveYaml);
 
         /// <summary>One after the other; "confirm", "refuse", "read only" and "all" are done by the person. Also what is refused.</summary>
@@ -34,7 +35,12 @@ namespace Configurator.Core.Tests.Agents
             ("get_proposal", "{\"proposal\":1}"), ("propose_device_changes", OneChange.Replace("100", "101")), ("withdraw_proposal", "{\"proposal\":2}"),
             ("propose_device_changes", OneChange.Replace("100", "102")), ("refuse", null), ("get_proposal", "{\"proposal\":3}"),
             ("propose_device_changes", OneChange.Replace("\"F1.01\"", "\"F0.02\"")), ("read only", null), ("propose_device_changes", OneChange), ("list_interfaces", "{}"), ("all", null),
-            ("disconnect_device", "{}"), ("get_connection", "{}")
+            ("disconnect_device", "{}"), ("get_connection", "{}"),
+            ("get_open_file", "{}"), ("open", null), ("get_open_file", "{}"), ("list_descriptions", "{}"), ("get_description", "{" + Drive + ",\"lines\":30}"),
+            ("read_saved_values", "{\"version\":1,\"numbers\":[\"F1.01\"]}"), ("compare_saved_versions", "{\"first\":1,\"second\":1}"),
+            ("connect_device", "{\"description\":\"open-file\",\"adapter\":\"COM7\"" + Settings), ("compare_with_device", "{\"version\":1}"), ("disconnect_device", "{}"),
+            ("propose_file_values", FileChange), ("confirm file", null), ("get_proposal", "{\"proposal\":4}"), ("compare_saved_versions", "{\"first\":1,\"second\":2}"),
+            ("propose_file_description", "{\"text\":\"format: 1\",\"reason\":\"x\"}"), ("create_file", "{\"name\":\"New one\"," + Drive + ",\"comment\":\"x\"}"), ("create_file", "{\"name\":\"New one\"," + Drive + "}")
         };
 
         /// <summary>What is different each time: times, places and the kind of the connection.</summary>
@@ -44,6 +50,8 @@ namespace Configurator.Core.Tests.Agents
             text = Regex.Replace(text, "[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9:.]+([+-][0-9:]+|Z)?)?", "<time>");
             text = Regex.Replace(text, "[0-9]{8}-[0-9]{4,6}", "<time>");
             text = Regex.Replace(text, "\"durationMs\":[0-9]+", "\"durationMs\":0");
+            // Of files with the time in them.
+            text = Regex.Replace(text, "\"length\":[0-9]+,\"sha256\":\"[0-9a-f]+\"", "<content>");
             return Regex.Replace(text, "\"connection\":\"(direct|bridge)\",\"address\":\"[^\"]+\"", "<connection>");
         }
 
@@ -64,7 +72,7 @@ namespace Configurator.Core.Tests.Agents
                     {
                         if (arguments == null)
                         {
-                            Act(access, tool);
+                            Act(access, tool, device);
                             continue;
                         }
 
@@ -93,8 +101,21 @@ namespace Configurator.Core.Tests.Agents
             }
         }
 
-        private static void Act(LocalAccess access, string action)
+        private static void Act(LocalAccess access, string action, SimulatedDevice device)
         {
+            if (action == "open")
+            {
+                lock (device.Requests)
+                {
+                    var before = device.Requests.ToList();
+                    OnlineFixtures.WriteDriveFile(access.GetPath("Drive.dpar"), device);
+                    device.Requests.AddRange(before);
+                }
+
+                Assert.True(access.Open("Drive.dpar").Succeeded);
+                return;
+            }
+
             if (action == "read only" || action == "all")
             {
                 access.Do(() => access.Server.SetFunctions(action == "all" ? AgentFunctions.All : AgentFunctions.Read));
@@ -105,6 +126,13 @@ namespace Configurator.Core.Tests.Agents
             if (action == "refuse")
             {
                 access.Do(() => access.Server.Refuse(proposal));
+                return;
+            }
+
+            if (action == "confirm file")
+            {
+                var change = access.Do(() => access.Server.ShowFile(proposal));
+                Assert.Equal(FileChangeEnd.Saved, access.Do(() => access.Server.Confirm(proposal, change.Confirm(null))).End);
                 return;
             }
 

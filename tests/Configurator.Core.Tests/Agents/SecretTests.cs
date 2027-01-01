@@ -4,10 +4,14 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Configurator.Core.Agents;
+using Configurator.Core.Archives;
+using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Bridging;
 using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Workspaces;
+using Configurator.Core.Values;
 using Configurator.Core.Workspaces;
 using Xunit;
 using static Configurator.Core.Tests.Agents.SimulatedMcpAgent;
@@ -20,6 +24,7 @@ namespace Configurator.Core.Tests.Agents
         private const string SecretText = "Zx9-Geheim-77";
         private const int SecretNumber = 48151;
         private const int SecretDefault = 31337;
+        private const int SecretStep = 27183;
 
         /// <summary>Secret values in every place that a description can have.</summary>
         private static string Yaml => @"
@@ -28,6 +33,7 @@ device: { id: example.safe, revision: 1, name: Safe, manufacturer: Example, auth
 interfaces:
   - { id: rs485, type: modbus-rtu, baudRates: [9600], frames: [8N1], factory: { baudRate: 9600, frame: 8N1, address: 1 } }
 identification: { probe: ""A1"", model: ""CODE"", serial: ""WORD"", match: [ { parameter: ""CODE"", equals: " + SecretNumber + @" } ] }
+restore: { unlock: [ { parameter: ""CODE"", value: " + SecretStep + @", publicCode: true } ] }
 conditions:
   open: { parameter: ""CODE"", equals: " + SecretNumber + @", text: Only with the code }
   bare: { parameter: ""CODE"", equals: " + SecretNumber + @" }
@@ -89,6 +95,37 @@ parameters:
                 Assert.Equal(new[] { "number", "name", "note", "raw" }, values["SCALED"].Keys);
                 access.Do(() => Assert.NotNull(access.Workspace.DeviceValues.Find(new Configurator.Core.Descriptions.ItemKey("CODE"))));
 
+                // Files: with and without the secret values.
+                var bytes = Encoding.UTF8.GetBytes(Yaml);
+                var description = DescriptionReader.Read(bytes, "x").Value;
+                ValueVersion CreateVersion(int code) => new ValueVersion(description, ArchiveFixtures.Time, ValueOrigin.Device, "1.0", ArchiveFixtures.Values(("A1", RawValue.FromInteger(7)), ("CODE", RawValue.FromInteger(code)),
+                    ("WORD", RawValue.FromText(SecretText)), ("LIM", RawValue.FromInteger(9)), ("SCALED", RawValue.FromInteger(20))), null, null, null, new DeviceIdentity(code.ToString(), "1.0", SecretText));
+                var file = ParameterArchive.Create(access.GetPath("x.dpar"), bytes, CreateVersion(SecretNumber), true).Value;
+                Assert.True(file.AddVersion(CreateVersion(SecretNumber - 1), true).Succeeded);
+                Assert.True(access.Open("x.dpar").Succeeded);
+                foreach (var (tool, arguments) in new[]
+                {
+                    ("list_descriptions", "{}"), ("get_open_file", "{}"), ("read_saved_values", "{\"version\":1}"), ("compare_saved_versions", "{\"first\":1,\"second\":2,\"settingsOnly\":false}"),
+                    ("list_parameters", "{\"description\":\"open-file\"}"), ("get_description", "{\"description\":\"folder:example.safe\"}"),
+                    ("create_file", "{\"name\":\"new\",\"description\":\"open-file\"}")
+                })
+                {
+                    var answer = Call(tool, arguments);
+                    Assert.True(answer.Error == null, answer.Text);
+                }
+
+                Assert.NotNull(Call("get_description", "{\"description\":\"open-file\"}")["note"]);
+                Assert.Null(Call("disconnect_device").Error);
+                Assert.Equal("secret-default", Call("propose_file_description", "{\"text\":\"x\",\"reason\":\"x\"}").Error);
+                Assert.Null(Call("propose_file_values", "{\"version\":1,\"changes\":[{\"number\":\"A1\",\"value\":\"8\"}],\"reason\":\"x\"}").Error);
+                Call("get_proposal", "{\"proposal\":1}");
+                Call("withdraw_proposal", "{\"proposal\":1}");
+                Assert.Null(Call("connect_device", place.Replace("folder:example.safe", "open-file")).Error);
+                Call("compare_with_device", "{\"version\":1,\"settingsOnly\":false}");
+                var created = Call("create_file", "{\"name\":\"read\",\"description\":\"open-file\",\"fromDevice\":true}");
+                Assert.True(created.Error == null, created.Text);
+                Assert.Equal(new[] { "A1", "LIM", "SCALED", "SEEN" }, ParameterArchive.Open((string)created["path"]).Value.Versions[0].Values.Keys.Select(k => k.ToString()).OrderBy(k => k));
+
                 // Failures.
                 Call("read_parameters", "{\"numbers\":[\"CODE\",\"NO\"]}");
                 device.GetFault = (number, request) => request.Register == 1 ? new Fault { Change = a => new byte[] { 1 } } : null;
@@ -100,7 +137,7 @@ parameters:
             }
 
             var all = string.Concat(texts);
-            foreach (var secret in new[] { SecretText, SecretNumber.ToString(), SecretNumber.ToString("X"), SecretDefault.ToString(), (20m / SecretNumber).ToString("0.000000"), Convert.ToBase64String(Encoding.ASCII.GetBytes(SecretText)) })
+            foreach (var secret in new[] { SecretText, SecretNumber.ToString(), SecretNumber.ToString("X"), SecretDefault.ToString(), SecretStep.ToString(), (SecretNumber - 1).ToString(), (20m / SecretNumber).ToString("0.000000"), Convert.ToBase64String(Encoding.ASCII.GetBytes(SecretText)) })
                 Assert.True(all.IndexOf(secret, StringComparison.OrdinalIgnoreCase) < 0, secret);
         }
 
@@ -115,7 +152,7 @@ parameters:
                 {
                     Assert.Equal("invalid-argument", agent.Call("search_devices", "{\"description\":" + Quote(token) + "}").Error);
                     Assert.Equal("invalid-argument", agent.Call("search_devices", "{\"description\":\"open-file\",\"adapters\":[" + Quote("x " + token) + "]," + Quote(token) + ":1}").Error);
-                    Assert.Equal("not-connected", agent.Call("list_parameters", "{\"search\":" + Quote(token) + "}").Error);
+                    Assert.Equal("no-description", agent.Call("list_parameters", "{\"search\":" + Quote(token) + "}").Error);
                 }
 
                 var log = access.ReadLogText();

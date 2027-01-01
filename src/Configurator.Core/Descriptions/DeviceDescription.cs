@@ -33,6 +33,9 @@ namespace Configurator.Core.Descriptions
         /// <summary>Checked on real hardware.</summary>
         public bool IsVerified { get; internal set; }
 
+        /// <summary>Made or changed by an agent, whose work nobody has checked on real hardware.</summary>
+        public bool IsFromAgent { get; internal set; }
+
         public string FirmwareMin { get; internal set; }
         public string FirmwareMax { get; internal set; }
         public IReadOnlyList<DescriptionChange> Changes { get; internal set; }

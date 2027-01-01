@@ -89,7 +89,8 @@ namespace Configurator.Core.Descriptions
                 Author = fields.Text("author", true),
                 License = fields.Text("license"),
                 Source = fields.Text("source", true),
-                IsVerified = fields.Boolean("verified", true) ?? false
+                IsVerified = fields.Boolean("verified", true) ?? false,
+                IsFromAgent = fields.Boolean("agent") ?? false
             };
             if (info.Id != null && !DeviceId.IsMatch(info.Id))
                 fields.OutOfRange(fields.ValueNode("id"), "id", info.Id, "A-Z a-z 0-9 . - _");

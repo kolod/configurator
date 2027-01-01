@@ -12,7 +12,7 @@
 | `request` | `request` (counts up), `session`, `tool`, `arguments`, `decision` (`permitted`, `refused`), `reason` |
 | `result` | `request`, `ok`, `answer`, `durationMs`, `shortened` |
 | `proposal` | `proposal`, `request`, `state`, `cause` as in [mcp-tools.md](mcp-tools.md#proposal): each change of the state; `confirmed` and `refused` come from the person |
-| `backup` | `proposal`, `file`, `version`, `ok`, `cause` |
+| `backup` | `proposal`, `file`, `version` (not for the copy of a whole file), `ok`, `cause` |
 | `write` | `proposal`, `number`, `before`, `new`, `present` (each with `value` and `raw`), `result` as in [mcp-tools.md](mcp-tools.md#proposal) |
 | `file` | `request`, `name`, `length`, `sha256`: a created file |
 

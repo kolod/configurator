@@ -1491,4 +1491,127 @@
   <data name="AgentBar_NoBridge" xml:space="preserve">
     <value>Агенти: немає з’єднання з мостом, триває повторний виклик…</value>
   </data>
+  <data name="Proposal_FromAgent" xml:space="preserve">
+    <value>Опис цього пристрою надійшов від агента, і його не перевірено на справжньому пристрої. Межі й попередження в ньому можуть бути хибними.</value>
+  </data>
+  <data name="Source_FromAgent" xml:space="preserve">
+    <value>опис від агента, не перевірено</value>
+  </data>
+  <data name="AgentBar_FileProposal" xml:space="preserve">
+    <value>Агент пропонує змін у відкритому файлі: {0}, залишилося {1} хв</value>
+  </data>
+  <data name="AgentBar_File" xml:space="preserve">
+    <value>нових файлів: {0}, останній – {1}</value>
+  </data>
+  <data name="FileProposal_Values" xml:space="preserve">
+    <value>До цього файлу додається нова версія з іншими значеннями. Її створено з версії {0}; усі наявні версії залишаються:</value>
+  </data>
+  <data name="FileProposal_Description" xml:space="preserve">
+    <value>Опис пристрою в цьому файлі замінюється. Він діє для всіх версій файлу:</value>
+  </data>
+  <data name="FileProposal_ToAccept" xml:space="preserve">
+    <value>Новий опис прибирає або змінює захист. Ще не прийнято: {0}. Позначте кожен пункт у списку або відхиліть пропозицію.</value>
+  </data>
+  <data name="FileProposal_Missing" xml:space="preserve">
+    <value>Я погоджуюся, що нова версія не матиме цих значень версії {0}, бо вони секретні або їх немає в описі: {1}</value>
+  </data>
+  <data name="FileProposal_Changes" xml:space="preserve">
+    <value>Зміни: {0}</value>
+  </data>
+  <data name="FileProposal_Copy" xml:space="preserve">
+    <value>Спочатку весь файл у нинішньому стані копіюється до цієї теки:</value>
+  </data>
+  <data name="FileProposal_Protection" xml:space="preserve">
+    <value>Захист</value>
+  </data>
+  <data name="FileProposal_Before" xml:space="preserve">
+    <value>Досі</value>
+  </data>
+  <data name="FileProposal_After" xml:space="preserve">
+    <value>Відтепер</value>
+  </data>
+  <data name="FileProposal_Line" xml:space="preserve">
+    <value>Рядок</value>
+  </data>
+  <data name="FileProposal_Text" xml:space="preserve">
+    <value>Текст опису</value>
+  </data>
+  <data name="FileProposal_Secret" xml:space="preserve">
+    <value>Агенти отримають його значення, також із попередніх версій.</value>
+  </data>
+  <data name="FileProposal_Ended" xml:space="preserve">
+    <value>Відкритий файл, зміни в ньому або з’єднання вже не такі, як під час створення пропозиції. Нічого не записано.</value>
+  </data>
+  <data name="FileProposal_NotChanged" xml:space="preserve">
+    <value>Файл не змінено.</value>
+  </data>
+  <data name="FileProposal_SavedValues" xml:space="preserve">
+    <value>Файл {0} має нову версію {1}.</value>
+  </data>
+  <data name="FileProposal_SavedDescription" xml:space="preserve">
+    <value>Опис у файлі {0} замінено.</value>
+  </data>
+  <data name="FileProposal_Kept" xml:space="preserve">
+    <value>Попередній файл збережено тут:</value>
+  </data>
+  <data name="Protection_Title" xml:space="preserve">
+    <value>Опис від агента</value>
+  </data>
+  <data name="Protection_Heading" xml:space="preserve">
+    <value>Опис у файлі {0} надійшов від агента, і його не перевірено. Порівняно з описом того самого пристрою, який має ця програма, такого захисту немає або він інший. Перевірте це, перш ніж записувати в пристрій:</value>
+  </data>
+  <data name="Protection_Line" xml:space="preserve">
+    <value>{0} – {1}: {2} → {3}</value>
+  </data>
+  <data name="Protection_Device" xml:space="preserve">
+    <value>Увесь пристрій</value>
+  </data>
+  <data name="ProtectionPart_SecretMark" xml:space="preserve">
+    <value>Позначка «секретний»</value>
+  </data>
+  <data name="ProtectionPart_DangerousMark" xml:space="preserve">
+    <value>Позначка «небезпечний»</value>
+  </data>
+  <data name="ProtectionPart_CommunicationMark" xml:space="preserve">
+    <value>Позначка «налаштування зв’язку»</value>
+  </data>
+  <data name="ProtectionPart_DeviceSpecificMark" xml:space="preserve">
+    <value>Позначка «лише для цього екземпляра»</value>
+  </data>
+  <data name="ProtectionPart_Access" xml:space="preserve">
+    <value>Дозвіл на запис</value>
+  </data>
+  <data name="ProtectionPart_WriteCondition" xml:space="preserve">
+    <value>Умова запису</value>
+  </data>
+  <data name="ProtectionPart_Limits" xml:space="preserve">
+    <value>Межі</value>
+  </data>
+  <data name="ProtectionPart_Step" xml:space="preserve">
+    <value>Крок</value>
+  </data>
+  <data name="ProtectionPart_Options" xml:space="preserve">
+    <value>Дозволені значення</value>
+  </data>
+  <data name="ProtectionPart_Source" xml:space="preserve">
+    <value>Місце значення, від якого залежить умова, межа або ідентифікація</value>
+  </data>
+  <data name="ProtectionPart_Encoding" xml:space="preserve">
+    <value>Порядок байтів</value>
+  </data>
+  <data name="ProtectionPart_Identification" xml:space="preserve">
+    <value>Ідентифікація пристрою</value>
+  </data>
+  <data name="ProtectionPart_Firmware" xml:space="preserve">
+    <value>Відомі версії прошивки</value>
+  </data>
+  <data name="ProtectionPart_Running" xml:space="preserve">
+    <value>Виявлення, що обладнання працює</value>
+  </data>
+  <data name="ProtectionPart_Restore" xml:space="preserve">
+    <value>Кроки до й після запису</value>
+  </data>
+  <data name="FileProposal_Accept" xml:space="preserve">
+    <value>Прийняти</value>
+  </data>
 </root>

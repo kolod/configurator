@@ -49,7 +49,7 @@ namespace Configurator.Core.Descriptions
             Value = value;
             Ask = ask;
             PauseAfterMs = pauseAfterMs;
-            RawNode = rawNode;
+            RawNode = ValueNode = rawNode;
         }
 
         /// <summary>The item to write, or null when the step has its own address and type.</summary>
@@ -75,6 +75,9 @@ namespace Configurator.Core.Descriptions
 
         /// <summary>The value text until the type of the referenced item is known.</summary>
         internal TextNode RawNode { get; set; }
+
+        /// <summary>Where the value for an item stands; null if the user is asked or the step has its own address.</summary>
+        internal TextNode ValueNode { get; }
     }
 
     public sealed class RestoreRules

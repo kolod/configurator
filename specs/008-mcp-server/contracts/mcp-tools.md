@@ -36,9 +36,9 @@ One text with a JSON object. After a mistake `isError` is true, and the object i
 | `other-description` | the open file belongs to another device |
 | `proposal-open` | another one waits for a decision |
 | `unsaved-changes` | the open file has changes that are not saved |
-| `invalid-description` | `problems`: line, column, code, message |
-| `secret-default` | this description cannot be changed by an agent |
-| `file-exists`, `limit-reached`, `not-saved` | creating and saving |
+| `invalid-description` | `problems`: line, column, severity, code, message |
+| `secret-default` | this description tells a secret value, so an agent cannot change it |
+| `file-exists`, `limit-reached`, `not-saved` | creating and saving; `not-saved` also if the open file cannot be read or another program has changed it |
 | `no-log` | the log cannot be written, so no changes are possible and no files are created |
 
 **Value**: `{ "number", "name", "value", "unit", "raw" }`. `value` is the text as in the window in English, `raw` as in [values-json.md](../../001-device-file-format/contracts/values-json.md#raw-values). Without a value: `unread` with the reason. Secret: `"hidden": true` and nothing else about the value.
@@ -55,42 +55,47 @@ A limit that is the value of another parameter is `{ "parameter": number }`.
 |------|---|-----------|--------|
 | `get_program_info` | – | – | name, version, contract version, permitted functions, whether connected |
 | `list_interfaces` | I | – | adapters: name, description, whether they belong to a router |
-| `list_descriptions` | F | – | id, name, manufacturer, revision, verified, from an agent, place (`shipped`, `folder`, `open-file`), number of problems |
+| `list_descriptions` | F | `from`? | id, name, manufacturer, revision, `verified`, `fromAgent`, place (`shipped`, `folder`, `open-file`), number of problems; one that cannot be used has no id, but `mistakes` |
 | `get_description` | F | `description`, `firstLine`?, `lines`? (≤ 1,000) | YAML text in parts, problems |
 | `list_parameters` | F or R | `description`? (otherwise that of the device or file), `search`?, `group`?, `from`? | number, name, type, unit, limits, options, default, access, marks |
-| `get_open_file` | F | – | name, description, versions: number, time, origin, comment, agent, device, complete |
-| `read_saved_values` | F | `version`, `numbers`? or `search`?, `from`? | values |
-| `compare_saved_versions` | F | `first`, `second`, `settingsOnly`? (true), `from`? | differences with both values |
+| `get_open_file` | F | `from`? | name, description, versions: number, time, origin, comment, agent, device, complete |
+| `read_saved_values` | F | `version`, `numbers`? or `search`?, `from`? | `version`, `count`, `values`, `unknown`: numbers that the description does not have |
+| `compare_saved_versions` | F | `first`, `second`, `settingsOnly`? (true), `from`? | `count`, `differences` with both values, `notCompared` |
 | `search_devices` | S | `description`, `interface`?, `adapters`?, `baudRate`?, `frame`?, `address`? | devices found with the settings of each; also after a cancellation |
 | `get_connection` | R | – | state, device, model, serial number, firmware, interface, address, router, verified, who connected |
 | `connect_device` | R | `description`, `adapter`, `interface`?, `baudRate`, `frame`, `address` | as `get_connection`, with the check of the identity |
 | `disconnect_device` | R | – | only for a connection that an agent made |
 | `read_parameters` | R | `numbers` (≤ 100) or `group` with `from`? | values, read now |
-| `compare_with_device` | F and R | `version`, `settingsOnly`? (true), `from`? | reads the compared items when `from` is missing; differences |
+| `compare_with_device` | F and R | `version`, `settingsOnly`? (true), `from`? | reads the compared items when `from` is missing; `first` and `device`, otherwise as `compare_saved_versions` |
 | `propose_device_changes` | W | `changes` (`number`, `value` as text or `raw`), `reason` | proposal |
 | `propose_file_values` | C | `version`, `changes`, `reason` | proposal |
 | `propose_file_description` | C | `text`, `reason` | proposal |
-| `create_file` | C | `name`, `text` or `description`, `values`? or `fromDevice`? (needs R), `comment`? | path, warnings |
+| `create_file` | C | `name`, `text` or `description`, `values`? (≤ 2000) or `fromDevice`? (needs R), `comment`? | `path`, `version`, `values`: how many, `complete`, `warnings` |
 | `get_proposal` | W or C | `proposal`, `waitSeconds`? (≤ 30) | state, results, backup, expiry |
 | `withdraw_proposal` | W or C | `proposal` | state; without an effect after the confirmation |
 
 - "or": one of them is enough. A tool that an agent may not use is refused before its arguments are looked at.
 - Only tools that the program has are listed; those of later stages of the work are missing until then.
-- `list_parameters` has no `description` before the stage with the files (T066); until then it is for the connected device. Without the function `read` it gives only name and verified of the device beside the list.
+- `list_parameters` without `description` is for the connected device (with R), otherwise for the open file (with F); `no-description` if there is neither. Without the function `read` it gives only name and verified of the device beside the list.
 - A converter is the adapter `converter`; its address in the network is not told.
 - `create_file` refuses values of secret items.
+- `get_description` gives `lines` (of the whole text), `firstLine`, `text` and, if there is more, `next`: both are numbers of lines. In the text every value of a secret parameter is `(hidden)`: defaults, constants of conditions, values of the steps of a restoration, and the same value elsewhere; `note` says so.
+- `mistakes` of a description in the folder have line, column, severity and code, but no message, because the text of a broken file could be secret.
+- `notCompared` has all secret parameters and those without a known value, whether they differ or not. So it tells nothing about them.
 - `description` is an id with its place, as `list_descriptions` gives it: `shipped:<id>`, `folder:<id>` or `open-file`; a second one with the same id ends with `#2`. No tool takes a path, a network address, a password or a key.
 - A description from an agent (`text`) must have `verified: false` and `agent: true` under `device`.
 - Only `propose_…`, `create_file` and `withdraw_proposal` lack `readOnlyHint`; none has `destructiveHint`, since a person decides.
 
 ## Proposal
 
-`{ "proposal": 12, "state": "open", "expires": …, "message": … }`. States: `open`, `shown`, `confirmed`, `done`, `failed`, `refused`, `withdrawn`, `expired`, `cancelled`. With `done`: `results` with `number`, `result` (`written`, `not-written`, `different`, `not-verified`, `unknown`), `present` (`value` and `raw`, as far as they may be told), `cause` in words; `backup` with `file` and `version`; `restartNeeded`.
+`{ "proposal": 12, "state": "open", "expires": …, "message": … }`. States: `open`, `shown`, `confirmed`, `done`, `failed`, `refused`, `withdrawn`, `expired`, `cancelled`. With `done`: `results` with `number`, `result` (`written`, `not-written`, `different`, `not-verified`, `unknown`), `present` (`value` and `raw`, as far as they may be told), `cause` in words; `backup` with `file` and `version`; `restartNeeded`. For the open file there are no `results`: `file` is its name, `version` the number of the new version (not for a description), and `backup` has only `file`.
 
 - `needsChoice`: the numbers of marked parameters, as long as nothing is decided. The person has to choose each of them; otherwise it is `not-written` with this cause.
-- `cause` of the proposal itself: `connection`, `permission`, `session`, `log`, `backup`, `execution` with `cancelled` and `failed`; `values-changed` with `shown`: the person has to decide again.
+- `protections` of `propose_file_description`: what the new text takes away or changes, with `number` or `name`, `part`, `before` and `after`. The person has to accept each of them.
+- `leftOut` of `propose_file_values`: the numbers of values that the new version will not have, because they are secret or not in the description. The person has to accept that too.
+- `cause` of the proposal itself: `connection`, `file` (another file, changes that are not saved, a changed file on the disk, or a device that was connected), `permission`, `session`, `log`, `backup`, `execution` with `cancelled` and `failed`; `values-changed` with `shown`: the person has to decide again.
 - `refused-proposal` has `reasons`: `number` (missing if it is not about one change), `reason`, `message`, and for a value outside of the steps the nearest ones as `below` and `above`. All changes are checked, so all reasons come together.
-- Reasons: `unknown-item`, `read-only`, `volatile`, `secret`, `depends-on-secret`, `invalid-value`, `undetermined-value`, `condition-not-met`, `not-writable-by-function06`, `present-value-unknown`, `nothing-to-write`, `identity-mismatch` and the other obstacles of a plan.
+- Reasons: `unknown-item`, `read-only`, `volatile`, `secret`, `depends-on-secret`, `invalid-value`, `undetermined-value`, `condition-not-met`, `not-writable-by-function06`, `present-value-unknown`, `nothing-to-write`, `write-only`, `value-lost` (a stored value would be lost, or a secret parameter would be removed or get another type), `identity-mismatch` and the other obstacles of a plan.
 - `depends-on-secret`: the scale, a limit or the condition of this parameter is a secret value. The answer is the same for every value, since an agent could find out the secret one by trying.
 - `proposal-open` has the number under `proposal` if it is of the same session. A session keeps its last 100 proposals.
 

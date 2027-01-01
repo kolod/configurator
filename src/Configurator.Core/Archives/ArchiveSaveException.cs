@@ -18,7 +18,10 @@ namespace Configurator.Core.Archives
         ReplaceFailed,
 
         /// <summary>The last version is not the one to be replaced: another program has saved meanwhile.</summary>
-        LastVersionChanged
+        LastVersionChanged,
+
+        /// <summary>The file is not the one that was shown: somebody has changed or replaced it meanwhile.</summary>
+        FileChanged
     }
 
     /// <summary>Saving failed because of the file, not its content. The original archive is unchanged.</summary>

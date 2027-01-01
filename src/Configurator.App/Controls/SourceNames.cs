@@ -4,6 +4,7 @@ using System.Linq;
 using Configurator.App.Localization;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
+using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Routing;
 using Configurator.Core.Workspaces;
@@ -84,6 +85,12 @@ namespace Configurator.App.Controls
                 Describe(plan.Attempt)
             }.Where(t => !string.IsNullOrWhiteSpace(t)));
         }
+
+        /// <summary>The description comes from an agent, and no person has checked it since.</summary>
+        public static bool IsDoubtful(DeviceDescription description) => description.Device.IsFromAgent && !description.Device.IsVerified;
+
+        /// <summary>The same as a sentence, or null. It has to be seen before every write (FR-036d).</summary>
+        public static string DescribeDoubt(DeviceDescription description) => IsDoubtful(description) ? AppText.Get("Proposal_FromAgent") : null;
 
         /// <summary>For a list of sources.</summary>
         public static string Describe(ComparisonSource source, ParameterArchive openFile) => source.IsDevice

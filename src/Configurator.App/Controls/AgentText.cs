@@ -1,9 +1,11 @@
 using System;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using Configurator.App.Localization;
 using Configurator.Core.Agents;
+using Configurator.Core.Workspaces;
 
 namespace Configurator.App.Controls
 {
@@ -14,6 +16,8 @@ namespace Configurator.App.Controls
         public static string DescribeShort(AccessStatus status)
         {
             var text = DescribeWork(status);
+            if (status.LastFile != null)
+                text += SourceNames.Separator + AppText.Format("AgentBar_File", status.FileCount, status.LastFile);
             return status.IsLogWorking ? text : text + SourceNames.Separator + AppText.Get("AgentBar_NoLog");
         }
 
@@ -32,7 +36,8 @@ namespace Configurator.App.Controls
         }
 
         /// <summary>For the bar, while a proposal waits for the person.</summary>
-        public static string DescribeOpen(AgentServer server, Proposal proposal) => AppText.Format("AgentBar_Proposal", proposal.ChangeCount, GetMinutes(server, proposal));
+        public static string DescribeOpen(AgentServer server, Proposal proposal) =>
+            AppText.Format(proposal.Kind == ProposalKind.DeviceChanges ? "AgentBar_Proposal" : "AgentBar_FileProposal", proposal.ChangeCount, GetMinutes(server, proposal));
 
         /// <summary>Begun minutes, so that there is never "0".</summary>
         public static int GetMinutes(AgentServer server, Proposal proposal) => (int)Math.Ceiling(server.GetTimeLeft(proposal).TotalMinutes);
@@ -58,6 +63,8 @@ namespace Configurator.App.Controls
                     return AppText.Get("Proposal_NoSession");
                 case ProposalCause.Permission:
                     return AppText.Get("Proposal_NoPermission");
+                case ProposalCause.File:
+                    return AppText.Get("FileProposal_Ended");
                 default:
                     return AppText.Get("Write_NotStarted");
             }
@@ -81,6 +88,43 @@ namespace Configurator.App.Controls
             }
 
             return result.ToString();
+        }
+
+        /// <summary>
+        /// The same in one line, for what a person has to compare: characters that are not visible are named here, because they can be the only difference.
+        /// </summary>
+        public static string ToLine(string text)
+        {
+            var result = new StringBuilder();
+            for (var i = 0; i < text.Length; i++)
+            {
+                var length = char.IsSurrogatePair(text, i) ? 2 : 1;
+                var category = CharUnicodeInfo.GetUnicodeCategory(text, i);
+                var isHidden = category == UnicodeCategory.Control || category == UnicodeCategory.Format || category == UnicodeCategory.LineSeparator || category == UnicodeCategory.ParagraphSeparator;
+                if (text[i] == '\t')
+                    result.Append(' ');
+                else if (!isHidden)
+                    result.Append(text, i, length);
+                else
+                {
+                    for (var k = 0; k < length; k++)
+                        result.Append('\\').Append('u').Append($"{(int)text[i + k]:X4}");
+                }
+
+                i += length - 1;
+            }
+
+            return result.ToString();
+        }
+
+        /// <summary>Where the file from before is, or why the file was not changed.</summary>
+        public static string Describe(FileChangeResult result)
+        {
+            if (result.End != FileChangeEnd.Saved)
+                return AppText.Get("FileProposal_NotChanged") + Environment.NewLine + result.GetText(AppText.Language);
+            var name = Path.GetFileName(result.Plan.Path);
+            return (result.Version != null ? AppText.Format("FileProposal_SavedValues", name, result.Version) : AppText.Format("FileProposal_SavedDescription", name)) + Environment.NewLine + Environment.NewLine +
+                   AppText.Get("FileProposal_Kept") + Environment.NewLine + result.BackupPath;
         }
 
         private static string DescribeWork(AccessStatus status)

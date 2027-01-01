@@ -44,8 +44,8 @@ namespace Configurator.Core.Agents
             new ToolArgument("array", name, description, isRequired, 1, max);
 
         /// <summary>A list of at least one and at most so many objects.</summary>
-        public static ToolArgument Objects(string name, string description, int max, params ToolArgument[] parts) =>
-            new ToolArgument("objects", name, description, true, 1, max, null, parts);
+        public static ToolArgument Objects(string name, string description, int max, bool isRequired, params ToolArgument[] parts) =>
+            new ToolArgument("objects", name, description, isRequired, 1, max, null, parts);
 
         /// <summary>Any value; whoever uses it checks it.</summary>
         public static ToolArgument Any(string name, string description) => new ToolArgument("any", name, description, false, 0, 0);
@@ -161,6 +161,9 @@ namespace Configurator.Core.Agents
 
         /// <summary>The arguments as they may be in the log; null if nothing has to be taken out. Called with arguments of any form, on any thread.</summary>
         public Func<JsonTree, JsonTree> ForLog { get; set; }
+
+        /// <summary>The same for the result.</summary>
+        public Func<JsonTree, JsonTree> ResultForLog { get; set; }
 
         /// <summary>
         /// Begun on any thread. Ends with the result, a <see cref="ToolException"/>, or an <see cref="OperationCanceledException"/> after

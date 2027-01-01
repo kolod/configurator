@@ -149,6 +149,10 @@ namespace Configurator.Core.Archives
         internal ValueVersion WithComment(string comment) => new ValueVersion(Number, DescriptionId, DescriptionRevision, Created, Origin, Program,
             string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(), Author, Device, Connection, Values, Unread, IsComplete, Agent);
 
+        /// <summary>The same draft, saved at another time.</summary>
+        internal ValueVersion WithTime(DateTimeOffset created) => new ValueVersion(Number, DescriptionId, DescriptionRevision, created, Origin, Program, Comment, Author, Device, Connection, Values,
+            Unread, IsComplete, Agent);
+
         /// <summary>Position in the history, from 1; 0 for a draft.</summary>
         public int Number { get; }
 

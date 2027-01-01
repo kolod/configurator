@@ -12,6 +12,17 @@ namespace Configurator.Core.Interfaces
     /// <summary>An address in the form of one address family. Compared by value.</summary>
     public abstract class DeviceAddress
     {
+        /// <summary>What a value of this type occupies in the device. Two values overlap if they share a bit of a place.</summary>
+        internal abstract IEnumerable<DevicePlace> GetPlaces(DataType type, int length);
+    }
+
+    /// <summary>Some bits of a register, or a whole named parameter.</summary>
+    internal struct DevicePlace
+    {
+        public DevicePlace(string key, int mask) => (Key, Mask) = (key, mask);
+
+        public string Key { get; }
+        public int Mask { get; }
     }
 
     /// <summary>Type-specific settings of an interface in a description.</summary>

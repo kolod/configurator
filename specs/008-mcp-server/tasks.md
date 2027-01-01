@@ -173,21 +173,21 @@ description: "Task list for the MCP server in the main program"
 
 ### Tests for User Story 5
 
-- [ ] T056 [P] [US5] Tests of reading in `Tests/Agents/FileToolTests.cs`: descriptions of all places with problems, text in parts, secret defaults left out, saved versions, comparisons equal to those of the window, any other file refused (FR-038, FR-039, FR-040)
-- [ ] T057 [P] [US5] Tests of creating in `Tests/Agents/FileCreationTests.cs`: every kind of wrong name and folder in research R-15, existing file, limits, missing marks, mistakes with line and column, values of secret items, no log, values given and from the device, nothing outside the folder (FR-036b, FR-036c, SC-005a)
-- [ ] T058 [P] [US5] Tests of protections in `Tests/Descriptions/ProtectionComparerTests.cs`: each one of research R-13 taken away or changed, also by a new number at the same address; more marks are not reported (FR-036d)
-- [ ] T059 [P] [US5] Tests of the changes in `Tests/Workspaces/FileChangeTests.cs`: new version, new description, stored value lost, other device id, unsaved edits, connected, file changed on the disk, backup fails, each step of saving interrupted, older versions unchanged (FR-035, FR-036, FR-036a, FR-037)
-- [ ] T060 [P] [US5] Tests of the dialog in `AppTests/FileProposalDialogTests.cs`: differences, one box for each protection, secrets that would be lost, note after opening a file from an agent, source line; added to `AppTests/LayoutTests.cs` (FR-036d)
+- [X] T056 [P] [US5] Tests of reading in `Tests/Agents/FileToolTests.cs`: descriptions of all places with problems, text in parts, secret defaults left out, saved versions, comparisons equal to those of the window, any other file refused (FR-038, FR-039, FR-040)
+- [X] T057 [P] [US5] Tests of creating in `Tests/Agents/FileCreationTests.cs`: every kind of wrong name and folder in research R-15, existing file, limits, missing marks, mistakes with line and column, values of secret items, no log, values given and from the device, nothing outside the folder (FR-036b, FR-036c, SC-005a)
+- [X] T058 [P] [US5] Tests of protections in `Tests/Descriptions/ProtectionComparerTests.cs`: each one of research R-13 taken away or changed, also by a new number at the same address; more marks are not reported (FR-036d)
+- [X] T059 [P] [US5] Tests of the changes in `Tests/Workspaces/FileChangeTests.cs`: new version, new description, stored value lost, other device id, unsaved edits, connected, file changed on the disk, backup fails, each step of saving interrupted, older versions unchanged (FR-035, FR-036, FR-036a, FR-037)
+- [X] T060 [P] [US5] Tests of the dialog in `AppTests/FileProposalDialogTests.cs`: differences, one box for each protection, secrets that would be lost, note after opening a file from an agent, source line; added to `AppTests/LayoutTests.cs` (FR-036d)
 
 ### Implementation for User Story 5
 
-- [ ] T061 [P] [US5] Add `DeviceInfo.IsFromAgent` of [data-model.md](data-model.md) to `Core/Descriptions/DeviceDescription.cs` and `Core/Descriptions/DescriptionReader.cs`, and complete `specs/001-device-file-format/contracts/device-description.md` (research R-11)
-- [ ] T062 [P] [US5] Implement `Core/Descriptions/ProtectionComparer.cs` (depends on T058)
-- [ ] T063 [US5] Add `ReplaceDescription` to `Core/Archives/ParameterArchive.cs` and complete `specs/001-device-file-format/contracts/archive.md` (depends on T059)
-- [ ] T064 [US5] Implement `Core/Workspaces/FileChangePlan.cs` with `FileChangePlan.Kind`, `FileChangePlan.Path`, `FileChangePlan.Hash`, `FileChangePlan.BaseVersion`, `FileChangePlan.Values`, `FileChangePlan.Description`, `FileChangePlan.Differences`, `FileChangePlan.Losses` and `FileChangePlan.NeededDecisions` as in [data-model.md](data-model.md), and its `FileConfirmation`, and `PlanFileValues`, `PlanFileDescription` and `Apply` with the backup in `Core/Workspaces/Workspace.cs` (depends on T061 to T063; research R-12)
-- [ ] T065 [US5] Implement `Core/Agents/NewFiles.cs` (depends on T057, T061; research R-15)
-- [ ] T066 [US5] Implement `Core/Agents/FileTools.cs`: `list_descriptions`, `get_description`, `list_parameters` for descriptions, `get_open_file`, `read_saved_values`, `compare_saved_versions`, `compare_with_device`, `create_file`; and `propose_file_values` and `propose_file_description` in `Core/Agents/ProposalTools.cs`, with the lines `file` and `backup` of the log (depends on T024, T046, T056, T064, T065)
-- [ ] T067 [US5] Create `App/Forms/FileProposalDialog.cs`, add it to `App/Forms/IDialogs.cs`, and join it, the note after opening and the source line in `App/Forms/MainForm.cs`; "not verified, from an agent" also in the dialogs before a write (depends on T060, T062, T064, T066)
+- [X] T061 [P] [US5] Add `DeviceInfo.IsFromAgent` of [data-model.md](data-model.md) to `Core/Descriptions/DeviceDescription.cs` and `Core/Descriptions/DescriptionReader.cs`, and complete `specs/001-device-file-format/contracts/device-description.md` (research R-11)
+- [X] T062 [P] [US5] Implement `Core/Descriptions/ProtectionComparer.cs` (depends on T058)
+- [X] T063 [US5] Add `ReplaceDescription` to `Core/Archives/ParameterArchive.cs` and complete `specs/001-device-file-format/contracts/archive.md` (depends on T059)
+- [X] T064 [US5] Implement `Core/Workspaces/FileChangePlan.cs` with `FileChangePlan.Kind`, `FileChangePlan.Path`, `FileChangePlan.File`, `FileChangePlan.BaseVersion`, `FileChangePlan.Values`, `FileChangePlan.Description`, `FileChangePlan.Lines`, `FileChangePlan.Losses` and `FileChangePlan.Missing` as in [data-model.md](data-model.md), and its `FileConfirmation`, and `PlanFileValues`, `PlanFileDescription` and `Apply` with the backup in `Core/Workspaces/Workspace.cs` (depends on T061 to T063; research R-12)
+- [X] T065 [US5] Implement `Core/Agents/NewFiles.cs` (depends on T057, T061; research R-15)
+- [X] T066 [US5] Implement `Core/Agents/FileTools.cs`: `list_descriptions`, `get_description`, `list_parameters` for descriptions, `get_open_file`, `read_saved_values`, `compare_saved_versions`, `compare_with_device`, `create_file`; and `propose_file_values` and `propose_file_description` in `Core/Agents/ProposalTools.cs`, with the lines `file` and `backup` of the log (depends on T024, T046, T056, T064, T065)
+- [X] T067 [US5] Create `App/Forms/FileProposalDialog.cs`, add it to `App/Forms/IDialogs.cs`, and join it, the note after opening and the source line in `App/Forms/MainForm.cs`; "not verified, from an agent" also in the dialogs before a write (depends on T060, T062, T064, T066)
 
 **Checkpoint**: all stories work; the folder `devices` is never changed.
 
