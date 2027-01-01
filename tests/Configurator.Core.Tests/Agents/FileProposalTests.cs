@@ -341,7 +341,8 @@ namespace Configurator.Core.Tests.Agents
                 Assert.Equal("secret-default", agent.Call("propose_file_description", Describe(Harmless)).Error);
                 var answer = agent.Call("get_description", "{\"description\":\"open-file\"}");
                 Assert.DoesNotContain("31337", answer.Text);
-                Assert.Equal(yaml.Replace("31337", "(hidden)"), answer["text"]);
+                // The agent gets LF, whatever the file has; this source has CRLF where Git converts it.
+                Assert.Equal(yaml.Replace("31337", "(hidden)").Replace("\r\n", "\n"), answer["text"]);
                 Assert.NotNull(answer["note"]);
             }
         }
