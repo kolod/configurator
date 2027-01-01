@@ -76,6 +76,13 @@ namespace Configurator.App.Tests
             ["AgentLog"] = folder => new AgentLogDialog(CreateAgentLog(folder)),
             ["AgentLog (missing)"] = folder => new AgentLogDialog(Path.Combine(folder, "missing.jsonl")),
             ["AgentAccess"] = folder => CreateAgentAccess(folder),
+            ["AgentAccess (bridge)"] = folder =>
+            {
+                var dialog = CreateAgentAccess(folder);
+                dialog.KindList.SelectedIndex = 1;
+                dialog.BridgeHostField.Text = "not a name";
+                return dialog;
+            },
             ["AgentAccess (wrong folder)"] = folder =>
             {
                 var dialog = CreateAgentAccess(folder);

@@ -1443,4 +1443,52 @@ Si este programa se mueve a otra carpeta, vuelva a tomar la segunda parte.</valu
   <data name="Report_CopyFile" xml:space="preserve">
     <value>Los valores anteriores a la escritura están guardados como versión {0} de {1}.</value>
   </data>
+  <data name="AgentAccess_Direct" xml:space="preserve">
+    <value>Directamente a este programa</value>
+  </data>
+  <data name="AgentAccess_Bridge" xml:space="preserve">
+    <value>A través del puente</value>
+  </data>
+  <data name="AgentAccess_BridgeAddress" xml:space="preserve">
+    <value>Puente, puerto:</value>
+  </data>
+  <data name="AgentAccess_EnterBridge" xml:space="preserve">
+    <value>Introduzca el nombre o la dirección del equipo con el puente.</value>
+  </data>
+  <data name="AgentAccess_EnterKey" xml:space="preserve">
+    <value>Introduzca la clave que muestra el puente.</value>
+  </data>
+  <data name="AgentAccess_BridgeConnected" xml:space="preserve">
+    <value>El acceso está abierto. El puente «{0}» está conectado, pero ningún agente.</value>
+  </data>
+  <data name="AgentAccess_Calling" xml:space="preserve">
+    <value>El acceso está abierto. Llamando al puente…</value>
+  </data>
+  <data name="AgentAccess_CallsAgain" xml:space="preserve">
+    <value>{0} Se le llama de nuevo.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeNotReachable" xml:space="preserve">
+    <value>El puente no responde. Compruebe si está en marcha, su dirección, su puerto y el cortafuegos.</value>
+  </data>
+  <data name="AccessFailureKind_WrongKey" xml:space="preserve">
+    <value>El puente no acepta la clave. Detenga el acceso e introduzca la que muestra ahora.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeBusy" xml:space="preserve">
+    <value>El puente está conectado a otro programa.</value>
+  </data>
+  <data name="AccessFailureKind_VersionNotSupported" xml:space="preserve">
+    <value>La versión del puente no es compatible. Use el puente y este programa de la misma edición.</value>
+  </data>
+  <data name="AccessFailureKind_ConnectionLost" xml:space="preserve">
+    <value>Se ha perdido la conexión con el puente.</value>
+  </data>
+  <data name="AccessFailureKind_NotProtected" xml:space="preserve">
+    <value>Lo que responde no es el puente, o alguien se interpone. Compruebe la dirección y el puerto.</value>
+  </data>
+  <data name="AgentBar_Calling" xml:space="preserve">
+    <value>Agentes: llamando al puente…</value>
+  </data>
+  <data name="AgentBar_NoBridge" xml:space="preserve">
+    <value>Agentes: sin conexión con el puente, llamando de nuevo…</value>
+  </data>
 </root>

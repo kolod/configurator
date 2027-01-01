@@ -26,19 +26,29 @@ namespace Configurator.Core.Tests.Agents
         private static readonly Lazy<string> SharedSettings = new Lazy<string>(CreateSettings);
 
         private readonly List<IDisposable> _open = new List<IDisposable>();
+        private readonly LocalBridge _bridge;
         private readonly Loop _loop = new Loop();
         private readonly string _folder = Path.Combine(Path.GetTempPath(), "configurator-tests-" + Guid.NewGuid().ToString("N"));
 
         /// <param name="createWorkspace">Called on the thread of the window; without it there is no device.</param>
         /// <param name="isStarted">False to start later.</param>
+        /// <param name="bridge">Agents come through it; null for the direct connection.</param>
         public LocalAccess(AgentFunctions functions = AgentFunctions.None, Func<Workspace> createWorkspace = null, IReadOnlyList<DescriptionEntry> descriptions = null, bool isStarted = true,
-            AgentAccessParts parts = null)
+            AgentAccessParts parts = null, LocalBridge bridge = null)
         {
+            _bridge = bridge;
             Directory.CreateDirectory(_folder);
             File.WriteAllText(SettingsPath, SharedSettings.Value);
             Settings = ProgramSettings.Load(SettingsPath);
             Settings.Agents.Port = TestRouter.GetFreePort();
             Settings.Agents.Functions = functions;
+            if (bridge != null)
+            {
+                Settings.Agents.Kind = AgentConnectionKind.Bridge;
+                (Settings.Agents.BridgeHost, Settings.Agents.BridgePort, Settings.Agents.BridgeKey) =
+                    ("127.0.0.1", bridge.ServerNetwork?.Port ?? bridge.Host.OuterPort, bridge.Settings.Key);
+            }
+
             Parts = parts ?? CreateParts();
             Do(() =>
             {
@@ -62,18 +72,25 @@ namespace Configurator.Core.Tests.Agents
         public static AgentAccessParts CreateParts() => new AgentAccessParts
         {
             PortTimes = LocalBridge.CreateTimes(),
+            CallTimes = TestRouter.CreateTimes(),
             Times = new McpTimes { Progress = TimeSpan.FromMilliseconds(20), Alive = TimeSpan.FromMilliseconds(100) }
         };
+
+        /// <summary>For the thread of a real window that calls it, with the times of the tests.</summary>
+        public static AgentServer CreateServer(Workspace workspace, AgentAccessSettings settings) =>
+            new AgentServer(workspace, settings, () => new DescriptionEntry[0], "1.0", CreateParts());
 
         public void Start()
         {
             Do(() => Server.Start());
-            Wait(() => Status.State == AccessState.Waiting);
+            Wait(() => Status.State == AccessState.Waiting && !Status.IsCalling);
         }
 
         /// <summary>One connection of an agent.</summary>
         public SimulatedAgent Connect(string token = null)
         {
+            if (_bridge != null)
+                return _bridge.Connect(token);
             var agent = new SimulatedAgent(Address, token ?? Settings.Agents.Token.Text, SimulatedAgent.FromPem(File.ReadAllText(Settings.Agents.CertificatePath)));
             lock (_open)
                 _open.Add(agent);

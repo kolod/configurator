@@ -75,7 +75,7 @@ namespace Configurator.App.Controls
             if (proposal != null)
                 _proposal.Text = proposal;
             _proposal.Visible = _choices.Visible = proposal != null;
-            IsWarning = !status.IsLogWorking;
+            IsWarning = !status.IsLogWorking || status.Failure != null;
             (BackColor, ForeColor) = IsWarning ? RowColors.Get().GetWarning() : (SystemColors.Control, SystemColors.ControlText);
             Visible = status.State != AccessState.Off;
         }

@@ -1443,4 +1443,52 @@ After moving this program to another folder, take the second part over again.</v
   <data name="Report_CopyFile" xml:space="preserve">
     <value>The values from before writing are saved as version {0} of {1}.</value>
   </data>
+  <data name="AgentAccess_Direct" xml:space="preserve">
+    <value>Directly to this program</value>
+  </data>
+  <data name="AgentAccess_Bridge" xml:space="preserve">
+    <value>Through the bridge</value>
+  </data>
+  <data name="AgentAccess_BridgeAddress" xml:space="preserve">
+    <value>Bridge, port:</value>
+  </data>
+  <data name="AgentAccess_EnterBridge" xml:space="preserve">
+    <value>Enter the name or address of the computer with the bridge.</value>
+  </data>
+  <data name="AgentAccess_EnterKey" xml:space="preserve">
+    <value>Enter the key that the bridge shows.</value>
+  </data>
+  <data name="AgentAccess_BridgeConnected" xml:space="preserve">
+    <value>Access is on. The bridge “{0}” is connected, but no agent.</value>
+  </data>
+  <data name="AgentAccess_Calling" xml:space="preserve">
+    <value>Access is on. The bridge is being called …</value>
+  </data>
+  <data name="AgentAccess_CallsAgain" xml:space="preserve">
+    <value>{0} It is called again.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeNotReachable" xml:space="preserve">
+    <value>The bridge does not answer. Check whether it is running, its address, its port and the firewall there.</value>
+  </data>
+  <data name="AccessFailureKind_WrongKey" xml:space="preserve">
+    <value>The bridge does not accept the key. Stop the access and enter the one that it shows now.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeBusy" xml:space="preserve">
+    <value>The bridge is connected to another program.</value>
+  </data>
+  <data name="AccessFailureKind_VersionNotSupported" xml:space="preserve">
+    <value>The bridge has a version that does not fit. Use the bridge and this program from one release.</value>
+  </data>
+  <data name="AccessFailureKind_ConnectionLost" xml:space="preserve">
+    <value>The connection to the bridge was lost.</value>
+  </data>
+  <data name="AccessFailureKind_NotProtected" xml:space="preserve">
+    <value>What answers is not the bridge, or somebody stands in between. Check address and port.</value>
+  </data>
+  <data name="AgentBar_Calling" xml:space="preserve">
+    <value>Agents: calling the bridge …</value>
+  </data>
+  <data name="AgentBar_NoBridge" xml:space="preserve">
+    <value>Agents: no connection to the bridge, calling again …</value>
+  </data>
 </root>

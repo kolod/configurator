@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Script.Serialization;
+using Configurator.Core.Bridging;
 using Configurator.Core.Tests.Bridging;
 using Xunit;
 
@@ -46,6 +47,14 @@ namespace Configurator.Core.Tests.Agents
         {
             _connect = connect;
             Http = connect();
+        }
+
+        /// <summary>With a session at a bridge whose port is fixed.</summary>
+        public static SimulatedMcpAgent Create(BridgeSettings bridge, string name)
+        {
+            var agent = new SimulatedMcpAgent(() => new SimulatedAgent(new Uri("https://127.0.0.1:" + bridge.AgentPort + "/mcp"), bridge.Token.Text, bridge.Identity.Certificate));
+            agent.Initialize(name);
+            return agent;
         }
 
         /// <summary>The present connection.</summary>

@@ -1443,4 +1443,52 @@ Wird dieses Programm in einen anderen Ordner verschoben, übernehmen Sie den zwe
   <data name="Report_CopyFile" xml:space="preserve">
     <value>Die Werte vor dem Schreiben sind als Version {0} von {1} gespeichert.</value>
   </data>
+  <data name="AgentAccess_Direct" xml:space="preserve">
+    <value>Direkt mit diesem Programm</value>
+  </data>
+  <data name="AgentAccess_Bridge" xml:space="preserve">
+    <value>Über die Brücke</value>
+  </data>
+  <data name="AgentAccess_BridgeAddress" xml:space="preserve">
+    <value>Brücke, Port:</value>
+  </data>
+  <data name="AgentAccess_EnterBridge" xml:space="preserve">
+    <value>Geben Sie den Namen oder die Adresse des Computers mit der Brücke ein.</value>
+  </data>
+  <data name="AgentAccess_EnterKey" xml:space="preserve">
+    <value>Geben Sie den Schlüssel ein, den die Brücke anzeigt.</value>
+  </data>
+  <data name="AgentAccess_BridgeConnected" xml:space="preserve">
+    <value>Der Zugang ist offen. Die Brücke „{0}“ ist verbunden, aber kein Agent.</value>
+  </data>
+  <data name="AgentAccess_Calling" xml:space="preserve">
+    <value>Der Zugang ist offen. Die Brücke wird gerufen …</value>
+  </data>
+  <data name="AgentAccess_CallsAgain" xml:space="preserve">
+    <value>{0} Sie wird wieder gerufen.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeNotReachable" xml:space="preserve">
+    <value>Die Brücke antwortet nicht. Prüfen Sie, ob sie läuft, sowie Adresse, Port und Firewall.</value>
+  </data>
+  <data name="AccessFailureKind_WrongKey" xml:space="preserve">
+    <value>Die Brücke nimmt den Schlüssel nicht an. Beenden Sie den Zugang und geben Sie den jetzigen ein.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeBusy" xml:space="preserve">
+    <value>Die Brücke ist mit einem anderen Programm verbunden.</value>
+  </data>
+  <data name="AccessFailureKind_VersionNotSupported" xml:space="preserve">
+    <value>Die Version der Brücke passt nicht. Verwenden Sie Brücke und Programm aus derselben Ausgabe.</value>
+  </data>
+  <data name="AccessFailureKind_ConnectionLost" xml:space="preserve">
+    <value>Die Verbindung zur Brücke ging verloren.</value>
+  </data>
+  <data name="AccessFailureKind_NotProtected" xml:space="preserve">
+    <value>Was antwortet, ist nicht die Brücke, oder jemand steht dazwischen. Prüfen Sie Adresse und Port.</value>
+  </data>
+  <data name="AgentBar_Calling" xml:space="preserve">
+    <value>Agenten: Brücke wird gerufen …</value>
+  </data>
+  <data name="AgentBar_NoBridge" xml:space="preserve">
+    <value>Agenten: keine Verbindung zur Brücke, sie wird wieder gerufen …</value>
+  </data>
 </root>

@@ -17,12 +17,17 @@ namespace Configurator.App.Controls
             return status.IsLogWorking ? text : text + SourceNames.Separator + AppText.Get("AgentBar_NoLog");
         }
 
-        /// <summary>For the dialog: also why the access has ended.</summary>
+        /// <summary>For the dialog: also why the access has ended, or why the bridge is not connected.</summary>
         public static string Describe(AccessStatus status)
         {
-            if (status.Failure != null)
-                return string.Format(CultureInfo.CurrentCulture, AppText.Get(status.Failure.Kind), status.Failure.SystemCode.ToString(CultureInfo.InvariantCulture));
-            var text = status.Agents.Count == 0 ? AppText.Get(status.State) : AppText.Format("AgentAccess_Connected", GetNames(status));
+            var failure = status.Failure == null ? null :
+                string.Format(CultureInfo.CurrentCulture, AppText.Get(status.Failure.Kind), status.Failure.SystemCode.ToString(CultureInfo.InvariantCulture));
+            if (failure != null && status.State == AccessState.Off)
+                return failure;
+            var text = failure != null ? AppText.Format("AgentAccess_CallsAgain", failure) :
+                status.IsCalling ? AppText.Get("AgentAccess_Calling") :
+                status.Agents.Count > 0 ? AppText.Format("AgentAccess_Connected", GetNames(status)) :
+                status.Bridge != null ? AppText.Format("AgentAccess_BridgeConnected", status.Bridge.Name ?? status.Bridge.Address) : AppText.Get(status.State);
             return status.IsLogWorking ? text : text + " " + AppText.Get("AgentBar_NoLog");
         }
 
@@ -82,6 +87,8 @@ namespace Configurator.App.Controls
         {
             if (status.State == AccessState.Starting)
                 return AppText.Get("AgentBar_Starting");
+            if (status.IsCalling)
+                return AppText.Get(status.Failure == null ? "AgentBar_Calling" : "AgentBar_NoBridge");
             var work = status.Work;
             if (work == null)
                 return status.Agents.Count == 0 ? AppText.Get("AgentBar_Waiting") : AppText.Format("AgentBar_Connected", GetNames(status));

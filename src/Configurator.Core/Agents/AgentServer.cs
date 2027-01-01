@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Configurator.Core.Bridging;
 using Configurator.Core.Communication;
+using Configurator.Core.Routing;
 using Configurator.Core.Workspaces;
 
 namespace Configurator.Core.Agents
@@ -19,8 +20,11 @@ namespace Configurator.Core.Agents
         /// <summary>It must not stand still while the computer sleeps.</summary>
         public IClock Clock { get; set; } = SystemClock.Instance;
 
-        /// <summary>Of the port for agents.</summary>
+        /// <summary>Of the port for agents, and of the exchange with the bridge.</summary>
         public BridgeTimes PortTimes { get; set; } = BridgeTimes.Default;
+
+        /// <summary>For reaching the bridge.</summary>
+        public RouteTimes CallTimes { get; set; } = RouteTimes.Default;
 
         public McpTimes Times { get; set; } = new McpTimes();
 
@@ -106,9 +110,10 @@ namespace Configurator.Core.Agents
                 if (_access == null)
                     return new AccessStatus(AccessState.Off, _failure);
                 var present = _access.Tools.Present;
-                return new AccessStatus(_access.Listener == null ? AccessState.Starting : AccessState.Waiting, _failure,
+                return new AccessStatus(_access.Entrance == null ? AccessState.Starting : AccessState.Waiting, _failure,
                     _access.Endpoint.Sessions.Select(s => new AgentPresence(s.AgentName, s.AgentVersion, s.LastUsed.Now)).ToList(),
-                    present == null ? null : new AgentWork(present.Session.AgentName, present.Tool.Name, present.Progress.Done, present.Progress.Total), _access.Log.IsWorking);
+                    present == null ? null : new AgentWork(present.Session.AgentName, present.Tool.Name, present.Progress.Done, present.Progress.Total), _access.Log.IsWorking,
+                    _access.Kind, _access.Bridge);
             }
         }
 
@@ -136,13 +141,21 @@ namespace Configurator.Core.Agents
         /// <summary>The person does not want it. Nothing happens if it has ended or was confirmed.</summary>
         public void Refuse(Proposal proposal) => _proposals.Refuse(proposal);
 
-        /// <summary>Opens the port. Whether it worked is told by <see cref="Status"/> later. Nothing happens if the access is on.</summary>
+        /// <summary>
+        /// Opens the port, or calls the bridge from now on until <see cref="Stop"/>. Whether it worked is told by <see cref="Status"/> later. Nothing
+        /// happens if the access is on.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The address or the key of the bridge is missing.</exception>
         public void Start()
         {
             if (_access != null)
                 return;
-            if (_settings.Kind != AgentConnectionKind.Direct)
-                throw new NotSupportedException("The connection through the bridge is not there yet.");
+            if (_settings.Kind == AgentConnectionKind.Bridge)
+            {
+                StartCalling();
+                return;
+            }
+
             _failure = null;
             try
             {
@@ -162,7 +175,7 @@ namespace Configurator.Core.Agents
             };
             var ending = _ending;
             Tell();
-            access.Opening = Task.Run(async () =>
+            access.Opening = Task.Run<IDisposable>(async () =>
             {
                 await ending.ConfigureAwait(false);
                 AgentListener listener = null;
@@ -184,6 +197,47 @@ namespace Configurator.Core.Agents
                 _window.Post(() => Finish(access, listener, port.Token, failure));
                 return listener;
             });
+        }
+
+        private void StartCalling()
+        {
+            if (_settings.BridgeHost == null || _settings.BridgeKey == null)
+                throw new InvalidOperationException("The address and the key of the bridge are needed.");
+            _failure = null;
+            var access = _access = new Access(this);
+            var target = new BridgeTarget
+            {
+                Host = _settings.BridgeHost, Port = _settings.BridgePort, Key = _settings.BridgeKey, Version = _program, Clock = _parts.Clock, Times = _parts.PortTimes,
+                CallTimes = _parts.CallTimes, Serve = access.Endpoint.Serve, OnEnded = access.EndSessionsOfConnection,
+                OnChanged = (bridge, failure) => _window.Post(() => NoteBridge(access, bridge, failure))
+            };
+            var ending = _ending;
+            Tell();
+            access.Opening = Task.Run<IDisposable>(async () =>
+            {
+                // The bridge takes only one connection, and the former one may not have ended yet.
+                await ending.ConfigureAwait(false);
+                access.Tools.NoteOn();
+                var caller = new BridgeCaller(target);
+                _window.Post(() => Finish(access, caller));
+                return caller;
+            });
+        }
+
+        /// <param name="bridge">Null if it is not connected, because of the failure.</param>
+        private void NoteBridge(Access access, BridgePresence bridge, AccessFailure failure)
+        {
+            // It was stopped meanwhile.
+            if (access != _access)
+                return;
+            (access.Bridge, _failure) = (bridge, failure);
+            if (failure?.Kind == AccessFailureKind.Other)
+            {
+                _access = null;
+                End(access, "failure");
+            }
+
+            Tell();
         }
 
         /// <summary>
@@ -222,10 +276,11 @@ namespace Configurator.Core.Agents
         {
             _settings.Token = AgentToken.Create();
             var isKept = _settings.Save();
-            if (_access != null)
+            // At the bridge agents show another one, which the bridge has made.
+            if (_access?.Kind == AgentConnectionKind.Direct)
             {
                 _access.AddSecret(_settings.Token.Text);
-                _access.Listener?.ReplaceToken(_settings.Token);
+                (_access.Entrance as AgentListener)?.ReplaceToken(_settings.Token);
                 foreach (var session in _access.Endpoint.EndSessions(false))
                     _access.Endpoint.NoteEnd(session, "token");
             }
@@ -249,18 +304,25 @@ namespace Configurator.Core.Agents
             if (access != _access)
                 return;
 
-            access.Listener = listener;
             if (failure == null)
             {
                 if (token != _settings.Token)
                     listener.ReplaceToken(_settings.Token);
-                Tell();
+                Finish(access, listener);
                 return;
             }
 
             _access = null;
             End(access, null);
             Fail(failure);
+        }
+
+        private void Finish(Access access, IDisposable entrance)
+        {
+            if (access != _access)
+                return;
+            access.Entrance = entrance;
+            Tell();
         }
 
         private void Fail(AccessFailure failure)
@@ -280,11 +342,11 @@ namespace Configurator.Core.Agents
             _ending = Task.WhenAll(_ending, Task.Run(async () =>
             {
                 // Also if it is still being opened: the next access needs the port.
-                var listener = await access.Opening.ConfigureAwait(false);
+                var entrance = await access.Opening.ConfigureAwait(false);
                 foreach (var session in sessions)
                     access.Endpoint.NoteEnd(session, "access");
                 access.Refused.End();
-                listener?.Dispose();
+                entrance?.Dispose();
                 await Task.WhenAny(access.Tools.WhenIdle(), Task.Delay(Ending)).ConfigureAwait(false);
                 await written.ConfigureAwait(false);
                 access.Finish();
@@ -333,11 +395,12 @@ namespace Configurator.Core.Agents
             public Access(AgentServer owner)
             {
                 // The former keys stay in the list: they could be in a request that is still running.
-                _secrets = new[] { owner._settings.Token.Text, owner._settings.BridgeKey?.Text };
+                _secrets = new[] { owner._settings.Token?.Text, owner._settings.BridgeKey?.Text };
+                Kind = owner._settings.Kind;
                 Log = new AgentLog(owner._settings.LogFolder, "Configurator " + owner._program, () => owner._parts.Clock.Now, () => _secrets);
                 owner._parts.OnLog(Log);
-                Tools = new ToolCatalog(owner.CreateTools(this), Log, owner._settings.Functions, "direct",
-                    owner._settings.AddressText + ":" + owner._settings.Port.ToString(CultureInfo.InvariantCulture));
+                Tools = new ToolCatalog(owner.CreateTools(this), Log, owner._settings.Functions, Kind == AgentConnectionKind.Direct ? "direct" : "bridge",
+                    Kind == AgentConnectionKind.Direct ? Describe(owner._settings.AddressText, owner._settings.Port) : Describe(owner._settings.BridgeHost, owner._settings.BridgePort));
                 Refused = new RefusedCallers(owner._parts.RefusedEvery, Tools.NoteRefusedCallers);
                 Endpoint = new McpEndpoint(Tools, owner._program, owner._parts.Clock, owner._parts.Times);
                 Log.Changed += (sender, e) => owner.Tell();
@@ -345,6 +408,7 @@ namespace Configurator.Core.Agents
                 Endpoint.Changed += owner.Tell;
             }
 
+            public AgentConnectionKind Kind { get; }
             public AgentLog Log { get; }
             public ToolCatalog Tools { get; }
             public McpEndpoint Endpoint { get; }
@@ -353,11 +417,21 @@ namespace Configurator.Core.Agents
             /// <summary>Set before the end.</summary>
             public string EndCause { get; set; }
 
-            /// <summary>Ends with the open port, or null.</summary>
-            public Task<AgentListener> Opening { get; set; }
+            /// <summary>Ends with the open port or the caller of the bridge, or null.</summary>
+            public Task<IDisposable> Opening { get; set; }
 
-            /// <summary>Null while the port is being opened.</summary>
-            public AgentListener Listener { get; set; }
+            /// <summary>The same; null while it is being opened.</summary>
+            public IDisposable Entrance { get; set; }
+
+            /// <summary>The one that is connected, or null.</summary>
+            public BridgePresence Bridge { get; set; }
+
+            /// <summary>The connection to the bridge has ended, and a session belongs to one connection. Their open proposals end with them.</summary>
+            public void EndSessionsOfConnection()
+            {
+                foreach (var session in Endpoint.EndSessions(false))
+                    Endpoint.NoteEnd(session, "connection");
+            }
 
             /// <summary>The last lines of the log. On any thread, only the first time.</summary>
             public void Finish()
@@ -368,6 +442,9 @@ namespace Configurator.Core.Agents
                 Tools.NoteOff(EndCause);
                 Log.Dispose();
             }
+
+            private static string Describe(string address, int port) =>
+                (address.Contains(":") ? "[" + address + "]" : address) + ":" + port.ToString(CultureInfo.InvariantCulture);
 
             public void AddSecret(string secret) => _secrets = _secrets.Concat(new[] { secret }).ToList();
 

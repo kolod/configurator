@@ -1443,4 +1443,52 @@ Si ce programme est déplacé dans un autre dossier, reprenez la seconde partie.
   <data name="Report_CopyFile" xml:space="preserve">
     <value>Les valeurs d’avant l’écriture sont enregistrées comme version {0} de {1}.</value>
   </data>
+  <data name="AgentAccess_Direct" xml:space="preserve">
+    <value>Directement à ce programme</value>
+  </data>
+  <data name="AgentAccess_Bridge" xml:space="preserve">
+    <value>Par le pont</value>
+  </data>
+  <data name="AgentAccess_BridgeAddress" xml:space="preserve">
+    <value>Pont, port :</value>
+  </data>
+  <data name="AgentAccess_EnterBridge" xml:space="preserve">
+    <value>Saisissez le nom ou l’adresse de l’ordinateur où se trouve le pont.</value>
+  </data>
+  <data name="AgentAccess_EnterKey" xml:space="preserve">
+    <value>Saisissez la clé affichée par le pont.</value>
+  </data>
+  <data name="AgentAccess_BridgeConnected" xml:space="preserve">
+    <value>L’accès est ouvert. Le pont « {0} » est connecté, mais aucun agent.</value>
+  </data>
+  <data name="AgentAccess_Calling" xml:space="preserve">
+    <value>L’accès est ouvert. Appel du pont…</value>
+  </data>
+  <data name="AgentAccess_CallsAgain" xml:space="preserve">
+    <value>{0} Il est rappelé.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeNotReachable" xml:space="preserve">
+    <value>Le pont ne répond pas. Vérifiez qu’il fonctionne, ainsi que l’adresse, le port et le pare-feu.</value>
+  </data>
+  <data name="AccessFailureKind_WrongKey" xml:space="preserve">
+    <value>Le pont n’accepte pas la clé. Arrêtez l’accès et saisissez celle qu’il affiche maintenant.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeBusy" xml:space="preserve">
+    <value>Le pont est connecté à un autre programme.</value>
+  </data>
+  <data name="AccessFailureKind_VersionNotSupported" xml:space="preserve">
+    <value>La version du pont ne convient pas. Utilisez le pont et ce programme d’une même édition.</value>
+  </data>
+  <data name="AccessFailureKind_ConnectionLost" xml:space="preserve">
+    <value>La connexion au pont a été perdue.</value>
+  </data>
+  <data name="AccessFailureKind_NotProtected" xml:space="preserve">
+    <value>Ce qui répond n’est pas le pont, ou quelqu’un s’interpose. Vérifiez l’adresse et le port.</value>
+  </data>
+  <data name="AgentBar_Calling" xml:space="preserve">
+    <value>Agents : appel du pont…</value>
+  </data>
+  <data name="AgentBar_NoBridge" xml:space="preserve">
+    <value>Agents : pas de connexion au pont, nouvel appel…</value>
+  </data>
 </root>

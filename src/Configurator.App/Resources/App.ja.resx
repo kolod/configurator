@@ -1443,4 +1443,52 @@ NODE_EXTRA_CA_CERTS がすでに設定されている場合は、代わりにそ
   <data name="Report_CopyFile" xml:space="preserve">
     <value>書き込み前の値は {1} のバージョン {0} として保存されています。</value>
   </data>
+  <data name="AgentAccess_Direct" xml:space="preserve">
+    <value>このプログラムに直接</value>
+  </data>
+  <data name="AgentAccess_Bridge" xml:space="preserve">
+    <value>ブリッジ経由</value>
+  </data>
+  <data name="AgentAccess_BridgeAddress" xml:space="preserve">
+    <value>ブリッジ、ポート:</value>
+  </data>
+  <data name="AgentAccess_EnterBridge" xml:space="preserve">
+    <value>ブリッジのあるコンピューターの名前またはアドレスを入力してください。</value>
+  </data>
+  <data name="AgentAccess_EnterKey" xml:space="preserve">
+    <value>ブリッジに表示されているキーを入力してください。</value>
+  </data>
+  <data name="AgentAccess_BridgeConnected" xml:space="preserve">
+    <value>アクセスは有効です。ブリッジ「{0}」に接続中ですが、エージェントは接続していません。</value>
+  </data>
+  <data name="AgentAccess_Calling" xml:space="preserve">
+    <value>アクセスは有効です。ブリッジを呼び出しています…</value>
+  </data>
+  <data name="AgentAccess_CallsAgain" xml:space="preserve">
+    <value>{0} 再度呼び出します。</value>
+  </data>
+  <data name="AccessFailureKind_BridgeNotReachable" xml:space="preserve">
+    <value>ブリッジが応答しません。動作しているか、アドレス、ポート、ファイアウォールを確認してください。</value>
+  </data>
+  <data name="AccessFailureKind_WrongKey" xml:space="preserve">
+    <value>ブリッジがキーを受け付けません。アクセスを停止し、現在表示されているキーを入力してください。</value>
+  </data>
+  <data name="AccessFailureKind_BridgeBusy" xml:space="preserve">
+    <value>ブリッジは別のプログラムに接続しています。</value>
+  </data>
+  <data name="AccessFailureKind_VersionNotSupported" xml:space="preserve">
+    <value>ブリッジのバージョンが合いません。同じリリースのものを使ってください。</value>
+  </data>
+  <data name="AccessFailureKind_ConnectionLost" xml:space="preserve">
+    <value>ブリッジとの接続が失われました。</value>
+  </data>
+  <data name="AccessFailureKind_NotProtected" xml:space="preserve">
+    <value>応答しているのはブリッジではないか、第三者が間に入っています。アドレスとポートを確認してください。</value>
+  </data>
+  <data name="AgentBar_Calling" xml:space="preserve">
+    <value>エージェント: ブリッジを呼び出しています…</value>
+  </data>
+  <data name="AgentBar_NoBridge" xml:space="preserve">
+    <value>エージェント: ブリッジに接続できません。再度呼び出しています…</value>
+  </data>
 </root>

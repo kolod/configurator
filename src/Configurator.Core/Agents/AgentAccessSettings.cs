@@ -45,6 +45,7 @@ namespace Configurator.Core.Agents
             _token = AgentToken.TryParse(OpenText("agent-token"), out var token) ? token : null;
             _identity = BridgeIdentity.TryParse(Secrets.Open(file, "agent-identity"));
             _bridgeKey = RouterKey.TryParse(OpenText("agent-bridge-key"), out var key) ? key : null;
+            KeepsBridgeKey = _bridgeKey != null;
         }
 
         public AgentFunctions Functions
@@ -108,12 +109,15 @@ namespace Configurator.Core.Agents
             set => SetPort("agent-bridge-port", value);
         }
 
-        /// <summary>That the bridge shows; set only if the person wants it to be kept.</summary>
+        /// <summary>That the bridge shows. It is written to the file only with <see cref="KeepsBridgeKey"/>.</summary>
         public RouterKey BridgeKey
         {
             get => _bridgeKey;
             set => _bridgeKey = value;
         }
+
+        /// <summary>The person wants to find the key here the next time.</summary>
+        public bool KeepsBridgeKey { get; set; }
 
         /// <summary>For the files that agents create, and for backups.</summary>
         public string Folder
@@ -184,7 +188,7 @@ namespace Configurator.Core.Agents
             {
                 Secrets.Seal(_file, "agent-token", GetBytes(_token?.Text));
                 Secrets.Seal(_file, "agent-identity", _identity?.ToBytes());
-                Secrets.Seal(_file, "agent-bridge-key", GetBytes(_bridgeKey?.Text));
+                Secrets.Seal(_file, "agent-bridge-key", GetBytes(KeepsBridgeKey ? _bridgeKey?.Text : null));
             }
             catch (CryptographicException)
             {

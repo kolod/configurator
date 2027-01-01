@@ -9,6 +9,8 @@ Signatures are indicative; names and responsibilities are binding. The program u
 | `new AgentServer(workspace, settings, catalog, program)` | public; belongs to the thread of the window |
 | `AgentServer.Start()`, `Stop()` | access on and off; `Stop` returns at once, sends nothing more and closes the port within 2 s |
 | `AgentServer.Status`, `Changed` | `AccessStatus` and its changes, on the thread of the window |
+| `AccessStatus.Kind`, `Bridge`, `IsCalling` | the kind of connection; the bridge that is connected with what it tells about itself, or null; the bridge has still to be reached |
+| `AgentAccessSettings.KeepsBridgeKey` | whether the key of the bridge is written to the file |
 | `AgentServer.SetFunctions(set)`, `ReplaceToken()` | take effect at once |
 | `AgentServer.Proposal` | the open one, or null |
 | `AgentServer.Show(proposal)` | reads what the dialog needs; gives a `ChangePlan` or `FileChangePlan`, or null if the proposal has ended |
@@ -39,5 +41,7 @@ Internal: `McpEndpoint`, `McpSession`, `ToolCatalog` (names, arguments and funct
 | `ParameterArchive.ReplaceDescription(expected, bytes)` | [research.md](../research.md) R-12; refuses if a stored value would be lost |
 | `ProtectionComparer.Compare(old, new)` | R-13 |
 | `AgentListener` | takes its port settings and what to do with an admitted request as parameters |
+| `BridgeConnection` | internal; what both sides of [bridge-exchange.md](../../007-mcp-bridge/contracts/bridge-exchange.md) do in the same way: signs of life, loss, farewell. `ServerConnection` of the bridge and the connection of `BridgeCaller` are made from it |
+| `BridgeStream.Call` | internal; the protection from the side of the MCP server |
 | `BridgeMessage` | also the messages that the calling side writes and reads |
 | `ValueVersion.Agent`, `DeviceInfo.IsFromAgent` | R-11 |

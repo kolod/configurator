@@ -51,6 +51,20 @@ namespace Configurator.Core.Agents
         public override string ToString() => $"{Kind} ({SystemCode})";
     }
 
+    /// <summary>The bridge that has let the program in.</summary>
+    public sealed class BridgePresence
+    {
+        internal BridgePresence(string name, string version, string address) => (Name, Version, Address) = (name, version, address);
+
+        /// <summary>What it tells about itself: at most 100 characters that can be shown in one line, or null.</summary>
+        public string Name { get; }
+
+        public string Version { get; }
+
+        /// <summary>As the person has entered it.</summary>
+        public string Address { get; }
+    }
+
     /// <summary>An agent with a session. What it tells about itself is not proven.</summary>
     public sealed class AgentPresence
     {
@@ -89,18 +103,29 @@ namespace Configurator.Core.Agents
     /// <summary>What the window shows about the access of agents (FR-006).</summary>
     public sealed class AccessStatus
     {
-        internal AccessStatus(AccessState state, AccessFailure failure = null, IReadOnlyList<AgentPresence> agents = null, AgentWork work = null, bool isLogWorking = true)
+        internal AccessStatus(AccessState state, AccessFailure failure = null, IReadOnlyList<AgentPresence> agents = null, AgentWork work = null, bool isLogWorking = true,
+            AgentConnectionKind kind = AgentConnectionKind.Direct, BridgePresence bridge = null)
         {
             State = state;
             Failure = failure;
             Agents = agents ?? new AgentPresence[0];
             Work = work;
             IsLogWorking = isLogWorking;
+            (Kind, Bridge) = (kind, bridge);
         }
 
         public AccessState State { get; }
 
-        /// <summary>The last one, or null.</summary>
+        /// <summary>Of the access that is on.</summary>
+        public AgentConnectionKind Kind { get; }
+
+        /// <summary>The one that is connected, or null.</summary>
+        public BridgePresence Bridge { get; }
+
+        /// <summary>The access is on, but the bridge has to be reached first. It is called again after each <see cref="Failure"/>.</summary>
+        public bool IsCalling => State == AccessState.Waiting && Kind == AgentConnectionKind.Bridge && Bridge == null;
+
+        /// <summary>The last one, or null; also null as soon as the bridge is connected.</summary>
         public AccessFailure Failure { get; }
 
         /// <summary>The one that has asked last comes first.</summary>

@@ -174,10 +174,16 @@ namespace Configurator.Core.Tests.Agents
                 {
                     agent.Begin(tool, tool == "read_parameters" ? "{\"group\":\"F1\"}" : tool == "search_devices" ? "{" + Drive + "}" : ConnectFirst);
                     pause.WaitForRequest();
-                    // As the window does it.
+                    // As the window does it. Measured on its thread: the way back to this one may wait for other tests.
                     var watch = Stopwatch.StartNew();
-                    command = access.Do(() => Task.FromResult(Command()));
-                    Assert.True(watch.Elapsed < TimeSpan.FromSeconds(0.2), watch.Elapsed.ToString());
+                    var reaction = TimeSpan.MaxValue;
+                    command = access.Do(() =>
+                    {
+                        var running = Command();
+                        reaction = watch.Elapsed;
+                        return Task.FromResult(running);
+                    });
+                    Assert.True(reaction < TimeSpan.FromSeconds(0.2), reaction.ToString());
                 }
 
                 Assert.Equal(0, access.Do(() => command));

@@ -193,14 +193,14 @@ namespace Configurator.Core.Agents
                 return number != null && _sessions.TryGetValue(number, out var session) ? session : null;
         }
 
-        private bool TryEnd(string number)
+        private bool TryEnd(string number, string cause = "agent")
         {
             McpSession session;
             lock (_lock)
                 if (!_sessions.TryGetValue(number, out session) || !_sessions.Remove(number))
                     return false;
             session.End(CancelCause.Access);
-            NoteEnd(session, "agent");
+            NoteEnd(session, cause);
             Changed?.Invoke();
             return true;
         }
@@ -259,13 +259,22 @@ namespace Configurator.Core.Agents
             }
 
             Changed?.Invoke();
-            Write(answer, id, new JsonTree
+            try
             {
-                { "protocolVersion", session.Version },
-                { "capabilities", new JsonTree { { "tools", new JsonTree() } } },
-                { "serverInfo", new JsonTree { { "name", "configurator" }, { "title", "Configurator" }, { "version", _version } } },
-                { "instructions", Instructions }
-            }, new KeyValuePair<string, string>(SessionField, session.Number));
+                Write(answer, id, new JsonTree
+                {
+                    { "protocolVersion", session.Version },
+                    { "capabilities", new JsonTree { { "tools", new JsonTree() } } },
+                    { "serverInfo", new JsonTree { { "name", "configurator" }, { "title", "Configurator" }, { "version", _version } } },
+                    { "instructions", Instructions }
+                }, new KeyValuePair<string, string>(SessionField, session.Number));
+            }
+            catch (IOException)
+            {
+                // The agent does not know its number, so nobody can ever use or end it.
+                TryEnd(session.Number, "connection");
+                throw;
+            }
         }
 
         /// <summary>The agent tells it about itself; it is shown and logged.</summary>

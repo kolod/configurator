@@ -151,15 +151,15 @@ description: "Task list for the MCP server in the main program"
 
 ### Tests for User Story 3
 
-- [ ] T050 [P] [US3] Tests of the calling side in `Tests/Agents/BridgeCallerTests.cs` against `BridgeHost`: connection, wrong key, not reachable, busy, other version, somebody in between, key replaced, farewell, silence, 32 calls, cancellation, long bodies, times of the new calls, no port open (FR-010 to FR-012, FR-016)
-- [ ] T051 [P] [US3] Tests of equality in `Tests/Agents/BothWaysTests.cs`: a list of all tools with their results, log and requests to the device, directly and through the bridge; a proposal while the bridge is lost (FR-017, SC-008)
-- [ ] T052 [P] [US3] Tests of the choice in `AppTests/BridgeAccessTests.cs`: fields of each kind kept, key masked and kept only if wanted, each failure in words (FR-008, FR-010, FR-016)
+- [X] T050 [P] [US3] Tests of the calling side in `Tests/Agents/BridgeCallerTests.cs` against `BridgeHost`: connection, wrong key, not reachable, busy, other version, somebody in between, key replaced, farewell, silence, 32 calls, cancellation, long bodies, times of the new calls, no port open (FR-010 to FR-012, FR-016)
+- [X] T051 [P] [US3] Tests of equality in `Tests/Agents/BothWaysTests.cs`: a list of all tools with their results, log and requests to the device, directly and through the bridge; a proposal while the bridge is lost (FR-017, SC-008)
+- [X] T052 [P] [US3] Tests of the choice in `AppTests/BridgeAccessTests.cs`: fields of each kind kept, key masked and kept only if wanted, each failure in words (FR-008, FR-010, FR-016)
 
 ### Implementation for User Story 3
 
-- [ ] T053 [US3] Implement `Core/Agents/BridgeCaller.cs` from [bridge-exchange.md](../007-mcp-bridge/contracts/bridge-exchange.md) (depends on T002, T050)
-- [ ] T054 [US3] Let `Core/Agents/AgentServer.cs` start either kind; a lost bridge ends the sessions and their proposals (depends on T051, T053)
-- [ ] T055 [US3] Add the bridge to `App/Forms/AgentAccessDialog.cs` (depends on T052, T054)
+- [X] T053 [US3] Implement `Core/Agents/BridgeCaller.cs` from [bridge-exchange.md](../007-mcp-bridge/contracts/bridge-exchange.md) (depends on T002, T050)
+- [X] T054 [US3] Let `Core/Agents/AgentServer.cs` start either kind; a lost bridge ends the sessions and their proposals (depends on T051, T053)
+- [X] T055 [US3] Add the bridge to `App/Forms/AgentAccessDialog.cs` (depends on T052, T054)
 
 **Checkpoint**: stories 1, 2 and 4 work the same way through the bridge.
 

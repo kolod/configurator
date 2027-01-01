@@ -13,7 +13,7 @@ In `Configurator.ini`, lines beginning with `agent`. A value that cannot be used
 | `Token` | 32 random bytes, encrypted by Windows | made at the first need; a new one at the request of the person |
 | `Identity` | certificate and private key, encrypted by Windows; new if `Address` is not in it | made at the first need |
 | `BridgeHost`, `BridgePort` | as for a router; 1–65535 | empty, 47503 |
-| `BridgeKey` | form of the router key, encrypted by Windows; kept only if wanted | empty |
+| `BridgeKey` | form of the router key, encrypted by Windows; kept in the file only if wanted (`KeepsBridgeKey`), otherwise until the program ends | empty |
 | `Folder` | for new files and backups; not the folder of descriptions, none inside or above it | `agent` beside the program |
 | `LogFolder` | any folder | `agent-log` beside the program |
 | `IsNoticeAccepted` | the notice of FR-048 | false |
@@ -24,7 +24,9 @@ That access is on is **not** saved (FR-001).
 
 `Off` → `Starting` → `Waiting` (direct: port open; bridge: connected to it, or calling) → `Off`. With it: failure, agents with name and last request, present work, open proposal, whether the log works.
 
-Failures (FR-016): `PortInUse`, `AddressNotAvailable`, `BridgeNotReachable`, `WrongKey`, `BridgeBusy`, `VersionNotSupported`, `ConnectionLost`, `NotProtected`, and `Other` with the code of Windows, for example for a reserved port. `PortInUse`, `AddressNotAvailable` and `Other` end the access; after the others it calls again.
+Failures (FR-016): `PortInUse`, `AddressNotAvailable`, `BridgeNotReachable`, `WrongKey`, `BridgeBusy`, `VersionNotSupported`, `ConnectionLost`, `NotProtected`, and `Other` with the code of Windows, for example for a reserved port. `PortInUse`, `AddressNotAvailable` and `Other` end the access; after the others it calls again, and the failure is shown until the bridge is connected.
+
+With the bridge the state also has its name and version. Everything that ends the network connection ends the sessions, their running work and their open proposal; what a person has confirmed goes on. A bridge that says that its key was replaced gives `WrongKey` at once.
 
 ## AgentSession
 

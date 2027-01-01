@@ -16,18 +16,18 @@ All texts in six languages. Nothing here opens by itself in front of the person,
 ## Dialog "Access of agents"
 
 - Six boxes for the functions, each with one line on what it allows. "Write parameters" and "Change files" say that every change has to be confirmed here; "Change files" also that new files can be created in the folder. Changes apply at once while access is on.
-- "Connection": *Direct* or *Through the bridge*; only the fields of the chosen kind are shown.
+- "Connection", beside the heading: *Directly* or *Through the bridge*; only the fields of the chosen kind are shown.
   - Direct: address (this computer first), port, "New token", "Settings for the agent …"; the key of an agent is called token in all windows, as in the bridge program. Another address asks before it is taken. A new token asks if an agent is connected.
   - Bridge: address, port, key (masked, with "Show"), "Remember the key".
 - Folder for new files and backups, folder of the log, each with "Choose …".
-- "Start access" / "Stop access" and the state in words. Fields of the connection and the folders are locked while access is on.
+- "Start access" / "Stop access" and the state in words; with the bridge: it is being called, connected with its name, or why not and that it is called again. What is missing or wrong in the chosen fields is told at the start. Fields of the connection and the folders are locked while access is on.
 - Before the first start: an agent passes on what it reads to the provider of its language model; "Start" or "Cancel". "Cancel" is preselected.
 
 "Settings for the agent" is the same dialog as in the bridge program.
 
 ## Bar in the main window
 
-Only while access is on, below the toolbar, without a tab stop until it is clicked: state ("Agents: waiting", "Claude Code: reading, 40 of 350"), "Stop access". It turns to the warning colour if the log cannot be written or the connection is lost.
+Only while access is on, below the toolbar, without a tab stop until it is clicked: state ("Agents: waiting", "Claude Code: reading, 40 of 350"), "Stop access". With the bridge also "calling the bridge" and "no connection to the bridge, calling again"; the dialog tells why. It turns to the warning colour if the log cannot be written or the connection is lost.
 
 An open proposal adds: "Agent proposes 3 changes, 9 min left", "Show", "Refuse". The button of the window in the taskbar flashes once.
 

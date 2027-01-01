@@ -38,6 +38,7 @@ namespace Configurator.Core.Tests.Agents
             settings.Kind = AgentConnectionKind.Bridge;
             (settings.Address, settings.Port) = (Other, 50123);
             (settings.BridgeHost, settings.BridgePort, settings.BridgeKey) = ("bridge.example.com", 50124, RouterKey.Create());
+            settings.KeepsBridgeKey = true;
             (settings.Folder, settings.LogFolder, settings.IsNoticeAccepted) = (Path.Combine(Folder, "Цех = 3"), Path.Combine(Folder, "log"), true);
             Assert.True(settings.Prepare());
             return settings;
@@ -67,8 +68,12 @@ namespace Configurator.Core.Tests.Agents
 
             // The other kind of connection keeps its settings (FR-008).
             settings.Kind = AgentConnectionKind.Direct;
-            settings.BridgeKey = null;
+            Assert.True(settings.KeepsBridgeKey);
+            settings.KeepsBridgeKey = false;
             Assert.True(settings.Prepare());
+            // For this run it is still there.
+            Assert.Equal(before.BridgeKey.Text, settings.BridgeKey.Text);
+            Assert.False(Load().KeepsBridgeKey);
             Assert.Equal((AgentConnectionKind.Direct, "bridge.example.com", 50124, null, before.Token.Text), (Load().Kind, Load().BridgeHost, Load().BridgePort, Load().BridgeKey, Load().Token.Text));
         }
 

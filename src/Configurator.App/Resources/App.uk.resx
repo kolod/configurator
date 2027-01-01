@@ -1443,4 +1443,52 @@
   <data name="Report_CopyFile" xml:space="preserve">
     <value>Значення до запису збережено як версію {0} у файлі {1}.</value>
   </data>
+  <data name="AgentAccess_Direct" xml:space="preserve">
+    <value>Напряму з цією програмою</value>
+  </data>
+  <data name="AgentAccess_Bridge" xml:space="preserve">
+    <value>Через міст</value>
+  </data>
+  <data name="AgentAccess_BridgeAddress" xml:space="preserve">
+    <value>Міст, порт:</value>
+  </data>
+  <data name="AgentAccess_EnterBridge" xml:space="preserve">
+    <value>Введіть ім’я або адресу комп’ютера з мостом.</value>
+  </data>
+  <data name="AgentAccess_EnterKey" xml:space="preserve">
+    <value>Введіть ключ, який показує міст.</value>
+  </data>
+  <data name="AgentAccess_BridgeConnected" xml:space="preserve">
+    <value>Доступ увімкнено. Міст «{0}» з’єднано, але жодного агента ще немає.</value>
+  </data>
+  <data name="AgentAccess_Calling" xml:space="preserve">
+    <value>Доступ увімкнено. Триває виклик моста…</value>
+  </data>
+  <data name="AgentAccess_CallsAgain" xml:space="preserve">
+    <value>{0} Виклик повторюється.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeNotReachable" xml:space="preserve">
+    <value>Міст не відповідає. Перевірте, чи він працює, його адресу, порт і брандмауер.</value>
+  </data>
+  <data name="AccessFailureKind_WrongKey" xml:space="preserve">
+    <value>Міст не приймає ключ. Припиніть доступ і введіть той, який міст показує зараз.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeBusy" xml:space="preserve">
+    <value>Міст з’єднано з іншою програмою.</value>
+  </data>
+  <data name="AccessFailureKind_VersionNotSupported" xml:space="preserve">
+    <value>Версія моста не підходить. Використовуйте міст і цю програму з одного випуску.</value>
+  </data>
+  <data name="AccessFailureKind_ConnectionLost" xml:space="preserve">
+    <value>З’єднання з мостом утрачено.</value>
+  </data>
+  <data name="AccessFailureKind_NotProtected" xml:space="preserve">
+    <value>Відповідає не міст, або хтось стоїть посередині. Перевірте адресу й порт.</value>
+  </data>
+  <data name="AgentBar_Calling" xml:space="preserve">
+    <value>Агенти: виклик моста…</value>
+  </data>
+  <data name="AgentBar_NoBridge" xml:space="preserve">
+    <value>Агенти: немає з’єднання з мостом, триває повторний виклик…</value>
+  </data>
 </root>
