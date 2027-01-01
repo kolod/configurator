@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Configurator.Core.Agents;
+using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Oven;
@@ -147,7 +149,7 @@ namespace Configurator.Core.Tests.Communication
 
             var takers = types.Where(t => t.IsVisible).SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
                 .Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(Confirmation)));
-            Assert.Equal(new[] { (typeof(ChangeExecutor), "Execute"), (typeof(Workspace), "Execute") },
+            Assert.Equal(new[] { (typeof(AgentServer), "Confirm"), (typeof(ChangeExecutor), "Execute"), (typeof(Workspace), "Execute") },
                 takers.Select(m => (m.DeclaringType, m.Name)).OrderBy(m => m.DeclaringType.Name));
             // The workspace only hands the confirmation on, by its worker.
             Assert.All(Callers(types, typeof(ChangeExecutor).GetMethod("Execute")), c => Assert.Equal(typeof(DeviceWorker), c.DeclaringType.DeclaringType ?? c.DeclaringType));
@@ -156,9 +158,55 @@ namespace Configurator.Core.Tests.Communication
                 .Where(m => Calls(m, typeof(Confirmation).GetConstructors(All).Single()));
             Assert.Equal((typeof(ChangePlan), "Confirm"), (makers.Single().DeclaringType, makers.Single().Name));
 
+            // What an agent sends never becomes a confirmation: only the window calls these (FR-024).
+            foreach (var called in new[]
+                     {
+                         typeof(ChangePlan).GetMethod("Confirm"), typeof(ChangePlanner).GetMethod("PlanChanges"), typeof(ChangePlanner).GetMethod("PlanRestore"),
+                         typeof(Workspace).GetMethod("PlanChange"), typeof(Workspace).GetMethod("PlanRestore")
+                     })
+            {
+                Assert.NotNull(called);
+                Assert.DoesNotContain(Callers(types, called), c => c.DeclaringType.Namespace == typeof(AgentServer).Namespace);
+            }
+
+            // Within the library nobody hands on a confirmation of a proposal but the member that the window calls.
+            var hand = typeof(Proposals).GetMethod("Confirm", new[] { typeof(Proposal), typeof(Confirmation) });
+            Assert.Equal((typeof(AgentServer), "Confirm"), Assert.Single(Callers(types, hand).Select(c => (c.DeclaringType, c.Name))));
+            Assert.Empty(Callers(types, typeof(AgentServer).GetMethod("Confirm", new[] { typeof(Proposal), typeof(Confirmation) })));
+            Assert.Empty(Callers(types, typeof(AgentServer).GetMethod("Show")));
+
             void AssertCallers(Type type, params Type[] expected) => Assert.Equal(expected.Select(e => e.Name),
                 Callers(types, type.GetMethod("Write", All | BindingFlags.DeclaredOnly)).Select(c => c.DeclaringType.Name).Distinct().OrderBy(n => n));
         }
+
+        /// <summary>The same for the open file (FR-035 of feature 008).</summary>
+        [Fact]
+        public void NoOtherWayToAChangeOfTheOpenFile()
+        {
+            var types = typeof(DeviceSession).Assembly.GetTypes();
+            foreach (var type in new[] { typeof(FileConfirmation), typeof(FileChangePlan) })
+                Assert.Empty(type.GetConstructors());
+            var maker = Assert.Single(types.SelectMany(t => t.GetMethods(All)), m => Calls(m, typeof(FileConfirmation).GetConstructors(All).Single()));
+            Assert.Equal((typeof(FileChangePlan), "Confirm"), (maker.DeclaringType, maker.Name));
+            // Only the window calls these.
+            Assert.Empty(Callers(types, maker));
+            Assert.Empty(Callers(types, typeof(AgentServer).GetMethod("Confirm", new[] { typeof(Proposal), typeof(FileConfirmation) })));
+            Assert.Empty(Callers(types, typeof(AgentServer).GetMethod("ShowFile")));
+            AssertCaller(typeof(Proposals).GetMethod("Confirm", new[] { typeof(Proposal), typeof(FileConfirmation) }), typeof(AgentServer));
+            AssertCaller(typeof(Workspace).GetMethod("Apply", All), typeof(Proposals));
+            AssertCaller(typeof(ParameterArchive).GetMethod("AddVersionToSame", All), typeof(Workspace));
+            AssertCaller(typeof(ParameterArchive).GetMethod("ReplaceDescription", All), typeof(Workspace));
+            // No tool saves into an existing file; a new one is made in one place.
+            foreach (var name in new[] { "AddVersion", "ReplaceLast" })
+                Assert.DoesNotContain(Callers(types, typeof(ParameterArchive).GetMethod(name)), c => c.DeclaringType.Namespace == typeof(AgentServer).Namespace);
+            Assert.Equal(new[] { typeof(NewFiles) }, types.Where(t => t.Namespace == typeof(AgentServer).Namespace)
+                .Where(t => t.GetMethods(All).Any(m => typeof(ParameterArchive).GetMethods().Where(c => c.Name == "Create").Any(c => Calls(m, c)))));
+
+            void AssertCaller(MethodBase called, Type expected) =>
+                Assert.All(Assert.IsAssignableFrom<IReadOnlyList<MethodBase>>(Callers(types, called)).DefaultIfEmpty(), c => Assert.Equal(expected, FindOuter(c?.DeclaringType)));
+        }
+
+        private static Type FindOuter(Type type) => type?.DeclaringType == null ? type : FindOuter(type.DeclaringType);
 
         private static IReadOnlyList<MethodBase> Callers(IEnumerable<Type> types, MethodBase called) =>
             types.SelectMany(t => t.GetMethods(All).Cast<MethodBase>().Concat(t.GetConstructors(All))).Where(m => Calls(m, called)).ToList();

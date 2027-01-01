@@ -4,6 +4,7 @@ using System.Linq;
 using Configurator.App.Localization;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
+using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Routing;
 using Configurator.Core.Workspaces;
@@ -19,7 +20,7 @@ namespace Configurator.App.Controls
         /// <summary>Long enough for the greetings of known converters.</summary>
         private const int MaxConverterName = 40;
 
-        /// <summary>Number, time, origin, completeness, device and comment of a version.</summary>
+        /// <summary>Number, time, origin, completeness, device, agent and comment of a version.</summary>
         public static string Describe(ValueVersion version)
         {
             var device = version.Device == null ? "" : string.Join(" ", new[] { version.Device.Model, version.Device.Firmware, version.Device.Serial }.Where(t => !string.IsNullOrWhiteSpace(t)));
@@ -27,6 +28,7 @@ namespace Configurator.App.Controls
             {
                 version.Number.ToString(), version.Created.LocalDateTime.ToString("g"), AppText.Get(version.Origin),
                 AppText.Get(version.IsComplete ? "Version_Complete" : "Version_Incomplete"), device,
+                version.Agent == null ? "" : AppText.Format("Version_Agent", version.Agent),
                 string.IsNullOrWhiteSpace(version.Comment) ? "" : "“" + RowText.ToOneLine(version.Comment) + "”"
             }.Where(t => t.Length > 0));
         }
@@ -83,6 +85,12 @@ namespace Configurator.App.Controls
                 Describe(plan.Attempt)
             }.Where(t => !string.IsNullOrWhiteSpace(t)));
         }
+
+        /// <summary>The description comes from an agent, and no person has checked it since.</summary>
+        public static bool IsDoubtful(DeviceDescription description) => description.Device.IsFromAgent && !description.Device.IsVerified;
+
+        /// <summary>The same as a sentence, or null. It has to be seen before every write (FR-036d).</summary>
+        public static string DescribeDoubt(DeviceDescription description) => IsDoubtful(description) ? AppText.Get("Proposal_FromAgent") : null;
 
         /// <summary>For a list of sources.</summary>
         public static string Describe(ComparisonSource source, ParameterArchive openFile) => source.IsDevice

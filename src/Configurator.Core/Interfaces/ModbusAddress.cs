@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
 using Configurator.Core.Text;
@@ -103,6 +104,13 @@ namespace Configurator.Core.Interfaces
 
         internal static int CountRegisters(DataType type, int length) =>
             type == DataType.Text ? (length + 1) / 2 : (type.BitCount() + 15) / 16;
+
+        internal override IEnumerable<DevicePlace> GetPlaces(DataType type, int length)
+        {
+            var isBitArea = Area == ModbusArea.Coil || Area == ModbusArea.Discrete;
+            var mask = isBitArea ? 1 : Bit != null ? 1 << Bit.Value : !_hasByte ? 0xFFFF : IsHighByte ? 0xFF00 : 0xFF;
+            return Enumerable.Range(Register, isBitArea ? 1 : CountRegisters(type, length)).Select(r => new DevicePlace(Area + " " + r, mask));
+        }
 
         public bool Equals(ModbusAddress other) =>
             other != null && Area == other.Area && Register == other.Register && Bit == other.Bit &&

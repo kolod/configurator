@@ -20,19 +20,19 @@ namespace Configurator.Core.Communication
         /// next request, also before a value is read back; the result of that item is unknown then.
         /// </summary>
         /// <param name="archive">
-        /// Receives the copy of the present values before a restore. Null only for single changes, or when the user has
-        /// declined the copy; then it is not used.
+        /// Receives the copy of the present values before a restore or the changes of an agent. Null only for single changes, or when the user has
+        /// declined the copy before a restore; then it is not used.
         /// </param>
         /// <exception cref="ArgumentException">The archive is missing, or given for single changes.</exception>
         /// <exception cref="InvalidOperationException">The confirmation was used already, or the session is busy.</exception>
-        public static ChangeReport Execute(Confirmation confirmation, ParameterArchive archive = null, IProgress<OperationProgress> progress = null,
+        public static ChangeReport Execute(Confirmation confirmation, ArchiveTarget archive = null, IProgress<OperationProgress> progress = null,
             CancellationToken token = default(CancellationToken))
         {
             if (confirmation == null)
                 throw new ArgumentNullException(nameof(confirmation));
-            var needsArchive = confirmation.Plan.Kind == ChangeKind.Restore && !confirmation.IsCopyDeclined;
+            var needsArchive = confirmation.Plan.Kind != ChangeKind.Change && !confirmation.IsCopyDeclined;
             if (needsArchive && archive == null)
-                throw new ArgumentException("A restore needs an archive for the copy of the present values.", nameof(archive));
+                throw new ArgumentException("There is no archive for the copy of the present values.", nameof(archive));
             if (confirmation.Plan.Kind == ChangeKind.Change && archive != null)
                 throw new ArgumentException("Single changes do not read what a copy needs.", nameof(archive));
             using (confirmation.Plan.Session.Enter())
@@ -47,7 +47,7 @@ namespace Configurator.Core.Communication
 
         private sealed class Execution : IProgress<OperationProgress>
         {
-            private readonly ParameterArchive _archive;
+            private readonly ArchiveTarget _archive;
             private readonly Confirmation _confirmation;
             private readonly ChangePlan _plan;
             private readonly DeviceSession _session;
@@ -72,7 +72,7 @@ namespace Configurator.Core.Communication
             private bool _isCompared;
             private readonly List<VersionDifference> _differences = new List<VersionDifference>();
 
-            public Execution(Confirmation confirmation, ParameterArchive archive, IProgress<OperationProgress> progress, CancellationToken token)
+            public Execution(Confirmation confirmation, ArchiveTarget archive, IProgress<OperationProgress> progress, CancellationToken token)
             {
                 _confirmation = confirmation;
                 _archive = archive;
@@ -116,7 +116,7 @@ namespace Configurator.Core.Communication
                 {
                     Unlock = _unlock, Commit = _commit, StepAnswer = _stepAnswer, Archive = _saved, CopyNumber = _saved?.Versions.Last().Number,
                     CopyProblems = _copyProblems, CopyError = _copyError, Differences = _differences, IsCompared = _isCompared,
-                    IsRestartNeeded = _plan.Kind == ChangeKind.Restore && _plan.Description.Restore.Restart && isWritten
+                    IsRestartNeeded = _plan.Kind != ChangeKind.Change && _plan.Description.Restore.Restart && isWritten
                 };
             }
 
@@ -148,7 +148,7 @@ namespace Configurator.Core.Communication
                     return;
                 try
                 {
-                    var saved = _archive.AddVersion(_plan.Copy);
+                    var saved = _archive.Save(_plan.Copy);
                     _saved = saved.Value;
                     _copyProblems = saved.Problems;
                 }

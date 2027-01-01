@@ -178,9 +178,11 @@ namespace Configurator.App.Tests
             var imports = new[] { Program, Library, Parser }.SelectMany(a => a.GetTypes())
                 .SelectMany(t => t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                 .Select(m => new { m.Name, Library = m.GetCustomAttribute<DllImportAttribute>()?.Value.ToLowerInvariant() }).Where(i => i.Library != null).ToList();
-            Assert.Equal(new[] { "advapi32.dll", "cfgmgr32.dll", "kernel32.dll", "setupapi.dll" }, imports.Select(i => i.Library).Distinct().OrderBy(n => n));
+            Assert.Equal(new[] { "advapi32.dll", "cfgmgr32.dll", "kernel32.dll", "setupapi.dll", "user32.dll" }, imports.Select(i => i.Library).Distinct().OrderBy(n => n));
             // This one also has the registry, services and accounts.
             Assert.Equal(new[] { "CryptAcquireContext", "CryptGetProvParam", "CryptReleaseContext" }, imports.Where(i => i.Library == "advapi32.dll").Select(i => i.Name).OrderBy(n => n));
+            // This one could also read keys and other windows.
+            Assert.Equal("FlashWindow", Assert.Single(imports, i => i.Library == "user32.dll").Name);
         }
 
 #if !DEBUG

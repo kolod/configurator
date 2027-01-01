@@ -33,7 +33,7 @@ separator is a point. *Req.* = required.
 
 **`device`**: `id` (req.; letters, digits, `.`, `-`, `_`; one per model), `revision` (req.; integer ≥ 1),
 `name` (req.; text), `manufacturer` (req.), `author` (req.), `source` (req.; manual and its revision),
-`verified` (req.; `true`/`false`), `category`, `firmware: { min, max }`, `license`,
+`verified` (req.; `true`/`false`), `agent` (`true`: made or changed by an agent; default `false`), `category`, `firmware: { min, max }`, `license`,
 `changes: [ { revision, text } ]`.
 
 ## Interfaces

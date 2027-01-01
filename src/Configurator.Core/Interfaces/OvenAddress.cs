@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Configurator.Core.Communication.Oven;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Problems;
@@ -69,6 +70,8 @@ namespace Configurator.Core.Interfaces
             if (type == DataType.Text && length > OvenFrame.MaxData)
                 report(ProblemCode.OutOfRange, new object[] { "length", length.ToString(), "1 … " + OvenFrame.MaxData });
         }
+
+        internal override IEnumerable<DevicePlace> GetPlaces(DataType type, int length) => new[] { new DevicePlace(Code + " " + Index, 1) };
 
         public bool Equals(OvenAddress other) => other != null && Code == other.Code && Index == other.Index;
         public override bool Equals(object obj) => Equals(obj as OvenAddress);

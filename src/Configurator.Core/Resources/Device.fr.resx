@@ -297,6 +297,9 @@
   <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
     <value>Un autre programme a modifié le fichier entre-temps. La dernière version n’est pas celle qui devait être remplacée ; rien n’a été enregistré.</value>
   </data>
+  <data name="SaveFailure_FileChanged" xml:space="preserve">
+    <value>Le fichier n’est pas celui qui était affiché : il a été modifié ou remplacé entre-temps. Rien n’a été enregistré.</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>Redémarrez l'appareil pour que toutes les modifications prennent effet.</value>
   </data>

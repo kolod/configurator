@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Agents;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
@@ -64,6 +65,19 @@ namespace Configurator.App.Forms
 
         void ShowReport(IWin32Window owner, ChangeReport report);
 
+        /// <summary>What the person decides about the changes that an agent has proposed.</summary>
+        /// <param name="confirmation">Only with the answer OK.</param>
+        /// <returns>OK: write; No: refuse; Cancel: the proposal stays as it is.</returns>
+        DialogResult AskProposal(IWin32Window owner, AgentServer server, Proposal proposal, ChangePlan plan, out Confirmation confirmation);
+
+        /// <summary>The same for the changes of the open file.</summary>
+        /// <param name="folder">Where the file from before is kept.</param>
+        /// <param name="confirmation">Only with the answer OK.</param>
+        DialogResult AskFileProposal(IWin32Window owner, AgentServer server, Proposal proposal, FileChangePlan plan, string folder, out FileConfirmation confirmation);
+
+        /// <summary>What a description from an agent does not protect, although a known one of the same device does.</summary>
+        void ShowMissingProtections(IWin32Window owner, string file, IReadOnlyList<ProtectionLoss> losses);
+
         /// <summary>The permission to write one value, or null.</summary>
         Confirmation AskChange(IWin32Window owner, ChangePlan plan);
 
@@ -77,6 +91,12 @@ namespace Configurator.App.Forms
         /// No: go on without them; but <see cref="GoingOfflineReason.Lost"/>: save what is known. Cancel: do nothing.
         /// </returns>
         DialogResult AskGoingOffline(IWin32Window owner, IReadOnlyList<ChangedValue> changed, GoingOfflineReason reason);
+
+        /// <summary>What agents may do and how they connect. Everything takes effect at once.</summary>
+        void ShowAgentAccess(IWin32Window owner, AgentServer server, AgentAccessSettings settings);
+
+        /// <summary>What agents have asked and were answered.</summary>
+        void ShowAgentLog(IWin32Window owner, string path);
     }
 
     internal sealed class Dialogs : IDialogs
@@ -187,10 +207,48 @@ namespace Configurator.App.Forms
                 dialog.ShowDialog(owner);
         }
 
+        public DialogResult AskProposal(IWin32Window owner, AgentServer server, Proposal proposal, ChangePlan plan, out Confirmation confirmation)
+        {
+            using (var dialog = new ProposalDialog(server, proposal, plan))
+            {
+                var answer = dialog.ShowDialog(owner);
+                confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
+                return answer;
+            }
+        }
+
+        public DialogResult AskFileProposal(IWin32Window owner, AgentServer server, Proposal proposal, FileChangePlan plan, string folder, out FileConfirmation confirmation)
+        {
+            using (var dialog = new FileProposalDialog(server, proposal, plan, folder))
+            {
+                var answer = dialog.ShowDialog(owner);
+                confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
+                return answer;
+            }
+        }
+
+        public void ShowMissingProtections(IWin32Window owner, string file, IReadOnlyList<ProtectionLoss> losses)
+        {
+            using (var dialog = new MissingProtectionDialog(file, losses))
+                dialog.ShowDialog(owner);
+        }
+
         public Confirmation AskChange(IWin32Window owner, ChangePlan plan)
         {
             using (var dialog = new ChangeValueDialog(plan))
                 return dialog.ShowDialog(owner) == DialogResult.OK ? dialog.Confirmation : null;
+        }
+
+        public void ShowAgentAccess(IWin32Window owner, AgentServer server, AgentAccessSettings settings)
+        {
+            using (var dialog = new AgentAccessDialog(server, settings, AgentAccessSettings.GetAddresses))
+                dialog.ShowDialog(owner);
+        }
+
+        public void ShowAgentLog(IWin32Window owner, string path)
+        {
+            using (var dialog = new AgentLogDialog(path))
+                dialog.ShowDialog(owner);
         }
 
         public DialogResult AskGoingOffline(IWin32Window owner, IReadOnlyList<ChangedValue> changed, GoingOfflineReason reason)

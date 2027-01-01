@@ -1139,4 +1139,479 @@
   <data name="Frames_Translated" xml:space="preserve">
     <value>Перетворювач отримує запити у формі Modbus TCP. Показані тут адресу й контрольну суму додала програма.</value>
   </data>
+  <data name="Agent_Title" xml:space="preserve">
+    <value>Налаштування для агента</value>
+  </data>
+  <data name="Agent_Secret" xml:space="preserve">
+    <value>Ці налаштування таємні: хто має токен, може користуватися цією програмою як агент.</value>
+  </data>
+  <data name="Kind_ClaudeCode" xml:space="preserve">
+    <value>Claude Code</value>
+  </data>
+  <data name="Kind_General" xml:space="preserve">
+    <value>Інший агент</value>
+  </data>
+  <data name="Agent_ServerPart" xml:space="preserve">
+    <value>1. Для {0} проєкту, з токеном:</value>
+  </data>
+  <data name="Agent_EnvironmentPart" xml:space="preserve">
+    <value>2. Для {0} у теці .claude користувача:</value>
+  </data>
+  <data name="Agent_Notes" xml:space="preserve">
+    <value>Додайте обидві частини до того, що вже є в цих файлах. Не кладіть першу в репозиторій.
+Друга частина не діє в налаштуваннях проєкту.
+Якщо NODE_EXTRA_CA_CERTS уже задано, натомість додайте вміст {0} до вказаного там файлу.
+Потім перезапустіть Claude Code. Якщо MCP-сервер тоді не був з’єднаний, під’єднайтеся знову через /mcp.
+Після переміщення цієї програми в іншу теку перенесіть другу частину ще раз.</value>
+  </data>
+  <data name="Agent_NotesGeneral" xml:space="preserve">
+    <value>Агент спілкується через MCP поверх HTTP («Streamable HTTP») і має надсилати поле заголовка з кожним запитом. Він має довіряти саме цьому сертифікату; не вимикайте перевірку, краще візьміть іншого агента.</value>
+  </data>
+  <data name="General_Address" xml:space="preserve">
+    <value>Адреса:</value>
+  </data>
+  <data name="General_HeaderField" xml:space="preserve">
+    <value>Поле заголовка:</value>
+  </data>
+  <data name="General_HeaderValue" xml:space="preserve">
+    <value>Значення поля:</value>
+  </data>
+  <data name="General_Token" xml:space="preserve">
+    <value>Токен:</value>
+  </data>
+  <data name="General_Certificate" xml:space="preserve">
+    <value>Файл сертифіката:</value>
+  </data>
+  <data name="General_Fingerprint" xml:space="preserve">
+    <value>SHA-256 сертифіката:</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>Зберегти…</value>
+  </data>
+  <data name="Button_Show" xml:space="preserve">
+    <value>Показати токен</value>
+  </data>
+  <data name="Button_Hide" xml:space="preserve">
+    <value>Приховати токен</value>
+  </data>
+  <data name="Button_Replace" xml:space="preserve">
+    <value>Замінити</value>
+  </data>
+  <data name="Save_Question" xml:space="preserve">
+    <value>{0} уже існує. Увесь його вміст буде замінено. Якщо там є інші налаштування, скасуйте й додайте нову частину вручну.</value>
+  </data>
+  <data name="Save_Done" xml:space="preserve">
+    <value>Збережено: {0}</value>
+  </data>
+  <data name="Save_Failed" xml:space="preserve">
+    <value>Не вдається записати файл: {0}</value>
+  </data>
+  <data name="Menu_Agents" xml:space="preserve">
+    <value>А&amp;генти</value>
+  </data>
+  <data name="Menu_AgentAccess" xml:space="preserve">
+    <value>&amp;Доступ…</value>
+  </data>
+  <data name="Menu_StopAgents" xml:space="preserve">
+    <value>&amp;Припинити доступ</value>
+  </data>
+  <data name="Menu_AgentLog" xml:space="preserve">
+    <value>Показати &amp;журнал</value>
+  </data>
+  <data name="AgentAccess_Title" xml:space="preserve">
+    <value>Доступ агентів</value>
+  </data>
+  <data name="AgentAccess_WindowTitle" xml:space="preserve">
+    <value>Доступ агентів</value>
+  </data>
+  <data name="AgentAccess_Functions" xml:space="preserve">
+    <value>Що дозволено агентам</value>
+  </data>
+  <data name="AgentAccess_Always" xml:space="preserve">
+    <value>Версія програми, дозволи звідси й те, чи з’єднано пристрій, повідомляються завжди.</value>
+  </data>
+  <data name="AgentFunctions_Interfaces" xml:space="preserve">
+    <value>Перелік інтерфейсів: порти цього комп’ютера й з’єднаного роутера</value>
+  </data>
+  <data name="AgentFunctions_Files" xml:space="preserve">
+    <value>Читання файлів: описи пристроїв і відкритий файл</value>
+  </data>
+  <data name="AgentFunctions_Search" xml:space="preserve">
+    <value>Пошук пристроїв: перевіряти на портах, які пристрої відповідають</value>
+  </data>
+  <data name="AgentFunctions_Read" xml:space="preserve">
+    <value>Читання параметрів: з’єднувати пристрій і читати його значення</value>
+  </data>
+  <data name="AgentFunctions_Write" xml:space="preserve">
+    <value>Запис параметрів: пропонувати зміни; кожну зміну треба підтвердити тут</value>
+  </data>
+  <data name="AgentFunctions_ChangeFiles" xml:space="preserve">
+    <value>Зміна файлів: пропонувати зміни відкритого файлу; кожну зміну треба підтвердити тут. Нові файли можна створювати у вказаній нижче теці.</value>
+  </data>
+  <data name="AgentAccess_Connection" xml:space="preserve">
+    <value>З’єднання</value>
+  </data>
+  <data name="AgentAccess_Address" xml:space="preserve">
+    <value>Адреса, порт:</value>
+  </data>
+  <data name="AgentAccess_ThisComputer" xml:space="preserve">
+    <value>Лише цей комп’ютер</value>
+  </data>
+  <data name="AgentAccess_NewToken" xml:space="preserve">
+    <value>Новий токен</value>
+  </data>
+  <data name="AgentAccess_Settings" xml:space="preserve">
+    <value>Налаштування для агента…</value>
+  </data>
+  <data name="AgentAccess_Folders" xml:space="preserve">
+    <value>Теки</value>
+  </data>
+  <data name="AgentAccess_Folder" xml:space="preserve">
+    <value>Нові файли, копії:</value>
+  </data>
+  <data name="AgentAccess_LogFolder" xml:space="preserve">
+    <value>Журнал:</value>
+  </data>
+  <data name="AgentAccess_Choose" xml:space="preserve">
+    <value>Вибрати…</value>
+  </data>
+  <data name="AgentAccess_Start" xml:space="preserve">
+    <value>Почати доступ</value>
+  </data>
+  <data name="AgentAccess_Stop" xml:space="preserve">
+    <value>Припинити доступ</value>
+  </data>
+  <data name="AgentAccess_Connected" xml:space="preserve">
+    <value>Доступ увімкнено. З’єднано: {0}</value>
+  </data>
+  <data name="AccessState_Off" xml:space="preserve">
+    <value>Доступ вимкнено.</value>
+  </data>
+  <data name="AccessState_Starting" xml:space="preserve">
+    <value>Доступ відкривається…</value>
+  </data>
+  <data name="AccessState_Waiting" xml:space="preserve">
+    <value>Доступ увімкнено. Жодного агента не з’єднано.</value>
+  </data>
+  <data name="AccessFailureKind_PortInUse" xml:space="preserve">
+    <value>Порт використовує інша програма. Виберіть інший і перенесіть налаштування агента ще раз.</value>
+  </data>
+  <data name="AccessFailureKind_AddressNotAvailable" xml:space="preserve">
+    <value>Цей комп’ютер більше не має цієї адреси. Виберіть іншу.</value>
+  </data>
+  <data name="AccessFailureKind_Other" xml:space="preserve">
+    <value>Windows повідомляє про помилку {0}.</value>
+  </data>
+  <data name="AgentAccess_WrongPort" xml:space="preserve">
+    <value>Порт – число від {0} до {1}.</value>
+  </data>
+  <data name="AgentAccess_NotKept" xml:space="preserve">
+    <value>Налаштування не можна зберегти, бо в цю теку не вдається записати: {0}. Агенту потрібен файл сертифіката в ній; скопіюйте програму в іншу теку.</value>
+  </data>
+  <data name="AgentAccess_WrongFolder" xml:space="preserve">
+    <value>Агенти не повинні мати доступу до описів програми, тому ця тека не підходить: {0}</value>
+  </data>
+  <data name="AgentAccess_TokenReplaced" xml:space="preserve">
+    <value>Є новий токен. Перенесіть налаштування агента ще раз.</value>
+  </data>
+  <data name="AgentAccess_NoticeQuestion" xml:space="preserve">
+    <value>Агент передає прочитане постачальнику своєї мовної моделі: наприклад назви й значення параметрів, дані пристрою та вміст файлів. Секретних значень, ключів і токенів ця програма йому ніколи не дає.</value>
+  </data>
+  <data name="AgentAccess_AddressQuestion" xml:space="preserve">
+    <value>З адресою {0} ця програма доступна кожному комп’ютеру локальної мережі. Тоді кожен, хто має токен, зможе користуватися нею як агент.</value>
+  </data>
+  <data name="AgentAccess_UseAddress" xml:space="preserve">
+    <value>Використати адресу</value>
+  </data>
+  <data name="AgentAccess_NewTokenQuestion" xml:space="preserve">
+    <value>Агента з’єднано. З новим токеном його з’єднання завершиться, і йому буде відмовлено, доки він не отримає нові налаштування.</value>
+  </data>
+  <data name="AgentBar_Starting" xml:space="preserve">
+    <value>Агенти: відкривається доступ…</value>
+  </data>
+  <data name="AgentBar_Waiting" xml:space="preserve">
+    <value>Агенти: очікування</value>
+  </data>
+  <data name="AgentBar_Connected" xml:space="preserve">
+    <value>Агенти: {0}</value>
+  </data>
+  <data name="AgentBar_Working" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="AgentBar_Counted" xml:space="preserve">
+    <value>{0}: {1}, {2} з {3}</value>
+  </data>
+  <data name="AgentBar_Unnamed" xml:space="preserve">
+    <value>Агент без назви</value>
+  </data>
+  <data name="AgentBar_NoLog" xml:space="preserve">
+    <value>Журнал не вдається записати.</value>
+  </data>
+  <data name="AgentWorkKind_Searching" xml:space="preserve">
+    <value>пошук пристроїв</value>
+  </data>
+  <data name="AgentWorkKind_Connecting" xml:space="preserve">
+    <value>з’єднання з пристроєм</value>
+  </data>
+  <data name="AgentWorkKind_Reading" xml:space="preserve">
+    <value>читання</value>
+  </data>
+  <data name="AgentWorkKind_Other" xml:space="preserve">
+    <value>робота</value>
+  </data>
+  <data name="WorkspaceOperation_Reading" xml:space="preserve">
+    <value>Агент читає з пристрою…</value>
+  </data>
+  <data name="AgentAccess_NoLog" xml:space="preserve">
+    <value>Журналу ще немає.</value>
+  </data>
+  <data name="AgentLog_Title" xml:space="preserve">
+    <value>Журнал агентів</value>
+  </data>
+  <data name="AgentLog_Text" xml:space="preserve">
+    <value>Останні записи, найновіші зверху. Усі записи – у файлі {0}</value>
+  </data>
+  <data name="AgentLog_Failed" xml:space="preserve">
+    <value>Не вдається прочитати файл: {0}</value>
+  </data>
+  <data name="Menu_ShowProposal" xml:space="preserve">
+    <value>По&amp;казати пропозицію…</value>
+  </data>
+  <data name="Proposal_None" xml:space="preserve">
+    <value>Відкритих пропозицій агента немає.</value>
+  </data>
+  <data name="AgentBar_Proposal" xml:space="preserve">
+    <value>Агент пропонує змін: {0}, залишилося {1} хв</value>
+  </data>
+  <data name="AgentBar_Show" xml:space="preserve">
+    <value>Показати…</value>
+  </data>
+  <data name="Proposal_Refuse" xml:space="preserve">
+    <value>Відхилити</value>
+  </data>
+  <data name="Proposal_Title" xml:space="preserve">
+    <value>Пропозиція агента</value>
+  </data>
+  <data name="Proposal_Agent" xml:space="preserve">
+    <value>Агент, який називає себе «{0}», пропонує ці зміни з такою причиною:</value>
+  </data>
+  <data name="Proposal_Unnamed" xml:space="preserve">
+    <value>Агент без назви пропонує ці зміни з такою причиною:</value>
+  </data>
+  <data name="Proposal_ValuesChanged" xml:space="preserve">
+    <value>Поточні значення пристрою вже не ті, які ви бачили. Нічого не записано. Перегляньте список ще раз.</value>
+  </data>
+  <data name="Proposal_NotVerified" xml:space="preserve">
+    <value>Опис цього пристрою не перевірено на справжньому пристрої. Межі й попередження в ньому можуть бути хибними.</value>
+  </data>
+  <data name="Proposal_ToChoose" xml:space="preserve">
+    <value>Позначені параметри, які не вибрано: {0}. Вони небезпечні, стосуються зв’язку або лише одного екземпляра пристрою й будуть записані, тільки якщо вибрати кожен із них у списку.</value>
+  </data>
+  <data name="Proposal_CopyToFile" xml:space="preserve">
+    <value>Спочатку поточні значення, крім секретних, зберігаються як ще одна версія в цьому файлі:</value>
+  </data>
+  <data name="Proposal_CopyToNewFile" xml:space="preserve">
+    <value>Спочатку поточні значення, крім секретних, зберігаються в цьому новому файлі:</value>
+  </data>
+  <data name="Proposal_TimeLeft" xml:space="preserve">
+    <value>Час на рішення: {0} хв</value>
+  </data>
+  <data name="Proposal_Expired" xml:space="preserve">
+    <value>Час на рішення вийшов. Нічого не записано.</value>
+  </data>
+  <data name="Proposal_Withdrawn" xml:space="preserve">
+    <value>Агент відкликав пропозицію. Нічого не записано.</value>
+  </data>
+  <data name="Proposal_Refused" xml:space="preserve">
+    <value>Пропозицію відхилено. Нічого не записано.</value>
+  </data>
+  <data name="Proposal_NoLog" xml:space="preserve">
+    <value>Журнал агентів не вдається записати, а без нього нічого не змінюється. У пристрій нічого не записано.</value>
+  </data>
+  <data name="Proposal_NoSession" xml:space="preserve">
+    <value>Агент більше не під’єднаний. Нічого не записано.</value>
+  </data>
+  <data name="Proposal_NoPermission" xml:space="preserve">
+    <value>Агентам більше не дозволено це пропонувати. Нічого не записано.</value>
+  </data>
+  <data name="Header_Proposed" xml:space="preserve">
+    <value>Нове значення</value>
+  </data>
+  <data name="Version_Agent" xml:space="preserve">
+    <value>для агента {0}</value>
+  </data>
+  <data name="Report_CopyFile" xml:space="preserve">
+    <value>Значення до запису збережено як версію {0} у файлі {1}.</value>
+  </data>
+  <data name="AgentAccess_Direct" xml:space="preserve">
+    <value>Напряму з цією програмою</value>
+  </data>
+  <data name="AgentAccess_Bridge" xml:space="preserve">
+    <value>Через міст</value>
+  </data>
+  <data name="AgentAccess_BridgeAddress" xml:space="preserve">
+    <value>Міст, порт:</value>
+  </data>
+  <data name="AgentAccess_EnterBridge" xml:space="preserve">
+    <value>Введіть ім’я або адресу комп’ютера з мостом.</value>
+  </data>
+  <data name="AgentAccess_EnterKey" xml:space="preserve">
+    <value>Введіть ключ, який показує міст.</value>
+  </data>
+  <data name="AgentAccess_BridgeConnected" xml:space="preserve">
+    <value>Доступ увімкнено. Міст «{0}» з’єднано, але жодного агента ще немає.</value>
+  </data>
+  <data name="AgentAccess_Calling" xml:space="preserve">
+    <value>Доступ увімкнено. Триває виклик моста…</value>
+  </data>
+  <data name="AgentAccess_CallsAgain" xml:space="preserve">
+    <value>{0} Виклик повторюється.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeNotReachable" xml:space="preserve">
+    <value>Міст не відповідає. Перевірте, чи він працює, його адресу, порт і брандмауер.</value>
+  </data>
+  <data name="AccessFailureKind_WrongKey" xml:space="preserve">
+    <value>Міст не приймає ключ. Припиніть доступ і введіть той, який міст показує зараз.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeBusy" xml:space="preserve">
+    <value>Міст з’єднано з іншою програмою.</value>
+  </data>
+  <data name="AccessFailureKind_VersionNotSupported" xml:space="preserve">
+    <value>Версія моста не підходить. Використовуйте міст і цю програму з одного випуску.</value>
+  </data>
+  <data name="AccessFailureKind_ConnectionLost" xml:space="preserve">
+    <value>З’єднання з мостом утрачено.</value>
+  </data>
+  <data name="AccessFailureKind_NotProtected" xml:space="preserve">
+    <value>Відповідає не міст, або хтось стоїть посередині. Перевірте адресу й порт.</value>
+  </data>
+  <data name="AgentBar_Calling" xml:space="preserve">
+    <value>Агенти: виклик моста…</value>
+  </data>
+  <data name="AgentBar_NoBridge" xml:space="preserve">
+    <value>Агенти: немає з’єднання з мостом, триває повторний виклик…</value>
+  </data>
+  <data name="Proposal_FromAgent" xml:space="preserve">
+    <value>Опис цього пристрою надійшов від агента, і його не перевірено на справжньому пристрої. Межі й попередження в ньому можуть бути хибними.</value>
+  </data>
+  <data name="Source_FromAgent" xml:space="preserve">
+    <value>опис від агента, не перевірено</value>
+  </data>
+  <data name="AgentBar_FileProposal" xml:space="preserve">
+    <value>Агент пропонує змін у відкритому файлі: {0}, залишилося {1} хв</value>
+  </data>
+  <data name="AgentBar_File" xml:space="preserve">
+    <value>нових файлів: {0}, останній – {1}</value>
+  </data>
+  <data name="FileProposal_Values" xml:space="preserve">
+    <value>До цього файлу додається нова версія з іншими значеннями. Її створено з версії {0}; усі наявні версії залишаються:</value>
+  </data>
+  <data name="FileProposal_Description" xml:space="preserve">
+    <value>Опис пристрою в цьому файлі замінюється. Він діє для всіх версій файлу:</value>
+  </data>
+  <data name="FileProposal_ToAccept" xml:space="preserve">
+    <value>Новий опис прибирає або змінює захист. Ще не прийнято: {0}. Позначте кожен пункт у списку або відхиліть пропозицію.</value>
+  </data>
+  <data name="FileProposal_Missing" xml:space="preserve">
+    <value>Я погоджуюся, що нова версія не матиме цих значень версії {0}, бо вони секретні або їх немає в описі: {1}</value>
+  </data>
+  <data name="FileProposal_Changes" xml:space="preserve">
+    <value>Зміни: {0}</value>
+  </data>
+  <data name="FileProposal_Copy" xml:space="preserve">
+    <value>Спочатку весь файл у нинішньому стані копіюється до цієї теки:</value>
+  </data>
+  <data name="FileProposal_Protection" xml:space="preserve">
+    <value>Захист</value>
+  </data>
+  <data name="FileProposal_Before" xml:space="preserve">
+    <value>Досі</value>
+  </data>
+  <data name="FileProposal_After" xml:space="preserve">
+    <value>Відтепер</value>
+  </data>
+  <data name="FileProposal_Line" xml:space="preserve">
+    <value>Рядок</value>
+  </data>
+  <data name="FileProposal_Text" xml:space="preserve">
+    <value>Текст опису</value>
+  </data>
+  <data name="FileProposal_Secret" xml:space="preserve">
+    <value>Агенти отримають його значення, також із попередніх версій.</value>
+  </data>
+  <data name="FileProposal_Ended" xml:space="preserve">
+    <value>Відкритий файл, зміни в ньому або з’єднання вже не такі, як під час створення пропозиції. Нічого не записано.</value>
+  </data>
+  <data name="FileProposal_NotChanged" xml:space="preserve">
+    <value>Файл не змінено.</value>
+  </data>
+  <data name="FileProposal_SavedValues" xml:space="preserve">
+    <value>Файл {0} має нову версію {1}.</value>
+  </data>
+  <data name="FileProposal_SavedDescription" xml:space="preserve">
+    <value>Опис у файлі {0} замінено.</value>
+  </data>
+  <data name="FileProposal_Kept" xml:space="preserve">
+    <value>Попередній файл збережено тут:</value>
+  </data>
+  <data name="Protection_Title" xml:space="preserve">
+    <value>Опис від агента</value>
+  </data>
+  <data name="Protection_Heading" xml:space="preserve">
+    <value>Опис у файлі {0} надійшов від агента, і його не перевірено. Порівняно з описом того самого пристрою, який має ця програма, такого захисту немає або він інший. Перевірте це, перш ніж записувати в пристрій:</value>
+  </data>
+  <data name="Protection_Line" xml:space="preserve">
+    <value>{0} – {1}: {2} → {3}</value>
+  </data>
+  <data name="Protection_Device" xml:space="preserve">
+    <value>Увесь пристрій</value>
+  </data>
+  <data name="ProtectionPart_SecretMark" xml:space="preserve">
+    <value>Позначка «секретний»</value>
+  </data>
+  <data name="ProtectionPart_DangerousMark" xml:space="preserve">
+    <value>Позначка «небезпечний»</value>
+  </data>
+  <data name="ProtectionPart_CommunicationMark" xml:space="preserve">
+    <value>Позначка «налаштування зв’язку»</value>
+  </data>
+  <data name="ProtectionPart_DeviceSpecificMark" xml:space="preserve">
+    <value>Позначка «лише для цього екземпляра»</value>
+  </data>
+  <data name="ProtectionPart_Access" xml:space="preserve">
+    <value>Дозвіл на запис</value>
+  </data>
+  <data name="ProtectionPart_WriteCondition" xml:space="preserve">
+    <value>Умова запису</value>
+  </data>
+  <data name="ProtectionPart_Limits" xml:space="preserve">
+    <value>Межі</value>
+  </data>
+  <data name="ProtectionPart_Step" xml:space="preserve">
+    <value>Крок</value>
+  </data>
+  <data name="ProtectionPart_Options" xml:space="preserve">
+    <value>Дозволені значення</value>
+  </data>
+  <data name="ProtectionPart_Source" xml:space="preserve">
+    <value>Місце значення, від якого залежить умова, межа або ідентифікація</value>
+  </data>
+  <data name="ProtectionPart_Encoding" xml:space="preserve">
+    <value>Порядок байтів</value>
+  </data>
+  <data name="ProtectionPart_Identification" xml:space="preserve">
+    <value>Ідентифікація пристрою</value>
+  </data>
+  <data name="ProtectionPart_Firmware" xml:space="preserve">
+    <value>Відомі версії прошивки</value>
+  </data>
+  <data name="ProtectionPart_Running" xml:space="preserve">
+    <value>Виявлення, що обладнання працює</value>
+  </data>
+  <data name="ProtectionPart_Restore" xml:space="preserve">
+    <value>Кроки до й після запису</value>
+  </data>
+  <data name="FileProposal_Accept" xml:space="preserve">
+    <value>Прийняти</value>
+  </data>
 </root>

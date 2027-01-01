@@ -172,7 +172,7 @@ namespace Configurator.Core.Communication
         /// <summary>The answer to the unlocking or commit step that failed, or null.</summary>
         public ExchangeResult StepAnswer { get; internal set; }
 
-        /// <summary>The archive with the copy of the values from before the restore; null when none was saved.</summary>
+        /// <summary>The archive with the copy of the values from before the restore or the changes of an agent; null when none was saved.</summary>
         public ParameterArchive Archive { get; internal set; }
 
         /// <summary>The number of the version to which one can return; null when no copy was saved.</summary>
@@ -192,7 +192,7 @@ namespace Configurator.Core.Communication
         /// </summary>
         public IReadOnlyList<VersionDifference> Differences { get; internal set; }
 
-        /// <summary>The description requires a restart of the device after a restore.</summary>
+        /// <summary>The description requires a restart of the device after a restore. It is told for the changes of an agent too.</summary>
         public bool IsRestartNeeded { get; internal set; }
     }
 }

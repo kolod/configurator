@@ -31,8 +31,10 @@ The program
 - changes single values: without a device they are kept until they are saved; with a device each one is written after its
   own confirmation.
 
-A third program, the [bridge](#bridge-for-agents), is prepared for the access of agents (programs with a language model). **It is of no use yet**: the part
-of the main program that would call it does not exist.
+- lets an [agent](#agents) (a program with a language model, such as Claude Code) search, read and compare, and propose changes, each of which a person
+  confirms in the window. This is off until you switch it on.
+
+A third program, the [bridge](#bridge-for-agents), connects an agent on another computer.
 
 With Modbus it uses the functions 03, 04 and 01 (read registers, input registers and coils) and 06 (write one register), so
 32-bit values, texts and coils can be read but not written. Discrete inputs (function 02) are not read. The protocol of OVEN needs addresses of 8 bits and does not work through converters of other manufacturers.
@@ -47,6 +49,8 @@ With Modbus it uses the functions 03, 04 and 01 (read registers, input registers
   [quickstart](specs/005-oven-protocol/quickstart.md). [Through the router](specs/006-oven-router/quickstart.md) the same values were read, and the writing was done.
 - **The router was tried with one real device**, over the internet, otherwise within one computer and with simulated lines; the converters of other manufacturers only with simulated
   ones. Real converters are still to be tried.
+- **The access of agents was tried only with a simulated device**, within one computer: directly with Claude Code and a small language model, through the
+  bridge and for files only with a simulated agent. See the [quickstart](specs/008-mcp-server/quickstart.md#results).
 - **The bridge was tried within one computer**, with Claude Code and a simulated MCP server. Its request to an internet router was tried only with a
   simulated one; the way over the internet, two computers and Windows 7 are still to be tried, see its
   [quickstart](specs/007-mcp-bridge/quickstart.md#by-hand-before-a-release).
@@ -54,11 +58,11 @@ With Modbus it uses the functions 03, 04 and 01 (read registers, input registers
   else was done on Windows 11.
 - The German, French, Spanish and Japanese texts were not reviewed by native speakers.
 - The writing of parameters and the protection of the network connection were not reviewed by an independent person; see the safety
-  reviews of the [program](specs/003-user-interface/checklists/safety.md), the [router](specs/004-modbus-router/checklists/safety.md) and the
-  [bridge](specs/007-mcp-bridge/checklists/safety.md).
+  reviews of the [program](specs/003-user-interface/checklists/safety.md), the [router](specs/004-modbus-router/checklists/safety.md), the
+  [bridge](specs/007-mcp-bridge/checklists/safety.md) and the [access of agents](specs/008-mcp-server/checklists/safety.md).
 
 What is due before a first release is listed in the [quickstart](specs/003-user-interface/quickstart.md#by-hand-before-the-first-release) and in that of the
-[router](specs/004-modbus-router/quickstart.md#by-hand-before-a-release).
+[router](specs/004-modbus-router/quickstart.md#by-hand-before-a-release) and of the [access of agents](specs/008-mcp-server/quickstart.md#by-hand-before-a-release).
 
 ## Start the program
 
@@ -112,16 +116,53 @@ The proposed network port is 47502. Whoever has the key can change the parameter
 needs it. A converter of another manufacturer has no protection at all: the program asks before it uses one. Use it only in a
 network that you trust.
 
+## Agents
+
+The main program contains an MCP server: it offers its functions as tools to an agent. "Agents", "Access …" in the menu opens the settings.
+
+1. Tick what agents may do. Nothing is permitted at first:
+
+   | Function | An agent can |
+   |----------|--------------|
+   | List interfaces | see the serial ports of this computer and of a connected router |
+   | Read files | read the device descriptions of the program and the open file, and compare its versions |
+   | Search for devices | look for devices of a description |
+   | Read parameters | connect to a device, and read its values |
+   | Write parameters | **propose** changes of values in the device |
+   | Change files | **propose** changes of the open file, and create new files in one folder |
+
+2. Choose how the agent connects, and press "Start access":
+   - **Directly**, if it runs on the same computer. "Settings for the agent …" gives two parts for the files of Claude Code that are named there; another agent needs
+     the values under "General", and it must be able to trust a given certificate. Then start the agent again.
+   - **Through the bridge**, if it runs on another computer. Enter the address and the key that the [bridge](#bridge-for-agents) shows.
+3. A bar in the main window shows what the agent does. "Stop access" ends it at once. After a new start of the program access is off.
+
+If the agent proposes a change, the bar says so. "Show" opens the list with the device, the present and the new values and the reason that the agent gives. Nothing is
+written until you press "Write" there; a proposal ends by itself after 10 minutes. Before the first write all present values are saved, in the open file if it belongs to
+this device, otherwise in a new one. Before a change of the open file the whole file is copied.
+
+New files and backups go into the folder `agent` next to the program, or into another one that you choose; the program never deletes them. Everything that an agent asks for, what was refused and
+what it got is in a log in the folder `agent-log`, at most 100 MB; "Show log" shows it.
+
+Before you use it:
+
+- **An agent sends what it reads to the provider of its language model**: names and values of parameters, data of the device, contents of files.
+- **Check every proposal yourself.** A language model can be wrong, and its reason can be wrong too. The program checks the limits of the description, not whether a value is right for your machine.
+- Values that the description marks as secret, device passwords and keys are never given to an agent and are not in the log. A value without this mark is given.
+- A description that an agent has made is marked as such, and each dialog before a write says so. If it takes a protection away, for example a limit, you have to agree to each one.
+- The settings for the agent contain an access token. Keep them out of repositories. "New token" makes the old one invalid at once.
+
+The tools, their answers and the log are described in [contracts](specs/008-mcp-server/contracts/mcp-tools.md) that do not depend on the language of the window.
+
 ## Bridge for agents
 
-`ConfiguratorBridge.exe` runs on the computer of an agent such as Claude Code. It waits at one network port for the call of an MCP server, the program
-that offers its tools to agents, and passes the requests of the agent on to it. So the computer at the equipment needs no open port. The MCP
-server of the main program is still to be made; whoever wants to build one finds everything in the
-[description of the exchange](specs/007-mcp-bridge/contracts/bridge-exchange.md).
+`ConfiguratorBridge.exe` runs on the computer of an agent such as Claude Code, if that is not the computer at the equipment. It waits at one network port for the call of
+the main program and passes the requests of the agent on to it. So the computer at the equipment needs no open port. Whoever wants to connect another
+MCP server finds everything in the [description of the exchange](specs/007-mcp-bridge/contracts/bridge-exchange.md).
 
 1. Copy `src/Configurator.Bridge/bin/Release/net48/ConfiguratorBridge.exe` to a folder of its own and start it. It is a single file without
    installation; it writes its settings, `ConfiguratorBridge.ini`, and a certificate for the agent, `ConfiguratorBridge.pem`, next to it.
-2. Press "Start". Give the address and the key that the window shows to the MCP server.
+2. Press "Start". Enter the address and the key that the window shows in the main program, under "Agents", "Access …", "Through the bridge", and start the access there.
 3. Press "Settings for the agent …" and take both parts over into the files of Claude Code that are named there. Another agent needs the
    values under "General", and it must be able to trust a given certificate. Then start the agent again.
 
@@ -140,7 +181,7 @@ Before you use it:
 - **Whoever controls the computer of the bridge can read all messages.** Both connections are encrypted, but separately, and in between the
   messages are readable in the memory of the bridge. It neither shows nor saves them.
 - **An agent sends what it reads to the provider of its language model**, for example names and values of parameters.
-- The bridge does not check what an agent asks for. What is permitted, and the confirmation of every write by a person, is the task of the MCP server.
+- The bridge does not check what an agent asks for. What is permitted, and the confirmation of every write by a person, is the task of the [main program](#agents).
 - "Reachable from the internet (UPnP)" is off. If you tick it, the bridge asks the internet router to forward the port of the MCP server, and
   everybody on the internet can reach this port; only the key protects it then.
 - The settings for the agent contain an access token. Keep them out of repositories. Token and key can be replaced at any time, and "Stop" ends the
@@ -195,6 +236,9 @@ also [devices/README.md](devices/README.md).
 | [Bridge program](specs/007-mcp-bridge/contracts/bridge-program.md) | window, arguments and exit codes |
 | [Agent port](specs/007-mcp-bridge/contracts/agent-port.md) | how agents connect, failures and generated settings |
 | [Exchange with the bridge](specs/007-mcp-bridge/contracts/bridge-exchange.md) | the protocol, for building an MCP server |
+| [Tools for agents](specs/008-mcp-server/contracts/mcp-tools.md) | tools, arguments, results and failures |
+| [Log of agents](specs/008-mcp-server/contracts/agent-log.md) | the form of the log |
+| [Window for agents](specs/008-mcp-server/contracts/screens.md) | menu, dialogs and the bar |
 | [Constitution](.specify/memory/constitution.md) | rules of the project; safety of the equipment comes first |
 
 ## License

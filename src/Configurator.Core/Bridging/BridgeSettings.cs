@@ -7,6 +7,7 @@ using System.Security;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using Configurator.Core.Agents;
 using Configurator.Core.Resources;
 using Configurator.Core.Routing;
 using Configurator.Core.Text;
@@ -33,13 +34,15 @@ namespace Configurator.Core.Bridging
     /// How a <see cref="BridgeHost"/> works, and what the bridge program remembers in a file next to it. Every value of the file is optional; one
     /// that cannot be used counts as missing. Key, token and identity are encrypted for the user of Windows (research R-2).
     /// </summary>
-    public sealed class BridgeSettings
+    public sealed class BridgeSettings : IAgentPortSettings
     {
         public const string FileName = "ConfiguratorBridge.ini";
 
         // Proposed (research R-10).
         public const int DefaultOuterPort = 47503;
         public const int DefaultAgentPort = 47504;
+
+        private static readonly SealedLines Secrets = new SealedLines("Configurator bridge");
 
         /// <summary>Null for settings that are only for one run.</summary>
         private SettingsFile _file;
@@ -75,6 +78,8 @@ namespace Configurator.Core.Bridging
         /// <summary>By which agents recognise the bridge.</summary>
         internal BridgeIdentity Identity { get; set; }
 
+        string IAgentPortSettings.Fingerprint => Identity.Fingerprint;
+
         /// <summary>A forwarding without an end that exists or was not removed yet, or null. For <see cref="PortForwarding"/> alone.</summary>
         public string ForwardingLeftBehind { get; internal set; }
 
@@ -104,8 +109,8 @@ namespace Configurator.Core.Bridging
             var (outerPort, agentPort) = (ReadPort(file, "port", DefaultOuterPort), ReadPort(file, "agent-port", DefaultAgentPort));
             if (outerPort == agentPort)
                 (outerPort, agentPort) = (DefaultOuterPort, DefaultAgentPort);
-            var key = Open(file, "key");
-            var token = Open(file, "token");
+            var key = Secrets.Open(file, "key");
+            var token = Secrets.Open(file, "token");
             var result = new BridgeSettings
             {
                 _file = file,
@@ -117,7 +122,7 @@ namespace Configurator.Core.Bridging
                 IsForwardingWanted = file.Get("forward") == "yes",
                 Key = key != null && RouterKey.TryParse(Encoding.UTF8.GetString(key), out var routerKey) ? routerKey : null,
                 Token = token != null && AgentToken.TryParse(Encoding.UTF8.GetString(token), out var agentToken) ? agentToken : null,
-                Identity = BridgeIdentity.TryParse(Open(file, "identity")),
+                Identity = BridgeIdentity.TryParse(Secrets.Open(file, "identity")),
                 ForwardingLeftBehind = file.Get("forwarding-left"),
                 Language = TextTables.Languages.Contains(language) ? language : null,
                 Window = WindowPlacement.TryParse(file.Get("window")),
@@ -167,7 +172,7 @@ namespace Configurator.Core.Bridging
         /// <inheritdoc cref="SaveKey"/>
         public static bool SaveToken(string path, AgentToken token) => SaveSecret(path, "token", token.Text);
 
-        private static bool SaveSecret(string path, string name, string text) => Change(path, f => Seal(f, name, Encoding.UTF8.GetBytes(text)));
+        private static bool SaveSecret(string path, string name, string text) => Change(path, f => Secrets.Seal(f, name, Encoding.UTF8.GetBytes(text)));
 
         /// <summary>Changes only one value of a file that others write too.</summary>
         private static bool Change(string path, Action<SettingsFile> change) => Try(() =>
@@ -260,9 +265,9 @@ namespace Configurator.Core.Bridging
                 return false;
             try
             {
-                Seal(file, "key", Key == null ? null : Encoding.UTF8.GetBytes(Key.Text));
-                Seal(file, "token", Token == null ? null : Encoding.UTF8.GetBytes(Token.Text));
-                Seal(file, "identity", Identity?.ToBytes());
+                Secrets.Seal(file, "key", Key == null ? null : Encoding.UTF8.GetBytes(Key.Text));
+                Secrets.Seal(file, "token", Token == null ? null : Encoding.UTF8.GetBytes(Token.Text));
+                Secrets.Seal(file, "identity", Identity?.ToBytes());
             }
             catch (CryptographicException)
             {
@@ -290,32 +295,5 @@ namespace Configurator.Core.Bridging
         }
 
         private static int ReadPort(SettingsFile file, string name, int usual) => SettingsFile.TryNumber(file.Get(name), 1, 65535, out var port) ? port : usual;
-
-        /// <summary>One secret cannot be put in the place of another one.</summary>
-        private static byte[] GetPurpose(string name) => Encoding.ASCII.GetBytes("Configurator bridge " + name);
-
-        /// <summary>Null if it is missing or cannot be read by this user.</summary>
-        private static byte[] Open(SettingsFile file, string name)
-        {
-            try
-            {
-                var text = file.Get(name);
-                return text == null ? null : ProtectedData.Unprotect(Convert.FromBase64String(text), GetPurpose(name), DataProtectionScope.CurrentUser);
-            }
-            catch (Exception e) when (e is FormatException || e is CryptographicException)
-            {
-                return null;
-            }
-        }
-
-        /// <summary>The same secret is not written again, although it would look different.</summary>
-        private static void Seal(SettingsFile file, string name, byte[] secret)
-        {
-            var present = Open(file, name);
-            if (secret == null)
-                file.Set(name, null);
-            else if (present == null || !present.SequenceEqual(secret))
-                file.Set(name, Convert.ToBase64String(ProtectedData.Protect(secret, GetPurpose(name), DataProtectionScope.CurrentUser)));
-        }
     }
 }

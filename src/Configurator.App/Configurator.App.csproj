@@ -26,6 +26,11 @@
     <InternalsVisibleTo Include="Configurator.App.Tests" />
   </ItemGroup>
 
+  <!-- The settings for an agent are the same as those of the bridge. -->
+  <ItemGroup>
+    <Compile Include="..\Configurator.Bridge\AgentSettingsForm.cs;..\Configurator.Bridge\ClipboardText.cs;..\Configurator.Router\QuestionForm.cs" Link="Common\%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.md" LogicalName="Configurator.THIRD-PARTY-NOTICES.md" />
     <!-- Only this folder: a subfolder may hold private descriptions (research R-11). -->

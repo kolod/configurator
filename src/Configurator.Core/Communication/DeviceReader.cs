@@ -40,9 +40,9 @@ namespace Configurator.Core.Communication
 
         /// <summary>A draft of what was read.</summary>
         internal static ValueVersion CreateVersion(DeviceSession session, ItemValues read, DateTimeOffset created, ValueOrigin origin,
-            string program) =>
+            string program, string agent = null) =>
             new ValueVersion(session.Description, created, origin, program, read.Values, read.Unread,
-                device: session.Identity, connection: session.GetConnection());
+                device: session.Identity, connection: session.GetConnection(), agent: agent);
 
         /// <summary>Reads some items of the description.</summary>
         public static ItemValues Read(DeviceSession session, IEnumerable<Item> items, IProgress<OperationProgress> progress = null,

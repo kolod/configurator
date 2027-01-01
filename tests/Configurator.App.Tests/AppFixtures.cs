@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Core.Agents;
 using Configurator.Core.Archives;
 using Configurator.Core.Communication;
 using Configurator.Core.Descriptions;
@@ -147,6 +148,85 @@ namespace Configurator.App.Tests
         public void ShowMessage(IWin32Window owner, string text) => Messages.Add(text);
         public void ShowProblems(IWin32Window owner, OpenResult result, string keptFile) => Problems.Add((result, keptFile));
         public void ShowAbout(IWin32Window owner) => Messages.Add("About");
+
+        /// <summary>The real dialog is shown, and this acts for the user.</summary>
+        public Func<AgentAccessDialog, Task> OnAgentAccess { get; set; }
+
+        /// <summary>The real dialog is shown, and this acts for the user.</summary>
+        public Func<ProposalDialog, Task> OnProposal { get; set; } = dialog => Task.CompletedTask;
+
+        /// <summary>How often it was shown.</summary>
+        public int ProposalCount { get; private set; }
+
+        public DialogResult AskProposal(IWin32Window owner, AgentServer server, Proposal proposal, ChangePlan plan, out Confirmation confirmation)
+        {
+            ProposalCount++;
+            using (var dialog = AppFixtures.Place(new ProposalDialog(server, proposal, plan)))
+            {
+                var answer = Show(dialog, () => OnProposal(dialog));
+                confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
+                return answer;
+            }
+        }
+
+        private static DialogResult Show(Form dialog, Func<Task> act)
+        {
+            Exception error = null;
+            dialog.Shown += async (sender, e) =>
+            {
+                try
+                {
+                    await act();
+                }
+                catch (Exception failure)
+                {
+                    error = failure;
+                }
+
+                dialog.Close();
+            };
+            var answer = dialog.ShowDialog();
+            if (error != null)
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+            return answer;
+        }
+
+        /// <summary>The real dialog is shown, and this acts for the user.</summary>
+        public Func<FileProposalDialog, Task> OnFileProposal { get; set; } = dialog => Task.CompletedTask;
+
+        public int FileProposalCount { get; private set; }
+
+        public DialogResult AskFileProposal(IWin32Window owner, AgentServer server, Proposal proposal, FileChangePlan plan, string folder, out FileConfirmation confirmation)
+        {
+            FileProposalCount++;
+            using (var dialog = AppFixtures.Place(new FileProposalDialog(server, proposal, plan, folder)))
+            {
+                var answer = Show(dialog, () => OnFileProposal(dialog));
+                confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
+                return answer;
+            }
+        }
+
+        public List<(string File, IReadOnlyList<ProtectionLoss> Losses)> MissingProtections { get; } = new List<(string, IReadOnlyList<ProtectionLoss>)>();
+        public void ShowMissingProtections(IWin32Window owner, string file, IReadOnlyList<ProtectionLoss> losses) => MissingProtections.Add((file, losses));
+
+        public string ShownLog { get; private set; }
+
+        public void ShowAgentAccess(IWin32Window owner, AgentServer server, AgentAccessSettings settings)
+        {
+            using (var dialog = AppFixtures.Place(new AgentAccessDialog(server, settings, () => new[] { AgentAccessSettings.ThisComputer })))
+            {
+                dialog.ShowQuestion = question => DialogResult.OK;
+                dialog.Shown += async (sender, e) =>
+                {
+                    await OnAgentAccess(dialog);
+                    dialog.Close();
+                };
+                dialog.ShowDialog();
+            }
+        }
+
+        public void ShowAgentLog(IWin32Window owner, string path) => ShownLog = path;
     }
 
     internal static class AppFixtures

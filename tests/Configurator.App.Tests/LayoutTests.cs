@@ -10,15 +10,20 @@ using System.Windows.Forms;
 using Configurator.App.Controls;
 using Configurator.App.Forms;
 using Configurator.App.Localization;
+using Configurator.Bridge;
+using Configurator.Core.Agents;
 using Configurator.Core.Archives;
+using Configurator.Core.Bridging;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Communication;
 using Configurator.Core.Resources;
 using Configurator.Core.Routing;
+using Configurator.Core.Tests.Agents;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Workspaces;
 using Configurator.Core.Workspaces;
+using Configurator.Router;
 using Xunit;
 using static Configurator.App.Tests.LayoutCheck;
 using OpenResult = Configurator.Core.Workspaces.OpenResult;
@@ -56,18 +61,53 @@ namespace Configurator.App.Tests
             ["Compare"] = folder => new CompareDialog(CompareTests.CreateOffer(folder), owner => null),
             ["WritePlan"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder)),
             ["WritePlan (converter)"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder, true)),
+            ["Proposal"] = folder =>
+            {
+                var (server, proposal, plan) = ProposalFixtures.GetRich();
+                return new ProposalDialog(server, proposal, plan);
+            },
+            ["FileProposal"] = folder => CreateFileProposal(FileChangeKind.Description),
+            ["FileProposal (values)"] = folder => CreateFileProposal(FileChangeKind.Values),
+            ["MissingProtection"] = folder => new MissingProtectionDialog("a-long-name-of-a-file-from-an-agent.dpar", ProposalFixtures.GetFile(FileChangeKind.Description).Plan.Losses),
             ["WriteReport"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder)),
             ["WriteReport (converter)"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder, true)),
             ["Unsaved"] = folder => new UnsavedDialog(PendingLoss.LoadedValues | PendingLoss.OfflineEdits),
             ["ChangeValue"] = folder => new ChangeValueDialog(EditingTests.CreatePlan()),
             ["ChangeValue (converter)"] = folder => new ChangeValueDialog(CreateChange("F0.23", true)),
             ["GoingOffline"] = folder => new GoingOfflineDialog(EditingTests.CreateChanged(), GoingOfflineReason.LeavingLost),
+            ["AgentSettings"] = CreateAgentSettings,
+            ["AgentLog"] = folder => new AgentLogDialog(CreateAgentLog(folder)),
+            ["AgentLog (missing)"] = folder => new AgentLogDialog(Path.Combine(folder, "missing.jsonl")),
+            ["AgentAccess"] = folder => CreateAgentAccess(folder),
+            ["AgentAccess (bridge)"] = folder =>
+            {
+                var dialog = CreateAgentAccess(folder);
+                dialog.KindList.SelectedIndex = 1;
+                dialog.BridgeHostField.Text = "not a name";
+                return dialog;
+            },
+            ["AgentAccess (wrong folder)"] = folder =>
+            {
+                var dialog = CreateAgentAccess(folder);
+                dialog.ChoosePath = path => folder;
+                dialog.FolderButton.PerformClick();
+                // Only a window that is shown has buttons that can be clicked.
+                dialog.Shown += (sender, e) => dialog.FolderButton.PerformClick();
+                return dialog;
+            },
+            ["Question"] = folder => new QuestionForm("Save_Question", "Button_Replace", Path.Combine(folder, "settings.json")),
             ["FramesWindow"] = folder => new FramesWindow(() => null, () => null),
             ["FramesWindow (converter)"] = folder => new FramesWindow(() => null, () => OnlineFixtures.ConverterAdapter)
         };
 
         public static IEnumerable<object[]> Cases =>
             from window in Windows.Keys from language in TextTables.Languages from scale in new[] { 1, 2 } select new object[] { window, language, scale };
+
+        private static FileProposalDialog CreateFileProposal(FileChangeKind kind)
+        {
+            var (server, proposal, plan) = ProposalFixtures.GetFile(kind);
+            return new FileProposalDialog(server, proposal, plan, server.BackupFolder);
+        }
 
         private static readonly Route LongRoute = new Route(RouteDirection.Calls, "converter-in-the-switch-room.example.org", 502, RouteKind.Translating);
 
@@ -88,6 +128,27 @@ namespace Configurator.App.Tests
             OnlineFixtures.Run(workspace);
             Assert.Equal(4, workspace.FoundDevices.Select(d => d.Kind).Distinct().Count());
             return new ConnectionDialog(workspace, proposal);
+        }
+
+        private static string CreateAgentLog(string folder)
+        {
+            var path = Path.Combine(folder, "agent-2026-12-31-001.jsonl");
+            File.WriteAllText(path, "{\"event\":\"start\"}\n");
+            return path;
+        }
+
+        private static AgentAccessDialog CreateAgentAccess(string folder)
+        {
+            var settings = ProgramSettings.Load(Path.Combine(folder, "x.ini")).Agents;
+            return new AgentAccessDialog(new AgentServer(new Workspace(), settings, () => new DescriptionEntry[0], "1.0"), settings, () => new[] { AgentAccessSettings.ThisComputer, "192.168.100.200" });
+        }
+
+        /// <summary>The form belongs to the bridge too, whose settings are as good as any.</summary>
+        private static AgentSettingsForm CreateAgentSettings(string folder)
+        {
+            var settings = BridgeSettings.Load(Path.Combine(folder, "x.ini"));
+            Assert.True(settings.Prepare());
+            return new AgentSettingsForm(settings);
         }
 
         /// <summary>With a router that has a long name.</summary>
@@ -179,7 +240,7 @@ namespace Configurator.App.Tests
         [Fact]
         public void EveryWindowIsTested() => Assert.Equal(
             typeof(MainForm).Assembly.GetTypes().Where(t => typeof(Form).IsAssignableFrom(t) && !t.IsAbstract).Select(t => t.Name).OrderBy(n => n),
-            Windows.Keys.Select(k => k.Split(' ')[0]).Distinct().Select(k => k == "Main" ? "MainForm" : k == "FramesWindow" ? k : k + "Dialog").OrderBy(n => n));
+            Windows.Keys.Select(k => k.Split(' ')[0]).Distinct().Select(k => k == "Main" ? "MainForm" : k == "FramesWindow" ? k : k == "AgentSettings" || k == "Question" ? k + "Form" : k + "Dialog").OrderBy(n => n));
 
         [WindowTheory]
         [MemberData(nameof(Cases))]
@@ -257,6 +318,49 @@ namespace Configurator.App.Tests
                         Assert.All(form.DisplayList.Items.Cast<string>(), t => Assert.True(
                             TextRenderer.MeasureText(t, form.DisplayList.Font).Width + SystemInformation.VerticalScrollBarWidth <= form.DisplayList.Width, t));
                     }
+                }
+                finally
+                {
+                    UiFont.Scale = 1;
+                    AppText.SetLanguage("en");
+                }
+            }
+        });
+
+        /// <summary>The bar has a long text of an agent in the smallest window.</summary>
+        [WindowTheory]
+        [InlineData("en", 1)]
+        [InlineData("uk", 2)]
+        [InlineData("de", 1)]
+        [InlineData("fr", 2)]
+        [InlineData("es", 1)]
+        [InlineData("ja", 2)]
+        public void NoTextIsCutOffWithAnAgent(string language, int scale) => WindowThread.Run(async () =>
+        {
+            var device = DriveFixtures.Create();
+            var dialogs = new TestDialogs { OnChoose = entries => OnlineFixtures.Describe(OnlineFixtures.DriveYaml), OnConnect = proposal => OnlineFixtures.Direct(proposal.Description) };
+            using (var form = AppFixtures.CreateMain(Folder, dialogs, workspace: OnlineFixtures.Create(device, true)))
+            {
+                form.Show();
+                try
+                {
+                    UiFont.Scale = scale;
+                    AppText.SetLanguage(language);
+                    form.Size = form.MinimumSize;
+                    await form.Connect();
+                    await AgentAccessTests.Start(form);
+                    Check(form);
+                    using (var agent = await AgentAccessTests.CreateAgent(form, string.Join(" ", Enumerable.Repeat("Long name", 9))))
+                    {
+                        await AgentAccessTests.Wait(() => form.AgentBar.StateText.Contains("Long name"));
+                        Check(form);
+                        await Task.Run(() => agent.Call("propose_device_changes", ProposalFixtures.Propose("x", ("F1.01", "100"))));
+                        await AgentAccessTests.Wait(() => form.AgentBar.ProposalText.Length > 0);
+                        Check(form);
+                    }
+
+                    form.Agents.Stop();
+                    await form.Workspace.Disconnect(true);
                 }
                 finally
                 {

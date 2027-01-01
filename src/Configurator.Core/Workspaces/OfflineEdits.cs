@@ -66,7 +66,7 @@ namespace Configurator.Core.Workspaces
                 .Where(v => description.Find(v.Key) != null).ToDictionary(v => v.Key, v => v.Value);
             var unread = Version.Unread.Where(u => !IsEdited(u.Key) && description.Find(u.Key) != null).ToDictionary(u => u.Key, u => u.Value);
             return Count == 0
-                ? new ValueVersion(description, Version.Created, Version.Origin, Version.Program, values, unread, Version.Comment, Version.Author, Version.Device, Version.Connection)
+                ? new ValueVersion(description, Version.Created, Version.Origin, Version.Program, values, unread, Version.Comment, Version.Author, Version.Device, Version.Connection, Version.Agent)
                 : new ValueVersion(description, now, ValueOrigin.Manual, program, values, unread, device: Version.Device, connection: Version.Connection);
         }
     }

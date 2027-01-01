@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
@@ -48,6 +49,7 @@ namespace Configurator.Core.Archives
             var program = ReadText(fields, "program", true);
             var comment = ReadText(fields, "comment");
             var author = ReadText(fields, "author");
+            var agent = ReadAgent(fields);
             var device = ReadDevice(fields);
             var connection = ReadConnection(fields);
             var values = ReadValues(fields, description);
@@ -64,7 +66,21 @@ namespace Configurator.Core.Archives
             }
 
             return new ValueVersion(number, id, revision, created.Value, origin.Value, program, comment, author, device,
-                connection, values, unread, isComplete && isMarkedComplete == true);
+                connection, values, unread, isComplete && isMarkedComplete == true, agent);
+        }
+
+        /// <summary>One that cannot be shown as it is gives only a warning, because the values are more important.</summary>
+        private static string ReadAgent(NodeFields fields)
+        {
+            var text = ReadText(fields, "agent");
+            var agent = RouteIdentity.Clean(text);
+            if (agent != text)
+            {
+                var node = fields.ValueNode("agent");
+                fields.Problems.Add(Severity.Warning, ProblemCode.OutOfRange, node.Line, node.Column, fields.Subject, "agent", agent ?? "", "1 … 100");
+            }
+
+            return agent;
         }
 
         private static string ReadDescription(NodeFields root, DeviceDescription description, out int revision)
@@ -240,6 +256,16 @@ namespace Configurator.Core.Archives
                 return item.Key;
             fields.Problems.Add(Severity.Warning, ProblemCode.UnknownItem, name.Line, name.Column, name.Value, name.Value);
             return key;
+        }
+
+        /// <summary>One raw value of a known item, in the form of the contract.</summary>
+        /// <param name="json">Valid JSON.</param>
+        /// <returns>Null if it does not fit the item.</returns>
+        internal static RawValue ReadRaw(string json, Item item)
+        {
+            var node = JsonNodeReader.Read(Encoding.UTF8.GetBytes("{\"raw\":" + json + "}"), new ProblemList("raw"))?.Entries[0].Value;
+            var value = node == null ? null : ReadKnown(node, item.Representation) ?? ReadGeneric(node);
+            return value?.Fits(item.Representation.Type, item.Representation.Length) == true ? value : null;
         }
 
         /// <summary>The value in the form that the data type requires, or null.</summary>

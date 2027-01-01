@@ -63,6 +63,9 @@ namespace Configurator.Core.Workspaces
     /// <summary>The descriptions that can be used without a parameter file (research R-11).</summary>
     public static class DescriptionCatalog
     {
+        /// <summary>Of the descriptions next to the program (research R-11).</summary>
+        public const string FolderName = "devices";
+
         /// <summary>Embedded descriptions have this before the name of their file.</summary>
         public const string ResourcePrefix = "Configurator.Devices.";
 

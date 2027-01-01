@@ -297,6 +297,9 @@
   <data name="SaveFailure_LastVersionChanged" xml:space="preserve">
     <value>Another program has changed the file meanwhile. The last version is not the one that was to be replaced; nothing was saved.</value>
   </data>
+  <data name="SaveFailure_FileChanged" xml:space="preserve">
+    <value>The file is not the one that was shown: it has been changed or replaced meanwhile. Nothing was saved.</value>
+  </data>
   <data name="RestartNeeded" xml:space="preserve">
     <value>Restart the device so that all changes take effect.</value>
   </data>

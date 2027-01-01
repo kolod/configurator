@@ -62,6 +62,8 @@ namespace Configurator.App.Forms
                 remarks.AddRange(new[] { ItemFlags.Communication, ItemFlags.DeviceSpecific }.Where(f => _write.Item.Flags.HasFlag(f)).Select(f => AppText.Get(f)));
                 if (_plan.Attempt.Adapter.IsConverter && _write.Item.Flags.HasFlag(ItemFlags.Communication))
                     remarks.Add(AppText.Get("Converter_Communication"));
+                if (SourceNames.DescribeDoubt(_plan.Description) is string doubt)
+                    remarks.Add(doubt);
                 if (remarks.Count > 0)
                     lines.Add("");
                 return string.Join(Environment.NewLine, lines.Concat(remarks));

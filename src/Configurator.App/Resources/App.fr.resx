@@ -1139,4 +1139,479 @@ Logiciel libre sous licence MIT. Composants d’autres auteurs :</value>
   <data name="Frames_Translated" xml:space="preserve">
     <value>Le convertisseur reçoit les requêtes sous la forme Modbus TCP. L’adresse et la somme de contrôle affichées ici ont été ajoutées par le programme.</value>
   </data>
+  <data name="Agent_Title" xml:space="preserve">
+    <value>Réglages de l’agent</value>
+  </data>
+  <data name="Agent_Secret" xml:space="preserve">
+    <value>Ces réglages sont secrets : quiconque a le jeton peut utiliser ce programme comme agent.</value>
+  </data>
+  <data name="Kind_ClaudeCode" xml:space="preserve">
+    <value>Claude Code</value>
+  </data>
+  <data name="Kind_General" xml:space="preserve">
+    <value>Autre agent</value>
+  </data>
+  <data name="Agent_ServerPart" xml:space="preserve">
+    <value>1. Pour {0} d’un projet, avec le jeton :</value>
+  </data>
+  <data name="Agent_EnvironmentPart" xml:space="preserve">
+    <value>2. Pour {0} dans le dossier .claude de l’utilisateur :</value>
+  </data>
+  <data name="Agent_Notes" xml:space="preserve">
+    <value>Ajoutez les deux parties à ce que ces fichiers contiennent déjà. Ne mettez pas la première dans un dépôt.
+La seconde partie n’a pas d’effet dans les réglages d’un projet.
+Si NODE_EXTRA_CA_CERTS est déjà défini, ajoutez plutôt le contenu de {0} au fichier qui y est indiqué.
+Redémarrez ensuite Claude Code. Si le serveur MCP n’était pas connecté à ce moment, reconnectez-vous avec /mcp.
+Si ce programme est déplacé dans un autre dossier, reprenez la seconde partie.</value>
+  </data>
+  <data name="Agent_NotesGeneral" xml:space="preserve">
+    <value>L’agent parle MCP sur HTTP (« Streamable HTTP ») et doit envoyer le champ d’en-tête avec chaque requête. Il doit faire confiance à ce certificat précis ; ne désactivez pas la vérification, prenez plutôt un autre agent.</value>
+  </data>
+  <data name="General_Address" xml:space="preserve">
+    <value>Adresse :</value>
+  </data>
+  <data name="General_HeaderField" xml:space="preserve">
+    <value>Champ d’en-tête :</value>
+  </data>
+  <data name="General_HeaderValue" xml:space="preserve">
+    <value>Valeur du champ :</value>
+  </data>
+  <data name="General_Token" xml:space="preserve">
+    <value>Jeton :</value>
+  </data>
+  <data name="General_Certificate" xml:space="preserve">
+    <value>Fichier du certificat :</value>
+  </data>
+  <data name="General_Fingerprint" xml:space="preserve">
+    <value>SHA-256 du certificat :</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>Enregistrer…</value>
+  </data>
+  <data name="Button_Show" xml:space="preserve">
+    <value>Afficher le jeton</value>
+  </data>
+  <data name="Button_Hide" xml:space="preserve">
+    <value>Masquer le jeton</value>
+  </data>
+  <data name="Button_Replace" xml:space="preserve">
+    <value>Remplacer</value>
+  </data>
+  <data name="Save_Question" xml:space="preserve">
+    <value>{0} existe déjà. Tout son contenu serait remplacé. S’il contient d’autres réglages, annulez et ajoutez la nouvelle partie à la main.</value>
+  </data>
+  <data name="Save_Done" xml:space="preserve">
+    <value>Enregistré : {0}</value>
+  </data>
+  <data name="Save_Failed" xml:space="preserve">
+    <value>Impossible d’écrire le fichier : {0}</value>
+  </data>
+  <data name="Menu_Agents" xml:space="preserve">
+    <value>Age&amp;nts</value>
+  </data>
+  <data name="Menu_AgentAccess" xml:space="preserve">
+    <value>&amp;Accès…</value>
+  </data>
+  <data name="Menu_StopAgents" xml:space="preserve">
+    <value>A&amp;rrêter l’accès</value>
+  </data>
+  <data name="Menu_AgentLog" xml:space="preserve">
+    <value>Afficher le &amp;journal</value>
+  </data>
+  <data name="AgentAccess_Title" xml:space="preserve">
+    <value>Accès des agents</value>
+  </data>
+  <data name="AgentAccess_WindowTitle" xml:space="preserve">
+    <value>Accès des agents</value>
+  </data>
+  <data name="AgentAccess_Functions" xml:space="preserve">
+    <value>Ce que les agents peuvent faire</value>
+  </data>
+  <data name="AgentAccess_Always" xml:space="preserve">
+    <value>La version du programme, ce qui est permis ici et la présence d’un appareil connecté sont toujours communiqués.</value>
+  </data>
+  <data name="AgentFunctions_Interfaces" xml:space="preserve">
+    <value>Lister les interfaces : les ports de cet ordinateur et d’un routeur connecté</value>
+  </data>
+  <data name="AgentFunctions_Files" xml:space="preserve">
+    <value>Lire des fichiers : les descriptions des appareils et le fichier ouvert</value>
+  </data>
+  <data name="AgentFunctions_Search" xml:space="preserve">
+    <value>Chercher des appareils : demander sur les ports quels appareils répondent</value>
+  </data>
+  <data name="AgentFunctions_Read" xml:space="preserve">
+    <value>Lire des paramètres : connecter un appareil et lire ses valeurs</value>
+  </data>
+  <data name="AgentFunctions_Write" xml:space="preserve">
+    <value>Écrire des paramètres : proposer des modifications ; chacune doit être confirmée ici</value>
+  </data>
+  <data name="AgentFunctions_ChangeFiles" xml:space="preserve">
+    <value>Modifier des fichiers : proposer des modifications du fichier ouvert ; chacune doit être confirmée ici. De nouveaux fichiers peuvent être créés dans le dossier ci-dessous.</value>
+  </data>
+  <data name="AgentAccess_Connection" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="AgentAccess_Address" xml:space="preserve">
+    <value>Adresse, port :</value>
+  </data>
+  <data name="AgentAccess_ThisComputer" xml:space="preserve">
+    <value>Cet ordinateur seulement</value>
+  </data>
+  <data name="AgentAccess_NewToken" xml:space="preserve">
+    <value>Nouveau jeton</value>
+  </data>
+  <data name="AgentAccess_Settings" xml:space="preserve">
+    <value>Réglages de l’agent…</value>
+  </data>
+  <data name="AgentAccess_Folders" xml:space="preserve">
+    <value>Dossiers</value>
+  </data>
+  <data name="AgentAccess_Folder" xml:space="preserve">
+    <value>Nouveaux fichiers, copies :</value>
+  </data>
+  <data name="AgentAccess_LogFolder" xml:space="preserve">
+    <value>Journal :</value>
+  </data>
+  <data name="AgentAccess_Choose" xml:space="preserve">
+    <value>Choisir…</value>
+  </data>
+  <data name="AgentAccess_Start" xml:space="preserve">
+    <value>Ouvrir l’accès</value>
+  </data>
+  <data name="AgentAccess_Stop" xml:space="preserve">
+    <value>Arrêter l’accès</value>
+  </data>
+  <data name="AgentAccess_Connected" xml:space="preserve">
+    <value>L’accès est ouvert. Connecté : {0}</value>
+  </data>
+  <data name="AccessState_Off" xml:space="preserve">
+    <value>L’accès est fermé.</value>
+  </data>
+  <data name="AccessState_Starting" xml:space="preserve">
+    <value>Ouverture de l’accès…</value>
+  </data>
+  <data name="AccessState_Waiting" xml:space="preserve">
+    <value>L’accès est ouvert. Aucun agent n’est connecté.</value>
+  </data>
+  <data name="AccessFailureKind_PortInUse" xml:space="preserve">
+    <value>Le port est utilisé par un autre programme. Choisissez-en un autre et reprenez les réglages de l’agent.</value>
+  </data>
+  <data name="AccessFailureKind_AddressNotAvailable" xml:space="preserve">
+    <value>Cet ordinateur n’a plus cette adresse. Choisissez-en une autre.</value>
+  </data>
+  <data name="AccessFailureKind_Other" xml:space="preserve">
+    <value>Windows signale l’erreur {0}.</value>
+  </data>
+  <data name="AgentAccess_WrongPort" xml:space="preserve">
+    <value>Un port est un nombre de {0} à {1}.</value>
+  </data>
+  <data name="AgentAccess_NotKept" xml:space="preserve">
+    <value>Les réglages ne peuvent pas être conservés, car il est impossible d’écrire dans ce dossier : {0}. Un agent y a besoin du fichier du certificat ; copiez le programme dans un autre dossier.</value>
+  </data>
+  <data name="AgentAccess_WrongFolder" xml:space="preserve">
+    <value>Les agents ne doivent pas atteindre les descriptions du programme, ce dossier n’est donc pas possible : {0}</value>
+  </data>
+  <data name="AgentAccess_TokenReplaced" xml:space="preserve">
+    <value>Il y a un nouveau jeton. Reprenez les réglages de l’agent.</value>
+  </data>
+  <data name="AgentAccess_NoticeQuestion" xml:space="preserve">
+    <value>Un agent transmet ce qu’il lit au fournisseur de son modèle de langage : par exemple les noms et valeurs des paramètres, les données de l’appareil et le contenu de fichiers. Ce programme ne lui donne jamais de valeurs secrètes, de clés ni de jetons.</value>
+  </data>
+  <data name="AgentAccess_AddressQuestion" xml:space="preserve">
+    <value>Avec l’adresse {0}, tous les ordinateurs du réseau local peuvent atteindre ce programme. Quiconque a le jeton peut alors l’utiliser comme agent.</value>
+  </data>
+  <data name="AgentAccess_UseAddress" xml:space="preserve">
+    <value>Utiliser l’adresse</value>
+  </data>
+  <data name="AgentAccess_NewTokenQuestion" xml:space="preserve">
+    <value>Un agent est connecté. Avec un nouveau jeton, sa connexion se termine, et il sera refusé tant qu’il n’aura pas les nouveaux réglages.</value>
+  </data>
+  <data name="AgentBar_Starting" xml:space="preserve">
+    <value>Agents : ouverture…</value>
+  </data>
+  <data name="AgentBar_Waiting" xml:space="preserve">
+    <value>Agents : en attente</value>
+  </data>
+  <data name="AgentBar_Connected" xml:space="preserve">
+    <value>Agents : {0}</value>
+  </data>
+  <data name="AgentBar_Working" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="AgentBar_Counted" xml:space="preserve">
+    <value>{0} : {1}, {2} sur {3}</value>
+  </data>
+  <data name="AgentBar_Unnamed" xml:space="preserve">
+    <value>Agent sans nom</value>
+  </data>
+  <data name="AgentBar_NoLog" xml:space="preserve">
+    <value>Le journal ne peut pas être écrit.</value>
+  </data>
+  <data name="AgentWorkKind_Searching" xml:space="preserve">
+    <value>recherche d’appareils</value>
+  </data>
+  <data name="AgentWorkKind_Connecting" xml:space="preserve">
+    <value>connexion d’un appareil</value>
+  </data>
+  <data name="AgentWorkKind_Reading" xml:space="preserve">
+    <value>lecture</value>
+  </data>
+  <data name="AgentWorkKind_Other" xml:space="preserve">
+    <value>travail</value>
+  </data>
+  <data name="WorkspaceOperation_Reading" xml:space="preserve">
+    <value>Un agent lit l’appareil…</value>
+  </data>
+  <data name="AgentAccess_NoLog" xml:space="preserve">
+    <value>Il n’y a pas encore de journal.</value>
+  </data>
+  <data name="AgentLog_Title" xml:space="preserve">
+    <value>Journal des agents</value>
+  </data>
+  <data name="AgentLog_Text" xml:space="preserve">
+    <value>Les dernières entrées, les plus récentes d’abord. Toutes sont dans le fichier {0}</value>
+  </data>
+  <data name="AgentLog_Failed" xml:space="preserve">
+    <value>Le fichier ne peut pas être lu : {0}</value>
+  </data>
+  <data name="Menu_ShowProposal" xml:space="preserve">
+    <value>Afficher la &amp;proposition…</value>
+  </data>
+  <data name="Proposal_None" xml:space="preserve">
+    <value>Aucune proposition d’un agent n’est en attente.</value>
+  </data>
+  <data name="AgentBar_Proposal" xml:space="preserve">
+    <value>Un agent propose des modifications : {0}, reste {1} min</value>
+  </data>
+  <data name="AgentBar_Show" xml:space="preserve">
+    <value>Afficher…</value>
+  </data>
+  <data name="Proposal_Refuse" xml:space="preserve">
+    <value>Refuser</value>
+  </data>
+  <data name="Proposal_Title" xml:space="preserve">
+    <value>Proposition d’un agent</value>
+  </data>
+  <data name="Proposal_Agent" xml:space="preserve">
+    <value>Un agent qui dit s’appeler « {0} » propose ces modifications, pour cette raison :</value>
+  </data>
+  <data name="Proposal_Unnamed" xml:space="preserve">
+    <value>Un agent sans nom propose ces modifications, pour cette raison :</value>
+  </data>
+  <data name="Proposal_ValuesChanged" xml:space="preserve">
+    <value>L’appareil a maintenant d’autres valeurs actuelles que celles que vous avez vues. Rien n’a été écrit. Veuillez vérifier la liste à nouveau.</value>
+  </data>
+  <data name="Proposal_NotVerified" xml:space="preserve">
+    <value>La description de cet appareil n’a pas été vérifiée sur un appareil réel. Ses limites et ses avertissements peuvent être faux.</value>
+  </data>
+  <data name="Proposal_ToChoose" xml:space="preserve">
+    <value>Paramètres marqués qui ne sont pas choisis : {0}. Ils sont dangereux, concernent la communication ou un appareil particulier, et ne sont écrits que si vous cochez chacun d’eux dans la liste.</value>
+  </data>
+  <data name="Proposal_CopyToFile" xml:space="preserve">
+    <value>Les valeurs actuelles, sauf les secrètes, sont d’abord enregistrées comme nouvelle version dans ce fichier :</value>
+  </data>
+  <data name="Proposal_CopyToNewFile" xml:space="preserve">
+    <value>Les valeurs actuelles, sauf les secrètes, sont d’abord enregistrées dans ce nouveau fichier :</value>
+  </data>
+  <data name="Proposal_TimeLeft" xml:space="preserve">
+    <value>Temps restant pour décider : {0} min</value>
+  </data>
+  <data name="Proposal_Expired" xml:space="preserve">
+    <value>Le temps pour décider est écoulé. Rien n’a été écrit.</value>
+  </data>
+  <data name="Proposal_Withdrawn" xml:space="preserve">
+    <value>L’agent a retiré la proposition. Rien n’a été écrit.</value>
+  </data>
+  <data name="Proposal_Refused" xml:space="preserve">
+    <value>La proposition a été refusée. Rien n’a été écrit.</value>
+  </data>
+  <data name="Proposal_NoLog" xml:space="preserve">
+    <value>Le journal des agents ne peut pas être écrit, et rien n’est modifié sans lui. Rien n’a été écrit dans l’appareil.</value>
+  </data>
+  <data name="Proposal_NoSession" xml:space="preserve">
+    <value>L’agent n’est plus connecté. Rien n’a été écrit.</value>
+  </data>
+  <data name="Proposal_NoPermission" xml:space="preserve">
+    <value>Les agents n’ont plus le droit de le proposer. Rien n’a été écrit.</value>
+  </data>
+  <data name="Header_Proposed" xml:space="preserve">
+    <value>Nouvelle valeur</value>
+  </data>
+  <data name="Version_Agent" xml:space="preserve">
+    <value>pour l’agent {0}</value>
+  </data>
+  <data name="Report_CopyFile" xml:space="preserve">
+    <value>Les valeurs d’avant l’écriture sont enregistrées comme version {0} de {1}.</value>
+  </data>
+  <data name="AgentAccess_Direct" xml:space="preserve">
+    <value>Directement à ce programme</value>
+  </data>
+  <data name="AgentAccess_Bridge" xml:space="preserve">
+    <value>Par le pont</value>
+  </data>
+  <data name="AgentAccess_BridgeAddress" xml:space="preserve">
+    <value>Pont, port :</value>
+  </data>
+  <data name="AgentAccess_EnterBridge" xml:space="preserve">
+    <value>Saisissez le nom ou l’adresse de l’ordinateur où se trouve le pont.</value>
+  </data>
+  <data name="AgentAccess_EnterKey" xml:space="preserve">
+    <value>Saisissez la clé affichée par le pont.</value>
+  </data>
+  <data name="AgentAccess_BridgeConnected" xml:space="preserve">
+    <value>L’accès est ouvert. Le pont « {0} » est connecté, mais aucun agent.</value>
+  </data>
+  <data name="AgentAccess_Calling" xml:space="preserve">
+    <value>L’accès est ouvert. Appel du pont…</value>
+  </data>
+  <data name="AgentAccess_CallsAgain" xml:space="preserve">
+    <value>{0} Il est rappelé.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeNotReachable" xml:space="preserve">
+    <value>Le pont ne répond pas. Vérifiez qu’il fonctionne, ainsi que l’adresse, le port et le pare-feu.</value>
+  </data>
+  <data name="AccessFailureKind_WrongKey" xml:space="preserve">
+    <value>Le pont n’accepte pas la clé. Arrêtez l’accès et saisissez celle qu’il affiche maintenant.</value>
+  </data>
+  <data name="AccessFailureKind_BridgeBusy" xml:space="preserve">
+    <value>Le pont est connecté à un autre programme.</value>
+  </data>
+  <data name="AccessFailureKind_VersionNotSupported" xml:space="preserve">
+    <value>La version du pont ne convient pas. Utilisez le pont et ce programme d’une même édition.</value>
+  </data>
+  <data name="AccessFailureKind_ConnectionLost" xml:space="preserve">
+    <value>La connexion au pont a été perdue.</value>
+  </data>
+  <data name="AccessFailureKind_NotProtected" xml:space="preserve">
+    <value>Ce qui répond n’est pas le pont, ou quelqu’un s’interpose. Vérifiez l’adresse et le port.</value>
+  </data>
+  <data name="AgentBar_Calling" xml:space="preserve">
+    <value>Agents : appel du pont…</value>
+  </data>
+  <data name="AgentBar_NoBridge" xml:space="preserve">
+    <value>Agents : pas de connexion au pont, nouvel appel…</value>
+  </data>
+  <data name="Proposal_FromAgent" xml:space="preserve">
+    <value>La description de cet appareil vient d’un agent et n’a pas été vérifiée sur un appareil réel. Ses limites et ses avertissements peuvent être faux.</value>
+  </data>
+  <data name="Source_FromAgent" xml:space="preserve">
+    <value>description d’un agent, non vérifiée</value>
+  </data>
+  <data name="AgentBar_FileProposal" xml:space="preserve">
+    <value>Un agent propose des modifications du fichier ouvert : {0}, reste {1} min</value>
+  </data>
+  <data name="AgentBar_File" xml:space="preserve">
+    <value>nouveaux fichiers : {0}, le dernier est {1}</value>
+  </data>
+  <data name="FileProposal_Values" xml:space="preserve">
+    <value>Une nouvelle version avec d’autres valeurs est ajoutée à ce fichier. Elle part de la version {0} ; toutes les versions existantes restent :</value>
+  </data>
+  <data name="FileProposal_Description" xml:space="preserve">
+    <value>La description de l’appareil dans ce fichier est remplacée. Elle s’applique à toutes les versions du fichier :</value>
+  </data>
+  <data name="FileProposal_ToAccept" xml:space="preserve">
+    <value>La nouvelle description supprime ou modifie des protections. Pas encore acceptées : {0}. Cochez chacune d’elles dans la liste, ou refusez la proposition.</value>
+  </data>
+  <data name="FileProposal_Missing" xml:space="preserve">
+    <value>J’accepte que la nouvelle version n’ait pas ces valeurs de la version {0}, car elles sont secrètes ou absentes de la description : {1}</value>
+  </data>
+  <data name="FileProposal_Changes" xml:space="preserve">
+    <value>Modifications : {0}</value>
+  </data>
+  <data name="FileProposal_Copy" xml:space="preserve">
+    <value>Le fichier entier, tel qu’il est maintenant, est d’abord copié dans ce dossier :</value>
+  </data>
+  <data name="FileProposal_Protection" xml:space="preserve">
+    <value>Protection</value>
+  </data>
+  <data name="FileProposal_Before" xml:space="preserve">
+    <value>Jusqu’ici</value>
+  </data>
+  <data name="FileProposal_After" xml:space="preserve">
+    <value>Désormais</value>
+  </data>
+  <data name="FileProposal_Line" xml:space="preserve">
+    <value>Ligne</value>
+  </data>
+  <data name="FileProposal_Text" xml:space="preserve">
+    <value>Texte de la description</value>
+  </data>
+  <data name="FileProposal_Secret" xml:space="preserve">
+    <value>Les agents recevront ses valeurs, aussi celles des versions antérieures.</value>
+  </data>
+  <data name="FileProposal_Ended" xml:space="preserve">
+    <value>Le fichier ouvert, ses modifications ou la connexion ne sont plus comme au moment de la proposition. Rien n’a été écrit.</value>
+  </data>
+  <data name="FileProposal_NotChanged" xml:space="preserve">
+    <value>Le fichier n’a pas été modifié.</value>
+  </data>
+  <data name="FileProposal_SavedValues" xml:space="preserve">
+    <value>Le fichier {0} a la nouvelle version {1}.</value>
+  </data>
+  <data name="FileProposal_SavedDescription" xml:space="preserve">
+    <value>La description dans le fichier {0} a été remplacée.</value>
+  </data>
+  <data name="FileProposal_Kept" xml:space="preserve">
+    <value>Le fichier d’avant est conservé ici :</value>
+  </data>
+  <data name="Protection_Title" xml:space="preserve">
+    <value>Description d’un agent</value>
+  </data>
+  <data name="Protection_Heading" xml:space="preserve">
+    <value>La description dans le fichier {0} vient d’un agent et n’a pas été vérifiée. Par rapport à la description du même appareil dans ce programme, ces protections manquent ou sont différentes. Vérifiez-les avant d’écrire dans l’appareil :</value>
+  </data>
+  <data name="Protection_Line" xml:space="preserve">
+    <value>{0} – {1}: {2} → {3}</value>
+  </data>
+  <data name="Protection_Device" xml:space="preserve">
+    <value>Appareil entier</value>
+  </data>
+  <data name="ProtectionPart_SecretMark" xml:space="preserve">
+    <value>Marque « secret »</value>
+  </data>
+  <data name="ProtectionPart_DangerousMark" xml:space="preserve">
+    <value>Marque « dangereux »</value>
+  </data>
+  <data name="ProtectionPart_CommunicationMark" xml:space="preserve">
+    <value>Marque « communication »</value>
+  </data>
+  <data name="ProtectionPart_DeviceSpecificMark" xml:space="preserve">
+    <value>Marque « propre à cet exemplaire »</value>
+  </data>
+  <data name="ProtectionPart_Access" xml:space="preserve">
+    <value>Droit d’écriture</value>
+  </data>
+  <data name="ProtectionPart_WriteCondition" xml:space="preserve">
+    <value>Condition d’écriture</value>
+  </data>
+  <data name="ProtectionPart_Limits" xml:space="preserve">
+    <value>Limites</value>
+  </data>
+  <data name="ProtectionPart_Step" xml:space="preserve">
+    <value>Pas</value>
+  </data>
+  <data name="ProtectionPart_Options" xml:space="preserve">
+    <value>Valeurs permises</value>
+  </data>
+  <data name="ProtectionPart_Source" xml:space="preserve">
+    <value>Emplacement d’une valeur utilisée par une condition, une limite ou l’identification</value>
+  </data>
+  <data name="ProtectionPart_Encoding" xml:space="preserve">
+    <value>Ordre des octets</value>
+  </data>
+  <data name="ProtectionPart_Identification" xml:space="preserve">
+    <value>Identification de l’appareil</value>
+  </data>
+  <data name="ProtectionPart_Firmware" xml:space="preserve">
+    <value>Versions connues du micrologiciel</value>
+  </data>
+  <data name="ProtectionPart_Running" xml:space="preserve">
+    <value>Détection d’un équipement en marche</value>
+  </data>
+  <data name="ProtectionPart_Restore" xml:space="preserve">
+    <value>Étapes avant et après l’écriture</value>
+  </data>
+  <data name="FileProposal_Accept" xml:space="preserve">
+    <value>Accepter</value>
+  </data>
 </root>

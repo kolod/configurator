@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
@@ -85,8 +86,8 @@ namespace Configurator.Core.Workspaces
         Lost
     }
 
-    /// <summary>What the program is doing. Reading the visible rows does not count.</summary>
-    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving, Searching, OpeningRoute }
+    /// <summary>What the program is doing. Reading the visible rows does not count; "Reading" is that of chosen values for an agent.</summary>
+    public enum WorkspaceOperation { None, Opening, Connecting, Disconnecting, Loading, Planning, Writing, Saving, Searching, OpeningRoute, Reading }
 
     public enum WorkspaceDisplay
     {
@@ -184,6 +185,9 @@ namespace Configurator.Core.Workspaces
 
         /// <summary>What the device is doing for the user, one at a time.</summary>
         private DeviceOperation _running;
+
+        /// <summary>The operation of an agent that ends when the person needs the program, or null.</summary>
+        private Task _yielding;
 
         /// <summary>The changes of the chosen version; null without a file.</summary>
         private OfflineEdits _edits;
@@ -293,6 +297,15 @@ namespace Configurator.Core.Workspaces
         /// <summary>A long operation is running.</summary>
         public bool IsBusy => Operation != WorkspaceOperation.None;
 
+        /// <summary>
+        /// A command or dialog of the person is running, so that agents have to wait (research R-8 of specs/008-mcp-server). Set by the window; it
+        /// does not limit the commands here.
+        /// </summary>
+        public bool IsReserved { get; set; }
+
+        /// <summary>The operation that is running belongs to an agent and gives way to the person; see <see cref="YieldToPerson"/>.</summary>
+        public bool IsYielding => _yielding != null && IsBusy;
+
         /// <summary>Of a search or of an operation with the device; null otherwise.</summary>
         public OperationProgress Progress { get; private set; }
 
@@ -368,6 +381,12 @@ namespace Configurator.Core.Workspaces
 
         internal DeviceWorker Worker => _router ?? _searcher ?? _worker;
 
+        /// <summary>That of the present or lost connection, or null. Every connection has another one.</summary>
+        internal DeviceSession Session => _session;
+
+        /// <summary>What is known about the values of the device, also after a loss; null while offline.</summary>
+        internal IRowSource DeviceValues => _online;
+
         public string Language
         {
             get => _language;
@@ -379,38 +398,46 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>Whether a command is available, or what is missing. The only place with these rules.</summary>
-        public MissingStep CanDo(WorkspaceCommand command)
+        public MissingStep CanDo(WorkspaceCommand command) => CanDo(command, false);
+
+        /// <summary>The same for the person, for whom an operation of an agent gives way: <see cref="YieldToPerson"/> has to be called before the command.</summary>
+        public MissingStep CanDoAfterYielding(WorkspaceCommand command) => CanDo(command, IsYielding);
+
+        /// <param name="isYielded">As if the operation that is running had been cancelled.</param>
+        private MissingStep CanDo(WorkspaceCommand command, bool isYielded)
         {
+            var isBusy = IsBusy && !isYielded;
+            var hasWorker = _worker != null && !(isYielded && _connecting != null);
             switch (command)
             {
                 case WorkspaceCommand.Open:
-                    return IsBusy ? MissingStep.WaitForOperation : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : MissingStep.None;
                 case WorkspaceCommand.SelectVersion:
-                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
                 case WorkspaceCommand.Connect:
-                    return IsBusy ? MissingStep.WaitForOperation : _worker != null ? MissingStep.Disconnect : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : hasWorker ? MissingStep.Disconnect : MissingStep.None;
                 case WorkspaceCommand.Disconnect:
-                    return _disconnecting != null || _searching != null || _openingRoute != null ? MissingStep.WaitForOperation :
-                        Connection == ConnectionState.Offline ? MissingStep.Connect : MissingStep.None;
+                    return (_disconnecting != null || _searching != null || _openingRoute != null) && !isYielded ? MissingStep.WaitForOperation :
+                        Connection == ConnectionState.Offline || isYielded && _online == null ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Cancel:
                     return (Operation == WorkspaceOperation.Connecting || Operation == WorkspaceOperation.Searching || Operation == WorkspaceOperation.OpeningRoute || Operation == _running?.Kind) && !_isCancelling ? MissingStep.None : MissingStep.WaitForOperation;
                 case WorkspaceCommand.ReadAgain:
                 case WorkspaceCommand.Load:
-                    return IsBusy ? MissingStep.WaitForOperation : _worker == null ? MissingStep.Connect : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : !hasWorker ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.LoadInto:
-                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : _worker == null ? MissingStep.Connect :
+                    return isBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : !hasWorker ? MissingStep.Connect :
                         EditCount > 0 ? MissingStep.SaveEdits : MissingStep.None;
                 case WorkspaceCommand.Save:
-                    return IsBusy ? MissingStep.WaitForOperation : Loaded == null && EditCount == 0 ? MissingStep.NothingToSave : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : Loaded == null && EditCount == 0 ? MissingStep.NothingToSave : MissingStep.None;
                 case WorkspaceCommand.SaveAs:
-                    return IsBusy ? MissingStep.WaitForOperation : Loaded == null && File == null ? MissingStep.OpenFile : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : Loaded == null && File == null ? MissingStep.OpenFile : MissingStep.None;
                 case WorkspaceCommand.Undo:
                 case WorkspaceCommand.UndoAll:
-                    return IsBusy ? MissingStep.WaitForOperation : EditCount == 0 ? MissingStep.NothingToUndo : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : EditCount == 0 ? MissingStep.NothingToUndo : MissingStep.None;
                 case WorkspaceCommand.ShowFileAndDevice:
                     return File == null ? MissingStep.OpenFile : _online == null ? MissingStep.Connect : MissingStep.None;
                 case WorkspaceCommand.Compare:
-                    return IsBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
+                    return isBusy ? MissingStep.WaitForOperation : File == null ? MissingStep.OpenFile : MissingStep.None;
                 case WorkspaceCommand.OnlyDifferences:
                 case WorkspaceCommand.SetComparisonMode:
                     return Display != WorkspaceDisplay.Comparison ? MissingStep.Compare : MissingStep.None;
@@ -567,7 +594,7 @@ namespace Configurator.Core.Workspaces
         /// <param name="chosen">Needed only without an open file and without a lost connection.</param>
         public ConnectionProposal GetProposal(ProgramSettings settings, DescriptionEntry chosen = null)
         {
-            var description = GetEntry() ?? chosen ?? throw new ArgumentNullException(nameof(chosen));
+            var description = GetPresentEntry() ?? chosen ?? throw new ArgumentNullException(nameof(chosen));
             FollowDescription(description);
             var sessions = new[] { Version }.Concat(File?.Versions.Reverse() ?? new ValueVersion[0])
                 .Where(v => v?.Connection != null).Select(v => new PreviousSession(v.Connection, v.Device)).ToList();
@@ -635,7 +662,7 @@ namespace Configurator.Core.Workspaces
 
         private void RequireDescription(DescriptionEntry description)
         {
-            if (GetEntry()?.HasSameBytes(description) == false)
+            if (GetPresentEntry()?.HasSameBytes(description) == false)
                 throw new ArgumentException("The description is not the one that is shown.", nameof(description));
         }
 
@@ -694,6 +721,54 @@ namespace Configurator.Core.Workspaces
         }
 
         /// <summary>
+        /// Reads some items and what is needed to show them, whether they are known or not. They are shown like all values of the device. Nothing is
+        /// written.
+        /// </summary>
+        /// <returns>Null if the connection ended before; after an early end the values read so far.</returns>
+        internal Task<ItemValues> ReadItems(IReadOnlyList<ItemKey> keys)
+        {
+            Require(WorkspaceCommand.ReadAgain);
+            if (keys == null)
+                throw new ArgumentNullException(nameof(keys));
+            var task = Start<ItemValues>(WorkspaceOperation.Reading);
+            _worker.ReadItems(keys);
+            return task;
+        }
+
+        /// <summary>Begins an operation that gives way to the person. It must not write.</summary>
+        internal async Task<T> RunYielding<T>(Func<Task<T>> begin)
+        {
+            if (_yielding != null)
+                throw new InvalidOperationException("Another one is running.");
+            var end = new TaskCompletionSource<bool>();
+            _yielding = end.Task;
+            try
+            {
+                return await begin();
+            }
+            finally
+            {
+                _yielding = null;
+                end.SetResult(true);
+                OnChanged(WorkspaceChange.State);
+            }
+        }
+
+        /// <summary>
+        /// Ends a search, connecting or reading of an agent after the present request, and waits for that. Nothing happens if none is running: a write
+        /// is never ended by this, and neither is work of the person.
+        /// </summary>
+        public async Task YieldToPerson()
+        {
+            var end = _yielding;
+            if (end == null)
+                return;
+            if (CanDo(WorkspaceCommand.Cancel) == MissingStep.None)
+                Cancel();
+            await end;
+        }
+
+        /// <summary>
         /// Reads everything that belongs in a backup. What was read is then in <see cref="Loaded"/> until it is saved,
         /// also after an early end. If nothing was read, everything stays as it was.
         /// </summary>
@@ -738,7 +813,7 @@ namespace Configurator.Core.Workspaces
                 return EditObstacle.ReadOnly;
             if (item.IsDiagnostic)
                 return EditObstacle.Diagnostic;
-            if (IsBusy)
+            if (IsBusy && !IsYielding)
                 return EditObstacle.WaitForOperation;
             if (Display == WorkspaceDisplay.Comparison)
                 return EditObstacle.Comparison;
@@ -831,6 +906,57 @@ namespace Configurator.Core.Workspaces
             return task;
         }
 
+        /// <summary>Whether the person may be asked about changes that an agent proposes. Nothing is written.</summary>
+        /// <returns>Null if the connection ended before.</returns>
+        internal Task<ProposalCheck> CheckProposal(IReadOnlyDictionary<ItemKey, RawValue> values)
+        {
+            Require(WorkspaceCommand.ReadAgain);
+            if (values == null)
+                throw new ArgumentNullException(nameof(values));
+            var task = Start<ProposalCheck>(WorkspaceOperation.Planning);
+            _worker.CheckProposal(values);
+            return task;
+        }
+
+        /// <summary>
+        /// Reads all present values, for the list of changes that an agent proposes and for the copy before them. Marked items are not in the plan until the
+        /// person has chosen them; see <see cref="ChangePlanner.WithIncluded"/>.
+        /// </summary>
+        /// <param name="agent">The name that the agent told, or null.</param>
+        /// <returns>Null if the connection ended before; a plan whose reading ended early is blocked.</returns>
+        internal Task<ChangePlan> PlanProposal(IReadOnlyDictionary<ItemKey, RawValue> values, string agent)
+        {
+            Require(WorkspaceCommand.ReadAgain);
+            if (values == null)
+                throw new ArgumentNullException(nameof(values));
+            var task = Start<ChangePlan>(WorkspaceOperation.Planning);
+            _worker.PlanProposal(values, agent, Program);
+            return task;
+        }
+
+        /// <summary>
+        /// Where the copy before the changes of an agent goes: into the open file if it belongs to the connected device and everything in it is saved,
+        /// otherwise into a new file (FR-033 of feature 008).
+        /// </summary>
+        /// <param name="folder">For new files.</param>
+        internal ArchiveTarget CreateCopyTarget(string folder)
+        {
+            if (_session == null)
+                throw new InvalidOperationException("No device is connected.");
+            if (File != null && EditCount == 0 && Loaded == null &&
+                _session.Compare(File.Versions.Last().Device).Checks.All(c => c.State != IdentityState.Mismatch || c.Property == IdentityProperty.Firmware))
+                return File;
+            // Both are told by others and could be anything.
+            var parts = new[] { Description.Device.Name.Get("en"), _session.Identity?.Serial }.Select(Clean).Where(t => t.Length > 0);
+            var name = string.Join("_", parts.Concat(new[] { _access.Clock.Now.LocalDateTime.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture) }));
+            var path = Path.Combine(folder, name + ParameterArchive.FileExtension);
+            for (var i = 2; System.IO.File.Exists(path); i++)
+                path = Path.Combine(folder, name + "_" + i.ToString(CultureInfo.InvariantCulture) + ParameterArchive.FileExtension);
+            return new ArchiveTarget(path, _connected.GetBytes());
+
+            string Clean(string text) => string.Concat((text ?? "").Take(40).Select(c => c < 128 && char.IsLetterOrDigit(c) ? c : '-')).Trim('-');
+        }
+
         /// <summary>What was changed singly in the device and not loaded since (FR-038).</summary>
         public IReadOnlyList<ChangedValue> GetChangedInDevice() => _online == null
             ? new ChangedValue[0]
@@ -858,8 +984,9 @@ namespace Configurator.Core.Workspaces
         /// the user declined that; the chosen version stays chosen. Afterwards the rows are read from the device again, after
         /// a single change only those that depend on it. A single change needs no file and does not change it.
         /// </summary>
+        /// <param name="copy">Only for the changes of an agent, and needed for them: where the present values are saved first.</param>
         /// <returns>Null if the connection ended before; then nothing was written.</returns>
-        public Task<ChangeReport> Execute(Confirmation confirmation)
+        public Task<ChangeReport> Execute(Confirmation confirmation, ArchiveTarget copy = null)
         {
             if (confirmation == null)
                 throw new ArgumentNullException(nameof(confirmation));
@@ -869,8 +996,10 @@ namespace Configurator.Core.Workspaces
                 throw new ArgumentException("The plan was made in another connection.", nameof(confirmation));
             if (isRestore && confirmation.Plan.Version != Version)
                 throw new ArgumentException("The plan is for another version.", nameof(confirmation));
+            if (confirmation.Plan.Kind == ChangeKind.Proposal == (copy == null))
+                throw new ArgumentException("Only the changes of an agent need a place for the copy.", nameof(copy));
             var task = Start<ChangeReport>(WorkspaceOperation.Writing);
-            _worker.Execute(confirmation, isRestore ? File : null);
+            _worker.Execute(confirmation, isRestore ? File : copy);
             return task;
         }
 
@@ -908,7 +1037,7 @@ namespace Configurator.Core.Workspaces
             if (target == SaveTarget.NewFile && path == null)
                 throw new ArgumentNullException(nameof(path));
             var file = File;
-            var entry = GetEntry();
+            var entry = GetPresentEntry();
             var version = CreateDraft().WithComment(comment);
             _isSaving = true;
             OnChanged(WorkspaceChange.State);
@@ -946,6 +1075,125 @@ namespace Configurator.Core.Workspaces
                 _isSaving = false;
                 OnChanged(WorkspaceChange.State);
             }
+        }
+
+        /// <summary>Why the open file cannot be changed now for an agent, apart from a running command; null if it can.</summary>
+        internal FileObstacle? FindFileObstacle(FileChangeKind kind) => File == null ? FileObstacle.NoFile :
+            (PendingLoss & (PendingLoss.LoadedValues | PendingLoss.OfflineEdits)) != PendingLoss.None ? FileObstacle.UnsavedChanges :
+            kind == FileChangeKind.Description && Connection != ConnectionState.Offline ? FileObstacle.Connected : (FileObstacle?)null;
+
+        /// <summary>The window still has the file that the change was made for, and nothing that would be lost.</summary>
+        internal bool CanStillChange(FileChangePlan plan) => plan.File == File && FindFileObstacle(plan.Kind) == null;
+
+        /// <summary>A new version of the open file, made from one of its versions. Nothing is saved.</summary>
+        /// <param name="values">Checked like an entry by hand.</param>
+        /// <exception cref="FileChangeException">It is not possible.</exception>
+        internal FileChangePlan PlanFileValues(int version, IReadOnlyDictionary<ItemKey, RawValue> values, string agent, string comment)
+        {
+            RequireFile(FileChangeKind.Values);
+            return FileChangePlan.ForValues(File, version, values, _access.Clock.Now, Program, agent, comment);
+        }
+
+        /// <summary>Another description for the open file, whose versions stay. Nothing is saved.</summary>
+        /// <exception cref="FileChangeException">It is not possible.</exception>
+        /// <exception cref="IOException">The file cannot be read, or is not the one that was opened.</exception>
+        internal async Task<FileChangePlan> PlanFileDescription(byte[] description)
+        {
+            RequireFile(FileChangeKind.Description);
+            var (file, now) = (File, _access.Clock.Now);
+            return await Task.Run(() => FileChangePlan.ForDescription(file, description, now));
+        }
+
+        private void RequireFile(FileChangeKind kind)
+        {
+            var obstacle = IsBusy ? FileObstacle.Busy : FindFileObstacle(kind);
+            if (obstacle != null)
+                throw new FileChangeException(obstacle.Value, obstacle == FileObstacle.NoFile ? "No file is open." : obstacle == FileObstacle.Busy ? "A command is running." :
+                    obstacle == FileObstacle.Connected ? "The description can be changed only while no device is connected." : "The window has changes that are not saved.");
+        }
+
+        /// <summary>
+        /// Changes the open file as the person has confirmed it. The whole file is copied first, and without the copy nothing is changed. Afterwards the new
+        /// version is the chosen one; with a new description the chosen version stays. After a failure everything stays as it was.
+        /// </summary>
+        /// <param name="folder">For the copy.</param>
+        /// <param name="onCopied">Gets the path of the copy or the error, on another thread and before the file is changed. It may throw an <see cref="IOException"/>.</param>
+        internal async Task<FileChangeResult> Apply(FileConfirmation confirmation, string folder, Action<string, Exception> onCopied)
+        {
+            var plan = confirmation.Plan;
+            if (IsBusy)
+                throw new InvalidOperationException("A command is running.");
+            confirmation.Use();
+            if (!CanStillChange(plan))
+                return new FileChangeResult(plan, FileChangeEnd.Changed, error: new ArchiveSaveException(SaveFailure.FileChanged, plan.Path));
+            var now = _access.Clock.Now;
+            _isSaving = true;
+            OnChanged(WorkspaceChange.State);
+            try
+            {
+                RowTree rows = null;
+                RowValues values = null;
+                ParameterArchive saved = null;
+                var result = await Task.Run(() =>
+                {
+                    string copy = null;
+                    try
+                    {
+                        try
+                        {
+                            copy = plan.File.CopyTo(folder, now);
+                        }
+                        catch (Exception e) when (IsFileError(e))
+                        {
+                            onCopied(null, e);
+                            return new FileChangeResult(plan, IsChanged(e) ? FileChangeEnd.Changed : FileChangeEnd.BackupFailed, error: e);
+                        }
+
+                        onCopied(copy, null);
+                        var written = plan.Kind == FileChangeKind.Values ? plan.File.AddVersionToSame(plan.NewVersion.WithTime(now)) : plan.File.ReplaceDescription(plan.DescriptionBytes, now);
+                        saved = written.Value;
+                        if (saved == null)
+                            return new FileChangeResult(plan, FileChangeEnd.SaveFailed, copy, problems: written.Problems);
+                        if (plan.Kind == FileChangeKind.Description)
+                        {
+                            rows = new RowTree(saved.Description);
+                            values = new RowValues(saved.Description);
+                        }
+
+                        return new FileChangeResult(plan, FileChangeEnd.Saved, copy, plan.Kind == FileChangeKind.Values ? saved.Versions.Last().Number : (int?)null, problems: written.Problems);
+                    }
+                    catch (Exception e) when (IsFileError(e))
+                    {
+                        return new FileChangeResult(plan, IsChanged(e) ? FileChangeEnd.Changed : FileChangeEnd.SaveFailed, copy, error: e);
+                    }
+                });
+                if (saved == null)
+                    return result;
+                File = saved;
+                SetVersion(plan.Kind == FileChangeKind.Values ? saved.Versions.Last() : saved.Versions.First(v => v.Number == Version.Number));
+                if (rows != null)
+                {
+                    rows.ShowHidden = Rows.ShowHidden;
+                    EndComparison();
+                    FollowDescription(CreateEntry(File));
+                    SetRows(rows, values);
+                }
+                else
+                {
+                    FollowSaved();
+                }
+
+                ShowValues();
+                OnChanged(rows != null ? WorkspaceChange.Rows | WorkspaceChange.Version : WorkspaceChange.Version);
+                return result;
+            }
+            finally
+            {
+                _isSaving = false;
+                OnChanged(WorkspaceChange.State);
+            }
+
+            bool IsChanged(Exception e) => (e as ArchiveSaveException)?.Failure == SaveFailure.FileChanged;
         }
 
         /// <summary>
@@ -1116,7 +1364,7 @@ namespace Configurator.Core.Workspaces
             new DescriptionEntry(DescriptionPlace.Archive, file.Path, file.DescriptionBytes, file.Description, new Problem[0]);
 
         /// <summary>The description that is shown, or null.</summary>
-        private DescriptionEntry GetEntry() => File != null ? CreateEntry(File) : _online != null ? _connected : Loaded != null ? _loadedBy : null;
+        internal DescriptionEntry GetPresentEntry() => File != null ? CreateEntry(File) : _online != null ? _connected : Loaded != null ? _loadedBy : null;
 
         /// <summary>Reads a file; can be called from any thread.</summary>
         private static (ParameterArchive File, OpenResult Result) Read(string path)
@@ -1451,6 +1699,16 @@ namespace Configurator.Core.Workspaces
                 _owner.OnChanged(WorkspaceChange.Values);
             }
 
+            public void OnItemsRead(ItemValues read)
+            {
+                // After an early end the reasons stand for the reading and not for the rows.
+                _owner._online.Set(read.Values, read.End == ReadEnd.Finished ? read.Unread : new Dictionary<ItemKey, UnreadReason>());
+                var operation = _owner.EndRunning();
+                _owner.ShowValues();
+                _owner.OnChanged(WorkspaceChange.Values | WorkspaceChange.State);
+                operation.SetResult(read);
+            }
+
             public void OnLoaded(ReadOutcome outcome)
             {
                 if (outcome.Version.Values.Count > 0)
@@ -1487,9 +1745,17 @@ namespace Configurator.Core.Workspaces
                 operation.SetResult(plan);
             }
 
+            public void OnChecked(ProposalCheck check)
+            {
+                var operation = _owner.EndRunning();
+                _owner.OnChanged(WorkspaceChange.State);
+                operation.SetResult(check);
+            }
+
             public void OnExecuted(ChangeReport report)
             {
-                if (report.Archive != null)
+                // The copy before the changes of an agent can be in another file, which is not opened.
+                if (report.Archive != null && report.Archive.Path == _owner.File?.Path)
                 {
                     // The copy is the last version now, but the user still works with the chosen one (FR-035).
                     _owner.File = report.Archive;
@@ -1500,6 +1766,8 @@ namespace Configurator.Core.Workspaces
                 _owner._needsNewSettings = report.Reconnection == Reconnection.Now;
                 if (report.Plan.Kind == ChangeKind.Restore)
                     _owner._online.ForgetAfter(report);
+                else if (report.Plan.Kind == ChangeKind.Proposal)
+                    _owner._online.ForgetAfterProposal(report);
                 else
                     _owner._online.ApplyChange(report, report.Results.SelectMany(r => ItemDependencies.DependingOn(report.Plan.Description, r.Write.Item)));
                 _owner.SendNeeded();

@@ -22,12 +22,12 @@ namespace Configurator.Core.Bridging
         private BridgeStream(TcpClient client, SslStream stream, string name, string version, string address) =>
             (_client, _stream, Name, Version, Address) = (client, stream, name, version, address);
 
-        /// <summary>What the MCP server tells about itself: at most 100 characters that can be shown in one line, or null.</summary>
+        /// <summary>What the other side tells about itself: at most 100 characters that can be shown in one line, or null.</summary>
         public string Name { get; }
 
         public string Version { get; }
 
-        /// <summary>From where it has called.</summary>
+        /// <summary>From where it has called, or where it was called.</summary>
         public string Address { get; }
 
         /// <summary>Up to the point where the MCP server has said who it is. It still waits for <see cref="BridgeMessage.Accept"/>.</summary>
@@ -66,6 +66,54 @@ namespace Configurator.Core.Bridging
                 return new BridgeStream(client, stream, RouteIdentity.Clean(name), RouteIdentity.Clean(version), address);
 
                 BridgeMessage Next() => BridgeMessage.Read(stream, BridgeMessage.MaxLengthBeforeProof) ?? throw new EndOfStreamException();
+            });
+        }
+
+        /// <summary>The side of the MCP server, up to the point where the bridge has let it in.</summary>
+        /// <param name="client">Closed after a failure, and with the result.</param>
+        /// <param name="name">What the bridge shows, with the version of the program.</param>
+        /// <exception cref="RouteException">
+        /// There is no such connection: <see cref="RouteFailureKind.NotARouter"/> if the other side is no bridge or has not proved the key,
+        /// <see cref="RouteFailureKind.NoAnswer"/> if it has ended the connection or says nothing.
+        /// </exception>
+        public static BridgeStream Call(TcpClient client, string address, RouterKey key, string name, string version, BridgeTimes times)
+        {
+            var network = client.GetStream();
+            return Protection.Limit(network, times.Protection, () =>
+            {
+                var isProtected = false;
+                try
+                {
+                    // Whose certificate it is follows from the proof. Another name for each connection prevents that a session is resumed.
+                    var stream = new SslStream(network, false, (sender, certificate, chain, errors) => true);
+                    stream.AuthenticateAsClient(Guid.NewGuid().ToString("N"), null, SslProtocols.Tls12, false);
+                    Protection.Check(stream);
+                    isProtected = true;
+
+                    Write(stream, BridgeMessage.SayHello());
+                    if (!Next(BridgeMessage.MaxLengthBeforeProof).ReadWelcome())
+                        throw new RouteException(RouteFailureKind.WrongVersion);
+                    var proof = new ScramClient(key, RouterCertificate.GetBinding(stream.RemoteCertificate), BridgeMessage.User);
+                    Write(stream, BridgeMessage.AnswerProof(proof.Start()));
+                    Write(stream, BridgeMessage.AnswerProof(proof.Prove(Next(BridgeMessage.MaxLengthBeforeProof).ReadProof())));
+                    var last = Next(BridgeMessage.MaxLengthBeforeProof).ReadLastProof();
+                    if (last == null)
+                        throw new RouteException(RouteFailureKind.WrongKey);
+                    // Nothing about this computer is told to somebody who only pretends to be the bridge.
+                    if (!proof.IsRight(last))
+                        throw new RouteException(RouteFailureKind.NotARouter);
+
+                    Write(stream, BridgeMessage.SayIdentity(RouteIdentity.Clean(name), RouteIdentity.Clean(version)));
+                    var (bridge, bridgeVersion) = Next(BridgeMessage.MaxLength).ReadAcceptance();
+                    return bridge == null ? throw new RouteException(RouteFailureKind.InUse) :
+                        new BridgeStream(client, stream, RouteIdentity.Clean(bridge), RouteIdentity.Clean(bridgeVersion), address);
+
+                    BridgeMessage Next(int maxLength) => BridgeMessage.Read(stream, maxLength) ?? throw new EndOfStreamException();
+                }
+                catch (IOException e) when (isProtected || e.InnerException is SocketException)
+                {
+                    throw new RouteException(RouteFailureKind.NoAnswer, e);
+                }
             });
         }
 

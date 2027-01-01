@@ -9,6 +9,7 @@ UTF-8 without a byte order mark. The program writes strict JSON with one value p
 | `origin` | yes | `device`, `manual`, `before-restore` |
 | `complete` | yes | see [data-model.md](../data-model.md) |
 | `comment`, `author` | no | text |
+| `agent` | no | the name that an agent told, 1–100 characters in one line, if the version was saved because of it (feature 008); anything else gives a warning and is shortened for the display. Older builds ignore the field with a warning |
 | `program` | yes | program version |
 | `description` | yes | `{ "id", "revision" }` |
 | `device` | no | `{ "model", "firmware", "serial" }`, displayed texts or `null` |

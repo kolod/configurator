@@ -52,3 +52,8 @@ reported. An existing `.tmp` file is reported and not overwritten.
 version is left out. The new version gets the next number, not the number of the deleted one, so a gap remains and one
 number never stands for two contents. All other entries stay the same byte for byte. In step 1 the last version on the
 disk must be the one that the user agreed to delete; if another program has changed it meanwhile, nothing is saved.
+
+"Replace the description" (`ReplaceDescription`) is the same save too: in step 2 `device.yaml` gets the new content, and every version
+stays the same byte for byte. It is refused if the file on the disk is not exactly the one that was read (SHA-256), or if a
+version could no longer be read. The program uses it only for a change proposed by an agent and confirmed by a person, after a
+copy of the whole file (feature 008); a version that an agent proposed is added under the same condition.

@@ -132,6 +132,18 @@ namespace Configurator.Core.Workspaces
         public void ReadAgain(IReadOnlyList<ItemKey> keys) => Enqueue(() =>
             _reading?.Forget(keys.Select(_session.Description.Find).Where(i => i != null).SelectMany(GetNeeded).Select(i => i.Key)));
 
+        /// <summary>Reads some items and what is needed to show them, whether they are known or not. The visible rows wait until this has ended.</summary>
+        public void ReadItems(IReadOnlyList<ItemKey> keys) => Start(token =>
+        {
+            var items = keys.Select(_session.Description.Find).Where(i => i != null).SelectMany(GetNeeded).Distinct().ToList();
+            var reading = _session.StartReading(token, new Progress(this), items.Count);
+            using (_session.Enter())
+                reading.Read(items);
+            var read = reading.GetResult();
+            Post(() => _events.OnItemsRead(read));
+            EndAfter(read.End, read.PortFailure);
+        });
+
         /// <summary>Reads everything that belongs in a backup. The visible rows wait until this has ended.</summary>
         public void ReadAll(string program) => Start(token =>
         {
@@ -156,12 +168,28 @@ namespace Configurator.Core.Workspaces
             EndAfter(plan.ReadEnd, plan.PortFailure);
         });
 
+        /// <summary>Reads what decides whether the person may be asked about changes of an agent.</summary>
+        public void CheckProposal(IReadOnlyDictionary<ItemKey, RawValue> values) => Start(token =>
+        {
+            var check = ChangePlanner.CheckProposal(_session, values, new Progress(this), token);
+            Post(() => _events.OnChecked(check));
+            EndAfter(check.ReadEnd, check.PortFailure);
+        });
+
+        /// <summary>Reads everything for the list of changes of an agent and for the copy before them.</summary>
+        public void PlanProposal(IReadOnlyDictionary<ItemKey, RawValue> values, string agent, string program) => Start(token =>
+        {
+            var plan = ChangePlanner.PlanProposal(_session, values, agent, _access.Clock.Now, program, null, new Progress(this), token);
+            Post(() => _events.OnPlanned(plan));
+            EndAfter(plan.ReadEnd, plan.PortFailure);
+        });
+
         /// <summary>Carries out a plan that was made in this connection.</summary>
         /// <param name="archive">Receives the copy of the present values, unless the user declined it; null for single changes.</param>
-        public void Execute(Confirmation confirmation, ParameterArchive archive) => Start(token =>
+        public void Execute(Confirmation confirmation, ArchiveTarget archive) => Start(token =>
         {
             var report = ChangeExecutor.Execute(confirmation, archive, new Progress(this), token);
-            if (confirmation.Plan.Kind == ChangeKind.Restore)
+            if (confirmation.Plan.Kind != ChangeKind.Change)
                 // One value may change others, so everything is read again.
                 _reading = _session.StartReading(_cancellation.Token);
             else
@@ -457,11 +485,17 @@ namespace Configurator.Core.Workspaces
         /// <summary>During a search, for each device.</summary>
         void OnFound(FoundDevice device);
 
+        /// <summary>The answer to <see cref="DeviceWorker.ReadItems"/>, also after an early end.</summary>
+        void OnItemsRead(ItemValues read);
+
         /// <summary>The answer to <see cref="DeviceWorker.ReadAll"/>, also after an early end.</summary>
         void OnLoaded(ReadOutcome outcome);
 
-        /// <summary>The answer to <see cref="DeviceWorker.PlanRestore"/> and <see cref="DeviceWorker.PlanChange"/>, also after an early end.</summary>
+        /// <summary>The answer to <see cref="DeviceWorker.PlanRestore"/>, <see cref="DeviceWorker.PlanChange"/> and <see cref="DeviceWorker.PlanProposal"/>, also after an early end.</summary>
         void OnPlanned(ChangePlan plan);
+
+        /// <summary>The answer to <see cref="DeviceWorker.CheckProposal"/>, also after an early end.</summary>
+        void OnChecked(ProposalCheck check);
 
         /// <summary>The answer to <see cref="DeviceWorker.Execute"/>, after every kind of end.</summary>
         void OnExecuted(ChangeReport report);

@@ -4,6 +4,8 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
+using Configurator.Core.Agents;
 using Configurator.Core.Archives;
 using Configurator.Core.Interfaces;
 using Configurator.Core.Routing;
@@ -92,7 +94,14 @@ namespace Configurator.Core.Workspaces
 
         private readonly SettingsFile _file;
 
-        private ProgramSettings(SettingsFile file) => _file = file;
+        private ProgramSettings(SettingsFile file, string path)
+        {
+            _file = file;
+            Agents = new AgentAccessSettings(file, path, Save);
+        }
+
+        /// <summary>For the access of agents.</summary>
+        public AgentAccessSettings Agents { get; }
 
         /// <summary>The code of the language, or null to follow the system.</summary>
         public string Language
@@ -221,10 +230,22 @@ namespace Configurator.Core.Workspaces
             }
         }
 
-        public static ProgramSettings Load(string path) => new ProgramSettings(SettingsFile.Load(path));
+        public static ProgramSettings Load(string path)
+        {
+            var file = SettingsFile.Load(path);
+            // Another program, for example one that looks for viruses, can hold the file for a moment.
+            for (var i = 0; i < 4 && !file.IsRead; i++)
+            {
+                Thread.Sleep(50);
+                file = SettingsFile.Load(path);
+            }
 
-        /// <summary>Writes the file if something was changed.</summary>
-        public void Save() => _file.Save();
+            return new ProgramSettings(file, path);
+        }
+
+        /// <summary>Writes the file if something was changed, but never over one that could not be read.</summary>
+        /// <returns>Whether the file has all values.</returns>
+        public bool Save() => _file.IsRead && _file.Save();
 
         private static string ToLine(string text) => SettingsFile.ToLine(text);
         private string Get(string key) => _file.Get(key);

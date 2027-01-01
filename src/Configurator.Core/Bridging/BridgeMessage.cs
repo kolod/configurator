@@ -155,6 +155,48 @@ namespace Configurator.Core.Bridging
 
         public static BridgeMessage Accept(string name, string version) => new BridgeMessage(Accepted, 0, new Writer().Text(name ?? "").Text(version ?? "").ToArray());
 
+        // The same from the side of the MCP server.
+
+        public static BridgeMessage SayHello(byte version = Version) => new BridgeMessage(Hello, 0, Encoding.ASCII.GetBytes(User).Concat(new[] { version }).ToArray());
+
+        /// <summary>Whether the bridge speaks the version of the hello.</summary>
+        public bool ReadWelcome()
+        {
+            Expect(Welcome);
+            if (Data.Length == 1 && Data[0] == 0)
+                return true;
+            // Behind it is the highest version that the bridge knows.
+            return Data.Length == 2 && Data[0] == 1 ? false : throw new FormatException("Not a welcome.");
+        }
+
+        /// <summary>The last text of the bridge; null if the key is wrong.</summary>
+        public string ReadLastProof()
+        {
+            Expect(Proof);
+            if (Data.Length == 1 && Data[0] == 1)
+                return null;
+            var reader = new Reader(Data);
+            if (reader.Byte() != 0)
+                throw new FormatException("Not a proof.");
+            var text = reader.Text();
+            reader.End();
+            return text;
+        }
+
+        public static BridgeMessage SayIdentity(string name, string version) => new BridgeMessage(Identity, 0, new Writer().Text(name ?? "").Text(version ?? "").ToArray());
+
+        /// <summary>Name and version of the bridge; both null if it has another MCP server.</summary>
+        public (string Name, string Version) ReadAcceptance()
+        {
+            if (Kind == Refused && Data.Length == 1 && Data[0] == 1)
+                return (null, null);
+            Expect(Accepted);
+            var reader = new Reader(Data);
+            var result = (reader.Text(), reader.Text());
+            reader.End();
+            return result;
+        }
+
         public static BridgeMessage RefuseSecond() => new BridgeMessage(Refused, 0, new byte[] { 1 });
 
         // Afterwards.
@@ -189,11 +231,31 @@ namespace Configurator.Core.Bridging
             Expect(Answer);
             var reader = new Reader(Data);
             var status = reader.Byte() << 8 | reader.Byte();
-            var fields = new List<KeyValuePair<string, string>>();
-            for (var count = reader.Byte(); count > 0; count--)
-                fields.Add(new KeyValuePair<string, string>(reader.Text(), reader.Text()));
-            reader.End();
-            return (status, fields);
+            return (status, reader.Fields());
+        }
+
+        /// <summary>A call from the bridge.</summary>
+        public (string Method, IReadOnlyList<KeyValuePair<string, string>> Fields) ReadCall()
+        {
+            Expect(Call);
+            var reader = new Reader(Data);
+            return (reader.Text(), reader.Fields());
+        }
+
+        /// <summary>The beginning of the answer to a call.</summary>
+        public static BridgeMessage BeginAnswer(uint number, int status, IReadOnlyList<KeyValuePair<string, string>> fields)
+        {
+            var writer = new Writer().Byte((byte)(status >> 8)).Byte((byte)status).Byte(checked((byte)fields.Count));
+            foreach (var field in fields)
+                writer.Text(field.Key).Text(field.Value);
+            return writer.Length > MaxData ? throw new ArgumentException("The fields are too long.", nameof(fields)) : new BridgeMessage(Answer, number, writer.ToArray());
+        }
+
+        /// <summary>The reason, which can also be one that is not known here.</summary>
+        public byte ReadFarewell()
+        {
+            Expect(Farewell);
+            return Data.Length == 1 ? Data[0] : throw new FormatException("Not a farewell.");
         }
 
         public static BridgeMessage Simple(byte kind, uint number = 0) => new BridgeMessage(kind, number, new byte[0]);
@@ -254,6 +316,16 @@ namespace Configurator.Core.Bridging
                 {
                     throw new FormatException("Not a text.", e);
                 }
+            }
+
+            /// <summary>Their number and they themselves, with which the message ends.</summary>
+            public IReadOnlyList<KeyValuePair<string, string>> Fields()
+            {
+                var fields = new List<KeyValuePair<string, string>>();
+                for (var count = Byte(); count > 0; count--)
+                    fields.Add(new KeyValuePair<string, string>(Text(), Text()));
+                End();
+                return fields;
             }
 
             public void End()
