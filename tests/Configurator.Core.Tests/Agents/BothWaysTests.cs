@@ -77,7 +77,8 @@ namespace Configurator.Core.Tests.Agents
                         }
 
                         var answer = agent.Call(tool, arguments);
-                        answers.Add(Simplify(tool + " " + agent.WasStream + " " + answer.IsError + " " + answer.Text, access));
+                        // Not whether it was a stream: that depends on whether the result is there at once.
+                        answers.Add(Simplify(tool + " " + answer.IsError + " " + answer.Text, access));
                     }
 
                     // The head of the answer is the same too, and so is what is no use of a tool.

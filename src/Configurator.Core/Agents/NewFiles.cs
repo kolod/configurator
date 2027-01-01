@@ -26,13 +26,14 @@ namespace Configurator.Core.Agents
 
         private readonly Func<string> _getFolder;
         private readonly Func<string, bool> _isAllowed;
+        private readonly long _maxBytes;
         private readonly object _lock = new object();
         private int _count;
         private long _bytes;
 
         /// <param name="getFolder">The folder of the settings.</param>
         /// <param name="isAllowed">Whether it is not that of the descriptions.</param>
-        public NewFiles(Func<string> getFolder, Func<string, bool> isAllowed) => (_getFolder, _isAllowed) = (getFolder, isAllowed);
+        public NewFiles(Func<string> getFolder, Func<string, bool> isAllowed, long maxBytes = MaxBytes) => (_getFolder, _isAllowed, _maxBytes) = (getFolder, isAllowed, maxBytes);
 
         /// <summary>The name of the file that was created last, or null.</summary>
         public string Last { get; private set; }
@@ -65,8 +66,8 @@ namespace Configurator.Core.Agents
             name = CheckName(name);
             lock (_lock)
             {
-                if (_count >= MaxCount || _bytes + description.Length > MaxBytes)
-                    throw new ToolException("limit-reached", $"During one access at most {MaxCount} files with together {MaxBytes / 1024 / 1024} MB can be created.");
+                if (_count >= MaxCount || _bytes + description.Length > _maxBytes)
+                    throw new ToolException("limit-reached", $"During one access at most {MaxCount} files with together {_maxBytes / 1024 / 1024} MB can be created.");
                 var folder = _getFolder();
                 try
                 {

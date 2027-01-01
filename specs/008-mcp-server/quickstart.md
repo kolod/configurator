@@ -93,3 +93,28 @@ One write reached the device, after the confirmation and after the line `backup`
 - The reason that the model gave for F1.01 was wrong in substance ("output frequency scaling"). It is only the word of the agent; the person decides by the list.
 
 Not tried: a proposal that runs out, other models, the interactive window, a real device.
+
+### Each rule broken once (T068)
+
+2027-01-01. 107 changes of the program, each alone in a temporary copy, each breaking one rule of FR-024 to FR-036d, FR-040 or FR-043. At first a test failed for 98 of them. After new tests it fails for 104; the other three remove a check behind which
+another one stands. Details: [data-model.md](data-model.md#tests-of-the-rules).
+
+### Contracts alone (T069)
+
+2027-01-01. An agent and a reader of the log in Python, made only from [mcp-tools.md](contracts/mcp-tools.md), [agent-log.md](contracts/agent-log.md) and [agent-port.md](../007-mcp-bridge/contracts/agent-port.md), with the real main window, the simulated drive and a direct connection. They used all tools,
+with proposals for the device, for values and for the description, and compared the log with every answer. All checks pass. What the contracts did not say is added there.
+
+### 32 and 64 bits (T070)
+
+2027-01-01, Windows 11; the 32-bit form in a fresh copy of the repository, built with `-p:PlatformTarget=x86`, so that the started programs are 32-bit too. No warnings.
+
+| Form | Result |
+|------|--------|
+| 64 bits | all 3,651 tests pass |
+| 32 bits | 3,648 tests pass. Two are skipped, because their recorded frames are not in the repository, and one cannot pass, because it demands a program that is not bound to 32 bits. Two failures of the first run were mistakes of tests (corrected, both passed then): a file left by T068, and the comparison named in the [safety review](checklists/safety.md) |
+
+`Configurator.exe` has 2.06 MB, the bridge 1.48 MB and the router 1.40 MB.
+
+### Before a release (T073)
+
+**Nothing is done yet.**

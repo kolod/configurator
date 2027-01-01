@@ -162,10 +162,11 @@ namespace Configurator.Core.Tests.Agents
         [Fact]
         public void TheFolderOfDescriptionsStaysUntouched()
         {
-            var files = new NewFiles(() => Path.GetTempPath(), folder => false);
+            var descriptions = Path.Combine(Path.GetTempPath(), "configurator-tests-" + Guid.NewGuid().ToString("N"));
+            var files = new NewFiles(() => descriptions, folder => false);
             var version = WorkspaceFixtures.Version();
             Assert.Equal("invalid-argument", Assert.Throws<ToolException>(() => files.Create("configurator-test", Encoding.UTF8.GetBytes(AgentYaml), version)).Code);
-            Assert.False(File.Exists(Path.Combine(Path.GetTempPath(), "configurator-test.dpar")));
+            Assert.False(Directory.Exists(descriptions));
         }
 
         [Fact]
@@ -203,6 +204,19 @@ namespace Configurator.Core.Tests.Agents
                 access.Start();
                 using (var agent = access.CreateAgent())
                     Assert.Null(agent.Call("create_file", Name("more") + "}").Error);
+            }
+        }
+
+        [Fact]
+        public void TheSizeOfAllFilesIsLimited()
+        {
+            using (var access = Create())
+            {
+                var (description, version) = (Encoding.UTF8.GetBytes(AgentYaml), WorkspaceFixtures.Version());
+                var files = new NewFiles(() => access.Settings.Agents.Folder, folder => true, description.Length + 1);
+                files.Create("one", description, version);
+                Assert.Equal("limit-reached", Assert.Throws<ToolException>(() => files.Create("two", description, version)).Code);
+                Assert.Single(GetFiles(access));
             }
         }
 

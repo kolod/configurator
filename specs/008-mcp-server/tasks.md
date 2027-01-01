@@ -195,11 +195,11 @@ description: "Task list for the MCP server in the main program"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T068 [P] Break every rule of FR-024 to FR-036d and FR-040 once in a temporary copy and see that a test fails; add the missing tests in `Tests/Agents/`, and complete the table in [data-model.md](data-model.md#tests-of-the-rules) (SC-002)
-- [ ] T069 [P] Check [contracts/mcp-tools.md](contracts/mcp-tools.md) and [contracts/agent-log.md](contracts/agent-log.md) with an agent and a reader of the log made from these documents alone, outside the repository; correct the contracts (FR-044, FR-050)
-- [ ] T070 [P] Complete `AppTests/SingleFileTests.cs`: one file under 5 MB, no build path; run all tests in the 32-bit form too, and note the results in [quickstart.md](quickstart.md)
-- [ ] T071 Complete the safety review `specs/008-mcp-server/checklists/safety.md` with Principles I, II, IV and VIII, both ways of connection, files, log and what remains (depends on T068, T069)
-- [ ] T072 Describe the feature in `README.md`: access, functions, both connections, proposals, folders, log, warnings, contracts; the section "Bridge for agents" no longer says that it is of no use (depends on T071)
+- [X] T068 [P] Break every rule of FR-024 to FR-036d and FR-040 once in a temporary copy and see that a test fails; add the missing tests in `Tests/Agents/`, and complete the table in [data-model.md](data-model.md#tests-of-the-rules) (SC-002)
+- [X] T069 [P] Check [contracts/mcp-tools.md](contracts/mcp-tools.md) and [contracts/agent-log.md](contracts/agent-log.md) with an agent and a reader of the log made from these documents alone, outside the repository; correct the contracts (FR-044, FR-050)
+- [X] T070 [P] Complete `AppTests/SingleFileTests.cs`: one file under 5 MB, no build path; run all tests in the 32-bit form too, and note the results in [quickstart.md](quickstart.md)
+- [X] T071 Complete the safety review `specs/008-mcp-server/checklists/safety.md` with Principles I, II, IV and VIII, both ways of connection, files, log and what remains (depends on T068, T069)
+- [X] T072 Describe the feature in `README.md`: access, functions, both connections, proposals, folders, log, warnings, contracts; the section "Bridge for agents" no longer says that it is of no use (depends on T071)
 - [ ] T073 Manual checks with the user as in "By hand, before a release" of [quickstart.md](quickstart.md): real device, bridge on a second computer, Windows 7 SP1, firewall, SC-001; note the results there (depends on T072)
 
 ---

@@ -7,6 +7,7 @@ using Configurator.Core.Agents;
 using Configurator.Core.Archives;
 using Configurator.Core.Descriptions;
 using Configurator.Core.Interfaces;
+using Configurator.Core.Problems;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Bridging;
 using Configurator.Core.Tests.Communication;
@@ -160,6 +161,43 @@ parameters:
                 Assert.DoesNotContain(token, log);
                 Assert.DoesNotContain(token, File.ReadAllText(access.SettingsPath));
             }
+        }
+
+        /// <summary>The key that replaces another one is as secret as the first, and so is the first afterwards.</summary>
+        [Fact]
+        public void AReplacedKeyIsNotInTheLogEither()
+        {
+            using (var access = new LocalAccess(AgentFunctions.All))
+            {
+                var first = access.Settings.Agents.Token.Text;
+                Assert.True(access.Do(() => access.Server.ReplaceToken()));
+                var second = access.Settings.Agents.Token.Text;
+                Assert.NotEqual(first, second);
+                using (var agent = access.CreateAgent())
+                    foreach (var token in new[] { first, second })
+                        Assert.Equal("no-description", agent.Call("list_parameters", "{\"search\":" + Quote(token) + "}").Error);
+
+                var log = access.ReadLogText();
+                Assert.Contains("hidden", log);
+                Assert.DoesNotContain(first, log);
+                Assert.DoesNotContain(second, log);
+            }
+        }
+
+        /// <summary>Nothing asks for these today, because every caller leaves secret items out before. A later one could forget it.</summary>
+        [Fact]
+        public void SecretValuesAreHeldBackWhereverTheyAreAskedFor()
+        {
+            var description = OnlineFixtures.Describe(Yaml).Description;
+            var values = new AgentValues(description);
+            var code = description.Find(ArchiveFixtures.Key("CODE"));
+            Assert.Equal("{\"hidden\":true}", values.CreateState(code, RawValue.FromInteger(SecretNumber), ValueLookup.Empty).ToString());
+
+            // A message about another item can name the value too.
+            var text = new DescriptionText(Encoding.UTF8.GetBytes(Yaml), description);
+            var message = text.Hide(new Problem(Severity.Warning, ProblemCode.InvalidDefault, "x", 1, 1, "LIM", SecretDefault.ToString()));
+            Assert.DoesNotContain(SecretDefault.ToString(), message);
+            Assert.Contains(DescriptionText.Replacement, message);
         }
     }
 }

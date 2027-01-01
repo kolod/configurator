@@ -29,14 +29,14 @@ One text with a JSON object. After a mistake `isError` is true, and the object i
 |------|---------|
 | `not-permitted` | `function`: what the person has to permit |
 | `invalid-argument` | `argument`; for `description` and `interface` also `possible`: those that there are |
-| `busy` | the person is using the program, another operation runs, a device is connected already, or the connection to be ended is one of the person; try again later |
+| `busy` | the person is using the program, another operation runs, a device is connected already or still connected, the connection to be ended is one of the person, or the device has changed values that are in no file yet; `message` says which |
 | `not-connected`, `no-file`, `no-description` | what is missing |
 | `connection-failed`, `device-lost`, `cancelled` | with `cause`; after a cancelled search also `devices`: those found before |
 | `refused-proposal` | `reasons`: item, reason, nearest valid values |
 | `other-description` | the open file belongs to another device |
 | `proposal-open` | another one waits for a decision |
 | `unsaved-changes` | the open file has changes that are not saved |
-| `invalid-description` | `problems`: line, column, severity, code, message |
+| `invalid-description` | `problems`: line, column, severity, code, message; empty if only the marks of an agent are missing, which `message` says |
 | `secret-default` | this description tells a secret value, so an agent cannot change it |
 | `file-exists`, `limit-reached`, `not-saved` | creating and saving; `not-saved` also if the open file cannot be read or another program has changed it |
 | `no-log` | the log cannot be written, so no changes are possible and no files are created |
@@ -64,12 +64,12 @@ A limit that is the value of another parameter is `{ "parameter": number }`.
 | `search_devices` | S | `description`, `interface`?, `adapters`?, `baudRate`?, `frame`?, `address`? | devices found with the settings of each; also after a cancellation |
 | `get_connection` | R | – | state, device, model, serial number, firmware, interface, address, router, verified, who connected |
 | `connect_device` | R | `description`, `adapter`, `interface`?, `baudRate`, `frame`, `address` | as `get_connection`, with the check of the identity |
-| `disconnect_device` | R | – | only for a connection that an agent made |
+| `disconnect_device` | R | – | only for a connection that an agent made; `busy` as long as the device has changed values that are in no file yet, because only the person can give them up |
 | `read_parameters` | R | `numbers` (≤ 100) or `group` with `from`? | values, read now |
 | `compare_with_device` | F and R | `version`, `settingsOnly`? (true), `from`? | reads the compared items when `from` is missing; `first` and `device`, otherwise as `compare_saved_versions` |
 | `propose_device_changes` | W | `changes` (`number`, `value` as text or `raw`), `reason` | proposal |
 | `propose_file_values` | C | `version`, `changes`, `reason` | proposal |
-| `propose_file_description` | C | `text`, `reason` | proposal |
+| `propose_file_description` | C | `text`, `reason` | proposal; only while no device is connected |
 | `create_file` | C | `name`, `text` or `description`, `values`? (≤ 2000) or `fromDevice`? (needs R), `comment`? | `path`, `version`, `values`: how many, `complete`, `warnings` |
 | `get_proposal` | W or C | `proposal`, `waitSeconds`? (≤ 30) | state, results, backup, expiry |
 | `withdraw_proposal` | W or C | `proposal` | state; without an effect after the confirmation |
@@ -85,6 +85,25 @@ A limit that is the value of another parameter is `{ "parameter": number }`.
 - `description` is an id with its place, as `list_descriptions` gives it: `shipped:<id>`, `folder:<id>` or `open-file`; a second one with the same id ends with `#2`. No tool takes a path, a network address, a password or a key.
 - A description from an agent (`text`) must have `verified: false` and `agent: true` under `device`.
 - Only `propose_…`, `create_file` and `withdraw_proposal` lack `readOnlyHint`; none has `destructiveHint`, since a person decides.
+
+### Fields
+
+Of the results that the table describes only in words. `?`: not always there. Identity: `model`?, `serial`?, `firmware`?; `hidden`? names those of them that come from a secret parameter.
+
+| Tool | Fields |
+|------|--------|
+| `get_program_info` | `name`, `version`, `contract`, `permitted`, `connected` |
+| `list_interfaces` | `adapters`: `name`, `description`?, `router` |
+| `list_descriptions` | `count`, `descriptions`: `id`?, `device`, `name`, `manufacturer`, `revision`, `verified`, `fromAgent`, `place`, `file`, `problems` (how many), `mistakes`? or `cause`? |
+| `list_parameters` | `device`: `name`, `verified`, `fromAgent`; `count`; `groups`? of a whole description: `id`, `name`, `count`; `parameters`: `number`, `name`, `group`?, `type`, `length`?, `unit`?, `min`?, `max`?, `step`?, `options`? and `special`? (`raw`, `name`), `bits`? (`bit`, `name`), `default`?, `access` (`read`, `write`, `read-write`), `marks`?, `description`?, `visibleIf`?, `writeIf`? |
+| `get_open_file` | `file`, `description` (fields of a device as in `list_descriptions`), `count`, `versions`: `number`, `time`, `origin`, `complete`, `comment`?, `agent`?, `device`? with the identity |
+| `search_devices` | `end`, `attempts`, `devices`: `kind`, `interface`, `adapter`, `router`, `baudRate`? and `frame`? (not with a converter), `address`, identity; `unusable`?: `adapter`, `cause` |
+| `get_connection`, `connect_device` | `state`, and with a device: `device` (`name`, identity, `verified`, `fromAgent`?), the settings as in `search_devices`, `identity` (`state`; `checks`: `property`, `state`, `parameter`?, `expected`?, `actual`?, or `hidden`), `identified`, `connectedBy` (`agent`, `person`), `cause`? of a loss |
+| `read_parameters` | `device`, `values`: as **Value** |
+| `compare_saved_versions` | `first`, `second`: the numbers; `count`, `differences`: `number`, `name`, `kind`, `first` and `second`, each with `value` and `raw` or with `unread`; `notCompared`? |
+| `compare_with_device` | the same, with `device` instead of the number `second`, and in each difference `present` instead of `second` |
+
+`next` is there if more follows.
 
 ## Proposal
 

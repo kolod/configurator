@@ -92,14 +92,24 @@ If the dialog is closed without a decision, `shown` becomes `open` again. That t
 
 ## Tests of the rules
 
+Without another name the tests are in `Configurator.Core.Tests`. Each rule was broken in a temporary copy, and the tests named here failed (T068).
+
 | Rule | Where it is tested |
 |------|--------------------|
 | every tool with each of the 64 sets of functions | `Agents/PermissionTests` |
-| each state and end of a proposal | `Agents/ProposalTests` |
-| no path to a write besides the known ones; the agents' part cannot confirm | `ConfirmationTests`, completed |
-| no secret value in answers, log, failures | `Agents/SecretTests`: a device whose secret values are unmistakable texts |
-| names of files and folders | `Agents/FileCreationTests` |
-| each protection of research R-13 | `Descriptions/ProtectionComparerTests` |
-| a file changes only as it was shown, after a copy of the whole file | `Workspaces/FileChangeTests`, `Agents/FileProposalTests` |
-| reading of files; no other file can be reached | `Agents/FileToolTests` |
-| each box of the dialogs | `FileProposalDialogTests`, `ProposalDialogTests` |
+| FR-024 | `ConfirmationTests`: no path to a write or to a change of a file besides the known ones, the agents' part cannot confirm, each confirmation works once; `Agents/ProposalTests` and `FileProposalTests`: only for the list that was shown |
+| FR-025 | main program: `ProposalDialogTests`, `FileProposalDialogTests`: what is shown, "Refuse" is preselected, Esc decides nothing, nothing can be confirmed after the end |
+| FR-026 | `Communication/ProposalPlanTests`, `Agents/ProposalTests`: all reasons together, marked items only by choice |
+| FR-027 to FR-029 | `Agents/ProposalTests`: each state and end; other values; waiting; each result |
+| FR-030 | `Agents/ProposalTests`: a repeated request, a cut connection; `McpEndpointTests`: unknown session, used number |
+| FR-031 | `Communication/ProposalExecutionTests`: nothing but the changes is sent; `Agents/DeviceToolTests`: no tool has an argument for a command |
+| FR-032, FR-034 | `ProposalPlanTests`, `ProposalExecutionTests`: cannot be declined, comes first, without it nothing is written |
+| FR-033 | `Agents/ProposalTests`: open file, other device, values and edits that are not saved; no secret value in it |
+| FR-035, FR-036, FR-036a | `Workspaces/FileChangeTests`, `Agents/FileProposalTests`: only as shown, after a copy of the whole file, older versions unchanged |
+| FR-036b, FR-036c | `Agents/FileCreationTests`, `AgentAccessSettingsTests`: names, folder, existing files, number and size, mistakes with their place |
+| FR-036d | `Descriptions/ProtectionComparerTests`; `FileChangeTests`: marks, each decision; main program: `FileProposalDialogTests`, a box for each, the note in every dialog before a write |
+| FR-038, FR-039: reading of files; no other file can be reached | `Agents/FileToolTests` |
+| FR-040, FR-042 | `Agents/SecretTests`: a device whose secret values are unmistakable texts; keys in requests, also replaced ones |
+| FR-043 | `Agents/ProposalTests`, `FileProposalTests`, `LoggedRunTests`: without the log nothing is changed |
+
+Three checks can be removed without a failing test, because another one comes before them: `Proposals.Add` with an open proposal (`ProposalTools` refuses it), `Proposals.Check` for another device with an unbroken connection (a connection ends before the next one begins), and `NewFiles.Create` for a description with mistakes (`FileTools.ReadText` refuses it). They stay as a second line.

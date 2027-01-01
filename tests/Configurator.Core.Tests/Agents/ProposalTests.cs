@@ -127,6 +127,9 @@ namespace Configurator.Core.Tests.Agents
                     var backup = (Dictionary<string, object>)Get(agent)["backup"];
                     Assert.Equal((path, 2), (backup["file"], backup["version"]));
                     Assert.Equal((2, 1), access.Do(() => (access.Workspace.File.Versions.Count, access.Workspace.Version.Number)));
+                    // Nobody has agreed to keep the secret value (FR-033).
+                    var saved = ParameterArchive.Open(path).Value.Versions[1];
+                    Assert.Equal((null, UnreadReason.Secret), (saved.Find(ArchiveFixtures.Key("F0.21")), saved.Unread[ArchiveFixtures.Key("F0.21")]));
 
                     // Values that are not saved: the open file stays as it is.
                     access.Do(() => access.Workspace.Load("1"));
@@ -135,6 +138,19 @@ namespace Configurator.Core.Tests.Agents
                     Assert.Equal(access.Settings.Agents.Folder, Path.GetDirectoryName((string)((Dictionary<string, object>)Get(agent, 2)["backup"])["file"]));
                     Assert.Equal(2, ParameterArchive.Open(path).Value.Versions.Count);
                     Assert.NotNull(access.Do(() => access.Workspace.Loaded));
+                }
+
+                // The same with an edit that is not saved, made before the device was connected.
+                using (var access = new LocalAccess(AgentFunctions.All, () => OnlineFixtures.Create(_device, true), parts: CreateParts()))
+                using (var agent = access.CreateAgent())
+                {
+                    Assert.True(access.Do(() => access.Workspace.Open(path)).Succeeded);
+                    access.Do(() => access.Workspace.SetValue(OnlineFixtures.Find(access.Workspace, "F1.02"), "7"));
+                    Assert.Equal(1, access.Do(() => access.Workspace.EditCount));
+                    Assert.True(access.Do(() => access.Workspace.Connect(OnlineFixtures.Direct(access.Workspace.GetPresentEntry()))).Succeeded);
+                    agent.Call("propose_device_changes", Changes(("F1.01", "103")));
+                    Show(access);
+                    Assert.Equal(access.Settings.Agents.Folder, Path.GetDirectoryName(access.Do(() => access.Server.Proposal.Target.Path)));
                 }
 
                 // The file of another device.
