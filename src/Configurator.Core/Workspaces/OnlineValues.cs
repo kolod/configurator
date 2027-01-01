@@ -151,6 +151,15 @@ namespace Configurator.Core.Workspaces
             }
         }
 
+        /// <summary>The same after changes of an agent. They are not in the version that is shown, so they are only in the device (FR-038 of feature 003).</summary>
+        public void ForgetAfterProposal(ChangeReport report)
+        {
+            ForgetAfter(report);
+            foreach (var result in report.Results.Where(r => r.State != WriteState.NotAttempted && r.State != WriteState.Refused))
+                if (!Equals(result.ReadBack, result.Write.Present) && result.Write.Item.Access != Access.Write && !_changed.Contains(result.Write.Item))
+                    _changed.Add(result.Write.Item);
+        }
+
         /// <summary>The visible rows wait for their values again.</summary>
         public void ReadAgain()
         {

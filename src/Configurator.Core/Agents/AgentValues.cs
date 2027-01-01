@@ -70,6 +70,62 @@ namespace Configurator.Core.Agents
             return result;
         }
 
+        /// <summary>A value of an item that is not secret: as the window shows it, and raw.</summary>
+        /// <param name="values">Those that belong together with it, because they may be its scale.</param>
+        public JsonTree CreateState(Item item, RawValue raw, IValueLookup values)
+        {
+            if (IsSecret(item))
+                return new JsonTree { { "hidden", true } };
+            if (raw == null)
+                return JsonTree.Null;
+            var result = new JsonTree();
+            if (!HasSecretScale(item))
+                result.Add("value", new RowValues(_description) { Language = Language, Culture = CultureInfo.InvariantCulture }.Format(item, raw, values));
+            result.Add("raw", CreateRaw(raw));
+            return result;
+        }
+
+        /// <summary>
+        /// Whether scale, limits or condition of the item need a secret value. By trying values an agent could find that one out, so it must not learn
+        /// whether a value is possible.
+        /// </summary>
+        public bool DependsOnSecret(Item item) =>
+            ItemDependencies.OfValue(_description, item).Concat(ItemDependencies.OfCondition(_description, item)).Any(i => i != item && IsSecret(i));
+
+        /// <summary>Why a change is refused, with the nearest values that are possible.</summary>
+        public JsonTree CreateReason(Exclusion exclusion)
+        {
+            var result = CreateReason(exclusion.Key.ToString(), GetName(exclusion.Reason), DeviceText.Get(exclusion, Language));
+            AddNearest(result, exclusion.Input);
+            return result;
+        }
+
+        public JsonTree CreateReason(Item item, InputResult input)
+        {
+            var result = CreateReason(item.Key.ToString(), input.Status == InputStatus.Undetermined ? "undetermined-value" : "invalid-value", DeviceText.Get(input, Language));
+            AddNearest(result, input);
+            return result;
+        }
+
+        /// <param name="number">Null if it is not about one change.</param>
+        public static JsonTree CreateReason(string number, string reason, string message)
+        {
+            var result = new JsonTree();
+            if (number != null)
+                result.Add("number", number);
+            result.Add("reason", reason);
+            result.Add("message", message);
+            return result;
+        }
+
+        private static void AddNearest(JsonTree reason, InputResult input)
+        {
+            if (input?.Lower != null)
+                reason.Add("below", input.Lower.GetText(Language));
+            if (input?.Upper != null)
+                reason.Add("above", input.Upper.GetText(Language));
+        }
+
         /// <summary>What the description tells about a parameter.</summary>
         public JsonTree CreateParameter(Item item)
         {

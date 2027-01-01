@@ -180,7 +180,7 @@ namespace Configurator.Core.Agents
             if (!IsOwn)
                 throw new ToolException("busy", "The person has made this connection, so only the person can end it.");
             if (_workspace.PendingLoss.HasFlag(PendingLoss.ChangedInDevice))
-                throw new ToolException("busy", "The person has changed values in this device that are not saved, so only the person can end the connection.");
+                throw new ToolException("busy", "Values in this device have been changed and are not saved, so only the person can end the connection.");
             await _workspace.Disconnect();
             return Describe();
         });
@@ -393,7 +393,7 @@ namespace Configurator.Core.Agents
         }
 
         /// <summary>Waits until neither the person nor another request uses the program, and then acts at once.</summary>
-        private async Task<JsonTree> WhenFree(ToolCall call, Func<IReadOnlyList<DescriptionEntry>, IReadOnlyList<AdapterInfo>, Task<JsonTree>> action)
+        internal async Task<JsonTree> WhenFree(ToolCall call, Func<IReadOnlyList<DescriptionEntry>, IReadOnlyList<AdapterInfo>, Task<JsonTree>> action)
         {
             var needsPlaces = call.Tool.Arguments.Any(a => a.Name == "description");
             // Both can take a moment, so not on the thread of the window.
@@ -415,7 +415,7 @@ namespace Configurator.Core.Agents
         }
 
         /// <summary>An operation that ends after the present request to the device, if the agent, the person or the end of the access wants it.</summary>
-        private async Task<T> Operate<T>(ToolCall call, Func<Task<T>> begin)
+        internal async Task<T> Operate<T>(ToolCall call, Func<Task<T>> begin)
         {
             var isRunning = true;
             void Report(object sender, WorkspaceChangedEventArgs e)
@@ -443,15 +443,15 @@ namespace Configurator.Core.Agents
         }
 
         /// <summary>If neither the agent nor the end of the access has cancelled it, it was the person.</summary>
-        private static ToolException CreateCancelled(ToolCall call, params (string Name, JsonTree Value)[] details)
+        internal static ToolException CreateCancelled(ToolCall call, params (string Name, JsonTree Value)[] details)
         {
             if (call.Cause == CancelCause.None)
                 call.Cancel(CancelCause.Person);
             return ToolCatalog.CreateCancelled(call.Cause, details);
         }
 
-        private static ToolException CreateNotConnected() => new ToolException("not-connected", "No device is connected.");
+        internal static ToolException CreateNotConnected() => new ToolException("not-connected", "No device is connected.");
 
-        private static ToolException CreateLost(string cause) => new ToolException("device-lost", "The connection to the device was lost.", ("cause", JsonTree.Of(cause ?? "unknown")));
+        internal static ToolException CreateLost(string cause) => new ToolException("device-lost", "The connection to the device was lost.", ("cause", JsonTree.Of(cause ?? "unknown")));
     }
 }

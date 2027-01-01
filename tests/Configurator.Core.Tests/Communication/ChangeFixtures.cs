@@ -49,6 +49,22 @@ namespace Configurator.Core.Tests.Communication
         public static ChangePlan PlanRestore(DeviceSession session, ValueVersion version, params string[] include) =>
             ChangePlanner.PlanRestore(session, version, ArchiveFixtures.Time.AddHours(1), "1.0", include.Select(ArchiveFixtures.Key));
 
+        public static Dictionary<ItemKey, RawValue> Values(params (string Key, long Value)[] changes) =>
+            changes.ToDictionary(c => ArchiveFixtures.Key(c.Key), c => RawValue.FromInteger(c.Value));
+
+        /// <summary>As an agent proposes it, without a choice of the person.</summary>
+        public static ChangePlan PlanProposal(DeviceSession session, params (string Key, long Value)[] changes) =>
+            PlanProposal(session, new string[0], changes);
+
+        /// <param name="include">What the person has chosen.</param>
+        public static ChangePlan PlanProposal(DeviceSession session, string[] include, params (string Key, long Value)[] changes) =>
+            ChangePlanner.PlanProposal(session, Values(changes), "Claude Code", ArchiveFixtures.Time.AddHours(1), "1.0", include.Select(ArchiveFixtures.Key));
+
+        public static string Reasons(IEnumerable<Exclusion> exclusions) => string.Join(" ", exclusions.Select(e => $"{e.Key}={e.Reason}"));
+
+        /// <summary>The fictional converter without the parameters that this program cannot read, so that a copy is complete.</summary>
+        public static DeviceDescription Readable { get; } = DescriptionFixtures.ReadText(DriveFixtures.AddMeasured(DriveFixtures.Create(), 0)).Value;
+
         /// <summary>What the fictional converter asks for.</summary>
         public static Decisions Decide(bool copyDeclined = false) => new Decisions
         {

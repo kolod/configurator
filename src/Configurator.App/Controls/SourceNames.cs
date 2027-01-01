@@ -19,7 +19,7 @@ namespace Configurator.App.Controls
         /// <summary>Long enough for the greetings of known converters.</summary>
         private const int MaxConverterName = 40;
 
-        /// <summary>Number, time, origin, completeness, device and comment of a version.</summary>
+        /// <summary>Number, time, origin, completeness, device, agent and comment of a version.</summary>
         public static string Describe(ValueVersion version)
         {
             var device = version.Device == null ? "" : string.Join(" ", new[] { version.Device.Model, version.Device.Firmware, version.Device.Serial }.Where(t => !string.IsNullOrWhiteSpace(t)));
@@ -27,6 +27,7 @@ namespace Configurator.App.Controls
             {
                 version.Number.ToString(), version.Created.LocalDateTime.ToString("g"), AppText.Get(version.Origin),
                 AppText.Get(version.IsComplete ? "Version_Complete" : "Version_Incomplete"), device,
+                version.Agent == null ? "" : AppText.Format("Version_Agent", version.Agent),
                 string.IsNullOrWhiteSpace(version.Comment) ? "" : "“" + RowText.ToOneLine(version.Comment) + "”"
             }.Where(t => t.Length > 0));
         }

@@ -11,14 +11,15 @@
 | `refused` | `cause` (`protection`: no HTTPS, or the certificate was not accepted; `host`, `web-page`, `path`, `token`, `form`), `address` of the last caller, `count`: callers with this cause since the last such line; at most one line a minute for each cause |
 | `request` | `request` (counts up), `session`, `tool`, `arguments`, `decision` (`permitted`, `refused`), `reason` |
 | `result` | `request`, `ok`, `answer`, `durationMs`, `shortened` |
-| `proposal` | `proposal`, `request`, `state`, `cause`: each change of the state; `confirmed` and `refused` come from the person |
+| `proposal` | `proposal`, `request`, `state`, `cause` as in [mcp-tools.md](mcp-tools.md#proposal): each change of the state; `confirmed` and `refused` come from the person |
 | `backup` | `proposal`, `file`, `version`, `ok`, `cause` |
-| `write` | `proposal`, `number`, `before`, `new`, `present`, `result` as in [mcp-tools.md](mcp-tools.md#proposal) |
+| `write` | `proposal`, `number`, `before`, `new`, `present` (each with `value` and `raw`), `result` as in [mcp-tools.md](mcp-tools.md#proposal) |
 | `file` | `request`, `name`, `length`, `sha256`: a created file |
 
 - `request` and `session` count from 1 again after each `access` with `on`, also within a file. This line comes before all others of an access; if it could not be written at once, it is made up for before the next line, and so is `functions`. A start that failed, for example because the port is in use, has no line.
 - `request`, `backup` and the state `confirmed` are on the disk before the next step begins. `access` with `off` is missing after an end by force, and so is the `result` of an interrupted request. The program itself waits at most 1 s for a request when it is closed, so that one can also lack its `result` then.
-- `"hidden": true` stands for something left out: values of secret items, values of unknown numbers, descriptions (then with `length` and `sha256`), and parts equal to a key or token.
+- `"hidden": true` stands for something left out: values of secret items, values of unknown numbers, also when an agent proposes them, descriptions (then with `length` and `sha256`), and parts equal to a key or token.
+- What a person has confirmed goes on after the end of the access. Its lines still belong to this access, whose `off` comes after them.
 - A new file at the change of the day and above 10 MB. Above 100 MB in all the oldest files are deleted, only those with a name of this form.
 - Methods without a tool (`initialize`, `ping`, `tools/list`) have no line of their own. Messages that are no valid request are a `request` without `arguments`, with their length.
 - Names and values of parameters are readable. Treat the file accordingly.

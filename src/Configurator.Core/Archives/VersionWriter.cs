@@ -66,6 +66,8 @@ namespace Configurator.Core.Archives
                 json.Write("comment", version.Comment);
             if (version.Author != null)
                 json.Write("author", version.Author);
+            if (version.Agent != null)
+                json.Write("agent", version.Agent);
             json.Write("program", version.Program);
             json.BeginObject("description");
             json.Write("id", version.DescriptionId);

@@ -7,6 +7,7 @@ All texts in six languages. Nothing here opens by itself in front of the person,
 | Command | Available |
 |---------|-----------|
 | Access … | always |
+| Show proposal … | a proposal waits for a decision |
 | Stop access | access is on; acts at once |
 | Show log | there is a log |
 

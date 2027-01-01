@@ -51,6 +51,10 @@ namespace Configurator.Core.Agents
         public McpSession Session { get; }
         public Tool Tool { get; }
         public JsonTree Arguments { get; }
+
+        /// <summary>Its number in the log; 0 if it could not be written.</summary>
+        public long Request { get; set; }
+
         public CancellationToken Token => _cancellation.Token;
         private Action OnProgress { get; }
 
@@ -97,6 +101,9 @@ namespace Configurator.Core.Agents
 
         /// <summary>Null if it was not given.</summary>
         public string GetText(string name) => Find(name)?.Text;
+
+        /// <summary>The objects of a list, already checked.</summary>
+        public IReadOnlyList<JsonTree> GetObjects(string name) => Find(name)?.Items;
 
         /// <summary>Null if it was not given.</summary>
         public int? GetInteger(string name) => Find(name) is JsonTree value ? int.Parse(value.Text, System.Globalization.CultureInfo.InvariantCulture) : (int?)null;

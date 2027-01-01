@@ -70,9 +70,26 @@ of `claude -p`, without the settings and plugins of the user and without other M
 | 3 | one call with 95 parameters and a slowed device took 77 s and gave all values; no time limit was hit. The bar counted from 1 to 95 |
 | 5 | goes on by itself with the next use of a tool, without `/mcp`: the call with the old session is refused (`unknown-session`), Claude Code begins a new one and sends the call again. The device stays connected meanwhile |
 
-No write request reached the device, and the token is not in the log. Step 4 follows with the proposals (T049).
+No write request reached the device, and the token is not in the log. Step 4 is below.
 
 - The first question was sent before Claude Code had connected the MCP server. The model then had no tools and invented an answer. That lies with `claude -p`, not with the program: wait for the server before the first question.
 - After the access was started again, the log counted `request` and `session` from 1 without a line between. The line `access` (T032) will separate them; [agent-log.md](contracts/agent-log.md) says so now.
 
 Not tried: the interactive window of Claude Code, other models, a real device.
+
+### As soon as proposals worked (T049)
+
+2027-01-01, the same set-up with "Search", "Read" and "Write parameters" permitted, model Haiku. The person was played by a script that pressed the buttons of the real dialog.
+
+| Case | Result |
+|------|--------|
+| a value that is not possible (F0.07 to 45 Hz, lowest 50) | refused at once with the reason and the nearest value; no dialog. The model passed this on, wrote nothing and asked what to do |
+| F1.01 from 879 % to 100 %, confirmed after 2 minutes | the model proposed it, waited once for 30 s with `get_proposal`, then told the user that the person has to confirm, and ended its turn. It did **not** fetch the result by itself. Asked 3 s after the writing, it read the parameter and `get_proposal`, and named the result, the backup with its path and the needed restart |
+| F0.20, marked as dangerous, refused | `needsChoice` named it, and the dialog said that it was not chosen. The waiting `get_proposal` answered at once; the model said that nothing was written and did not propose it again |
+
+One write reached the device, after the confirmation and after the line `backup` of the log. The token is not in the log.
+
+- The result is not lost if the model does not wait: it gets it with the next question (R-6).
+- The reason that the model gave for F1.01 was wrong in substance ("output frequency scaling"). It is only the word of the agent; the person decides by the list.
+
+Not tried: a proposal that runs out, other models, the interactive window, a real device.

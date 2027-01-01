@@ -218,7 +218,7 @@ namespace Configurator.Core.Agents
             McpSession session, replaced;
             lock (_lock)
             {
-                replaced = _sessions.Count < MaxSessions ? null : _sessions.Values.Where(s => !s.IsWorking).OrderBy(s => s.LastUsed.Elapsed).FirstOrDefault();
+                replaced = _sessions.Count < MaxSessions ? null : _sessions.Values.Where(s => !s.IsWorking && !s.HasOpenProposal).OrderBy(s => s.LastUsed.Elapsed).FirstOrDefault();
                 if (_isOver || _sessions.Count >= MaxSessions && replaced == null)
                     session = null;
                 else

@@ -1374,4 +1374,73 @@ Wird dieses Programm in einen anderen Ordner verschoben, übernehmen Sie den zwe
   <data name="AgentLog_Failed" xml:space="preserve">
     <value>Die Datei kann nicht gelesen werden: {0}</value>
   </data>
+  <data name="Menu_ShowProposal" xml:space="preserve">
+    <value>&amp;Vorschlag zeigen …</value>
+  </data>
+  <data name="Proposal_None" xml:space="preserve">
+    <value>Es ist kein Vorschlag eines Agenten offen.</value>
+  </data>
+  <data name="AgentBar_Proposal" xml:space="preserve">
+    <value>Ein Agent schlägt Änderungen vor: {0}, noch {1} min</value>
+  </data>
+  <data name="AgentBar_Show" xml:space="preserve">
+    <value>Zeigen …</value>
+  </data>
+  <data name="Proposal_Refuse" xml:space="preserve">
+    <value>Ablehnen</value>
+  </data>
+  <data name="Proposal_Title" xml:space="preserve">
+    <value>Vorschlag eines Agenten</value>
+  </data>
+  <data name="Proposal_Agent" xml:space="preserve">
+    <value>Ein Agent, der sich selbst „{0}“ nennt, schlägt diese Änderungen vor, mit dieser Begründung:</value>
+  </data>
+  <data name="Proposal_Unnamed" xml:space="preserve">
+    <value>Ein Agent ohne Namen schlägt diese Änderungen vor, mit dieser Begründung:</value>
+  </data>
+  <data name="Proposal_ValuesChanged" xml:space="preserve">
+    <value>Das Gerät hat jetzt andere aktuelle Werte als die, die Sie gesehen haben. Es wurde nichts geschrieben. Bitte prüfen Sie die Liste noch einmal.</value>
+  </data>
+  <data name="Proposal_NotVerified" xml:space="preserve">
+    <value>Die Beschreibung dieses Geräts wurde nicht an einem echten Gerät geprüft. Ihre Grenzen und Warnungen können falsch sein.</value>
+  </data>
+  <data name="Proposal_ToChoose" xml:space="preserve">
+    <value>Markierte Parameter, die nicht gewählt sind: {0}. Sie sind gefährlich, gehören zur Kommunikation oder zu einem bestimmten Gerät und werden nur geschrieben, wenn Sie jeden einzeln in der Liste ankreuzen.</value>
+  </data>
+  <data name="Proposal_CopyToFile" xml:space="preserve">
+    <value>Zuerst werden die aktuellen Werte, ohne geheime, als weitere Version in dieser Datei gespeichert:</value>
+  </data>
+  <data name="Proposal_CopyToNewFile" xml:space="preserve">
+    <value>Zuerst werden die aktuellen Werte, ohne geheime, in dieser neuen Datei gespeichert:</value>
+  </data>
+  <data name="Proposal_TimeLeft" xml:space="preserve">
+    <value>Zeit für die Entscheidung: {0} min</value>
+  </data>
+  <data name="Proposal_Expired" xml:space="preserve">
+    <value>Die Zeit für die Entscheidung ist abgelaufen. Es wurde nichts geschrieben.</value>
+  </data>
+  <data name="Proposal_Withdrawn" xml:space="preserve">
+    <value>Der Agent hat den Vorschlag zurückgezogen. Es wurde nichts geschrieben.</value>
+  </data>
+  <data name="Proposal_Refused" xml:space="preserve">
+    <value>Der Vorschlag wurde abgelehnt. Es wurde nichts geschrieben.</value>
+  </data>
+  <data name="Proposal_NoLog" xml:space="preserve">
+    <value>Das Protokoll der Agenten kann nicht geschrieben werden, und ohne es wird nichts geändert. In das Gerät wurde nichts geschrieben.</value>
+  </data>
+  <data name="Proposal_NoSession" xml:space="preserve">
+    <value>Der Agent ist nicht mehr verbunden. Es wurde nichts geschrieben.</value>
+  </data>
+  <data name="Proposal_NoPermission" xml:space="preserve">
+    <value>Agenten dürfen das nicht mehr vorschlagen. Es wurde nichts geschrieben.</value>
+  </data>
+  <data name="Header_Proposed" xml:space="preserve">
+    <value>Neuer Wert</value>
+  </data>
+  <data name="Version_Agent" xml:space="preserve">
+    <value>für den Agenten {0}</value>
+  </data>
+  <data name="Report_CopyFile" xml:space="preserve">
+    <value>Die Werte vor dem Schreiben sind als Version {0} von {1} gespeichert.</value>
+  </data>
 </root>

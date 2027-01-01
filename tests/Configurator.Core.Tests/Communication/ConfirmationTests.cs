@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Configurator.Core.Agents;
 using Configurator.Core.Communication;
 using Configurator.Core.Communication.Modbus;
 using Configurator.Core.Communication.Oven;
@@ -147,7 +148,7 @@ namespace Configurator.Core.Tests.Communication
 
             var takers = types.Where(t => t.IsVisible).SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
                 .Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(Confirmation)));
-            Assert.Equal(new[] { (typeof(ChangeExecutor), "Execute"), (typeof(Workspace), "Execute") },
+            Assert.Equal(new[] { (typeof(AgentServer), "Confirm"), (typeof(ChangeExecutor), "Execute"), (typeof(Workspace), "Execute") },
                 takers.Select(m => (m.DeclaringType, m.Name)).OrderBy(m => m.DeclaringType.Name));
             // The workspace only hands the confirmation on, by its worker.
             Assert.All(Callers(types, typeof(ChangeExecutor).GetMethod("Execute")), c => Assert.Equal(typeof(DeviceWorker), c.DeclaringType.DeclaringType ?? c.DeclaringType));
@@ -155,6 +156,23 @@ namespace Configurator.Core.Tests.Communication
             var makers = types.SelectMany(t => t.GetMethods(All).Cast<MethodBase>().Concat(t.GetConstructors(All)))
                 .Where(m => Calls(m, typeof(Confirmation).GetConstructors(All).Single()));
             Assert.Equal((typeof(ChangePlan), "Confirm"), (makers.Single().DeclaringType, makers.Single().Name));
+
+            // What an agent sends never becomes a confirmation: only the window calls these (FR-024).
+            foreach (var called in new[]
+                     {
+                         typeof(ChangePlan).GetMethod("Confirm"), typeof(ChangePlanner).GetMethod("PlanChanges"), typeof(ChangePlanner).GetMethod("PlanRestore"),
+                         typeof(Workspace).GetMethod("PlanChange"), typeof(Workspace).GetMethod("PlanRestore")
+                     })
+            {
+                Assert.NotNull(called);
+                Assert.DoesNotContain(Callers(types, called), c => c.DeclaringType.Namespace == typeof(AgentServer).Namespace);
+            }
+
+            // Within the library nobody hands on a confirmation of a proposal but the member that the window calls.
+            var hand = typeof(Proposals).GetMethod("Confirm", All);
+            Assert.Equal((typeof(AgentServer), "Confirm"), Assert.Single(Callers(types, hand).Select(c => (c.DeclaringType, c.Name))));
+            Assert.Empty(Callers(types, typeof(AgentServer).GetMethod("Confirm")));
+            Assert.Empty(Callers(types, typeof(AgentServer).GetMethod("Show")));
 
             void AssertCallers(Type type, params Type[] expected) => Assert.Equal(expected.Select(e => e.Name),
                 Callers(types, type.GetMethod("Write", All | BindingFlags.DeclaredOnly)).Select(c => c.DeclaringType.Name).Distinct().OrderBy(n => n));

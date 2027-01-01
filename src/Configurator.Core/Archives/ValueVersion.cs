@@ -110,13 +110,14 @@ namespace Configurator.Core.Archives
         /// <param name="created">Kept with a precision of one second.</param>
         /// <param name="program">Version of the program.</param>
         /// <param name="unread">Items without a value; an item must not be in both collections.</param>
+        /// <param name="agent">What the agent calls itself, if one was the reason for this version.</param>
         public ValueVersion(DeviceDescription description, DateTimeOffset created, ValueOrigin origin, string program,
             IReadOnlyDictionary<ItemKey, RawValue> values, IReadOnlyDictionary<ItemKey, UnreadReason> unread = null,
-            string comment = null, string author = null, DeviceIdentity device = null, ConnectionData connection = null)
+            string comment = null, string author = null, DeviceIdentity device = null, ConnectionData connection = null, string agent = null)
             : this(0, description.Device.Id, description.Device.Revision, created, origin,
                 program ?? throw new ArgumentNullException(nameof(program)), comment, author, device, connection,
                 values.ToDictionary(v => v.Key, v => v.Value),
-                unread?.ToDictionary(u => u.Key, u => u.Value) ?? new Dictionary<ItemKey, UnreadReason>(), false)
+                unread?.ToDictionary(u => u.Key, u => u.Value) ?? new Dictionary<ItemKey, UnreadReason>(), false, agent)
         {
             if (Unread.Keys.Any(Values.ContainsKey))
                 throw new ArgumentException("An item cannot be both read and unread.", nameof(unread));
@@ -126,8 +127,9 @@ namespace Configurator.Core.Archives
         internal ValueVersion(int number, string descriptionId, int descriptionRevision, DateTimeOffset created,
             ValueOrigin origin, string program, string comment, string author, DeviceIdentity device,
             ConnectionData connection, IReadOnlyDictionary<ItemKey, RawValue> values,
-            IReadOnlyDictionary<ItemKey, UnreadReason> unread, bool isComplete)
+            IReadOnlyDictionary<ItemKey, UnreadReason> unread, bool isComplete, string agent = null)
         {
+            Agent = RouteIdentity.Clean(agent);
             Number = number;
             DescriptionId = descriptionId;
             DescriptionRevision = descriptionRevision;
@@ -145,7 +147,7 @@ namespace Configurator.Core.Archives
 
         /// <summary>The same draft with a comment of the user; an empty one is left out.</summary>
         internal ValueVersion WithComment(string comment) => new ValueVersion(Number, DescriptionId, DescriptionRevision, Created, Origin, Program,
-            string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(), Author, Device, Connection, Values, Unread, IsComplete);
+            string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(), Author, Device, Connection, Values, Unread, IsComplete, Agent);
 
         /// <summary>Position in the history, from 1; 0 for a draft.</summary>
         public int Number { get; }
@@ -157,6 +159,13 @@ namespace Configurator.Core.Archives
         public string Program { get; }
         public string Comment { get; }
         public string Author { get; }
+
+        /// <summary>
+        /// The name that an agent told, if this version was saved because of it; otherwise null. At most 100 characters that can be shown in one line. Nobody
+        /// has checked it.
+        /// </summary>
+        public string Agent { get; }
+
         public DeviceIdentity Device { get; }
         public ConnectionData Connection { get; }
         public IReadOnlyDictionary<ItemKey, RawValue> Values { get; }

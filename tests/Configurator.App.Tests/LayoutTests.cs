@@ -18,6 +18,7 @@ using Configurator.Core.Interfaces;
 using Configurator.Core.Communication;
 using Configurator.Core.Resources;
 using Configurator.Core.Routing;
+using Configurator.Core.Tests.Agents;
 using Configurator.Core.Tests.Archives;
 using Configurator.Core.Tests.Communication;
 using Configurator.Core.Tests.Workspaces;
@@ -60,6 +61,11 @@ namespace Configurator.App.Tests
             ["Compare"] = folder => new CompareDialog(CompareTests.CreateOffer(folder), owner => null),
             ["WritePlan"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder)),
             ["WritePlan (converter)"] = folder => new WritePlanDialog(WriteDialogTests.CreatePlan(folder, true)),
+            ["Proposal"] = folder =>
+            {
+                var (server, proposal, plan) = ProposalFixtures.GetRich();
+                return new ProposalDialog(server, proposal, plan);
+            },
             ["WriteReport"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder)),
             ["WriteReport (converter)"] = folder => new WriteReportDialog(WriteDialogTests.CreateReport(folder, true)),
             ["Unsaved"] = folder => new UnsavedDialog(PendingLoss.LoadedValues | PendingLoss.OfflineEdits),
@@ -315,7 +321,9 @@ namespace Configurator.App.Tests
         [InlineData("ja", 2)]
         public void NoTextIsCutOffWithAnAgent(string language, int scale) => WindowThread.Run(async () =>
         {
-            using (var form = AppFixtures.CreateMain(Folder))
+            var device = DriveFixtures.Create();
+            var dialogs = new TestDialogs { OnChoose = entries => OnlineFixtures.Describe(OnlineFixtures.DriveYaml), OnConnect = proposal => OnlineFixtures.Direct(proposal.Description) };
+            using (var form = AppFixtures.CreateMain(Folder, dialogs, workspace: OnlineFixtures.Create(device, true)))
             {
                 form.Show();
                 try
@@ -323,13 +331,20 @@ namespace Configurator.App.Tests
                     UiFont.Scale = scale;
                     AppText.SetLanguage(language);
                     form.Size = form.MinimumSize;
+                    await form.Connect();
                     await AgentAccessTests.Start(form);
                     Check(form);
-                    using (await AgentAccessTests.CreateAgent(form, string.Join(" ", Enumerable.Repeat("Long name", 9))))
+                    using (var agent = await AgentAccessTests.CreateAgent(form, string.Join(" ", Enumerable.Repeat("Long name", 9))))
                     {
                         await AgentAccessTests.Wait(() => form.AgentBar.StateText.Contains("Long name"));
                         Check(form);
+                        await Task.Run(() => agent.Call("propose_device_changes", ProposalFixtures.Propose("x", ("F1.01", "100"))));
+                        await AgentAccessTests.Wait(() => form.AgentBar.ProposalText.Length > 0);
+                        Check(form);
                     }
+
+                    form.Agents.Stop();
+                    await form.Workspace.Disconnect(true);
                 }
                 finally
                 {

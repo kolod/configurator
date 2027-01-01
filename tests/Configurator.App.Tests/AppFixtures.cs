@@ -152,6 +152,39 @@ namespace Configurator.App.Tests
         /// <summary>The real dialog is shown, and this acts for the user.</summary>
         public Func<AgentAccessDialog, Task> OnAgentAccess { get; set; }
 
+        /// <summary>The real dialog is shown, and this acts for the user.</summary>
+        public Func<ProposalDialog, Task> OnProposal { get; set; } = dialog => Task.CompletedTask;
+
+        /// <summary>How often it was shown.</summary>
+        public int ProposalCount { get; private set; }
+
+        public DialogResult AskProposal(IWin32Window owner, AgentServer server, Proposal proposal, ChangePlan plan, out Confirmation confirmation)
+        {
+            ProposalCount++;
+            using (var dialog = AppFixtures.Place(new ProposalDialog(server, proposal, plan)))
+            {
+                Exception error = null;
+                dialog.Shown += async (sender, e) =>
+                {
+                    try
+                    {
+                        await OnProposal(dialog);
+                    }
+                    catch (Exception failure)
+                    {
+                        error = failure;
+                    }
+
+                    dialog.Close();
+                };
+                var answer = dialog.ShowDialog();
+                if (error != null)
+                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+                confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
+                return answer;
+            }
+        }
+
         public string ShownLog { get; private set; }
 
         public void ShowAgentAccess(IWin32Window owner, AgentServer server, AgentAccessSettings settings)

@@ -1,5 +1,7 @@
+using System;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using Configurator.App.Localization;
 using Configurator.Core.Agents;
 
@@ -22,6 +24,58 @@ namespace Configurator.App.Controls
                 return string.Format(CultureInfo.CurrentCulture, AppText.Get(status.Failure.Kind), status.Failure.SystemCode.ToString(CultureInfo.InvariantCulture));
             var text = status.Agents.Count == 0 ? AppText.Get(status.State) : AppText.Format("AgentAccess_Connected", GetNames(status));
             return status.IsLogWorking ? text : text + " " + AppText.Get("AgentBar_NoLog");
+        }
+
+        /// <summary>For the bar, while a proposal waits for the person.</summary>
+        public static string DescribeOpen(AgentServer server, Proposal proposal) => AppText.Format("AgentBar_Proposal", proposal.ChangeCount, GetMinutes(server, proposal));
+
+        /// <summary>Begun minutes, so that there is never "0".</summary>
+        public static int GetMinutes(AgentServer server, Proposal proposal) => (int)Math.Ceiling(server.GetTimeLeft(proposal).TotalMinutes);
+
+        /// <summary>Why a proposal cannot be confirmed any more, or why nothing was written.</summary>
+        public static string Describe(Proposal proposal)
+        {
+            switch (proposal.State)
+            {
+                case ProposalState.Expired:
+                    return AppText.Get("Proposal_Expired");
+                case ProposalState.Withdrawn:
+                    return AppText.Get("Proposal_Withdrawn");
+                case ProposalState.Refused:
+                    return AppText.Get("Proposal_Refused");
+            }
+
+            switch (proposal.Cause)
+            {
+                case ProposalCause.Log:
+                    return AppText.Get("Proposal_NoLog");
+                case ProposalCause.Session:
+                    return AppText.Get("Proposal_NoSession");
+                case ProposalCause.Permission:
+                    return AppText.Get("Proposal_NoPermission");
+                default:
+                    return AppText.Get("Write_NotStarted");
+            }
+        }
+
+        /// <summary>
+        /// The words of an agent for a field: with the line ends of Windows, and without characters that are not visible or that turn the direction of the
+        /// text, because a person decides by what is seen.
+        /// </summary>
+        public static string ToPlainText(string text)
+        {
+            var result = new StringBuilder();
+            foreach (var c in text.Replace("\r\n", "\n").Replace('\r', '\n'))
+            {
+                if (c == '\n')
+                    result.Append(Environment.NewLine);
+                else if (c == '\t' || char.IsControl(c))
+                    result.Append(' ');
+                else if (char.GetUnicodeCategory(c) != UnicodeCategory.Format)
+                    result.Append(c);
+            }
+
+            return result.ToString();
         }
 
         private static string DescribeWork(AccessStatus status)

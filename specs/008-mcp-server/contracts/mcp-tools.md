@@ -85,6 +85,13 @@ A limit that is the value of another parameter is `{ "parameter": number }`.
 
 ## Proposal
 
-`{ "proposal": 12, "state": "open", "expires": …, "message": … }`. States: `open`, `shown`, `confirmed`, `done`, `failed`, `refused`, `withdrawn`, `expired`, `cancelled`. With `done`: `results` with `number`, `result` (`written`, `not-written`, `different`, `not-verified`, `unknown`), `present`, `cause`; `backup` with `file` and `version`; `restartNeeded`.
+`{ "proposal": 12, "state": "open", "expires": …, "message": … }`. States: `open`, `shown`, `confirmed`, `done`, `failed`, `refused`, `withdrawn`, `expired`, `cancelled`. With `done`: `results` with `number`, `result` (`written`, `not-written`, `different`, `not-verified`, `unknown`), `present` (`value` and `raw`, as far as they may be told), `cause` in words; `backup` with `file` and `version`; `restartNeeded`.
+
+- `needsChoice`: the numbers of marked parameters, as long as nothing is decided. The person has to choose each of them; otherwise it is `not-written` with this cause.
+- `cause` of the proposal itself: `connection`, `permission`, `session`, `log`, `backup`, `execution` with `cancelled` and `failed`; `values-changed` with `shown`: the person has to decide again.
+- `refused-proposal` has `reasons`: `number` (missing if it is not about one change), `reason`, `message`, and for a value outside of the steps the nearest ones as `below` and `above`. All changes are checked, so all reasons come together.
+- Reasons: `unknown-item`, `read-only`, `volatile`, `secret`, `depends-on-secret`, `invalid-value`, `undetermined-value`, `condition-not-met`, `not-writable-by-function06`, `present-value-unknown`, `nothing-to-write`, `identity-mismatch` and the other obstacles of a plan.
+- `depends-on-secret`: the scale, a limit or the condition of this parameter is a secret value. The answer is the same for every value, since an agent could find out the secret one by trying.
+- `proposal-open` has the number under `proposal` if it is of the same session. A session keeps its last 100 proposals.
 
 `different` means that the device holds another value than the new one, `not-verified` that it accepted the value and cannot give it back. `unknown` means that the device may have the new value. The agent has to read it, not to assume it.

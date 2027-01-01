@@ -16,9 +16,12 @@ namespace Configurator.Core.Agents
         private readonly IReadOnlyList<string> _options;
         private readonly int _min;
         private readonly int _max;
+        private readonly IReadOnlyList<ToolArgument> _parts;
 
-        private ToolArgument(string type, string name, string description, bool isRequired, int min, int max, IReadOnlyList<string> options = null)
+        private ToolArgument(string type, string name, string description, bool isRequired, int min, int max, IReadOnlyList<string> options = null,
+            IReadOnlyList<ToolArgument> parts = null)
         {
+            _parts = parts;
             (_type, Name, Description, IsRequired) = (type, name, description, isRequired);
             (_min, _max, _options) = (min, max, options);
         }
@@ -28,8 +31,8 @@ namespace Configurator.Core.Agents
         public bool IsRequired { get; }
 
         /// <param name="options">The only possible values, or null.</param>
-        public static ToolArgument Text(string name, string description, bool isRequired = false, IReadOnlyList<string> options = null) =>
-            new ToolArgument("string", name, description, isRequired, 1, MaxText, options);
+        public static ToolArgument Text(string name, string description, bool isRequired = false, IReadOnlyList<string> options = null, int max = MaxText) =>
+            new ToolArgument("string", name, description, isRequired, 1, max, options);
 
         public static ToolArgument Number(string name, string description, int min, int max, bool isRequired = false) =>
             new ToolArgument("integer", name, description, isRequired, min, max);
@@ -40,9 +43,35 @@ namespace Configurator.Core.Agents
         public static ToolArgument Texts(string name, string description, int max, bool isRequired = false) =>
             new ToolArgument("array", name, description, isRequired, 1, max);
 
+        /// <summary>A list of at least one and at most so many objects.</summary>
+        public static ToolArgument Objects(string name, string description, int max, params ToolArgument[] parts) =>
+            new ToolArgument("objects", name, description, true, 1, max, null, parts);
+
+        /// <summary>Any value; whoever uses it checks it.</summary>
+        public static ToolArgument Any(string name, string description) => new ToolArgument("any", name, description, false, 0, 0);
+
+        /// <summary>For an object with these members and no others.</summary>
+        public static JsonTree CreateSchema(IReadOnlyList<ToolArgument> members)
+        {
+            var properties = new JsonTree();
+            foreach (var member in members)
+                properties.Add(member.Name, member.CreateSchema());
+            var schema = new JsonTree { { "type", "object" }, { "properties", properties } };
+            if (members.Any(a => a.IsRequired))
+                schema.Add("required", JsonTree.List(members.Where(a => a.IsRequired).Select(a => a.Name)));
+            schema.Add("additionalProperties", false);
+            return schema;
+        }
+
         public JsonTree CreateSchema()
         {
+            if (_type == "any")
+                return new JsonTree { { "description", Description } };
+            if (_type == "objects")
+                return new JsonTree { { "type", "array" }, { "description", Description }, { "items", CreateSchema(_parts) }, { "minItems", _min }, { "maxItems", _max } };
             var schema = new JsonTree { { "type", _type }, { "description", Description } };
+            if (_type == "string" && _max != MaxText)
+                schema.Add("maxLength", _max);
             if (_options != null)
                 schema.Add("enum", JsonTree.List(_options));
             if (_type == "integer")
@@ -74,8 +103,8 @@ namespace Configurator.Core.Agents
             switch (_type)
             {
                 case "string":
-                    if (!IsText(value))
-                        throw ToolException.Argument(Name, $"\"{Name}\" has to be a text of 1 to {MaxText} characters.");
+                    if (!IsText(value, _max))
+                        throw ToolException.Argument(Name, $"\"{Name}\" has to be a text of 1 to {_max} characters.");
                     if (_options != null && !_options.Contains(value.Text))
                         throw ToolException.Argument(Name, $"\"{Name}\" has to be one of: {string.Join(", ", _options)}.");
                     break;
@@ -83,18 +112,32 @@ namespace Configurator.Core.Agents
                     if (value.Kind != JsonKind.Number || !Integer.IsMatch(value.Text) || int.Parse(value.Text, System.Globalization.CultureInfo.InvariantCulture) is var number && (number < _min || number > _max))
                         throw ToolException.Argument(Name, $"\"{Name}\" has to be a whole number from {_min} to {_max}.");
                     break;
+                case "any":
+                    break;
+                case "objects":
+                    if (value.Kind != JsonKind.List || value.Items.Count < _min || value.Items.Count > _max || value.Items.Any(i => i.Kind != JsonKind.Object))
+                        throw ToolException.Argument(Name, $"\"{Name}\" has to be a list of {_min} to {_max} objects.");
+                    foreach (var item in value.Items)
+                    {
+                        if (item.Members.Any(m => _parts.All(p => p.Name != m.Key)))
+                            throw ToolException.Argument(Name, $"In \"{Name}\" only these are possible: {string.Join(", ", _parts.Select(p => p.Name))}.");
+                        foreach (var part in _parts)
+                            part.Check(item[part.Name]);
+                    }
+
+                    break;
                 case "boolean":
                     if (value.Kind != JsonKind.Boolean)
                         throw ToolException.Argument(Name, $"\"{Name}\" has to be true or false.");
                     break;
                 default:
-                    if (value.Kind != JsonKind.List || value.Items.Count < _min || value.Items.Count > _max || !value.Items.All(i => IsText(i) || i.Kind == JsonKind.Number))
+                    if (value.Kind != JsonKind.List || value.Items.Count < _min || value.Items.Count > _max || !value.Items.All(i => IsText(i, MaxText) || i.Kind == JsonKind.Number))
                         throw ToolException.Argument(Name, $"\"{Name}\" has to be a list of {_min} to {_max} texts.");
                     break;
             }
         }
 
-        private static bool IsText(JsonTree value) => value.Kind == JsonKind.Text && value.Text.Length >= 1 && value.Text.Length <= MaxText;
+        private static bool IsText(JsonTree value, int max) => value.Kind == JsonKind.Text && value.Text.Length >= 1 && value.Text.Length <= max;
     }
 
     /// <summary>One line of the table "Tools" in contracts/mcp-tools.md.</summary>
@@ -116,6 +159,9 @@ namespace Configurator.Core.Agents
         /// <summary>False if it leads to a change of a device or a file, which is not possible without the log (FR-043).</summary>
         public bool IsReadOnly { get; set; } = true;
 
+        /// <summary>The arguments as they may be in the log; null if nothing has to be taken out. Called with arguments of any form, on any thread.</summary>
+        public Func<JsonTree, JsonTree> ForLog { get; set; }
+
         /// <summary>
         /// Begun on any thread. Ends with the result, a <see cref="ToolException"/>, or an <see cref="OperationCanceledException"/> after
         /// <see cref="ToolCall.Token"/>.
@@ -129,15 +175,8 @@ namespace Configurator.Core.Agents
 
         public JsonTree CreateListing()
         {
-            var properties = new JsonTree();
-            foreach (var argument in Arguments)
-                properties.Add(argument.Name, argument.CreateSchema());
-            var schema = new JsonTree { { "type", "object" }, { "properties", properties } };
-            if (Arguments.Any(a => a.IsRequired))
-                schema.Add("required", JsonTree.List(Arguments.Where(a => a.IsRequired).Select(a => a.Name)));
-            schema.Add("additionalProperties", false);
             var description = Needs.Count == 0 ? Description : $"{Description} Needs the permission: {string.Join(" or ", Needs.Select(n => string.Join(" and ", FunctionNames.Get(n))))}.";
-            return new JsonTree { { "name", Name }, { "description", description }, { "inputSchema", schema }, { "annotations", new JsonTree { { "readOnlyHint", IsReadOnly }, { "openWorldHint", false } } } };
+            return new JsonTree { { "name", Name }, { "description", description }, { "inputSchema", ToolArgument.CreateSchema(Arguments) }, { "annotations", new JsonTree { { "readOnlyHint", IsReadOnly }, { "openWorldHint", false } } } };
         }
 
         /// <exception cref="ToolException"/>

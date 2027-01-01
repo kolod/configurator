@@ -136,11 +136,16 @@ namespace Configurator.Core.Agents
             Write("refused", fields);
         }
 
-        private void Write(string kind, JsonTree fields)
+        /// <param name="isSafe">It has to be on the disk before the next step.</param>
+        /// <returns>False if it could not be written.</returns>
+        public bool Write(string kind, JsonTree fields, bool isSafe = false)
         {
             WriteMissing();
-            _log.Write(kind, fields);
+            return _log.Write(kind, fields, isSafe);
         }
+
+        internal static ToolException CreateNoLog() =>
+            new ToolException("no-log", "The log cannot be written, so nothing can be changed. The person at the computer has to see to it.");
 
         private void WriteMissing()
         {
@@ -161,6 +166,10 @@ namespace Configurator.Core.Agents
             WriteMissing();
             return _log.BeginRequest(session?.Index, tool, arguments, reason, length);
         }
+
+        /// <summary>What must not be in the log is taken out of the arguments first.</summary>
+        private long? BeginRequest(ToolCall call, string reason) =>
+            BeginRequest(call.Session, call.Tool.Name, call.Tool.ForLog?.Invoke(call.Arguments) ?? call.Arguments, reason);
 
         /// <summary>A message that is not carried out (contracts/agent-log.md).</summary>
         public void NoteRefused(McpSession session, string tool, string reason, int length)
@@ -188,7 +197,7 @@ namespace Configurator.Core.Agents
 
             if (!isPermitted)
             {
-                var refused = BeginRequest(session, tool.Name, arguments, "not-permitted");
+                var refused = BeginRequest(call, "not-permitted");
                 var missing = tool.GetMissing(functions);
                 var error = CreateError(new ToolException("not-permitted", $"The person at the computer has to permit this function first: {missing}.", ("function", JsonTree.Of(missing))));
                 End(refused, error, watch);
@@ -215,9 +224,10 @@ namespace Configurator.Core.Agents
             {
                 call.Tool.Check(call.Arguments);
                 isPermitted = true;
-                number = BeginRequest(call.Session, call.Tool.Name, call.Arguments, null);
+                number = BeginRequest(call, null);
+                call.Request = number ?? 0;
                 if (number == null && !call.Tool.IsReadOnly)
-                    throw new ToolException("no-log", "The log cannot be written, so nothing can be changed. The person at the computer has to see to it.");
+                    throw CreateNoLog();
                 Changed?.Invoke();
                 call.Token.ThrowIfCancellationRequested();
                 result = new ToolResult(await call.Tool.Run(call).ConfigureAwait(false), false);
@@ -225,7 +235,7 @@ namespace Configurator.Core.Agents
             catch (ToolException e)
             {
                 if (!isPermitted)
-                    number = BeginRequest(call.Session, call.Tool.Name, call.Arguments, e.Code);
+                    number = BeginRequest(call, e.Code);
                 result = CreateError(e);
             }
             catch (OperationCanceledException) when (call.Cause != CancelCause.None)

@@ -1374,4 +1374,73 @@ After moving this program to another folder, take the second part over again.</v
   <data name="AgentLog_Failed" xml:space="preserve">
     <value>The file cannot be read: {0}</value>
   </data>
+  <data name="Menu_ShowProposal" xml:space="preserve">
+    <value>Show &amp;proposal …</value>
+  </data>
+  <data name="Proposal_None" xml:space="preserve">
+    <value>No proposal of an agent is open.</value>
+  </data>
+  <data name="AgentBar_Proposal" xml:space="preserve">
+    <value>An agent proposes changes: {0}, {1} min left</value>
+  </data>
+  <data name="AgentBar_Show" xml:space="preserve">
+    <value>Show …</value>
+  </data>
+  <data name="Proposal_Refuse" xml:space="preserve">
+    <value>Refuse</value>
+  </data>
+  <data name="Proposal_Title" xml:space="preserve">
+    <value>Proposal of an agent</value>
+  </data>
+  <data name="Proposal_Agent" xml:space="preserve">
+    <value>An agent that says about itself “{0}” proposes these changes, with this reason:</value>
+  </data>
+  <data name="Proposal_Unnamed" xml:space="preserve">
+    <value>An agent without a name proposes these changes, with this reason:</value>
+  </data>
+  <data name="Proposal_ValuesChanged" xml:space="preserve">
+    <value>The device has other present values now than those that you saw. Nothing was written. Please look at the list again.</value>
+  </data>
+  <data name="Proposal_NotVerified" xml:space="preserve">
+    <value>The description of this device was not checked on a real device. Its limits and warnings may be wrong.</value>
+  </data>
+  <data name="Proposal_ToChoose" xml:space="preserve">
+    <value>Marked parameters that are not chosen: {0}. They are dangerous, belong to the communication or to one particular device, and are written only if you tick each of them in the list.</value>
+  </data>
+  <data name="Proposal_CopyToFile" xml:space="preserve">
+    <value>The present values, without secret ones, are saved first, as a further version of this file:</value>
+  </data>
+  <data name="Proposal_CopyToNewFile" xml:space="preserve">
+    <value>The present values, without secret ones, are saved first, in this new file:</value>
+  </data>
+  <data name="Proposal_TimeLeft" xml:space="preserve">
+    <value>Time left to decide: {0} min</value>
+  </data>
+  <data name="Proposal_Expired" xml:space="preserve">
+    <value>The time for the decision is over. Nothing was written.</value>
+  </data>
+  <data name="Proposal_Withdrawn" xml:space="preserve">
+    <value>The agent has taken the proposal back. Nothing was written.</value>
+  </data>
+  <data name="Proposal_Refused" xml:space="preserve">
+    <value>The proposal was refused. Nothing was written.</value>
+  </data>
+  <data name="Proposal_NoLog" xml:space="preserve">
+    <value>The log of the agents cannot be written, and nothing is changed without it. Nothing was written into the device.</value>
+  </data>
+  <data name="Proposal_NoSession" xml:space="preserve">
+    <value>The agent is not connected any more. Nothing was written.</value>
+  </data>
+  <data name="Proposal_NoPermission" xml:space="preserve">
+    <value>Agents are not permitted to propose this any more. Nothing was written.</value>
+  </data>
+  <data name="Header_Proposed" xml:space="preserve">
+    <value>New value</value>
+  </data>
+  <data name="Version_Agent" xml:space="preserve">
+    <value>for the agent {0}</value>
+  </data>
+  <data name="Report_CopyFile" xml:space="preserve">
+    <value>The values from before writing are saved as version {0} of {1}.</value>
+  </data>
 </root>

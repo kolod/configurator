@@ -34,7 +34,7 @@ Failures (FR-016): `PortInUse`, `AddressNotAvailable`, `BridgeNotReachable`, `Wr
 | `AgentName`, `AgentVersion` | at most 100 characters, one line, without control characters; told by the agent, so not proven |
 | `Version` | of MCP |
 | `UsedIds` | numbers of requests that came; the last 10,000 |
-| `Proposals` | of this session, with their results |
+| `Proposals` | of this session, with their results; the last 100 |
 
 At most 16; a further one replaces the one that has been silent longest and has no open proposal. It ends as told in the assumptions of the [spec](spec.md#assumptions); its running work and open proposal end with it.
 
@@ -49,17 +49,18 @@ At most 16; a further one replaces the one that has been silent longest and has 
 | `Arrived`, `Expires` | 10 minutes apart, also while the dialog is open; counts until the confirmation. When the list is shown again after it, at least 2 minutes are left |
 | `State` | below |
 | `Results` | for each change, with present value and cause: `written` (`WriteState.Written`), `not-written` (`NotAttempted`, `Refused`), `different` (`Different`: the device holds another value), `not-verified` (`NotVerified`: accepted, cannot be read back), `unknown` (`Unknown`) |
-| `Backup` | path and number of the version |
+| `Backup` | path and number of the version; never with secret values |
+| `Cause` | `connection`, `permission`, `session`, `log`, `backup`, `values-changed`, `execution`; none for an end by a decision or the time |
 
 ```text
 open ──► shown ──► confirmed ──► done
   │        │  ▲        │
-  │        │  └────────┤ present values differ, or the copy is incomplete: shown again
+  │        │  └────────┤ present values differ: shown again (cause `values-changed`)
   │        │           └──► failed (nothing written; cause)
   └────────┴──► refused | withdrawn | expired | cancelled (device, file, permission or session changed)
 ```
 
-If the dialog is closed without a decision, `shown` becomes `open` again. `done` means that writing began; only `Results` tells how it ended. Nothing leads back from an end. One proposal in the whole program is `open`, `shown` or `confirmed`.
+If the dialog is closed without a decision, `shown` becomes `open` again. That the copy is incomplete is decided in the list, before the confirmation. `done` means that writing began; only `Results` tells how it ended. Nothing leads back from an end. One proposal in the whole program is `open`, `shown` or `confirmed`.
 
 **Refused before the person is asked**: function missing; log not writable; another one open; unknown, read-only, secret or measured item; value invalid or not determinable; condition not met; present value unknown; nothing to change; other model; reading failed.
 

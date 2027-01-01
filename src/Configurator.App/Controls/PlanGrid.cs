@@ -54,7 +54,8 @@ namespace Configurator.App.Controls
         /// <summary>The user wants to include a marked parameter, or not any more.</summary>
         public event Action<ItemKey> Toggled;
 
-        public void ApplyLanguage(int version)
+        /// <param name="newValues">The title of the column with the new values.</param>
+        public void ApplyLanguage(string newValues)
         {
             var em = Font.Height;
             for (var i = 0; i < Widths.Length; i++)
@@ -70,7 +71,7 @@ namespace Configurator.App.Controls
             Columns[1].HeaderText = AppText.Get("Column_Number");
             Columns[NameColumn].HeaderText = AppText.Get("Column_Name");
             Columns[PresentColumn].HeaderText = AppText.Get("Source_Device");
-            Columns[NewColumn].HeaderText = AppText.Format("Header_Version", version);
+            Columns[NewColumn].HeaderText = newValues;
             Columns[RemarkColumn].HeaderText = AppText.Get("Write_Remark");
         }
 
@@ -107,7 +108,7 @@ namespace Configurator.App.Controls
             {
                 rows.Add(CreateHeading(AppText.Format(heading, exclusions.Count)));
                 rows.AddRange(exclusions.Select(e => Create(e.Key, e.Item, values.Format(e.Item, plan.PresentValues.Find(e.Key), plan.PresentValues),
-                    values.Format(e.Item, plan.Version.Find(e.Key), plan.Version), DeviceText.Get(e, AppText.Language))));
+                    values.Format(e.Item, plan.RequestedValues.Find(e.Key), plan.RequestedValues), DeviceText.Get(e, AppText.Language))));
             }
 
             DataGridViewRow Create(ItemKey key, Item item, string present, string newValue, string remark)

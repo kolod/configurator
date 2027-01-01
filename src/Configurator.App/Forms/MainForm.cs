@@ -41,6 +41,7 @@ namespace Configurator.App.Forms
         private readonly ToolStripMenuItem _editItem;
         private readonly ToolStripMenuItem _stopAgentsItem;
         private readonly ToolStripMenuItem _logItem;
+        private readonly ToolStripMenuItem _proposalItem;
 
         private readonly FlowLayoutPanel _bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top };
         private readonly Button _open = new Button { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left };
@@ -80,6 +81,10 @@ namespace Configurator.App.Forms
         private bool _isAgentAccessShown;
 
         private AccessFailure _agentFailure;
+
+        /// <summary>The number of the proposal that was announced last.</summary>
+        private int _lastProposal;
+
         private bool _isAgentBarShown;
         private FramesWindow _frames;
 
@@ -143,7 +148,8 @@ namespace Configurator.App.Forms
                 AddItem("Menu_Search", Keys.Control | Keys.F, StartSearch, WorkspaceCommand.Search), _languages);
             _stopAgentsItem = AddItem("Menu_StopAgents", Keys.None, () => _agents.Stop());
             _logItem = AddItem("Menu_AgentLog", Keys.None, ShowAgentLog);
-            AddMenu("Menu_Agents", AddItem("Menu_AgentAccess", Keys.None, ShowAgentAccess), _stopAgentsItem, _logItem).DropDownOpening += (sender, e) => UpdateAgentItems();
+            _proposalItem = AddItem("Menu_ShowProposal", Keys.None, async () => await ShowProposal());
+            AddMenu("Menu_Agents", AddItem("Menu_AgentAccess", Keys.None, ShowAgentAccess), _proposalItem, _stopAgentsItem, _logItem).DropDownOpening += (sender, e) => UpdateAgentItems();
             AddMenu("Menu_Help", AddItem("Menu_About", Keys.None, () => _dialogs.ShowAbout(this)));
             foreach (var language in AppText.Languages)
             {
@@ -204,6 +210,8 @@ namespace Configurator.App.Forms
             _workspace.Changed += OnWorkspaceChanged;
             DevicesChanged += (sender, e) => CheckAdapter();
             _agentBar.StopClicked += (sender, e) => _agents.Stop();
+            _agentBar.ShowClicked += async (sender, e) => await ShowProposal();
+            _agentBar.RefuseClicked += (sender, e) => _agents.Refuse(_agents.Proposal);
             _agents.Changed += (sender, e) => OnAgentsChanged();
 
             PlaceWindow();
@@ -589,6 +597,86 @@ namespace Configurator.App.Forms
                 Tell(AppText.Format("Detail_Line", report.Results[0].Write.Item.Key, DeviceText.Get(report.Results[0], report.Plan.Attempt.Interface, AppText.Language)));
             else
                 _dialogs.ShowReport(this, report);
+        }
+
+        /// <summary>Shows what an agent wants to change, and carries out what the person decides.</summary>
+        internal async Task ShowProposal()
+        {
+            if (_agents.Proposal?.IsOpen != true || _isAskingToClose || _isClosing)
+                return;
+            if (_isAsking || _isYielding)
+            {
+                // The question is modal, so this is a command that is running.
+                Check(WorkspaceCommand.ReadAgain);
+                return;
+            }
+
+            using (Reserve())
+            {
+                if (!await Begin(WorkspaceCommand.ReadAgain) || _isAsking)
+                    return;
+                _isAsking = true;
+                try
+                {
+                    // It may have ended while an agent gave way.
+                    var proposal = _agents.Proposal;
+                    if (proposal?.IsOpen == true)
+                        await Decide(proposal);
+                }
+                finally
+                {
+                    _writing = null;
+                    EndAsking();
+                }
+            }
+        }
+
+        private async Task Decide(Proposal proposal)
+        {
+            var plan = await _agents.Show(proposal);
+            if (_workspace.Operation == WorkspaceOperation.Disconnecting)
+                await _workspace.Disconnect(true);
+            if (plan == null && !IsDisposed && !_isClosing)
+                _dialogs.ShowMessage(this, AgentText.Describe(proposal));
+            // Again as long as the device has other values than those that the person saw.
+            while (plan != null && !IsDisposed)
+            {
+                if (_isClosing || _isAskingToClose || plan.ReadEnd != ReadEnd.Finished)
+                {
+                    _agents.Close(proposal);
+                    if (!_isClosing && !_isAskingToClose && plan.ReadEnd != ReadEnd.Cancelled)
+                        _dialogs.ShowMessage(this, DescribeEnd(plan.ReadEnd, plan.PortFailure));
+                    return;
+                }
+
+                var answer = _dialogs.AskProposal(this, _agents, proposal, plan, out var confirmation);
+                if (IsDisposed)
+                    return;
+                if (answer == DialogResult.No)
+                    _agents.Refuse(proposal);
+                else if (confirmation == null || _isClosing)
+                    _agents.Close(proposal);
+                if (confirmation == null || _isClosing)
+                    return;
+                var writing = WriteProposal(proposal, confirmation);
+                _writing = writing;
+                plan = await writing;
+                _writing = null;
+            }
+        }
+
+        /// <summary>Always ends with the report, or with the reason for writing nothing.</summary>
+        /// <returns>The list that has to be shown again, or null.</returns>
+        private async Task<ChangePlan> WriteProposal(Proposal proposal, Confirmation confirmation)
+        {
+            var outcome = await _agents.Confirm(proposal, confirmation);
+            if (IsDisposed || outcome.Again != null)
+                return outcome.Again;
+            if (outcome.Report != null)
+                _dialogs.ShowReport(this, outcome.Report);
+            else
+                _dialogs.ShowMessage(this, AgentText.Describe(proposal));
+            return null;
         }
 
         private void EndAsking()
@@ -1374,7 +1462,17 @@ namespace Configurator.App.Forms
         {
             var status = _agents.Status;
             _agentBar.Padding = new Padding(Em(0.25), Em(0.1), Em(0.25), Em(0.1));
-            _agentBar.ShowStatus(status);
+            var proposal = _agents.Proposal;
+            var isOpen = proposal?.IsOpen == true;
+            _agentBar.ShowStatus(status, isOpen ? AgentText.DescribeOpen(_agents, proposal) : null);
+            if (isOpen && proposal.Number != _lastProposal)
+            {
+                _lastProposal = proposal.Number;
+                // No window opens by itself, because the person may be typing.
+                if (ActiveForm == null)
+                    NativeMethods.FlashWindow(Handle, true);
+            }
+
             var isShown = status.State != AccessState.Off;
             if (isShown != _isAgentBarShown)
             {
@@ -1388,6 +1486,8 @@ namespace Configurator.App.Forms
         {
             _stopAgentsItem.Enabled = _agents.Status.State != AccessState.Off;
             _stopAgentsItem.ToolTipText = _stopAgentsItem.Enabled ? "" : AppText.Get(AccessState.Off);
+            _proposalItem.Enabled = _agents.Proposal?.IsOpen == true;
+            _proposalItem.ToolTipText = _proposalItem.Enabled ? "" : AppText.Get("Proposal_None");
             _logItem.Enabled = AgentLog.GetNewest(_settings.Agents.LogFolder) != null;
             _logItem.ToolTipText = _logItem.Enabled ? "" : AppText.Get("AgentAccess_NoLog");
         }

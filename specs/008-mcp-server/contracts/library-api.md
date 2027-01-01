@@ -12,7 +12,9 @@ Signatures are indicative; names and responsibilities are binding. The program u
 | `AgentServer.SetFunctions(set)`, `ReplaceToken()` | take effect at once |
 | `AgentServer.Proposal` | the open one, or null |
 | `AgentServer.Show(proposal)` | reads what the dialog needs; gives a `ChangePlan` or `FileChangePlan`, or null if the proposal has ended |
-| `AgentServer.Confirm(proposal, confirmation)` | carries it out through `Workspace`; gives the report, or the new plan to show again |
+| `AgentServer.Close(proposal)` | the person has closed the list without a decision |
+| `AgentServer.GetTimeLeft(proposal)` | by the clock that never goes back |
+| `AgentServer.Confirm(proposal, confirmation)` | carries it out through `Workspace`; gives a `ProposalOutcome` with the report, and with the new plan if it has to be shown again; without both the proposal has ended before |
 | `AgentServer.Refuse(proposal)` | |
 | `AgentAccessSettings` | from `ProgramSettings.Agents` |
 | `AgentLog.GetNewest(folder)`, `ReadLast(path, length)` | file and last lines for "Show log" |
@@ -25,9 +27,10 @@ Internal: `McpEndpoint`, `McpSession`, `ToolCatalog` (names, arguments and funct
 | Member | Change |
 |--------|--------|
 | `Workspace.ReadItems(keys)` | reads the items and what they depend on anew, with progress and cancellation; shown like all values of the device |
-| `Workspace.PlanProposal(values, include)` / `ChangePlanner.PlanProposal` | full reading and a plan of the kind `Proposal` |
-| `Workspace.CheckProposal(values)` / `ChangePlanner.CheckProposal` | the light plan on arrival; excludes secret items and tells marked ones, unlike `PlanChanges` |
-| `Workspace.Execute(confirmation, archive)` | for a proposal: the open file, or an `ArchiveTarget` for a new one |
+| `Workspace.PlanProposal(values, agent)` / `ChangePlanner.PlanProposal` | internal; full reading and a plan of the kind `Proposal` |
+| `Workspace.CheckProposal(values)` / `ChangePlanner.CheckProposal` | internal; the light check on arrival, without a plan that could be confirmed; excludes secret items and tells marked ones, unlike `PlanChanges` |
+| `Workspace.Execute(confirmation, copy)` | `copy` is an `ArchiveTarget`, required for a proposal and only for it: the open file if it is of the same device and has no unsaved values, otherwise a new file |
+| `ChangePlan.RequestedValues` | for showing the new values also of what is not going to be written |
 | `ChangeExecutor.Execute` | requires a target for the copy for this kind too; creating a new file is a way to save the copy. A needed restart is told for this kind too |
 | `Workspace.PlanFileValues`, `PlanFileDescription`, `Apply(fileConfirmation)` | changes of the open file |
 | `Workspace.IsReserved` | set by the window during its commands and dialogs |

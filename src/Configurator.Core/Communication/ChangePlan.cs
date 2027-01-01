@@ -16,7 +16,12 @@ namespace Configurator.Core.Communication
         Change,
 
         /// <summary>The values of a saved version.</summary>
-        Restore
+        Restore,
+
+        /// <summary>
+        /// Values proposed by an agent. The present values are always saved first, and the person chooses marked items; otherwise like single changes.
+        /// </summary>
+        Proposal
     }
 
     /// <summary>Why a plan cannot be confirmed.</summary>
@@ -50,7 +55,8 @@ namespace Configurator.Core.Communication
     public sealed class ChangePlan
     {
         internal ChangePlan(ChangeKind kind, DeviceSession session, IdentityResult identity, IReadOnlyList<PlannedWrite> writes,
-            IReadOnlyList<Exclusion> exclusions, IReadOnlyList<Item> equal, int equalCount, ItemValues present, ValueVersion version, ValueVersion copy)
+            IReadOnlyList<Exclusion> exclusions, IReadOnlyList<Item> equal, int equalCount, ItemValues present, ValueVersion version, ValueVersion copy,
+            IReadOnlyDictionary<ItemKey, RawValue> requested = null)
         {
             var isRestore = kind == ChangeKind.Restore;
             Version = version;
@@ -71,6 +77,8 @@ namespace Configurator.Core.Communication
             PortFailure = present.PortFailure;
             Present = present;
             PlannedValues = Overlay(present);
+            Requested = requested;
+            RequestedValues = version ?? (requested == null ? PlannedValues : new OverlaidValues(present, requested));
             Blocks = GetBlocks().ToList();
             NeededDecisions = GetNeededDecisions().ToList();
         }
@@ -94,10 +102,10 @@ namespace Configurator.Core.Communication
         /// <summary>How many values the device already has.</summary>
         public int EqualCount { get; }
 
-        /// <summary>The version to restore; null for single changes.</summary>
+        /// <summary>The version to restore; null for other changes.</summary>
         public ValueVersion Version { get; }
 
-        /// <summary>The present values, to be saved before a restore; null for single changes.</summary>
+        /// <summary>The present values, to be saved before a restore or the changes of an agent; null for single changes.</summary>
         public ValueVersion Copy { get; }
 
         /// <summary>Sent before the first write of a restore.</summary>
@@ -118,12 +126,18 @@ namespace Configurator.Core.Communication
         /// <summary>For showing the new values: a planned value may be the scale or the limit of another one.</summary>
         public IValueLookup PlannedValues { get; }
 
+        /// <summary>For showing the values that were asked for, also those that are not going to be written.</summary>
+        public IValueLookup RequestedValues { get; }
+
         /// <summary>If there is any, the plan cannot be confirmed.</summary>
         public IReadOnlyList<BlockReason> Blocks { get; }
 
         public IReadOnlyList<Decision> NeededDecisions { get; }
 
         internal DeviceSession Session { get; }
+
+        /// <summary>All changes that an agent proposes; null for other plans.</summary>
+        internal IReadOnlyDictionary<ItemKey, RawValue> Requested { get; }
 
         /// <summary>What was read for the plan.</summary>
         internal ItemValues Present { get; }
@@ -141,10 +155,12 @@ namespace Configurator.Core.Communication
             if (Blocks.Count > 0)
                 throw new InvalidOperationException("The plan is blocked: " + string.Join(", ", Blocks) + ".");
             decisions = decisions ?? new Decisions();
+            // The copy before the changes of an agent is always made (FR-032 of feature 008).
+            var isCopyDeclined = decisions.CopyDeclined && Kind != ChangeKind.Proposal;
             var unknown = GetUnknownConditions().ToList();
             var accepted = unknown.Intersect(decisions.UnknownConditionsAccepted ?? new ItemKey[0]).ToList();
             var missing = NeededDecisions.Where(d => !IsMade(d)).ToList();
-            return new ConfirmResult(missing.Count > 0 ? null : new Confirmation(this, accepted, decisions.CopyDeclined, decisions.Passwords?.ToList()), missing);
+            return new ConfirmResult(missing.Count > 0 ? null : new Confirmation(this, accepted, isCopyDeclined, decisions.Passwords?.ToList()), missing);
 
             bool IsMade(Decision decision)
             {
@@ -157,7 +173,7 @@ namespace Configurator.Core.Communication
                     case Decision.OtherDeviceAccepted:
                         return decisions.OtherDeviceAccepted;
                     case Decision.IncompleteCopyAccepted:
-                        return decisions.IncompleteCopyAccepted || decisions.CopyDeclined;
+                        return decisions.IncompleteCopyAccepted || isCopyDeclined;
                     case Decision.ConverterAccepted:
                         return decisions.ConverterAccepted;
                     case Decision.Passwords:

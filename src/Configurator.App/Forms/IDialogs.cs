@@ -65,6 +65,11 @@ namespace Configurator.App.Forms
 
         void ShowReport(IWin32Window owner, ChangeReport report);
 
+        /// <summary>What the person decides about the changes that an agent has proposed.</summary>
+        /// <param name="confirmation">Only with the answer OK.</param>
+        /// <returns>OK: write; No: refuse; Cancel: the proposal stays as it is.</returns>
+        DialogResult AskProposal(IWin32Window owner, AgentServer server, Proposal proposal, ChangePlan plan, out Confirmation confirmation);
+
         /// <summary>The permission to write one value, or null.</summary>
         Confirmation AskChange(IWin32Window owner, ChangePlan plan);
 
@@ -192,6 +197,16 @@ namespace Configurator.App.Forms
         {
             using (var dialog = new WriteReportDialog(report))
                 dialog.ShowDialog(owner);
+        }
+
+        public DialogResult AskProposal(IWin32Window owner, AgentServer server, Proposal proposal, ChangePlan plan, out Confirmation confirmation)
+        {
+            using (var dialog = new ProposalDialog(server, proposal, plan))
+            {
+                var answer = dialog.ShowDialog(owner);
+                confirmation = answer == DialogResult.OK ? dialog.Confirmation : null;
+                return answer;
+            }
         }
 
         public Confirmation AskChange(IWin32Window owner, ChangePlan plan)

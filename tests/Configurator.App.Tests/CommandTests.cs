@@ -30,7 +30,7 @@ namespace Configurator.App.Tests
             ["Connect"] = "F9", ["Disconnect"] = "F9", ["ReadAgain"] = "F5", ["Load"] = "Ctrl+D", ["LoadInto"] = "Ctrl+U",
             ["FileAndDevice"] = "Ctrl+B", ["Compare"] = "Ctrl+K", ["OnlyDifferences"] = null, ["CompareEverything"] = null, ["NextDifference"] = "F8", ["PreviousDifference"] = "Shift+F8",
             ["Search"] = "Ctrl+F", ["OpenAll"] = "Ctrl++", ["CloseAll"] = "Ctrl+-", ["ShowHidden"] = null, ["EditValue"] = "F2", ["Frames"] = "F12",
-            ["Exit"] = null, ["Language"] = null, ["About"] = null, ["AgentAccess"] = null, ["StopAgents"] = null, ["AgentLog"] = null
+            ["Exit"] = null, ["Language"] = null, ["About"] = null, ["AgentAccess"] = null, ["ShowProposal"] = null, ["StopAgents"] = null, ["AgentLog"] = null
         };
 
         private readonly SimulatedDevice _device = DriveFixtures.Create();
@@ -53,7 +53,7 @@ namespace Configurator.App.Tests
         }
 
         /// <summary>They depend on the access of agents and are tested with it.</summary>
-        private static bool IsForAgents(ToolStripMenuItem item) => item.Name == "Menu_StopAgents" || item.Name == "Menu_AgentLog";
+        private static bool IsForAgents(ToolStripMenuItem item) => item.Name == "Menu_ShowProposal" || item.Name == "Menu_StopAgents" || item.Name == "Menu_AgentLog";
 
         private static IEnumerable<ToolStripMenuItem> Items(MainForm form) =>
             form.MainMenuStrip.Items.Cast<ToolStripMenuItem>().SelectMany(m => m.DropDownItems.OfType<ToolStripMenuItem>());

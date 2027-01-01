@@ -24,7 +24,10 @@ namespace Configurator.Core.Tests.Agents
             ["connect_device"] = new[] { AgentFunctions.Read },
             ["disconnect_device"] = new[] { AgentFunctions.Read },
             ["read_parameters"] = new[] { AgentFunctions.Read },
-            ["list_parameters"] = new[] { Files, AgentFunctions.Read }
+            ["list_parameters"] = new[] { Files, AgentFunctions.Read },
+            ["propose_device_changes"] = new[] { Write },
+            ["get_proposal"] = new[] { Write, ChangeFiles },
+            ["withdraw_proposal"] = new[] { Write, ChangeFiles }
         };
 
         /// <summary>So that a permitted tool really does something.</summary>
@@ -32,7 +35,16 @@ namespace Configurator.Core.Tests.Agents
         {
             ["search_devices"] = "{\"description\":\"folder:example.drive22\",\"baudRate\":38400,\"frame\":\"8N1\",\"address\":1}",
             ["connect_device"] = "{\"description\":\"folder:example.drive22\",\"adapter\":\"COM7\",\"baudRate\":38400,\"frame\":\"8N1\",\"address\":1}",
-            ["read_parameters"] = "{\"numbers\":[\"F0.07\"]}"
+            ["read_parameters"] = "{\"numbers\":[\"F0.07\"]}",
+            ["propose_device_changes"] = "{\"changes\":[{\"number\":\"F1.01\",\"value\":\"100\"}],\"reason\":\"x\"}",
+            ["get_proposal"] = "{\"proposal\":1}",
+            ["withdraw_proposal"] = "{\"proposal\":1}"
+        };
+
+        /// <summary>What a permitted tool answers when there is nothing for it.</summary>
+        private static readonly IReadOnlyDictionary<string, string> Empty = new Dictionary<string, string>
+        {
+            ["list_parameters"] = "not-connected", ["propose_device_changes"] = "not-connected", ["get_proposal"] = "invalid-argument", ["withdraw_proposal"] = "invalid-argument"
         };
 
         [Fact]
@@ -53,19 +65,18 @@ namespace Configurator.Core.Tests.Agents
                     access.Do(() => access.Server.SetFunctions(functions));
                     foreach (var tool in tools)
                     {
-                        var before = device.Requests.Count;
+                        var before = (device.Requests.Count, access.Do(() => access.Workspace.Connection));
                         var answer = agent.Call(tool, Arguments.TryGetValue(tool, out var arguments) ? arguments : "{}");
                         var isPermitted = Needs[tool].Any(n => (functions & n) == n);
                         if (isPermitted)
                         {
-                            Assert.True(answer.Error == null || tool == "list_parameters" && answer.Error == "not-connected", tool + " " + answer.Text);
+                            Assert.True(answer.Error == null || Empty.TryGetValue(tool, out var error) && answer.Error == error, tool + " " + answer.Text);
                             continue;
                         }
 
                         Assert.Equal((tool, "not-permitted"), (tool, answer.Error));
-                        Assert.Equal(string.Join(" or ", Needs[tool].Select(n => n.ToString().ToLowerInvariant())), answer["function"]);
-                        Assert.Equal(before, device.Requests.Count);
-                        Assert.Equal(ConnectionState.Offline, access.Do(() => access.Workspace.Connection));
+                        Assert.Equal(string.Join(" or ", Needs[tool].Select(n => n == ChangeFiles ? "change-files" : n.ToString().ToLowerInvariant())), answer["function"]);
+                        Assert.Equal(before, (device.Requests.Count, access.Do(() => access.Workspace.Connection)));
                     }
                 }
 

@@ -58,9 +58,10 @@ namespace Configurator.App.Tests
         }
 
         /// <summary>The agent waits for answers, so it is used outside the thread of the window.</summary>
-        internal static Task<SimulatedMcpAgent> CreateAgent(MainForm form, string name = "Test agent")
+        internal static Task<SimulatedMcpAgent> CreateAgent(MainForm form, string name = "Test agent") => CreateAgent(form.Settings.Agents, name);
+
+        internal static Task<SimulatedMcpAgent> CreateAgent(AgentAccessSettings settings, string name = "Test agent")
         {
-            var settings = form.Settings.Agents;
             var (address, token, certificate) = (new Uri(Core.Bridging.AgentSettings.GetAddress(settings)), settings.Token.Text, File.ReadAllText(settings.CertificatePath));
             return Task.Run(() =>
             {

@@ -30,6 +30,11 @@ namespace Configurator.Core.Agents
         /// <summary>For each cause the log has at most one line about refused callers in this time.</summary>
         public TimeSpan RefusedEvery { get; set; } = TimeSpan.FromMinutes(1);
 
+        /// <summary>Called for the log of each access before its first line.</summary>
+        public Action<AgentLog> OnLog { get; set; } = log => { };
+
+        public ProposalTimes ProposalTimes { get; set; } = new ProposalTimes();
+
         /// <summary>Beside those of the program.</summary>
         public IReadOnlyList<Tool> MoreTools { get; set; } = new Tool[0];
     }
@@ -54,6 +59,11 @@ namespace Configurator.Core.Agents
 
         /// <summary>They remember which connection is one of an agent, also after the end of the access.</summary>
         private readonly DeviceTools _deviceTools;
+
+        /// <summary>Their numbers count up over all accesses.</summary>
+        private readonly Proposals _proposals;
+
+        private readonly ProposalTools _proposalTools;
 
         /// <summary>The present access, or null.</summary>
         private Access _access;
@@ -82,9 +92,11 @@ namespace Configurator.Core.Agents
             _program = program ?? throw new ArgumentNullException(nameof(program));
             _parts = parts;
             _deviceTools = new DeviceTools(workspace, _window, getDescriptions ?? throw new ArgumentNullException(nameof(getDescriptions)), parts.Patience);
+            _proposals = new Proposals(workspace, _window, parts.Clock, parts.ProposalTimes, () => _settings.Folder, Tell);
+            _proposalTools = new ProposalTools(workspace, _window, _deviceTools, _proposals);
         }
 
-        /// <summary>After every change of <see cref="Status"/>.</summary>
+        /// <summary>After every change of <see cref="Status"/> and <see cref="Proposal"/>, and with every minute that passes for a proposal.</summary>
         public event EventHandler Changed;
 
         public AccessStatus Status
@@ -99,6 +111,30 @@ namespace Configurator.Core.Agents
                     present == null ? null : new AgentWork(present.Session.AgentName, present.Tool.Name, present.Progress.Done, present.Progress.Total), _access.Log.IsWorking);
             }
         }
+
+        /// <summary>The one that waits for a decision or is being carried out, or null.</summary>
+        public Proposal Proposal => _proposals.Current;
+
+        /// <summary>How long the proposal can still be confirmed.</summary>
+        public TimeSpan GetTimeLeft(Proposal proposal) => _proposals.GetTimeLeft(proposal ?? throw new ArgumentNullException(nameof(proposal)));
+
+        /// <summary>
+        /// The person wants to see a proposal: reads what the list needs. Marked items are not in it; <see cref="ChangePlanner.WithIncluded"/> adds those that
+        /// the person chooses. Afterwards comes <see cref="Confirm"/>, <see cref="Refuse"/> or <see cref="Close"/>.
+        /// </summary>
+        /// <returns>Null if the proposal has ended; a plan whose reading ended early is blocked.</returns>
+        public Task<ChangePlan> Show(Proposal proposal) => _proposals.Show(proposal);
+
+        /// <summary>The person has closed the list without a decision; the proposal stays open.</summary>
+        public void Close(Proposal proposal) => _proposals.Close(proposal);
+
+        /// <summary>Carries out what the person has confirmed: saves the present values, writes and reads back.</summary>
+        /// <param name="confirmation">Of the list from <see cref="Show"/>.</param>
+        /// <returns>The report, or the list to show again if the device has other values than those shown; then nothing was written.</returns>
+        public Task<ProposalOutcome> Confirm(Proposal proposal, Confirmation confirmation) => _proposals.Confirm(proposal, confirmation);
+
+        /// <summary>The person does not want it. Nothing happens if it has ended or was confirmed.</summary>
+        public void Refuse(Proposal proposal) => _proposals.Refuse(proposal);
 
         /// <summary>Opens the port. Whether it worked is told by <see cref="Status"/> later. Nothing happens if the access is on.</summary>
         public void Start()
@@ -161,6 +197,8 @@ namespace Configurator.Core.Agents
             if (_access == null)
                 return;
             var access = _access;
+            // First, so that its end is still in the log.
+            _proposals.Cancel(ProposalCause.Session);
             (_access, _failure) = (null, null);
             End(access, cause);
             Tell();
@@ -173,6 +211,8 @@ namespace Configurator.Core.Agents
             _settings.Save();
             if (_access != null)
                 _access.Tools.Functions = functions;
+            if (!functions.HasFlag(AgentFunctions.Write))
+                _proposals.Cancel(ProposalCause.Permission);
             Tell();
         }
 
@@ -235,6 +275,8 @@ namespace Configurator.Core.Agents
         {
             (_last, access.EndCause) = (access, cause);
             var sessions = access.Endpoint.EndSessions(true);
+            // What the person has confirmed goes on, and its lines belong to this log.
+            var written = _proposals.WhenWritten;
             _ending = Task.WhenAll(_ending, Task.Run(async () =>
             {
                 // Also if it is still being opened: the next access needs the port.
@@ -244,6 +286,7 @@ namespace Configurator.Core.Agents
                 access.Refused.End();
                 listener?.Dispose();
                 await Task.WhenAny(access.Tools.WhenIdle(), Task.Delay(Ending)).ConfigureAwait(false);
+                await written.ConfigureAwait(false);
                 access.Finish();
             }));
         }
@@ -259,7 +302,7 @@ namespace Configurator.Core.Agents
                 });
         }
 
-        private IEnumerable<Tool> CreateTools(Access access) => new[] { CreateProgramInfo(access) }.Concat(_deviceTools.Create()).Concat(_parts.MoreTools);
+        private IEnumerable<Tool> CreateTools(Access access) => new[] { CreateProgramInfo(access) }.Concat(_deviceTools.Create()).Concat(_proposalTools.Create(() => access.Tools)).Concat(_parts.MoreTools);
 
         /// <summary>Always permitted (FR-003).</summary>
         private Tool CreateProgramInfo(Access access) => new Tool
@@ -292,6 +335,7 @@ namespace Configurator.Core.Agents
                 // The former keys stay in the list: they could be in a request that is still running.
                 _secrets = new[] { owner._settings.Token.Text, owner._settings.BridgeKey?.Text };
                 Log = new AgentLog(owner._settings.LogFolder, "Configurator " + owner._program, () => owner._parts.Clock.Now, () => _secrets);
+                owner._parts.OnLog(Log);
                 Tools = new ToolCatalog(owner.CreateTools(this), Log, owner._settings.Functions, "direct",
                     owner._settings.AddressText + ":" + owner._settings.Port.ToString(CultureInfo.InvariantCulture));
                 Refused = new RefusedCallers(owner._parts.RefusedEvery, Tools.NoteRefusedCallers);

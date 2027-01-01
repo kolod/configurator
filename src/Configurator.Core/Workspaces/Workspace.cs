@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
@@ -905,6 +906,57 @@ namespace Configurator.Core.Workspaces
             return task;
         }
 
+        /// <summary>Whether the person may be asked about changes that an agent proposes. Nothing is written.</summary>
+        /// <returns>Null if the connection ended before.</returns>
+        internal Task<ProposalCheck> CheckProposal(IReadOnlyDictionary<ItemKey, RawValue> values)
+        {
+            Require(WorkspaceCommand.ReadAgain);
+            if (values == null)
+                throw new ArgumentNullException(nameof(values));
+            var task = Start<ProposalCheck>(WorkspaceOperation.Planning);
+            _worker.CheckProposal(values);
+            return task;
+        }
+
+        /// <summary>
+        /// Reads all present values, for the list of changes that an agent proposes and for the copy before them. Marked items are not in the plan until the
+        /// person has chosen them; see <see cref="ChangePlanner.WithIncluded"/>.
+        /// </summary>
+        /// <param name="agent">The name that the agent told, or null.</param>
+        /// <returns>Null if the connection ended before; a plan whose reading ended early is blocked.</returns>
+        internal Task<ChangePlan> PlanProposal(IReadOnlyDictionary<ItemKey, RawValue> values, string agent)
+        {
+            Require(WorkspaceCommand.ReadAgain);
+            if (values == null)
+                throw new ArgumentNullException(nameof(values));
+            var task = Start<ChangePlan>(WorkspaceOperation.Planning);
+            _worker.PlanProposal(values, agent, Program);
+            return task;
+        }
+
+        /// <summary>
+        /// Where the copy before the changes of an agent goes: into the open file if it belongs to the connected device and everything in it is saved,
+        /// otherwise into a new file (FR-033 of feature 008).
+        /// </summary>
+        /// <param name="folder">For new files.</param>
+        internal ArchiveTarget CreateCopyTarget(string folder)
+        {
+            if (_session == null)
+                throw new InvalidOperationException("No device is connected.");
+            if (File != null && EditCount == 0 && Loaded == null &&
+                _session.Compare(File.Versions.Last().Device).Checks.All(c => c.State != IdentityState.Mismatch || c.Property == IdentityProperty.Firmware))
+                return File;
+            // Both are told by others and could be anything.
+            var parts = new[] { Description.Device.Name.Get("en"), _session.Identity?.Serial }.Select(Clean).Where(t => t.Length > 0);
+            var name = string.Join("_", parts.Concat(new[] { _access.Clock.Now.LocalDateTime.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture) }));
+            var path = Path.Combine(folder, name + ParameterArchive.FileExtension);
+            for (var i = 2; System.IO.File.Exists(path); i++)
+                path = Path.Combine(folder, name + "_" + i.ToString(CultureInfo.InvariantCulture) + ParameterArchive.FileExtension);
+            return new ArchiveTarget(path, _connected.GetBytes());
+
+            string Clean(string text) => string.Concat((text ?? "").Take(40).Select(c => c < 128 && char.IsLetterOrDigit(c) ? c : '-')).Trim('-');
+        }
+
         /// <summary>What was changed singly in the device and not loaded since (FR-038).</summary>
         public IReadOnlyList<ChangedValue> GetChangedInDevice() => _online == null
             ? new ChangedValue[0]
@@ -932,8 +984,9 @@ namespace Configurator.Core.Workspaces
         /// the user declined that; the chosen version stays chosen. Afterwards the rows are read from the device again, after
         /// a single change only those that depend on it. A single change needs no file and does not change it.
         /// </summary>
+        /// <param name="copy">Only for the changes of an agent, and needed for them: where the present values are saved first.</param>
         /// <returns>Null if the connection ended before; then nothing was written.</returns>
-        public Task<ChangeReport> Execute(Confirmation confirmation)
+        public Task<ChangeReport> Execute(Confirmation confirmation, ArchiveTarget copy = null)
         {
             if (confirmation == null)
                 throw new ArgumentNullException(nameof(confirmation));
@@ -943,8 +996,10 @@ namespace Configurator.Core.Workspaces
                 throw new ArgumentException("The plan was made in another connection.", nameof(confirmation));
             if (isRestore && confirmation.Plan.Version != Version)
                 throw new ArgumentException("The plan is for another version.", nameof(confirmation));
+            if (confirmation.Plan.Kind == ChangeKind.Proposal == (copy == null))
+                throw new ArgumentException("Only the changes of an agent need a place for the copy.", nameof(copy));
             var task = Start<ChangeReport>(WorkspaceOperation.Writing);
-            _worker.Execute(confirmation, isRestore ? File : null);
+            _worker.Execute(confirmation, isRestore ? File : copy);
             return task;
         }
 
@@ -1571,9 +1626,17 @@ namespace Configurator.Core.Workspaces
                 operation.SetResult(plan);
             }
 
+            public void OnChecked(ProposalCheck check)
+            {
+                var operation = _owner.EndRunning();
+                _owner.OnChanged(WorkspaceChange.State);
+                operation.SetResult(check);
+            }
+
             public void OnExecuted(ChangeReport report)
             {
-                if (report.Archive != null)
+                // The copy before the changes of an agent can be in another file, which is not opened.
+                if (report.Archive != null && report.Archive.Path == _owner.File?.Path)
                 {
                     // The copy is the last version now, but the user still works with the chosen one (FR-035).
                     _owner.File = report.Archive;
@@ -1584,6 +1647,8 @@ namespace Configurator.Core.Workspaces
                 _owner._needsNewSettings = report.Reconnection == Reconnection.Now;
                 if (report.Plan.Kind == ChangeKind.Restore)
                     _owner._online.ForgetAfter(report);
+                else if (report.Plan.Kind == ChangeKind.Proposal)
+                    _owner._online.ForgetAfterProposal(report);
                 else
                     _owner._online.ApplyChange(report, report.Results.SelectMany(r => ItemDependencies.DependingOn(report.Plan.Description, r.Write.Item)));
                 _owner.SendNeeded();
